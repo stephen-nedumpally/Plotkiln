@@ -1,0 +1,66 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "name": "g1 a",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "legendgroup": "one",
+   "legendrank": 5
+  },
+  {
+   "type": "scatter",
+   "name": "g2 a",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "legendgroup": "two",
+   "legendrank": 1
+  },
+  {
+   "type": "scatter",
+   "name": "g1 b",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "legendgroup": "one",
+   "legendrank": 2
+  },
+  {
+   "type": "scatter",
+   "name": "g2 b",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "legendgroup": "two",
+   "legendrank": 3
+  },
+  {
+   "type": "scatter",
+   "name": "free",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "legendrank": 0
+  }
+ ],
+ "layout": {
+  "legend": {
+   "traceorder": "grouped",
+   "title": {
+    "text": "Ranked groups"
+   }
+  }
+ }
+}
