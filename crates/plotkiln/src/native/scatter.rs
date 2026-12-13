@@ -1,32 +1,1707 @@
-//! Scatter traces on the native route: calc (axis extremes) and drawing
-//! (lines and markers), ported from src/traces/scatter.
+//! Scatter traces on the native route: calc (calcdata and axis extremes)
+//! and drawing (lines and markers), ported from src/traces/scatter.
 //!
-//! Stub: filled in by the scatter work (week 2, D6).
+//! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
+//! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
+//!
+//! What is ported, for the traces the gate lets through (linear axes,
+//! `line.shape: 'linear'`, `line.simplify: true`, circle markers, scalar
+//! marker colour, no fill, no text, no error bars, `cliponaxis: true`):
+//!
+//! - src/traces/scatter/calc.js: `calc` (calcdata points), `calcMarkerSize`
+//!   and `calcAxisExpansion`;
+//! - src/plots/cartesian/autorange.js: `findExtremes` and `collapseArray`
+//!   (the `ppad` and `padded` options scatter uses);
+//! - src/traces/scatter/arrays_to_calcdata.js with src/lib/index.js
+//!   `mergeArrayCastPositive` (bubble sizes per point);
+//! - src/traces/scatter/make_bubble_size_func.js `makeBubbleSizeFn`;
+//! - src/traces/scatter/line_points.js `linePoints` (clustering and
+//!   off-screen clipping for the linear shape) and src/lib/geometry2d.js
+//!   `segmentsIntersect`;
+//! - src/traces/scatter/plot.js `plot`/`plotOne`/`makePoints` (the trace
+//!   group, its sub-groups and their paths) and style.js;
+//! - src/components/drawing/index.js `translatePoint`, `singlePointStyle`,
+//!   `makePointStyleFns`, `lineGroupStyle`, `dashLine`, `dashStyle`;
+//! - src/components/drawing/symbol_defs.js `circle`;
+//! - src/plots/cartesian/set_convert.js `l2p` (pixels rounded to 2
+//!   decimals, as d3.round does).
+//!
+//! `line.backoff` is `0` or `'auto'` here; `'auto'` backs a line off only at
+//! marker symbols with a backoff (arrows), so `applyBackoff` never moves a
+//! point of a circle-marker or line-only trace and is not ported.
 
-use crate::native::draw::{Group, Node};
-use crate::native::geom::{AxisGeom, Extremes};
-use crate::native::model::Scatter;
+use crate::native::draw::{num, Group, Node, Path, Style};
+use crate::native::geom::{AxisGeom, Bound, Extremes};
+use crate::native::jsnum::js_round;
+use crate::native::model::{MarkerSize, Scatter, Visible};
+
+/// `FP_SAFE` in src/constants/numerical.ts: `Number.MAX_VALUE * 1e-4`.
+const FP_SAFE: f64 = f64::MAX * 1e-4;
+
+/// `minTolerance` in src/traces/scatter/constants.ts.
+const MIN_TOLERANCE: f64 = 0.2;
+
+/// `toleranceGrowth` in src/traces/scatter/constants.ts.
+const TOLERANCE_GROWTH: f64 = 10.0;
+
+/// `maxScreensAway` in src/traces/scatter/constants.ts.
+const MAX_SCREENS_AWAY: f64 = 20.0;
 
 /// What `calc` keeps for drawing: the axis extremes (`ax._extremes`
-/// contributions of this trace) and whatever the drawing needs.
+/// contributions of this trace) and the calcdata the drawing needs.
 #[derive(Clone, Debug, Default)]
 pub struct TraceCalc {
     /// Extremes on the x axis.
     pub x: Extremes,
     /// Extremes on the y axis.
     pub y: Extremes,
+    /// The calcdata points, `_length` long: `Some((x, y))` when both
+    /// coordinates are numbers, `None` for a point plotly.js stores as
+    /// `{x: BADNUM, y: BADNUM}` (a gap).
+    pub points: Vec<Option<(f64, f64)>>,
+    /// `d.ms` per point for a bubble trace (`marker.size` an array), as
+    /// `mergeArrayCastPositive` sets it: `None` where plotly.js leaves it
+    /// undefined (past the end of `marker.size`). Empty otherwise.
+    pub ms: Vec<Option<f64>>,
+    /// `trace.uid`. When not empty, the group's class is
+    /// `trace scatter trace<uid>` as plotly.js writes it; plotly.js draws
+    /// it from `Lib.randstr`, so the figure code that knows the random
+    /// sequence fills it in.
+    pub uid: String,
 }
 
-/// Port of src/traces/scatter/calc.js for a trace with `visible: true`.
+/// JavaScript truthiness of a number.
+fn truthy(x: f64) -> bool {
+    x != 0.0 && !x.is_nan()
+}
+
+/// JavaScript `a || b` for numbers.
+fn or(a: f64, b: f64) -> f64 {
+    if truthy(a) {
+        a
+    } else {
+        b
+    }
+}
+
+/// JavaScript `Math.max(a, b)`: NaN when either is NaN.
+fn js_max(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.max(b)
+    }
+}
+
+/// JavaScript `Math.min(a, b)`: NaN when either is NaN.
+fn js_min(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.min(b)
+    }
+}
+
+/// fast-isnumeric for a number: finite.
+fn is_numeric(x: f64) -> bool {
+    x.is_finite()
+}
+
+// ---------------------------------------------------------------------------
+// calc
+
+/// `ppad` as `calcMarkerSize` returns it.
+#[derive(Clone, Debug, PartialEq)]
+enum Ppad {
+    /// One padding for every point.
+    Scalar(f64),
+    /// One padding per point (bubble charts).
+    Array(Vec<f64>),
+}
+
+/// Port of src/traces/scatter/calc.js `calc` for a trace with
+/// `visible: true` (or `'legendonly'`, whose extremes the axis code leaves
+/// out as `concatExtremes` does) on a linear x/y pair, with no stack group
+/// and no periods: calcdata points, `calcMarkerSize`, `calcAxisExpansion`
+/// and `arraysToCalcdata`'s `ms`.
 pub fn calc(trace: &Scatter) -> TraceCalc {
-    let _ = trace;
-    TraceCalc::default()
+    // `trace._length`: the defaults pass cut both columns to it.
+    let serieslen = trace.x.len().min(trace.y.len());
+    let x = &trace.x[..serieslen];
+    let y = &trace.y[..serieslen];
+
+    let ppad = calc_marker_size(trace, serieslen);
+    let (xe, ye) = calc_axis_expansion(trace, x, y, ppad);
+
+    let points = (0..serieslen)
+        .map(|i| match (x[i], y[i]) {
+            (Some(xv), Some(yv)) if is_numeric(xv) && is_numeric(yv) => Some((xv, yv)),
+            _ => None,
+        })
+        .collect();
+
+    // arrays_to_calcdata.js: `Lib.mergeArrayCastPositive(marker.size, cd, 'ms')`.
+    let ms = match (&trace.marker_size, trace.mode.markers) {
+        (MarkerSize::Array(a), true) => merge_array_cast_positive(a, serieslen),
+        _ => Vec::new(),
+    };
+
+    TraceCalc {
+        x: xe,
+        y: ye,
+        points,
+        ms,
+        uid: String::new(),
+    }
+}
+
+/// Port of src/lib/index.js `mergeArrayCastPositive` into a fresh
+/// calcdata array of `len` points: `+v` when finite and positive, else 0,
+/// for the first `min(array length, len)` points; the rest stay undefined.
+///
+/// `MarkerSize::Array` keeps `None` for entries that were not numbers; for
+/// those `+v` is 0 (`null`, `''`) or NaN (other strings), both cast to 0.
+fn merge_array_cast_positive(a: &[Option<f64>], len: usize) -> Vec<Option<f64>> {
+    let imax = a.len().min(len);
+    let mut out = vec![None; len];
+    for i in 0..imax {
+        let w = a[i].unwrap_or(0.0);
+        out[i] = Some(if !w.is_finite() {
+            0.0
+        } else if w > 0.0 {
+            w
+        } else {
+            0.0
+        });
+    }
+    out
+}
+
+/// Port of src/traces/scatter/calc.js `calcMarkerSize`: the pixel padding
+/// each marker needs (`None` without markers).
+fn calc_marker_size(trace: &Scatter, serieslen: usize) -> Option<Ppad> {
+    if !trace.mode.markers {
+        return None;
+    }
+    // `1.6 * (trace.marker.sizeref || 1)`
+    let sizeref = 1.6 * or(trace.marker_sizeref, 1.0);
+    let area = trace.marker_sizemode_area;
+    // `(v || 0)` turns BADNUM (undefined) and NaN into 0.
+    let marker_trans = |v: Option<f64>| -> f64 {
+        let v = or(v.unwrap_or(f64::NAN), 0.0);
+        if area {
+            js_max((v / sizeref).sqrt(), 3.0)
+        } else {
+            js_max(v / sizeref, 3.0)
+        }
+    };
+    match &trace.marker_size {
+        // `ax.makeCalcdata(trace.marker, 'size')` on a linear axis:
+        // `cleanNumber` per entry, `marker.size.length` long.
+        MarkerSize::Array(s) => Some(Ppad::Array(
+            (0..serieslen)
+                .map(|i| marker_trans(s.get(i).copied().flatten()))
+                .collect(),
+        )),
+        MarkerSize::Scalar(v) => Some(Ppad::Scalar(marker_trans(Some(*v)))),
+    }
+}
+
+/// Options of `findExtremes` that scatter sets.
+struct ExtremeOpts {
+    /// `padded`.
+    padded: bool,
+    /// `ppad`.
+    ppad: Option<Ppad>,
+    /// `tozero` (scatter sets it only for fills, which the gate rejects).
+    tozero: bool,
+}
+
+/// Port of src/traces/scatter/calc.js `calcAxisExpansion` for a trace with
+/// no fill, no stack group, no text and no error bars.
+fn calc_axis_expansion(
+    trace: &Scatter,
+    x: &[Option<f64>],
+    y: &[Option<f64>],
+    ppad: Option<Ppad>,
+) -> (Extremes, Extremes) {
+    // `if(ppad) xOptions.ppad = yOptions.ppad = ppad;`
+    let ppad = match ppad {
+        Some(Ppad::Scalar(v)) if !truthy(v) => None,
+        p => p,
+    };
+    let mut x_opts = ExtremeOpts {
+        padded: true,
+        ppad: ppad.clone(),
+        tozero: false,
+    };
+    let y_opts = ExtremeOpts {
+        padded: true,
+        ppad,
+        tozero: false,
+    };
+    // fill is 'none' and there are no error bars or text: x is tight
+    // unless the trace has markers.
+    if !trace.mode.markers {
+        x_opts.padded = false;
+        x_opts.ppad = Some(Ppad::Scalar(0.0));
+    }
+    (find_extremes(x, &x_opts), find_extremes(y, &y_opts))
+}
+
+/// Port of src/plots/cartesian/autorange.js `findExtremes` for a linear
+/// axis with the options scatter passes (`padded`, symmetric `ppad`,
+/// `tozero`; no `vpad`). Symmetric padding makes the result independent of
+/// the sign of `ax._m`, so no axis is needed.
+fn find_extremes(data: &[Option<f64>], opts: &ExtremeOpts) -> Extremes {
+    let mut min_array: Vec<Bound> = Vec::new();
+    let mut max_array: Vec<Bound> = Vec::new();
+    let extrapad = opts.padded;
+    let tozero = opts.tozero;
+
+    // makePadAccessor: `Math.max(Number(item || 0), 0)`.
+    let pad_of = |v: f64| js_max(or(v, 0.0), 0.0);
+    let ppad = |i: usize| -> f64 {
+        match &opts.ppad {
+            None => 0.0,
+            Some(Ppad::Scalar(v)) => pad_of(*v),
+            Some(Ppad::Array(a)) => pad_of(a.get(i).copied().unwrap_or(0.0)),
+        }
+    };
+    let has_array_option = matches!(opts.ppad, Some(Ppad::Array(_)));
+
+    let reduced: Vec<Option<f64>>;
+    let data: &[Option<f64>] = if !has_array_option {
+        // Only the extreme data points matter.
+        let mut vmin = f64::INFINITY;
+        let mut vmax = f64::NEG_INFINITY;
+        for v in data.iter().flatten() {
+            if *v < vmin && *v > -FP_SAFE {
+                vmin = *v;
+            }
+            if *v > vmax && *v < FP_SAFE {
+                vmax = *v;
+            }
+        }
+        reduced = vec![Some(vmin), Some(vmax)];
+        &reduced
+    } else {
+        data
+    };
+    let len = data.len();
+
+    let mut add_item = |i: usize| {
+        let Some(di) = data[i] else { return };
+        if !is_numeric(di) {
+            return;
+        }
+        let ppadiplus = ppad(i);
+        let ppadiminus = ppad(i);
+        // `vmin = di - vpadminus(i)` with no vpad; `ax.c2l` is the identity.
+        let mut dmin = di - 0.0;
+        let mut dmax = di + 0.0;
+        if tozero {
+            dmin = js_min(0.0, dmin);
+            dmax = js_max(0.0, dmax);
+        }
+        if good_number(dmin) {
+            collapse_array(
+                &mut min_array,
+                dmin,
+                ppadiminus,
+                tozero,
+                extrapad,
+                |a, b| a <= b,
+            );
+        }
+        if good_number(dmax) {
+            collapse_array(&mut max_array, dmax, ppadiplus, tozero, extrapad, |a, b| {
+                a >= b
+            });
+        }
+    };
+
+    // A few points at both ends first, then the middle.
+    let i_max = len.min(6);
+    for i in 0..i_max {
+        add_item(i);
+    }
+    for i in (i_max..len).rev() {
+        add_item(i);
+    }
+
+    Extremes {
+        min: min_array,
+        max: max_array,
+    }
+}
+
+/// Port of src/plots/cartesian/autorange.js `goodNumber`.
+fn good_number(v: f64) -> bool {
+    is_numeric(v) && v.abs() < FP_SAFE
+}
+
+/// Port of src/plots/cartesian/autorange.js `collapseArray`
+/// (`collapseMinArray` with `<=`, `collapseMaxArray` with `>=`).
+fn collapse_array(
+    array: &mut Vec<Bound>,
+    new_val: f64,
+    new_pad: f64,
+    tozero: bool,
+    extrapad: bool,
+    at_least_as_extreme: impl Fn(f64, f64) -> bool,
+) {
+    let mut include_this = true;
+    let mut j = 0;
+    while j < array.len() && include_this {
+        let v = array[j];
+        if at_least_as_extreme(v.val, new_val) && v.pad >= new_pad && (v.extrapad || !extrapad) {
+            include_this = false;
+            break;
+        } else if at_least_as_extreme(new_val, v.val)
+            && v.pad <= new_pad
+            && (extrapad || !v.extrapad)
+        {
+            array.remove(j);
+            continue;
+        }
+        j += 1;
+    }
+    if include_this {
+        let clip_at_zero = tozero && new_val == 0.0;
+        array.push(Bound {
+            val: new_val,
+            pad: if clip_at_zero { 0.0 } else { new_pad },
+            extrapad: if clip_at_zero { false } else { extrapad },
+        });
+    }
+}
+
+// ---------------------------------------------------------------------------
+// drawing
+
+/// Port of src/plots/cartesian/set_convert.js `l2p` (= `c2p` on a linear
+/// axis): `d3.round(ax._b + ax._m * v, 2)`; `None` is BADNUM.
+fn c2p(ax: &AxisGeom, v: f64) -> Option<f64> {
+    if !is_numeric(v) {
+        return None;
+    }
+    Some(js_round((ax.b + ax.m * v) * 100.0) / 100.0)
 }
 
 /// Draws one trace: the `<g class="trace scatter">` group in plot-area
 /// coordinates (the caller wraps it in the subplot's translated, clipped
 /// group).
+///
+/// Port of src/traces/scatter/plot.js `plotOne` (with `createFills` and
+/// `makePoints`) followed by style.js `style`, for a static plot. plotly.js
+/// draws only traces with `visible: true` in the scatter layer; for a
+/// `'legendonly'` trace this returns a group with no class and no
+/// children, which the caller leaves out.
 pub fn draw(trace: &Scatter, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom) -> Node {
-    let _ = (trace, calc, xa, ya);
-    Node::Group(Group::new("trace scatter", Vec::new()))
+    if trace.visible != Visible::Yes {
+        return Node::Group(Group::default());
+    }
+    let class = if calc.uid.is_empty() {
+        "trace scatter".to_string()
+    } else {
+        format!("trace scatter trace{}", calc.uid)
+    };
+
+    let mut lines = Vec::new();
+    if trace.mode.lines {
+        let segments = line_points(
+            &calc.points,
+            xa,
+            ya,
+            trace.connectgaps,
+            // `Math.max(line.width || 1, 3) / 4`
+            js_max(or(trace.line_width, 1.0), 3.0) / 4.0,
+        );
+        let style = line_group_style(trace);
+        for seg in &segments {
+            lines.push(Node::Path(Path {
+                class: "js-line".into(),
+                d: path_linear(seg),
+                translate: None,
+                style: style.clone(),
+            }));
+        }
+    }
+
+    let mut points = Vec::new();
+    if trace.mode.markers {
+        let style = point_style(trace);
+        let bubble = matches!(trace.marker_size, MarkerSize::Array(_));
+        for (i, p) in calc.points.iter().enumerate() {
+            // translatePoint: a point with no pixel position is removed.
+            let Some((x, y)) = p else { continue };
+            let (Some(px), Some(py)) = (c2p(xa, *x), c2p(ya, *y)) else {
+                continue;
+            };
+            if !is_numeric(px) || !is_numeric(py) {
+                continue;
+            }
+            let r = if bubble {
+                bubble_size(trace, calc.ms.get(i).copied().flatten())
+            } else {
+                // `(marker.size || 6) / 2`
+                let size = match trace.marker_size {
+                    MarkerSize::Scalar(s) => s,
+                    MarkerSize::Array(_) => f64::NAN,
+                };
+                or(size, 6.0) / 2.0
+            };
+            points.push(Node::Path(Path {
+                class: "point".into(),
+                d: circle(r),
+                translate: str_translate(px, py),
+                style: style.clone(),
+            }));
+        }
+    }
+
+    let children = vec![
+        Node::Group(Group::new("fills", Vec::new())),
+        Node::Group(Group::new("errorbars", Vec::new())),
+        Node::Group(Group::new("lines", lines)),
+        Node::Group(Group::new("points", points)),
+        Node::Group(Group::new("text", Vec::new())),
+    ];
+    Node::Group(Group {
+        class,
+        translate: None,
+        clip: None,
+        // `.style('stroke-miterlimit', 2)` on enter, then
+        // `.style('opacity', trace.opacity)`.
+        style: Style::new()
+            .prop("stroke-miterlimit", "2")
+            .opacity(trace.opacity)
+            .build(),
+        children,
+    })
+}
+
+/// `Lib.strTranslate(x, y)` as a path's `transform`: none when both are 0.
+fn str_translate(x: f64, y: f64) -> Option<(f64, f64)> {
+    if truthy(x) || truthy(y) {
+        Some((x, y))
+    } else {
+        None
+    }
+}
+
+/// The line path of plot.js for the linear shape: `'M' + pts.join('L')`.
+fn path_linear(pts: &[Pt]) -> String {
+    let mut s = String::with_capacity(pts.len() * 16);
+    for (k, p) in pts.iter().enumerate() {
+        s.push(if k == 0 { 'M' } else { 'L' });
+        s.push_str(&num(p.x));
+        s.push(',');
+        s.push_str(&num(p.y));
+    }
+    s
+}
+
+/// The style a `js-line` path ends with: `vector-effect` set on enter (a
+/// static plot gets `none`), then `Drawing.lineGroupStyle`, then the
+/// transition's `opacity: 1`.
+///
+/// Port of src/components/drawing/index.js `lineGroupStyle` and
+/// `dashLine`.
+fn line_group_style(trace: &Scatter) -> String {
+    // `lw || line.width || 0`
+    let lw = or(trace.line_width, 0.0);
+    let dash = dash_style(&trace.line_dash, lw);
+    let mut s = Style::new()
+        .prop("vector-effect", "none")
+        .fill_none()
+        .stroke(&trace.line_color);
+    // d3 removes a style property set to ''.
+    if !dash.is_empty() {
+        s = s.dasharray(&dash);
+    }
+    s.stroke_width(or(lw, 0.0)).opacity(1.0).build()
+}
+
+/// Port of src/components/drawing/index.js `dashStyle`: named dashes
+/// scaled by `max(lineWidth, 3)`; any other value is the user's dash list.
+pub fn dash_style(dash: &str, line_width: f64) -> String {
+    // `lineWidth = +lineWidth || 1`
+    let lw = or(line_width, 1.0);
+    let dlw = js_max(lw, 3.0);
+    let n = |k: f64| format!("{}px", num(k * dlw));
+    match dash {
+        "solid" => String::new(),
+        "dot" => format!("{},{}", n(1.0), n(1.0)),
+        "dash" => format!("{},{}", n(3.0), n(3.0)),
+        "longdash" => format!("{},{}", n(5.0), n(5.0)),
+        "dashdot" => format!("{},{},{},{}", n(3.0), n(1.0), n(1.0), n(1.0)),
+        "longdashdot" => format!("{},{},{},{}", n(5.0), n(2.0), n(1.0), n(2.0)),
+        other => other.to_string(),
+    }
+}
+
+/// The style `Drawing.singlePointStyle` gives every marker of a trace with
+/// a scalar size, colour, opacity and line: `opacity`, the stroke width
+/// (`dashLine` for `marker.line.dash: 'solid'` sets no dash array), the
+/// fill, and the stroke when the line width is not 0.
+///
+/// Port of src/components/drawing/index.js `singlePointStyle`.
+fn point_style(trace: &Scatter) -> String {
+    // `(d.mlw + 1 || markerLineWidth + 1 || ...) - 1 || 0`
+    let line_width = or(or(trace.marker_line_width + 1.0, f64::NAN) - 1.0, 0.0);
+    // `marker.color || marker.colors || 'rgba(0,0,0,0)'`
+    let fill = if trace.marker_color.is_empty() {
+        "rgba(0,0,0,0)"
+    } else {
+        trace.marker_color.as_str()
+    };
+    let mut s = Style::new()
+        .opacity(trace.marker_opacity)
+        .stroke_width(line_width)
+        .fill(fill);
+    if truthy(line_width) {
+        s = s.stroke(&trace.marker_line_color);
+    }
+    s.build()
+}
+
+/// Port of src/traces/scatter/make_bubble_size_func.js `makeBubbleSizeFn`
+/// (factor 2) applied to `d.ms`: the marker radius, 0 for sizes that are
+/// not positive numbers.
+fn bubble_size(trace: &Scatter, ms: Option<f64>) -> f64 {
+    let size_ref = or(trace.marker_sizeref, 1.0);
+    let size_min = or(trace.marker_sizemin, 0.0);
+    let v = ms.unwrap_or(f64::NAN) / 2.0;
+    let base = if trace.marker_sizemode_area {
+        (v / size_ref).sqrt()
+    } else {
+        v / size_ref
+    };
+    if is_numeric(base) && base > 0.0 {
+        js_max(base, size_min)
+    } else {
+        0.0
+    }
+}
+
+/// Port of src/components/drawing/symbol_defs.js `circle.f` with angle 0
+/// and no standoff; `round(r, 2)` is d3's `Math.round(r * 100) / 100`.
+fn circle(r: f64) -> String {
+    let rs = num(js_round(r * 100.0) / 100.0);
+    format!("M{rs},0A{rs},{rs} 0 1,1 0,-{rs}A{rs},{rs} 0 0,1 {rs},0Z")
+}
+
+// ---------------------------------------------------------------------------
+// line_points.js
+
+/// A pixel point `[x, y]`. `id` stands in for JavaScript object identity:
+/// `linePoints` compares points with `!==`, and every `getPt` call makes a
+/// new array.
+#[derive(Clone, Copy, Debug)]
+struct Pt {
+    x: f64,
+    y: f64,
+    id: u64,
+}
+
+/// Port of src/lib/geometry2d.js `segmentsIntersect`.
+// The comparisons are written as in JavaScript: a NaN `t` or `u` is not
+// rejected, which `RangeInclusive::contains` would change.
+#[allow(clippy::too_many_arguments, clippy::manual_range_contains)]
+fn segments_intersect(
+    x1: f64,
+    y1: f64,
+    x2: f64,
+    y2: f64,
+    x3: f64,
+    y3: f64,
+    x4: f64,
+    y4: f64,
+) -> Option<(f64, f64)> {
+    let a = x2 - x1;
+    let b = x3 - x1;
+    let c = x4 - x3;
+    let d = y2 - y1;
+    let e = y3 - y1;
+    let f = y4 - y3;
+    let det = a * f - c * d;
+    if det == 0.0 {
+        return None;
+    }
+    let t = (b * f - c * e) / det;
+    let u = (b * d - a * e) / det;
+    if u < 0.0 || u > 1.0 || t < 0.0 || t > 1.0 {
+        return None;
+    }
+    Some((x1 + a * t, y1 + d * t))
+}
+
+/// The state `linePoints` keeps in closure variables.
+struct LinePoints<'a> {
+    d: &'a [Option<(f64, f64)>],
+    xa: &'a AxisGeom,
+    ya: &'a AxisGeom,
+    x_len: f64,
+    y_len: f64,
+    base_tolerance: f64,
+    x_edge0: f64,
+    x_edge1: f64,
+    y_edge0: f64,
+    y_edge1: f64,
+    edges: [[f64; 4]; 4],
+    pts: Vec<Pt>,
+    pti: usize,
+    /// `latestXFrac` / `latestYFrac` (undefined until the first `addPt`).
+    latest: Option<(f64, f64)>,
+    last_far_pt: Option<Pt>,
+    /// `lastXEdge` / `lastYEdge`; NaN stands for `undefined`, which behaves
+    /// the same in every expression they appear in.
+    last_x_edge: f64,
+    last_y_edge: f64,
+    next_id: u64,
+}
+
+impl LinePoints<'_> {
+    fn new_pt(&mut self, x: f64, y: f64) -> Pt {
+        self.next_id += 1;
+        Pt {
+            x,
+            y,
+            id: self.next_id,
+        }
+    }
+
+    /// `getPt`: one calcdata point in pixels; `None` (false) for a gap.
+    fn get_pt(&mut self, index: usize) -> Option<Pt> {
+        let (x, y) = (*self.d.get(index)?)?;
+        let x = c2p(self.xa, x)?;
+        let y = c2p(self.ya, y)?;
+        Some(self.new_pt(x, y))
+    }
+
+    /// `crossesViewport`.
+    fn crosses_viewport(x_frac0: f64, y_frac0: f64, x_frac1: f64, y_frac1: f64) -> bool {
+        let dx = x_frac1 - x_frac0;
+        let dy = y_frac1 - y_frac0;
+        let dx0 = 0.5 - x_frac0;
+        let dy0 = 0.5 - y_frac0;
+        let norm2 = dx * dx + dy * dy;
+        let dot = dx * dx0 + dy * dy0;
+        if dot > 0.0 && dot < norm2 {
+            let cross = dx0 * dy - dy0 * dx;
+            if cross * cross < norm2 {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// `getTolerance`: the clustering tolerance, larger off screen.
+    fn get_tolerance(&self, pt: Pt, next_pt: Option<Pt>) -> f64 {
+        let x_frac = pt.x / self.x_len;
+        let y_frac = pt.y / self.y_len;
+        let mut off = [-x_frac, x_frac - 1.0, -y_frac, y_frac - 1.0]
+            .into_iter()
+            .fold(0.0, js_max);
+        if truthy(off) {
+            if let Some((lx, ly)) = self.latest {
+                if Self::crosses_viewport(x_frac, y_frac, lx, ly) {
+                    off = 0.0;
+                }
+            }
+        }
+        if truthy(off) {
+            if let Some(n) = next_pt {
+                if Self::crosses_viewport(x_frac, y_frac, n.x / self.x_len, n.y / self.y_len) {
+                    off = 0.0;
+                }
+            }
+        }
+        (1.0 + TOLERANCE_GROWTH * off) * self.base_tolerance
+    }
+
+    /// `getLinearEdgeIntersections`.
+    fn edge_intersections(&mut self, pt1: Pt, pt2: Pt) -> Vec<Pt> {
+        let mut out: Vec<Pt> = Vec::new();
+        for edge in self.edges {
+            let Some((ix, iy)) = segments_intersect(
+                pt1.x, pt1.y, pt2.x, pt2.y, edge[0], edge[1], edge[2], edge[3],
+            ) else {
+                continue;
+            };
+            if out.is_empty() || (ix - out[0].x).abs() > 1.0 || (iy - out[0].y).abs() > 1.0 {
+                let p = self.new_pt(ix, iy);
+                if !out.is_empty() && pt_dist(p, pt1) < pt_dist(out[0], pt1) {
+                    out.insert(0, p);
+                } else {
+                    out.push(p);
+                }
+            }
+        }
+        out
+    }
+
+    /// `getClosestCorner`.
+    fn closest_corner(&mut self, pt1: Pt, pt2: Pt) -> Pt {
+        let dx = pt2.x - pt1.x;
+        let m = (pt2.y - pt1.y) / dx;
+        let b = (pt1.y * pt2.x - pt2.y * pt1.x) / dx;
+        if b > 0.0 {
+            let x = if m > 0.0 { self.x_edge0 } else { self.x_edge1 };
+            self.new_pt(x, self.y_edge1)
+        } else {
+            let x = if m > 0.0 { self.x_edge1 } else { self.x_edge0 };
+            self.new_pt(x, self.y_edge0)
+        }
+    }
+
+    /// `pts[pti++] = pt`.
+    fn push(&mut self, pt: Pt) {
+        if self.pti < self.pts.len() {
+            self.pts[self.pti] = pt;
+        } else {
+            self.pts.push(pt);
+        }
+        self.pti += 1;
+    }
+
+    /// `updateEdge`.
+    fn update_edge(&mut self, pt: Pt) {
+        let (x, y) = (pt.x, pt.y);
+        let prev = self.pts[self.pti - 1];
+        let x_same = x == prev.x;
+        let y_same = y == prev.y;
+        if x_same && y_same {
+            return;
+        }
+        if self.pti > 1 {
+            let prev2 = self.pts[self.pti - 2];
+            let x_same2 = x == prev2.x;
+            let y_same2 = y == prev2.y;
+            if x_same && (x == self.x_edge0 || x == self.x_edge1) && x_same2 {
+                if y_same2 {
+                    self.pti -= 1;
+                } else {
+                    self.pts[self.pti - 1] = pt;
+                }
+            } else if y_same && (y == self.y_edge0 || y == self.y_edge1) && y_same2 {
+                if x_same2 {
+                    self.pti -= 1;
+                } else {
+                    self.pts[self.pti - 1] = pt;
+                }
+            } else {
+                self.push(pt);
+            }
+        } else {
+            self.push(pt);
+        }
+    }
+
+    /// `updateEdgesForReentry`.
+    fn update_edges_for_reentry(&mut self, pt: Pt) {
+        let prev = self.pts[self.pti - 1];
+        if prev.x != pt.x && prev.y != pt.y {
+            let corner = self.new_pt(self.last_x_edge, self.last_y_edge);
+            self.update_edge(corner);
+        }
+        self.update_edge(pt);
+        self.last_far_pt = None;
+        self.last_x_edge = 0.0;
+        self.last_y_edge = 0.0;
+    }
+
+    /// `addPt` (without the backoff bookkeeping, unused here).
+    fn add_pt(&mut self, pt: Pt) {
+        self.latest = Some((pt.x / self.x_len, pt.y / self.y_len));
+        let x_edge = if pt.x < self.x_edge0 {
+            self.x_edge0
+        } else if pt.x > self.x_edge1 {
+            self.x_edge1
+        } else {
+            0.0
+        };
+        let y_edge = if pt.y < self.y_edge0 {
+            self.y_edge0
+        } else if pt.y > self.y_edge1 {
+            self.y_edge1
+        } else {
+            0.0
+        };
+        if truthy(x_edge) || truthy(y_edge) {
+            if self.pti == 0 {
+                // A far first point: push it toward the screen.
+                let p = self.new_pt(or(x_edge, pt.x), or(y_edge, pt.y));
+                self.push(p);
+            } else if let Some(far) = self.last_far_pt {
+                // Both this point and the last are far: do we cross the
+                // nearby region?
+                let ints = self.edge_intersections(far, pt);
+                if ints.len() > 1 {
+                    self.update_edges_for_reentry(ints[0]);
+                    self.push(ints[1]);
+                }
+            } else {
+                // Leaving the nearby region: add the point where we left.
+                let prev = self.pts[self.pti - 1];
+                // JavaScript would push `undefined` when rounding leaves no
+                // intersection; that cannot be drawn, so it is skipped.
+                if let Some(&edge_pt) = self.edge_intersections(prev, pt).first() {
+                    self.push(edge_pt);
+                }
+            }
+
+            let last_pt = self.pts[self.pti - 1];
+            if truthy(x_edge) && truthy(y_edge) && (last_pt.x != x_edge || last_pt.y != y_edge) {
+                // Beyond a new corner: add the corner too, for the winding.
+                if let Some(far) = self.last_far_pt {
+                    if self.last_x_edge != x_edge && self.last_y_edge != y_edge {
+                        if truthy(self.last_x_edge) && truthy(self.last_y_edge) {
+                            let c = self.closest_corner(far, pt);
+                            self.update_edge(c);
+                        } else {
+                            let c = self
+                                .new_pt(or(self.last_x_edge, x_edge), or(self.last_y_edge, y_edge));
+                            self.update_edge(c);
+                        }
+                    } else if truthy(self.last_x_edge) && truthy(self.last_y_edge) {
+                        let c = self.new_pt(self.last_x_edge, self.last_y_edge);
+                        self.update_edge(c);
+                    }
+                }
+                let c = self.new_pt(x_edge, y_edge);
+                self.update_edge(c);
+            } else if truthy(self.last_x_edge - x_edge) && truthy(self.last_y_edge - y_edge) {
+                let c = self.new_pt(or(x_edge, self.last_x_edge), or(y_edge, self.last_y_edge));
+                self.update_edge(c);
+            }
+            self.last_far_pt = Some(pt);
+            self.last_x_edge = x_edge;
+            self.last_y_edge = y_edge;
+        } else {
+            if let Some(far) = self.last_far_pt {
+                // Back in range: add the entry point first.
+                if let Some(&entry) = self.edge_intersections(far, pt).first() {
+                    self.update_edges_for_reentry(entry);
+                }
+            }
+            self.push(pt);
+        }
+    }
+}
+
+/// `ptDist`.
+fn pt_dist(p1: Pt, p2: Pt) -> f64 {
+    let dx = p1.x - p2.x;
+    let dy = p1.y - p2.y;
+    (dx * dx + dy * dy).sqrt()
+}
+
+/// Port of src/traces/scatter/line_points.js `linePoints` for the linear
+/// shape with `simplify: true`, no fill and no backoff on linear axes: the
+/// line segments in pixels, with clusters of nearly collinear points
+/// reduced to their extremes and lines far off screen clipped to a box
+/// `maxScreensAway` plot sizes around the plot.
+fn line_points(
+    d: &[Option<(f64, f64)>],
+    xa: &AxisGeom,
+    ya: &AxisGeom,
+    connect_gaps: bool,
+    base_tolerance: f64,
+) -> Vec<Vec<Pt>> {
+    let x_len = xa.length;
+    let y_len = ya.length;
+    let len = d.len();
+    let x_edge0 = -x_len * MAX_SCREENS_AWAY;
+    let x_edge1 = x_len * (1.0 + MAX_SCREENS_AWAY);
+    let y_edge0 = -y_len * MAX_SCREENS_AWAY;
+    let y_edge1 = y_len * (1.0 + MAX_SCREENS_AWAY);
+    let mut lp = LinePoints {
+        d,
+        xa,
+        ya,
+        x_len,
+        y_len,
+        base_tolerance,
+        x_edge0,
+        x_edge1,
+        y_edge0,
+        y_edge1,
+        edges: [
+            [x_edge0, y_edge0, x_edge1, y_edge0],
+            [x_edge1, y_edge0, x_edge1, y_edge1],
+            [x_edge1, y_edge1, x_edge0, y_edge1],
+            [x_edge0, y_edge1, x_edge0, y_edge0],
+        ],
+        pts: Vec::with_capacity(len),
+        pti: 0,
+        latest: None,
+        last_far_pt: None,
+        last_x_edge: f64::NAN,
+        last_y_edge: f64::NAN,
+        next_id: 0,
+    };
+    let mut segments = Vec::new();
+
+    // `for(i = 0; i < len; i++)`: every point of the trace.
+    let mut i = 0;
+    while i < len {
+        let Some(mut cluster_start) = lp.get_pt(i) else {
+            i += 1;
+            continue;
+        };
+        lp.pti = 0;
+        lp.last_far_pt = None;
+        lp.add_pt(cluster_start);
+
+        // `for(i++; i < len; i++)`: one segment.
+        i += 1;
+        while i < len {
+            let Some(mut cluster_high) = lp.get_pt(i) else {
+                if connect_gaps {
+                    i += 1;
+                    continue;
+                }
+                break;
+            };
+            let mut next_pt = lp.get_pt(i + 1);
+            let cluster_ref_dist = pt_dist(cluster_high, cluster_start);
+            // (`fill` is none, so the first and last points are not forced.)
+            if cluster_ref_dist < lp.get_tolerance(cluster_high, next_pt) * MIN_TOLERANCE {
+                i += 1;
+                continue;
+            }
+            let unit = (
+                (cluster_high.x - cluster_start.x) / cluster_ref_dist,
+                (cluster_high.y - cluster_start.y) / cluster_ref_dist,
+            );
+            let mut cluster_low = cluster_start;
+            let mut cluster_high_val = cluster_ref_dist;
+            let mut cluster_low_val = 0.0;
+            let mut cluster_min_dev: f64 = 0.0;
+            let mut cluster_max_dev: f64 = 0.0;
+            let mut cluster_high_first = false;
+            let mut cluster_end = cluster_high;
+            let mut this_pt: Option<Pt> = None;
+
+            // `for(i++; i < d.length; i++)`: one cluster.
+            i += 1;
+            while i < len {
+                this_pt = next_pt;
+                next_pt = lp.get_pt(i + 1);
+                let Some(tp) = this_pt else {
+                    if connect_gaps {
+                        i += 1;
+                        continue;
+                    }
+                    break;
+                };
+                let tv = (tp.x - cluster_start.x, tp.y - cluster_start.y);
+                let dev = tv.0 * unit.1 - tv.1 * unit.0;
+                cluster_min_dev = js_min(cluster_min_dev, dev);
+                cluster_max_dev = js_max(cluster_max_dev, dev);
+                if cluster_max_dev - cluster_min_dev > lp.get_tolerance(tp, next_pt) {
+                    break;
+                }
+                cluster_end = tp;
+                let this_val = tv.0 * unit.0 + tv.1 * unit.1;
+                if this_val > cluster_high_val {
+                    cluster_high_val = this_val;
+                    cluster_high = tp;
+                    cluster_high_first = false;
+                } else if this_val < cluster_low_val {
+                    cluster_low_val = this_val;
+                    cluster_low = tp;
+                    cluster_high_first = true;
+                }
+                i += 1;
+            }
+
+            if cluster_high_first {
+                lp.add_pt(cluster_high);
+                if cluster_end.id != cluster_low.id {
+                    lp.add_pt(cluster_low);
+                }
+            } else {
+                if cluster_low.id != cluster_start.id {
+                    lp.add_pt(cluster_low);
+                }
+                if cluster_end.id != cluster_high.id {
+                    lp.add_pt(cluster_high);
+                }
+            }
+            lp.add_pt(cluster_end);
+
+            if i >= len {
+                break;
+            }
+            let Some(tp) = this_pt else { break };
+            lp.add_pt(tp);
+            cluster_start = tp;
+            i += 1;
+        }
+
+        if let Some(far) = lp.last_far_pt {
+            let p = lp.new_pt(or(lp.last_x_edge, far.x), or(lp.last_y_edge, far.y));
+            lp.update_edge(p);
+        }
+        segments.push(lp.pts[..lp.pti].to_vec());
+        i += 1;
+    }
+    segments
+}
+
+#[cfg(test)]
+mod tests {
+    //! Scatter calc and drawing against plotly.js: every figure of
+    //! `tests/figures/native` (but the ones the gate rejects) and the extra
+    //! figures in `tests/data/scatter/figures` go through the defaults pass,
+    //! [`calc`] and [`draw`]. The extremes must give plotly.js's autorange
+    //! (`range` in the goldens) through a local port of `getAutoRange`, and
+    //! the trace groups must be the text of plotly.js's SVG
+    //! (`tests/data/scatter/svg`, written by
+    //! `tests/data/scatter/make_expected.py` from the fallback route).
+
+    use std::path::PathBuf;
+
+    use serde_json::Value;
+
+    use super::*;
+    use crate::native::defaults::supply;
+    use crate::native::draw::Document;
+    use crate::native::geom::Size;
+    use crate::native::model::{FullFigure, RangeMode};
+    use crate::native::svg;
+
+    /// Native figures the gate rejects.
+    const SKIP: &[&str] = &["exponent_power"];
+
+    /// Extra figures whose axes have an explicit range (to put points
+    /// outside it). The gate rejects explicit ranges, so the test drops them
+    /// before the defaults pass and draws on plotly.js's axes; their
+    /// extremes are not checked against the range.
+    fn explicit_range(name: &str) -> bool {
+        name.starts_with("outside_")
+    }
+
+    fn tests_dir() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests")
+    }
+
+    fn load(p: PathBuf) -> Value {
+        let s = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
+        serde_json::from_str(&s).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+    }
+
+    struct Fixture {
+        name: String,
+        figure: Value,
+        golden: Value,
+        svg: Vec<String>,
+    }
+
+    fn json_names(dir: PathBuf) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(&dir)
+            .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+            .filter_map(|e| {
+                let n = e.ok()?.file_name().into_string().ok()?;
+                n.strip_suffix(".json").map(str::to_string)
+            })
+            .collect();
+        names.sort();
+        names
+    }
+
+    fn fixtures() -> Vec<Fixture> {
+        let t = tests_dir();
+        let data = t.join("data/scatter");
+        let mut out = Vec::new();
+        for name in json_names(t.join("figures/native")) {
+            if SKIP.contains(&name.as_str()) {
+                continue;
+            }
+            out.push(Fixture {
+                figure: load(t.join(format!("figures/native/{name}.json"))),
+                golden: load(t.join(format!("goldens/{name}.json"))),
+                svg: svg_groups(&data, &name),
+                name,
+            });
+        }
+        for name in json_names(data.join("figures")) {
+            out.push(Fixture {
+                figure: load(data.join(format!("figures/{name}.json"))),
+                golden: load(data.join(format!("goldens/{name}.json"))),
+                svg: svg_groups(&data, &name),
+                name,
+            });
+        }
+        out
+    }
+
+    fn svg_groups(data: &std::path::Path, name: &str) -> Vec<String> {
+        let v = load(data.join(format!("svg/{name}.json")));
+        v["traces"]
+            .as_array()
+            .expect("traces")
+            .iter()
+            .map(|s| s.as_str().expect("string").to_string())
+            .collect()
+    }
+
+    fn full_figure(f: &Fixture) -> FullFigure {
+        let mut fig = f.figure.clone();
+        if explicit_range(&f.name) {
+            for ax in ["xaxis", "yaxis"] {
+                if let Some(o) = fig["layout"][ax].as_object_mut() {
+                    o.remove("range");
+                }
+            }
+        }
+        let w = f.golden["figure"]["width"].as_f64().unwrap();
+        let h = f.golden["figure"]["height"].as_f64().unwrap();
+        supply(&fig, w, h).unwrap_or_else(|e| panic!("{}: not eligible: {e:?}", f.name))
+    }
+
+    fn size(g: &Value) -> Size {
+        let s = &g["figure"]["_size"];
+        let n = |k: &str| s[k].as_f64().unwrap();
+        Size {
+            l: n("l"),
+            r: n("r"),
+            t: n("t"),
+            b: n("b"),
+            w: n("w"),
+            h: n("h"),
+            p: n("p"),
+        }
+    }
+
+    fn golden_range(g: &Value, letter: &str) -> [f64; 2] {
+        let r = &g["axes"][letter]["range"];
+        [r[0].as_f64().unwrap(), r[1].as_f64().unwrap()]
+    }
+
+    // ---- getAutoRange, for the test only (axes.rs owns the real one) ----
+
+    #[derive(Clone, Copy, Debug)]
+    struct Pt {
+        val: f64,
+        pad: f64,
+        extrapad: bool,
+        nopad: bool,
+    }
+
+    /// Port of src/plots/cartesian/autorange.js `concatExtremes` (traces
+    /// only) and `getAutoRange` for a linear axis without inside tick
+    /// labels, rangebreaks, constraints or autorange options.
+    fn get_auto_range(
+        extremes: &[&Extremes],
+        ax_len: f64,
+        rangemode: RangeMode,
+        reversed: bool,
+        dflt: [f64; 2],
+    ) -> [f64; 2] {
+        let mut min_array = Vec::new();
+        let mut max_array = Vec::new();
+        for e in extremes {
+            for d in &e.min {
+                collapse_array(&mut min_array, d.val, d.pad, false, d.extrapad, |a, b| {
+                    a <= b
+                });
+            }
+            for d in &e.max {
+                collapse_array(&mut max_array, d.val, d.pad, false, d.extrapad, |a, b| {
+                    a >= b
+                });
+            }
+        }
+        if min_array.is_empty() || max_array.is_empty() {
+            return dflt;
+        }
+        let to_pt = |b: &Bound| Pt {
+            val: b.val,
+            pad: b.pad,
+            extrapad: b.extrapad,
+            nopad: false,
+        };
+        let min_array: Vec<Pt> = min_array.iter().map(to_pt).collect();
+        let max_array: Vec<Pt> = max_array.iter().map(to_pt).collect();
+
+        // makePadFn
+        let extrappad = 0.05 * ax_len;
+        let get_pad = |pt: &Pt| {
+            if pt.nopad {
+                0.0
+            } else {
+                pt.pad + if pt.extrapad { extrappad } else { 0.0 }
+            }
+        };
+
+        let mut minmin = min_array[0].val;
+        let mut maxmax = max_array[0].val;
+        for p in &min_array[1..] {
+            if minmin != maxmax {
+                break;
+            }
+            minmin = js_min(minmin, p.val);
+        }
+        for p in &max_array[1..] {
+            if minmin != maxmax {
+                break;
+            }
+            maxmax = js_max(maxmax, p.val);
+        }
+
+        let to_zero = rangemode == RangeMode::ToZero;
+        let non_negative = rangemode == RangeMode::NonNegative;
+        let min_span = ax_len / 10.0;
+        let mut mbest = 0.0;
+        let mut minbest: Option<Pt> = None;
+        let mut maxbest: Option<Pt> = None;
+        for minpt in &min_array {
+            for maxpt in &max_array {
+                let dv = maxpt.val - minpt.val - 0.0;
+                if dv > 0.0 {
+                    let dp = ax_len - get_pad(minpt) - get_pad(maxpt);
+                    if dp > min_span {
+                        if dv / dp > mbest {
+                            minbest = Some(*minpt);
+                            maxbest = Some(*maxpt);
+                            mbest = dv / dp;
+                        }
+                    } else if dv / ax_len > mbest {
+                        minbest = Some(Pt {
+                            nopad: true,
+                            ..*minpt
+                        });
+                        maxbest = Some(Pt {
+                            nopad: true,
+                            ..*maxpt
+                        });
+                        mbest = dv / ax_len;
+                    }
+                }
+            }
+        }
+
+        let mut new_range;
+        if minmin == maxmax {
+            let lower = minmin - 1.0;
+            let upper = minmin + 1.0;
+            if to_zero {
+                if minmin == 0.0 {
+                    new_range = [0.0, 1.0];
+                } else {
+                    let arr = if minmin > 0.0 { &max_array } else { &min_array };
+                    let max_pad = arr.iter().fold(0.0, |prev, pt| js_max(prev, get_pad(pt)));
+                    let range_end = minmin / (1.0 - js_min(0.5, max_pad / ax_len));
+                    new_range = if minmin > 0.0 {
+                        [0.0, range_end]
+                    } else {
+                        [range_end, 0.0]
+                    };
+                }
+            } else if non_negative {
+                new_range = [js_max(0.0, lower), js_max(1.0, upper)];
+            } else {
+                new_range = [lower, upper];
+            }
+        } else {
+            let zero = Pt {
+                val: 0.0,
+                pad: 0.0,
+                extrapad: false,
+                nopad: true,
+            };
+            let mut minb = minbest.expect("minbest");
+            let mut maxb = maxbest.expect("maxbest");
+            if to_zero {
+                if minb.val >= 0.0 {
+                    minb = zero;
+                }
+                if maxb.val <= 0.0 {
+                    maxb = zero;
+                }
+            } else if non_negative {
+                if minb.val - mbest * get_pad(&minb) < 0.0 {
+                    minb = zero;
+                }
+                if maxb.val <= 0.0 {
+                    maxb = Pt { val: 1.0, ..zero };
+                }
+            }
+            mbest = (maxb.val - minb.val - 0.0) / (ax_len - get_pad(&minb) - get_pad(&maxb));
+            new_range = [
+                minb.val - mbest * get_pad(&minb),
+                maxb.val + mbest * get_pad(&maxb),
+            ];
+        }
+        if reversed {
+            new_range.reverse();
+        }
+        new_range
+    }
+
+    /// A number as a golden file shows it: plotly.js prints it
+    /// (`String(x)`, shortest round trip), `plotkiln inspect` parses that
+    /// with serde_json and writes it again, and this test parses the golden.
+    /// serde_json's default float parser is not correctly rounded, so a
+    /// number that needs 17 significant digits can come back one unit in
+    /// the last place off (`119.62499999999999` reads as `119.625`).
+    fn as_golden(x: f64) -> f64 {
+        let lossy = |s: &str| serde_json::from_str::<f64>(s).unwrap_or(f64::NAN);
+        let once = lossy(&crate::native::jsnum::js_string(x));
+        lossy(&serde_json::to_string(&once).unwrap_or_default())
+    }
+
+    /// Whether `got` is bit-exact with the golden's `want`, and whether it
+    /// is what the golden shows for `got` (see [`as_golden`]).
+    fn same_as_printed(got: f64, want: f64) -> (bool, bool) {
+        if got == want {
+            return (true, true);
+        }
+        (false, as_golden(got).to_bits() == want.to_bits())
+    }
+
+    /// The range the native route gets for one axis: this trace module's
+    /// extremes through `getAutoRange` on plotly.js's final axis length.
+    fn native_range(f: &Fixture, full: &FullFigure, calcs: &[TraceCalc], letter: &str) -> [f64; 2] {
+        let (ax, dflt) = if letter == "x" {
+            (&full.xaxis, [-1.0, 6.0])
+        } else {
+            (&full.yaxis, [-1.0, 4.0])
+        };
+        let ext: Vec<&Extremes> = full
+            .traces
+            .iter()
+            .zip(calcs)
+            .filter(|(t, _)| t.visible == Visible::Yes)
+            .map(|(_, c)| if letter == "x" { &c.x } else { &c.y })
+            .collect();
+        let len = f.golden["axes"][letter]["_length"].as_f64().unwrap();
+        get_auto_range(&ext, len, ax.rangemode, ax.reversed, dflt)
+    }
+
+    #[test]
+    fn extremes_give_plotly_autorange() {
+        let mut checked = 0;
+        let mut exact = 0;
+        let mut printed = 0;
+        let mut mismatches = Vec::new();
+        for f in fixtures() {
+            if explicit_range(&f.name) {
+                continue;
+            }
+            let full = full_figure(&f);
+            let calcs: Vec<TraceCalc> = full.traces.iter().map(calc).collect();
+            for letter in ["x", "y"] {
+                let got = native_range(&f, &full, &calcs, letter);
+                let want = golden_range(&f.golden, letter);
+                checked += 1;
+                let (e0, p0) = same_as_printed(got[0], want[0]);
+                let (e1, p1) = same_as_printed(got[1], want[1]);
+                if e0 && e1 {
+                    exact += 1;
+                } else if p0 && p1 {
+                    printed += 1;
+                } else {
+                    mismatches.push(format!(
+                        "{}: {letter} range: native {:?} != plotly.js {:?}",
+                        f.name, got, want
+                    ));
+                }
+            }
+        }
+        println!(
+            "autorange from extremes: {exact}/{checked} axes bit-exact, {printed}/{checked} \
+             equal up to the golden's float parsing, {}/{checked} wrong",
+            mismatches.len()
+        );
+        for m in &mismatches {
+            println!("{m}");
+        }
+        assert!(mismatches.is_empty(), "{} mismatches", mismatches.len());
+    }
+
+    /// One SVG element: tag name and attributes.
+    #[derive(Debug, PartialEq)]
+    struct Elem {
+        tag: String,
+        attrs: Vec<(String, String)>,
+    }
+
+    impl Elem {
+        fn attr(&self, k: &str) -> &str {
+            self.attrs
+                .iter()
+                .find(|(n, _)| n == k)
+                .map_or("", |(_, v)| v.as_str())
+        }
+    }
+
+    /// The opening tags of an SVG fragment.
+    fn elems(s: &str) -> Vec<Elem> {
+        let mut out = Vec::new();
+        for part in s.split('<').skip(1) {
+            if part.starts_with('/') {
+                continue;
+            }
+            let body = &part[..part.find('>').unwrap()];
+            let body = body.trim_end_matches('/');
+            let tag_end = body.find(' ').unwrap_or(body.len());
+            let mut attrs = Vec::new();
+            let mut rest = &body[tag_end..];
+            while let Some(eq) = rest.find("=\"") {
+                let name = rest[..eq].trim().to_string();
+                let after = &rest[eq + 2..];
+                let close = after.find('"').unwrap();
+                attrs.push((name, after[..close].to_string()));
+                rest = &after[close + 1..];
+            }
+            out.push(Elem {
+                tag: body[..tag_end].to_string(),
+                attrs,
+            });
+        }
+        out
+    }
+
+    /// The uid in plotly.js's trace class (`trace scatter trace<uid>`).
+    fn uid_of(group: &str) -> String {
+        let e = elems(group);
+        let class = e[0].attr("class");
+        class
+            .strip_prefix("trace scatter trace")
+            .unwrap_or("")
+            .to_string()
+    }
+
+    fn serialise(node: Node, w: f64, h: f64) -> String {
+        let doc = Document {
+            width: w,
+            height: h,
+            paper_bgcolor: "#fff".into(),
+            clips: Vec::new(),
+            children: vec![node],
+        };
+        let s = svg::write(&doc);
+        let i = s.find("<g class=\"trace scatter").expect("trace group");
+        s[i..s.len() - "</svg>".len()].to_string()
+    }
+
+    /// k/n counters per checked item.
+    #[derive(Default)]
+    struct Count {
+        names: Vec<&'static str>,
+        k: Vec<usize>,
+        n: Vec<usize>,
+    }
+
+    impl Count {
+        fn add(&mut self, name: &'static str, ok: bool) {
+            let i = match self.names.iter().position(|n| *n == name) {
+                Some(i) => i,
+                None => {
+                    self.names.push(name);
+                    self.k.push(0);
+                    self.n.push(0);
+                    self.names.len() - 1
+                }
+            };
+            self.n[i] += 1;
+            if ok {
+                self.k[i] += 1;
+            }
+        }
+    }
+
+    #[test]
+    fn trace_groups_match_plotly_svg() {
+        let mut count = Count::default();
+        let mut mismatches = Vec::new();
+        for f in fixtures() {
+            let full = full_figure(&f);
+            let size = size(&f.golden);
+            // The native route's own ranges, except where the figure sets
+            // one (the gate would reject it; the test draws on it anyway).
+            let calcs: Vec<TraceCalc> = full.traces.iter().map(calc).collect();
+            let range = |letter: &str| {
+                if explicit_range(&f.name) {
+                    golden_range(&f.golden, letter)
+                } else {
+                    native_range(&f, &full, &calcs, letter)
+                }
+            };
+            let xa = AxisGeom::new('x', range("x"), &size);
+            let ya = AxisGeom::new('y', range("y"), &size);
+            for (letter, ax) in [("x", &xa), ("y", &ya)] {
+                let g = &f.golden["axes"][letter];
+                let num = |k: &str| g[k].as_f64().unwrap();
+                let ok = same_as_printed(ax.m, num("_m")).1
+                    && same_as_printed(ax.b, num("_b")).1
+                    && ax.length == num("_length")
+                    && ax.offset == num("_offset");
+                count.add("axis scale (_m, _b, _length, _offset)", ok);
+                if !ok {
+                    mismatches.push(format!(
+                        "{}: {letter} axis: native m {} b {} != plotly.js {} {}",
+                        f.name, ax.m, ax.b, g["_m"], g["_b"]
+                    ));
+                }
+            }
+            let drawn: Vec<&Scatter> = full
+                .traces
+                .iter()
+                .filter(|t| t.visible == Visible::Yes)
+                .collect();
+            count.add("trace group count", drawn.len() == f.svg.len());
+            if drawn.len() != f.svg.len() {
+                mismatches.push(format!(
+                    "{}: {} trace groups != plotly.js {}",
+                    f.name,
+                    drawn.len(),
+                    f.svg.len()
+                ));
+                continue;
+            }
+            for (k, (t, want)) in drawn.iter().zip(&f.svg).enumerate() {
+                // A point at the plot origin gets `transform=""` from
+                // plotly.js (`strTranslate(0, 0)` is ''); the draw tree has
+                // no empty transform and svg.rs writes no empty attribute.
+                // Same picture; counted, then compared without it.
+                let empty = want.matches(" transform=\"\"").count();
+                for _ in 0..empty {
+                    count.add("point at the origin (transform=\"\" not written)", true);
+                }
+                let want = &want.replace(" transform=\"\"", "");
+                let mut c = calc(t);
+                c.uid = uid_of(want);
+                let got = serialise(draw(t, &c, &xa, &ya), full.width, full.height);
+                count.add("trace group text", got == *want);
+                compare_parts(&f.name, k, &got, want, &mut count, &mut mismatches);
+                if got != *want && !mismatches.iter().any(|m| m.starts_with(&f.name)) {
+                    mismatches.push(format!(
+                        "{} trace {k}: text differs\n  native:   {got}\n  plotly.js: {want}",
+                        f.name
+                    ));
+                }
+            }
+        }
+        for (i, n) in count.names.iter().enumerate() {
+            println!("{n}: {}/{} exact", count.k[i], count.n[i]);
+        }
+        for m in &mismatches {
+            println!("{m}");
+        }
+        assert!(mismatches.is_empty(), "{} mismatches", mismatches.len());
+    }
+
+    /// Compares the paths of one trace group item by item, recording counts
+    /// and the first few mismatches.
+    fn compare_parts(
+        name: &str,
+        k: usize,
+        got: &str,
+        want: &str,
+        count: &mut Count,
+        mismatches: &mut Vec<String>,
+    ) {
+        let g = elems(got);
+        let w = elems(want);
+        let report = |what: &str, a: &str, b: &str, mismatches: &mut Vec<String>| {
+            if mismatches.iter().filter(|m| m.starts_with(name)).count() < 8 {
+                mismatches.push(format!(
+                    "{name} trace {k}: {what}: native {a:?} != plotly.js {b:?}"
+                ));
+            }
+        };
+        let ok = g[0].attr("style") == w[0].attr("style");
+        count.add("trace group style", ok);
+        if !ok {
+            report(
+                "group style",
+                g[0].attr("style"),
+                w[0].attr("style"),
+                mismatches,
+            );
+        }
+        let paths = |e: &[Elem], class: &str| -> Vec<(String, String, String)> {
+            e.iter()
+                .filter(|x| x.tag == "path" && x.attr("class") == class)
+                .map(|x| {
+                    (
+                        x.attr("d").to_string(),
+                        x.attr("transform").to_string(),
+                        x.attr("style").to_string(),
+                    )
+                })
+                .collect()
+        };
+        for (class, label) in [("js-line", "line"), ("point", "point")] {
+            let gp = paths(&g, class);
+            let wp = paths(&w, class);
+            let ok = gp.len() == wp.len();
+            count.add(
+                if class == "js-line" {
+                    "line path count"
+                } else {
+                    "point count"
+                },
+                ok,
+            );
+            if !ok {
+                report(
+                    &format!("{label} count"),
+                    &gp.len().to_string(),
+                    &wp.len().to_string(),
+                    mismatches,
+                );
+                continue;
+            }
+            for (i, (a, b)) in gp.iter().zip(&wp).enumerate() {
+                let (dk, tk, sk) = if class == "js-line" {
+                    ("line d", "line transform", "line style")
+                } else {
+                    ("point d", "point transform", "point style")
+                };
+                count.add(dk, a.0 == b.0);
+                if a.0 != b.0 {
+                    report(&format!("{label} {i} d"), &a.0, &b.0, mismatches);
+                }
+                if class == "point" {
+                    count.add(tk, a.1 == b.1);
+                    if a.1 != b.1 {
+                        report(&format!("{label} {i} transform"), &a.1, &b.1, mismatches);
+                    }
+                }
+                count.add(sk, a.2 == b.2);
+                if a.2 != b.2 {
+                    report(&format!("{label} {i} style"), &a.2, &b.2, mismatches);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn dash_style_scales_named_dashes() {
+        assert_eq!(dash_style("solid", 2.0), "");
+        assert_eq!(dash_style("dot", 0.0), "3px,3px");
+        assert_eq!(dash_style("dash", 4.0), "12px,12px");
+        assert_eq!(dash_style("dashdot", 2.5), "9px,3px,3px,3px");
+        assert_eq!(dash_style("longdashdot", 5.0), "25px,10px,5px,10px");
+        assert_eq!(dash_style("longdash", 7.25), "36.25px,36.25px");
+        assert_eq!(dash_style("5px,10px", 3.0), "5px,10px");
+    }
+
+    #[test]
+    fn circle_path_rounds_radius() {
+        assert_eq!(circle(3.0), "M3,0A3,3 0 1,1 0,-3A3,3 0 0,1 3,0Z");
+        assert_eq!(
+            circle(6.324555),
+            "M6.32,0A6.32,6.32 0 1,1 0,-6.32A6.32,6.32 0 0,1 6.32,0Z"
+        );
+        assert_eq!(circle(0.0), "M0,0A0,0 0 1,1 0,-0A0,0 0 0,1 0,0Z");
+    }
 }

@@ -1,0 +1,2 @@
+{"data": [{"type": "scatter", "mode": "lines+markers", "x": [0, 5, 0, -3], "y": [10, 5, 10, 12]}],
+ "layout": {"xaxis": {"range": [0, 10]}, "yaxis": {"range": [0, 10]}}}

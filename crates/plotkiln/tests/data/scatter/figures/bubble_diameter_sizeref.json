@@ -1,0 +1,62 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "mode": "markers",
+   "x": [
+    0,
+    10,
+    20,
+    30,
+    40
+   ],
+   "y": [
+    5,
+    15,
+    10,
+    25,
+    20
+   ],
+   "marker": {
+    "size": [
+     20,
+     35.5,
+     50,
+     7,
+     64
+    ],
+    "sizeref": 2,
+    "line": {
+     "width": 2,
+     "color": "red"
+    },
+    "color": "#2ca02c"
+   }
+  },
+  {
+   "type": "scatter",
+   "mode": "lines+markers",
+   "x": [
+    5,
+    15,
+    25,
+    35
+   ],
+   "y": [
+    2,
+    8,
+    4,
+    30
+   ],
+   "marker": {
+    "size": [
+     60,
+     10,
+     30,
+     45
+    ]
+   }
+  }
+ ],
+ "layout": {}
+}

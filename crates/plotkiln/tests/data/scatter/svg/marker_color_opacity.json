@@ -1,0 +1,5 @@
+{
+"traces": [
+"<g class=\"trace scatter trace41ea15\" style=\"stroke-miterlimit: 2; opacity: 1;\"><g class=\"fills\"/><g class=\"errorbars\"/><g class=\"lines\"/><g class=\"points\"><path class=\"point\" transform=\"translate(38.25,27.25)\" d=\"M9,0A9,9 0 1,1 0,-9A9,9 0 0,1 9,0Z\" style=\"opacity: 0.6; stroke-width: 0px; fill: rgb(44, 160, 44); fill-opacity: 1;\"/><path class=\"point\" transform=\"translate(154.13,93.63)\" d=\"M9,0A9,9 0 1,1 0,-9A9,9 0 0,1 9,0Z\" style=\"opacity: 0.6; stroke-width: 0px; fill: rgb(44, 160, 44); fill-opacity: 1;\"/><path class=\"point\" transform=\"translate(270,160)\" d=\"M9,0A9,9 0 1,1 0,-9A9,9 0 0,1 9,0Z\" style=\"opacity: 0.6; stroke-width: 0px; fill: rgb(44, 160, 44); fill-opacity: 1;\"/><path class=\"point\" transform=\"translate(385.88,226.37)\" d=\"M9,0A9,9 0 1,1 0,-9A9,9 0 0,1 9,0Z\" style=\"opacity: 0.6; stroke-width: 0px; fill: rgb(44, 160, 44); fill-opacity: 1;\"/><path class=\"point\" transform=\"translate(501.75,292.75)\" d=\"M9,0A9,9 0 1,1 0,-9A9,9 0 0,1 9,0Z\" style=\"opacity: 0.6; stroke-width: 0px; fill: rgb(44, 160, 44); fill-opacity: 1;\"/></g><g class=\"text\"/></g>"
+]
+}

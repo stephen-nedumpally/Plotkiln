@@ -1,0 +1,39 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "mode": "lines+markers",
+   "x": [
+    -3,
+    -1,
+    2,
+    4.5,
+    7
+   ],
+   "y": [
+    0.2,
+    0.5,
+    0.1,
+    0.9,
+    0.4
+   ],
+   "marker": {
+    "size": [
+     12,
+     30,
+     18,
+     40,
+     24
+    ],
+    "sizemode": "area",
+    "sizeref": 0.1,
+    "opacity": 0.5
+   }
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "autorange": "reversed"
+  }
+ }
+}

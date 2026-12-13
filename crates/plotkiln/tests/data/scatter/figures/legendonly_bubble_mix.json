@@ -1,0 +1,60 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "mode": "markers",
+   "x": [
+    1,
+    2,
+    3
+   ],
+   "y": [
+    1,
+    2,
+    3
+   ],
+   "visible": "legendonly",
+   "marker": {
+    "size": [
+     100,
+     100,
+     100
+    ]
+   }
+  },
+  {
+   "type": "scatter",
+   "mode": "markers",
+   "x": [
+    1.5,
+    2,
+    2.5
+   ],
+   "y": [
+    1,
+    2,
+    1.5
+   ],
+   "marker": {
+    "size": [
+     10,
+     50,
+     20
+    ]
+   }
+  },
+  {
+   "type": "scatter",
+   "mode": "lines",
+   "x": [
+    0,
+    4
+   ],
+   "y": [
+    0,
+    0.5
+   ]
+  }
+ ],
+ "layout": {}
+}

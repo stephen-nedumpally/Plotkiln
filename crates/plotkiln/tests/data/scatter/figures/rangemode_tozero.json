@@ -1,0 +1,28 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    2,
+    3,
+    4
+   ],
+   "y": [
+    5,
+    7,
+    6
+   ],
+   "marker": {
+    "size": 20
+   }
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "rangemode": "tozero"
+  },
+  "yaxis": {
+   "rangemode": "nonnegative"
+  }
+ }
+}

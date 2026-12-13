@@ -1,0 +1,56 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "mode": "markers",
+   "x": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "y": [
+    10,
+    12,
+    9,
+    14
+   ],
+   "marker": {
+    "size": 14,
+    "opacity": 0.6,
+    "color": "rgba(200,30,40,0.8)",
+    "line": {
+     "width": 1.5,
+     "color": "rgba(0,0,0,0.5)"
+    }
+   }
+  },
+  {
+   "type": "scatter",
+   "mode": "lines+markers",
+   "x": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "y": [
+    8,
+    11,
+    13,
+    10
+   ],
+   "opacity": 0.37,
+   "marker": {
+    "size": 0,
+    "line": {
+     "width": 3
+    }
+   },
+   "line": {
+    "width": 0.5
+   }
+  }
+ ],
+ "layout": {}
+}
