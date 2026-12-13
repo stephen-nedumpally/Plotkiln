@@ -1,0 +1,21 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    5
+   ],
+   "y": [
+    -3
+   ]
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "rangemode": "tozero"
+  },
+  "yaxis": {
+   "rangemode": "tozero"
+  }
+ }
+}

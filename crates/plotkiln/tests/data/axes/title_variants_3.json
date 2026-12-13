@@ -1,0 +1,25 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    1,
+    2,
+    3
+   ],
+   "y": [
+    3,
+    1,
+    2
+   ]
+  }
+ ],
+ "layout": {
+  "title": {
+   "text": "Middle title",
+   "x": 0.4,
+   "y": 0.5,
+   "yref": "paper"
+  }
+ }
+}

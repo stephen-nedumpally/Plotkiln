@@ -1,0 +1,31 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    1,
+    2,
+    3
+   ],
+   "y": [
+    123456789012,
+    323456789012,
+    223456789012
+   ]
+  }
+ ],
+ "layout": {
+  "yaxis": {
+   "title": {
+    "text": "pushed left by labels"
+   },
+   "separatethousands": true
+  },
+  "xaxis": {
+   "tickangle": 60,
+   "title": {
+    "text": "pushed down by labels"
+   }
+  }
+ }
+}

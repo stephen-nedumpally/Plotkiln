@@ -1,0 +1,38 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "mode": "markers",
+   "x": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "y": [
+    1,
+    4,
+    9,
+    16
+   ],
+   "marker": {
+    "size": [
+     100,
+     400,
+     900,
+     1600
+    ],
+    "sizemode": "area",
+    "sizeref": 2
+   }
+  }
+ ],
+ "layout": {
+  "yaxis": {
+   "rangemode": "nonnegative"
+  },
+  "xaxis": {
+   "rangemode": "tozero"
+  }
+ }
+}

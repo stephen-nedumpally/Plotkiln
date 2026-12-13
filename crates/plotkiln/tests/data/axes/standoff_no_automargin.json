@@ -1,0 +1,32 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    1,
+    2,
+    3
+   ],
+   "y": [
+    1000,
+    3000,
+    2000
+   ]
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "title": {
+    "text": "standoff 5",
+    "standoff": 5
+   }
+  },
+  "yaxis": {
+   "title": {
+    "text": "standoff 0",
+    "standoff": 0
+   },
+   "ticks": "outside"
+  }
+ }
+}

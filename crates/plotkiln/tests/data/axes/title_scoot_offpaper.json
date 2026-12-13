@@ -1,0 +1,34 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    1,
+    2,
+    3
+   ],
+   "y": [
+    123456789012,
+    323456789012,
+    223456789012
+   ]
+  }
+ ],
+ "layout": {
+  "margin": {
+   "l": 30,
+   "b": 20
+  },
+  "yaxis": {
+   "title": {
+    "text": "off the paper"
+   },
+   "separatethousands": true
+  },
+  "xaxis": {
+   "title": {
+    "text": "off the bottom"
+   }
+  }
+ }
+}

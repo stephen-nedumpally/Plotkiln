@@ -1,0 +1,54 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "y": [
+    0,
+    1,
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "tickmode": "array",
+   "tickvals": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "ticktext": [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four"
+   ]
+  },
+  "yaxis": {
+   "tickmode": "array",
+   "tickvals": [
+    0,
+    0.5,
+    1
+   ],
+   "ticktext": [
+    "low",
+    "mid",
+    "high"
+   ],
+   "automargin": true
+  }
+ }
+}

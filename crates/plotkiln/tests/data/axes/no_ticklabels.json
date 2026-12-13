@@ -1,0 +1,33 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    1,
+    2,
+    3
+   ],
+   "y": [
+    3,
+    1,
+    2
+   ]
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "showticklabels": false,
+   "title": {
+    "text": "no labels x"
+   },
+   "ticks": "outside"
+  },
+  "yaxis": {
+   "showticklabels": false,
+   "title": {
+    "text": "no labels y"
+   },
+   "showgrid": false
+  }
+ }
+}

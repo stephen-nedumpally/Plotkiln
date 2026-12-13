@@ -1,0 +1,49 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "mode": "lines+markers",
+   "x": [
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3
+   ],
+   "y": [
+    -3,
+    1,
+    4,
+    -2,
+    5,
+    0
+   ]
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "ticks": "outside",
+   "ticklen": 8,
+   "tickwidth": 2,
+   "tickcolor": "#a33",
+   "showline": true,
+   "linewidth": 2,
+   "linecolor": "#222",
+   "title": {
+    "text": "x outside"
+   }
+  },
+  "yaxis": {
+   "ticks": "outside",
+   "showline": true,
+   "gridcolor": "#cce",
+   "gridwidth": 2,
+   "zerolinecolor": "#f00",
+   "zerolinewidth": 3,
+   "title": {
+    "text": "y outside"
+   }
+  }
+ }
+}

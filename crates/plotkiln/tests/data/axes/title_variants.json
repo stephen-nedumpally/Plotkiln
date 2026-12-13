@@ -1,0 +1,40 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    1,
+    2,
+    3
+   ],
+   "y": [
+    3,
+    1,
+    2
+   ]
+  }
+ ],
+ "layout": {
+  "title": {
+   "text": "Left paper title",
+   "x": 0,
+   "xref": "paper",
+   "xanchor": "left",
+   "y": 1,
+   "yref": "paper",
+   "yanchor": "bottom",
+   "pad": {
+    "b": 10,
+    "l": 5
+   }
+  },
+  "xaxis": {
+   "title": {
+    "text": "  padded x  ",
+    "font": {
+     "size": 18.333
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    0.001,
+    0.002,
+    0.003
+   ],
+   "y": [
+    1000000.0,
+    2000000.0,
+    3000000.0
+   ]
+  }
+ ],
+ "layout": {
+  "margin": {
+   "l": 5,
+   "r": 5,
+   "t": 5,
+   "b": 5
+  },
+  "xaxis": {
+   "automargin": "left+right",
+   "title": {
+    "text": "only left and right"
+   }
+  },
+  "yaxis": {
+   "automargin": "height",
+   "title": {
+    "text": "only height"
+   }
+  }
+ }
+}
