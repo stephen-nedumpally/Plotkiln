@@ -1,0 +1,107 @@
+{
+  "plotkiln_cli_spec": "1",
+  "info": {
+    "title": "plotkiln command-line interface",
+    "version": "0.1.0",
+    "status": "week 1: fallback path only (plotly.js in QuickJS)",
+    "description": "Renders Plotly figure JSON to SVG, PNG or PDF without a browser. This file is the machine-readable reference for the CLI, in the spirit of an OpenAPI document: every command, argument, default, output and exit code. The HTML page docs/cli.html is generated from it by docs/site/build.py. Keep it in step with crates/plotkiln-cli/src/main.rs."
+  },
+  "interfaces": [
+    { "name": "CLI", "status": "built (week 1)", "reference": "this file" },
+    { "name": "Rust library (crate plotkiln)", "status": "built (week 1)", "reference": "docs/ARCHITECTURE.md#public-api-rust and `cargo doc`" },
+    { "name": "Python package", "status": "planned, not built", "reference": "docs/plan/ (not before week 4)" },
+    { "name": "MCP server for agents", "status": "planned, not built", "reference": "docs/plan/" },
+    { "name": "HTTP server", "status": "planned, not built", "reference": "docs/plan/" }
+  ],
+  "figure_input": {
+    "description": "A Plotly figure as JSON: an object with data (array of traces), layout and optionally config. Also accepted: a Jupyter MIME bundle {\"application/vnd.plotly.v1+json\": figure}, and plotly.py's typed arrays {\"dtype\", \"bdata\", \"shape\"} anywhere in the figure (decoded in Rust).",
+    "size_rule": "700 x 500 CSS px, unless layout.autosize is unset or false and layout.width / layout.height are positive numbers. --width / --height override. Every side must be 10..=20000 px; PNG pixels after --scale at most 2^28."
+  },
+  "common_options": [
+    { "name": "--font-dir", "value": "DIR", "repeatable": true, "default": null, "description": "Extra font directory, searched in addition to system fonts." },
+    { "name": "--no-system-fonts", "value": null, "default": false, "description": "Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded." },
+    { "name": "--timeout", "value": "SECONDS", "default": 60, "description": "Time limit per figure for the JavaScript layout. Must be finite, > 0 and <= 86400. Does not cover JSON preparation or PNG/PDF encoding." }
+  ],
+  "size_options": [
+    { "name": "-f, --format", "value": "svg|png|pdf", "default": "from the output extension, else png", "description": "Output format. An output extension other than .svg, .png or .pdf is an error unless --format is given." },
+    { "name": "--width", "value": "PX", "default": "size rule", "description": "Width in CSS px." },
+    { "name": "--height", "value": "PX", "default": "size rule", "description": "Height in CSS px." },
+    { "name": "--scale", "value": "FACTOR", "default": 1, "description": "PNG pixel multiplier. Must be finite and > 0 for every format." }
+  ],
+  "commands": [
+    {
+      "name": "render",
+      "summary": "Render one figure.",
+      "usage": "plotkiln render [OPTIONS] --output <OUTPUT> <INPUT>",
+      "arguments": [
+        { "name": "INPUT", "required": true, "description": "Figure JSON file, or - for stdin." }
+      ],
+      "options": [
+        { "name": "-o, --output", "value": "OUTPUT", "required": true, "description": "Output file, or - for stdout." },
+        { "ref": "size_options" },
+        { "ref": "common_options" },
+        { "name": "-v, --verbose", "value": null, "default": false, "description": "Print timings and the route to stderr." }
+      ],
+      "stdout": "The image when --output is -, else nothing.",
+      "stderr": "With -v: timings and route. On failure: `plotkiln: <message>`.",
+      "exit_codes": { "0": "written", "1": "any error (bad options, unreadable input, render failure)" },
+      "examples": [
+        "plotkiln render fig.json -o fig.png",
+        "plotkiln render fig.json -o fig.svg",
+        "plotkiln render fig.json -o fig.png --scale 2 --width 900 --height 600",
+        "cat fig.json | plotkiln render - -o - -f pdf > fig.pdf"
+      ]
+    },
+    {
+      "name": "batch",
+      "summary": "Render many figures in parallel and write a JSON-lines report.",
+      "usage": "plotkiln batch [OPTIONS] [INPUTS]...",
+      "arguments": [
+        { "name": "INPUTS", "required": false, "description": "Figure files, or directories (every *.json directly inside)." }
+      ],
+      "options": [
+        { "name": "--list", "value": "FILE", "description": "More input paths, one per line." },
+        { "name": "--out-dir", "value": "DIR", "description": "Directory for output files, each named after its input's stem. Two inputs with the same stem are an error before anything renders." },
+        { "name": "--no-write", "value": null, "default": false, "description": "Render but do not write images (timing runs)." },
+        { "name": "-j, --jobs", "value": "N", "default": 1, "description": "Worker threads, each with its own JavaScript engine on a 64 MiB stack." },
+        { "name": "--report", "value": "FILE", "default": "stdout", "description": "JSON-lines report, one line per figure (schema: docs/api/report-line.schema.json)." },
+        { "ref": "size_options" },
+        { "ref": "common_options" }
+      ],
+      "stdout": "The report when --report is not given.",
+      "stderr": "A progress summary at the end; errors that stop the whole batch.",
+      "exit_codes": { "0": "every figure rendered", "1": "the batch could not run (bad options, no inputs, duplicate output names)", "2": "the batch ran and at least one figure failed (see the report)" },
+      "report_line_schema": "report-line.schema.json",
+      "examples": [
+        "plotkiln batch figs/ --out-dir out --jobs 4 --report report.jsonl",
+        "plotkiln batch --list files.txt --no-write --jobs 8 --report timing.jsonl"
+      ]
+    },
+    {
+      "name": "info",
+      "summary": "Print versions, font count, engine load time and the trace types the fallback draws.",
+      "usage": "plotkiln info [OPTIONS]",
+      "arguments": [],
+      "options": [ { "ref": "common_options" } ],
+      "stdout": "Pretty-printed JSON (schema: docs/api/info.schema.json). A closed pipe (e.g. `| head -1`) is not an error.",
+      "stderr": "Errors only.",
+      "exit_codes": { "0": "printed", "1": "engine could not start" },
+      "info_schema": "info.schema.json",
+      "examples": [ "plotkiln info", "plotkiln info --no-system-fonts --font-dir ./fonts" ]
+    }
+  ],
+  "error_kinds": [
+    { "kind": "figure", "source": "library", "meaning": "Input is not valid figure JSON (not an object, bad typed array, bad MIME bundle)." },
+    { "kind": "unsupported", "source": "library", "meaning": "The figure has a trace type neither route draws yet (WebGL, maps, geo). Checked before any JavaScript runs." },
+    { "kind": "plotly", "source": "library", "meaning": "plotly.js rejected or failed on the figure (its own error message is kept), or the render stalled." },
+    { "kind": "js", "source": "library", "meaning": "The JavaScript engine failed outside plotly.js (shim or promise-job error)." },
+    { "kind": "timeout", "source": "library", "meaning": "The JavaScript layout ran past --timeout." },
+    { "kind": "memory", "source": "library", "meaning": "The QuickJS heap ran out (limit 2 GiB)." },
+    { "kind": "fonts", "source": "library", "meaning": "PNG or PDF asked for with no font faces loaded." },
+    { "kind": "svg", "source": "library", "meaning": "The SVG from plotly.js could not be parsed or encoded." },
+    { "kind": "options", "source": "library", "meaning": "Width, height, scale or the effective size is out of range, or the output would be too large." },
+    { "kind": "not_available", "source": "library", "meaning": "The library was built without the fallback feature and the figure needs it." },
+    { "kind": "io", "source": "CLI", "meaning": "An input could not be read or an output could not be written." },
+    { "kind": "panic", "source": "CLI (batch)", "meaning": "An internal bug crashed one figure; the worker restarted with a fresh engine and the batch went on. Please report it." }
+  ]
+}

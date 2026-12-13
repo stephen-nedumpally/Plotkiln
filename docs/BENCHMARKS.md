@@ -1,0 +1,169 @@
+# Benchmarks
+
+Latest run: `week1-rerun`, 2026-12-13, Plotkiln 0.1.0 (week 1, fallback
+route only) against Kaleido 1.5.2. Raw files: `bench/results/week1-rerun/`
+(`summary.md`, `summary.json`, `provenance.json`, `by_trace.md`).
+
+## Headline
+
+On the 963 plotly.js test figures Plotkiln can draw, on one 4-core machine:
+
+| Metric | Plotkiln | Kaleido | Ratio |
+|---|---|---|---|
+| Install size | 10.9 MB | 372.9 MB | 34x smaller |
+| Cold start + one figure, median | 266 ms | 1518 ms | 5.7x faster |
+| Memory, one cold render (PSS, median) | 33 MB | 535 MB | 16x less |
+| Memory, warm run of 40 figures (PSS peak) | 56 MB | 1021 MB | 18x less |
+| Warm, per figure, median | 72.5 ms | 117.8 ms | 1.6x faster |
+| Warm, per figure, p90 | 207 ms | 175 ms | **Kaleido 1.2x faster** |
+| Whole corpus, one worker | 112 s | 133 s | 1.2x faster |
+| Throughput, 4 workers | 33.3 figures/s | not measured | |
+| Rendered without error | 100% | 100% | |
+| Within 1% of the reference pixels | 97.1% | 99.0% | |
+| Within 0.1% of the reference pixels | 81.0% | 98.4% | |
+| Pixel-exact | 2.2% | 5.8% | |
+
+What this says, plainly:
+
+- Plotkiln wins clearly on size, start-up and memory, which is what matters
+  for serverless functions, CI jobs, agents and small containers.
+- Warm speed is only a little better on the median and **worse on the slow
+  tail**. Almost all of Plotkiln's time is plotly.js running in QuickJS: of
+  the 72.5 ms median, 62.8 ms is layout (JavaScript) and 8.6 ms is PNG
+  encoding. QuickJS is an interpreter; Chrome's V8 has a JIT. The native Rust
+  route (week 2 onward) is how this gets faster.
+- Accuracy is close at the 1% level and behind at the 0.1% level. Most of
+  the 0.1% gap is text: glyph edges and anti-aliasing from our font
+  rasteriser against Chrome's, and fractional width differences that move a
+  label by a pixel. The largest single differences are listed in
+  [Known issues](KNOWN_ISSUES.md).
+- Memory over a long parallel run is the number to watch: 4 workers over the
+  whole corpus peaked at 469 MB PSS, against 56 MB for one worker over 40
+  figures. Some of that is four engines and large figures; how much is
+  growth over the run is not yet measured (planned for week 2).
+
+## By trace type
+
+Figures with several trace types count under each. "Within 0.1%" is the
+share of figures whose differing pixels are at most 0.1% of the image.
+
+| Trace type | Figures | Plotkiln within 0.1% | Kaleido within 0.1% | Plotkiln within 1% | Plotkiln warm median ms |
+|---|---|---|---|---|---|
+| scatter | 374 | 80% | 97% | 96% | 81 |
+| bar | 146 | 77% | 99% | 97% | 75 |
+| heatmap | 67 | 81% | 99% | 97% | 72 |
+| pie | 47 | 74% | 98% | 94% | 61 |
+| carpet | 45 | 91% | 100% | 100% | 186 |
+| contour | 44 | 80% | 100% | 100% | 141 |
+| box | 40 | 92% | 100% | 100% | 72 |
+| histogram | 37 | 81% | 100% | 100% | 46 |
+| waterfall | 36 | 81% | 100% | 97% | 84 |
+| contourcarpet | 35 | 94% | 100% | 100% | 187 |
+| sankey | 35 | 80% | 100% | 97% | 27 |
+| funnel | 34 | 71% | 100% | 91% | 103 |
+| treemap | 27 | 74% | 100% | 96% | 156 |
+| sunburst | 26 | 92% | 100% | 92% | 121 |
+| violin | 25 | 100% | 100% | 100% | 69 |
+| scatterpolar | 19 | 95% | 100% | 100% | 111 |
+| funnelarea | 19 | 89% | 100% | 89% | 79 |
+| icicle | 15 | 73% | 100% | 100% | 131 |
+| image | 15 | 93% | 100% | 93% | 87 |
+| parcats | 14 | 93% | 100% | 100% | 20 |
+| candlestick | 12 | 58% | 100% | 100% | 154 |
+| indicator | 11 | 36% | 100% | 91% | 34 |
+| barpolar | 11 | 82% | 100% | 100% | 112 |
+| histogram2d | 10 | 50% | 100% | 90% | 142 |
+| scatterternary | 10 | 70% | 80% | 100% | 42 |
+| histogram2dcontour | 9 | 78% | 100% | 100% | 174 |
+| ohlc | 8 | 50% | 100% | 100% | 114 |
+| quiver | 8 | 88% | 100% | 100% | 61 |
+| scattersmith | 7 | 100% | 100% | 100% | 65 |
+| scattercarpet | 4 | 50% | 100% | 100% | 96 |
+| table | 4 | 25% | 75% | 25% | 174 |
+
+Scatter, bar, heatmap and pie together appear in about two thirds of the
+corpus, which is why the native route starts with them. Regenerate this table
+with `python3 bench/by_trace.py bench/results/<run>`.
+
+Slowest figures in the warm run: `26` (3.9 s), `image_astronaut_source`
+(3.0 s), `violin_bandwidth-edge-cases` (2.0 s), then six figures between 0.6
+and 1.0 s (large treemap and icicle, `image_cat`, `heatmap_legend`, `18`,
+`candlestick_rangeslider_thai`, `minorloglabels`).
+
+## Method
+
+**Corpus.** plotly.js `test/image/mocks/*.json` at the pinned commit
+(package version 4.3.1): 1311 mocks. Left out: 8 on upstream's own disallow
+list and 340 with trace types Plotkiln does not draw yet (WebGL, 3D, maps).
+963 remain. Cold and memory passes use 40 of them, evenly spaced through the
+sorted list (`sample.txt` in the run directory).
+
+**Reference images.** Upstream's committed baselines in
+`test/image/baselines/`. Upstream CI makes them with Kaleido 1.2, Chrome
+154, MathJax v4 and CI's own fonts. This machine has Chrome 142, no MathJax,
+and the fonts listed in `docs/KNOWN_ISSUES.md`. So neither contender can be
+pixel-exact against the baselines; Kaleido's own score shows how far a real
+Chrome on this machine already is from them, and is the practical ceiling.
+
+**Contenders.**
+
+- Plotkiln: the release binary (`cargo build --release`), sha256 recorded in
+  `provenance.json`. Warm: `plotkiln batch --jobs 1` over the corpus with the
+  engine already loaded. Parallel: `plotkiln batch --jobs 4 --no-write`.
+  Cold: a fresh `plotkiln render` process per figure.
+- Kaleido 1.5.2 (plotly.py 6.6.0, choreographer 1.4.0) with the Chrome that
+  choreographer downloads (142.0.7444.175), in a Python virtual environment
+  in `bench/.venv`. Kaleido is given the **same plotly.js build** as Plotkiln
+  (the pinned checkout's `dist/plotly.min.js`); the harness stops if the two
+  versions differ. Warm: one Kaleido instance, one Chrome tab, over the
+  corpus. Cold: a fresh Python process per figure (import, Chrome launch,
+  render).
+
+**Timing.** Both contenders render one untimed warm-up figure first
+(`tests/figures/scatter.json`). Timing passes run with nothing polling the
+process. Percentiles are nearest-rank.
+
+**Memory.** Separate passes from timing, because polling `/proc` slows the
+process being measured. Memory is PSS (proportional set size) from
+`/proc/<pid>/smaps_rollup`, summed over the process and all its children
+(Chrome's renderer and GPU processes included), sampled every 5 ms; the
+figure reported is the peak. PSS splits shared pages between the processes
+that share them, so Chrome's many processes are not overcounted.
+
+**Accuracy.** pixelmatch 7.2.0 with threshold 0.4 (the setting plotly.js's
+own image tests use) on each PNG against its baseline.
+
+**Install size.** Plotkiln: the one binary. Kaleido: the kaleido,
+choreographer and logistro packages plus the downloaded Chrome (Python and
+plotly.py not counted).
+
+**Machine.** Linux x86-64 cloud container, 4 vCPUs (Intel Xeon @ 2.30 GHz),
+16 GB RAM, Python 3.13, Node 22.
+
+**Network.** The run makes no network requests from Plotkiln. Chrome tried
+to reach www.google.com 20 times during the Kaleido passes (its own
+background requests); the sandbox's network proxy refused them. This did not
+fail any render, but it is worth knowing that Kaleido's Chrome phones out
+unless the network blocks it.
+
+## Rerun it
+
+```sh
+cargo build --release
+(cd bench && npm ci)
+python3 -m venv bench/.venv && bench/.venv/bin/pip install kaleido==1.5.2 plotly==6.6.0
+bench/.venv/bin/python -c "import kaleido; kaleido.get_chrome_sync()"   # downloads Chrome
+python3 bench/run.py --mocks /path/to/plotly.js/test/image/mocks --run my-run
+python3 bench/by_trace.py bench/results/my-run
+```
+
+The plotly.js checkout must be at the pinned commit (see `js/build.sh`) and
+have `dist/plotly.min.js` built. A full run takes about 8 minutes on the
+machine above.
+
+## History
+
+| Run | Date | Notes |
+|---|---|---|
+| `week1-rerun` | 2026-12-13 | First valid comparison. Same plotly.js for both, PSS memory, separate timing and memory passes. |
+| `week1` | 2026-12-13 | **Withdrawn in part.** Kaleido loaded a different plotly.js than Plotkiln (so its accuracy is not comparable), and memory was RSS measured during the timing passes (Chrome's shared memory counted once per process). Plotkiln's own accuracy numbers from it were close to the rerun's. Review findings B1 to B16 in `docs/reviews/week-01.md`. |

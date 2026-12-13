@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plotkiln/info.schema.json",
+  "title": "plotkiln info output",
+  "description": "Pretty-printed JSON object written to stdout by `plotkiln info`. Since 0.1.0 (week 1).",
+  "type": "object",
+  "required": ["plotkiln", "plotly_js", "font_faces", "engine_load_ms", "fallback_traces"],
+  "additionalProperties": false,
+  "properties": {
+    "plotkiln": { "type": "string", "description": "plotkiln version (Cargo package version)." },
+    "plotly_js": { "type": "string", "description": "Version of the embedded plotly.js bundle, read from Plotly.version inside the engine." },
+    "font_faces": { "type": "integer", "minimum": 0, "description": "Font faces loaded (system fonts unless --no-system-fonts, plus every --font-dir)." },
+    "engine_load_ms": { "type": "number", "minimum": 0, "description": "Time to create a QuickJS engine and load the bundle, in ms." },
+    "fallback_traces": { "type": "array", "items": { "type": "string" }, "description": "Trace types the fallback bundle draws. Figures with any other type fail with error_kind unsupported." }
+  }
+}

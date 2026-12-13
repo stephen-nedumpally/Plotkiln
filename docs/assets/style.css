@@ -1,0 +1,14 @@
+:root{--fg:#1d2330;--muted:#5b6578;--bg:#fff;--panel:#f5f7fa;--line:#dde2ea;--accent:#b4441d;--code:#f0f2f5}
+@media (prefers-color-scheme:dark){:root{--fg:#e4e7ee;--muted:#9aa3b5;--bg:#14171d;--panel:#1b1f27;--line:#2c323d;--accent:#f08a5d;--code:#20252e}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg)}
+.wrap{display:flex;min-height:100vh}nav{width:230px;flex:none;border-right:1px solid var(--line);padding:24px 18px;background:var(--panel);position:sticky;top:0;height:100vh;overflow:auto}
+nav .brand{font-weight:700;font-size:20px;color:var(--accent);text-decoration:none;display:block;margin-bottom:4px}nav .tag{color:var(--muted);font-size:13px;margin-bottom:18px}
+nav a.item{display:block;color:var(--fg);text-decoration:none;padding:5px 8px;border-radius:6px;font-size:15px}nav a.item:hover{background:var(--line)}nav a.cur{background:var(--accent);color:#fff}
+nav .foot{margin-top:20px;font-size:12px;color:var(--muted)}nav .foot a{color:var(--muted)}
+main{flex:1;min-width:0;padding:32px 48px;max-width:1040px}h1{font-size:30px;margin-top:0}h2{margin-top:36px;border-bottom:1px solid var(--line);padding-bottom:4px}h3{margin-top:26px}
+a{color:var(--accent)}code{background:var(--code);padding:1px 5px;border-radius:4px;font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow:auto;line-height:1.45}pre code{padding:0;background:none}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--panel)}
+.src{color:var(--muted);font-size:13px;margin:-6px 0 18px}.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.cmd{border:1px solid var(--line);border-radius:10px;padding:4px 20px 12px;margin:22px 0;background:var(--panel)}.sep{border:0;border-top:1px dashed var(--line);margin:40px 0}
+@media (max-width:800px){.wrap{display:block}nav{width:auto;height:auto;position:static}main{padding:20px}}

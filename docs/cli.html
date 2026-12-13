@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLI reference · Plotkiln</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><div class="wrap"><nav><a class="brand" href="index.html">Plotkiln</a><div class="tag">Plotly figures to SVG, PNG and PDF without a browser</div>
+<a class="item" href="index.html">Agent guide</a><a class="item" href="architecture.html">Architecture</a><a class="item cur" href="cli.html">CLI reference</a><a class="item" href="plan.html">Planned vs built</a><a class="item" href="reviews.html">Reviews</a><a class="item" href="benchmarks.html">Benchmarks</a><a class="item" href="known-issues.html">Known issues</a><a class="item" href="changelog.html">Changelog</a><a class="item" href="roles.html">Agent roles</a>
+<div class="foot">Generated from the repository's Markdown by <code>docs/site/build.py</code>. Edit the sources, not this page.<br><a href="https://github.com/stephen-nedumpally/Plotkiln">Repository</a></div></nav>
+<main><h1>CLI reference <span class='badge'>v0.1.0</span></h1>
+<p>Renders Plotly figure JSON to SVG, PNG or PDF without a browser. This file is the machine-readable reference for the CLI, in the spirit of an OpenAPI document: every command, argument, default, output and exit code. The HTML page docs/cli.html is generated from it by docs/site/build.py. Keep it in step with crates/plotkiln-cli/src/main.rs.</p>
+<p><strong>Status:</strong> week 1: fallback path only (plotly.js in QuickJS). Source of this page: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/cli.json'>docs/api/cli.json</a>.</p>
+<h2 id='interfaces'>Interfaces</h2><table><thead><tr><th>Interface</th><th>Status</th><th>Reference</th></tr></thead><tbody>
+<tr><td>CLI</td><td>built (week 1)</td><td>this file</td></tr>
+<tr><td>Rust library (crate plotkiln)</td><td>built (week 1)</td><td>docs/ARCHITECTURE.md#public-api-rust and `cargo doc`</td></tr>
+<tr><td>Python package</td><td>planned, not built</td><td>docs/plan/ (not before week 4)</td></tr>
+<tr><td>MCP server for agents</td><td>planned, not built</td><td>docs/plan/</td></tr>
+<tr><td>HTTP server</td><td>planned, not built</td><td>docs/plan/</td></tr>
+</tbody></table>
+<h2 id='input'>Figure input</h2><p>A Plotly figure as JSON: an object with data (array of traces), layout and optionally config. Also accepted: a Jupyter MIME bundle {&quot;application/vnd.plotly.v1+json&quot;: figure}, and plotly.py&#x27;s typed arrays {&quot;dtype&quot;, &quot;bdata&quot;, &quot;shape&quot;} anywhere in the figure (decoded in Rust).</p><p><strong>Size:</strong> 700 x 500 CSS px, unless layout.autosize is unset or false and layout.width / layout.height are positive numbers. --width / --height override. Every side must be 10..=20000 px; PNG pixels after --scale at most 2^28.</p>
+<div class='cmd'><h2 id='render'>plotkiln render</h2><p>Render one figure.</p>
+<pre><code>plotkiln render [OPTIONS] --output &lt;OUTPUT&gt; &lt;INPUT&gt;</code></pre>
+<h3>Arguments</h3><table><thead><tr><th>Name</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>INPUT</code></td><td>yes</td><td>Figure JSON file, or - for stdin.</td></tr>
+</tbody></table>
+<h3>Options</h3><table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>-o, --output <code>OUTPUT</code></code> <strong>required</strong></td><td></td><td>Output file, or - for stdout.</td></tr>
+<tr><td><code>-f, --format <code>svg|png|pdf</code></code></td><td>from the output extension, else png</td><td>Output format. An output extension other than .svg, .png or .pdf is an error unless --format is given.</td></tr>
+<tr><td><code>--width <code>PX</code></code></td><td>size rule</td><td>Width in CSS px.</td></tr>
+<tr><td><code>--height <code>PX</code></code></td><td>size rule</td><td>Height in CSS px.</td></tr>
+<tr><td><code>--scale <code>FACTOR</code></code></td><td>1</td><td>PNG pixel multiplier. Must be finite and &gt; 0 for every format.</td></tr>
+<tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
+<tr><td><code>--no-system-fonts</code></td><td>False</td><td>Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded.</td></tr>
+<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding.</td></tr>
+<tr><td><code>-v, --verbose</code></td><td>False</td><td>Print timings and the route to stderr.</td></tr>
+</tbody></table>
+<p><strong>stdout:</strong> The image when --output is -, else nothing.<br><strong>stderr:</strong> With -v: timings and route. On failure: `plotkiln: &lt;message&gt;`.</p>
+<h3>Exit codes</h3><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>0</code></td><td>written</td></tr>
+<tr><td><code>1</code></td><td>any error (bad options, unreadable input, render failure)</td></tr>
+</tbody></table><h3>Examples</h3><pre><code>plotkiln render fig.json -o fig.png
+plotkiln render fig.json -o fig.svg
+plotkiln render fig.json -o fig.png --scale 2 --width 900 --height 600
+cat fig.json | plotkiln render - -o - -f pdf &gt; fig.pdf</code></pre></div>
+<div class='cmd'><h2 id='batch'>plotkiln batch</h2><p>Render many figures in parallel and write a JSON-lines report.</p>
+<pre><code>plotkiln batch [OPTIONS] [INPUTS]...</code></pre>
+<h3>Arguments</h3><table><thead><tr><th>Name</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>INPUTS</code></td><td>no</td><td>Figure files, or directories (every *.json directly inside).</td></tr>
+</tbody></table>
+<h3>Options</h3><table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>--list <code>FILE</code></code></td><td></td><td>More input paths, one per line.</td></tr>
+<tr><td><code>--out-dir <code>DIR</code></code></td><td></td><td>Directory for output files, each named after its input&#x27;s stem. Two inputs with the same stem are an error before anything renders.</td></tr>
+<tr><td><code>--no-write</code></td><td>False</td><td>Render but do not write images (timing runs).</td></tr>
+<tr><td><code>-j, --jobs <code>N</code></code></td><td>1</td><td>Worker threads, each with its own JavaScript engine on a 64 MiB stack.</td></tr>
+<tr><td><code>--report <code>FILE</code></code></td><td>stdout</td><td>JSON-lines report, one line per figure (schema: docs/api/report-line.schema.json).</td></tr>
+<tr><td><code>-f, --format <code>svg|png|pdf</code></code></td><td>from the output extension, else png</td><td>Output format. An output extension other than .svg, .png or .pdf is an error unless --format is given.</td></tr>
+<tr><td><code>--width <code>PX</code></code></td><td>size rule</td><td>Width in CSS px.</td></tr>
+<tr><td><code>--height <code>PX</code></code></td><td>size rule</td><td>Height in CSS px.</td></tr>
+<tr><td><code>--scale <code>FACTOR</code></code></td><td>1</td><td>PNG pixel multiplier. Must be finite and &gt; 0 for every format.</td></tr>
+<tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
+<tr><td><code>--no-system-fonts</code></td><td>False</td><td>Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded.</td></tr>
+<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding.</td></tr>
+</tbody></table>
+<p><strong>stdout:</strong> The report when --report is not given.<br><strong>stderr:</strong> A progress summary at the end; errors that stop the whole batch.</p>
+<h3>Exit codes</h3><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>0</code></td><td>every figure rendered</td></tr>
+<tr><td><code>1</code></td><td>the batch could not run (bad options, no inputs, duplicate output names)</td></tr>
+<tr><td><code>2</code></td><td>the batch ran and at least one figure failed (see the report)</td></tr>
+</tbody></table><h3>Examples</h3><pre><code>plotkiln batch figs/ --out-dir out --jobs 4 --report report.jsonl
+plotkiln batch --list files.txt --no-write --jobs 8 --report timing.jsonl</code></pre></div>
+<div class='cmd'><h2 id='info'>plotkiln info</h2><p>Print versions, font count, engine load time and the trace types the fallback draws.</p>
+<pre><code>plotkiln info [OPTIONS]</code></pre>
+<h3>Options</h3><table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
+<tr><td><code>--no-system-fonts</code></td><td>False</td><td>Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded.</td></tr>
+<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding.</td></tr>
+</tbody></table>
+<p><strong>stdout:</strong> Pretty-printed JSON (schema: docs/api/info.schema.json). A closed pipe (e.g. `| head -1`) is not an error.<br><strong>stderr:</strong> Errors only.</p>
+<h3>Exit codes</h3><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>0</code></td><td>printed</td></tr>
+<tr><td><code>1</code></td><td>engine could not start</td></tr>
+</tbody></table><h3>Examples</h3><pre><code>plotkiln info
+plotkiln info --no-system-fonts --font-dir ./fonts</code></pre></div>
+<h2 id='error-kinds'>Error kinds</h2><p>Stable names in <code>error_kind</code>; match on these, not on messages.</p><table><thead><tr><th>Kind</th><th>From</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>figure</code></td><td>library</td><td>Input is not valid figure JSON (not an object, bad typed array, bad MIME bundle).</td></tr>
+<tr><td><code>unsupported</code></td><td>library</td><td>The figure has a trace type neither route draws yet (WebGL, maps, geo). Checked before any JavaScript runs.</td></tr>
+<tr><td><code>plotly</code></td><td>library</td><td>plotly.js rejected or failed on the figure (its own error message is kept), or the render stalled.</td></tr>
+<tr><td><code>js</code></td><td>library</td><td>The JavaScript engine failed outside plotly.js (shim or promise-job error).</td></tr>
+<tr><td><code>timeout</code></td><td>library</td><td>The JavaScript layout ran past --timeout.</td></tr>
+<tr><td><code>memory</code></td><td>library</td><td>The QuickJS heap ran out (limit 2 GiB).</td></tr>
+<tr><td><code>fonts</code></td><td>library</td><td>PNG or PDF asked for with no font faces loaded.</td></tr>
+<tr><td><code>svg</code></td><td>library</td><td>The SVG from plotly.js could not be parsed or encoded.</td></tr>
+<tr><td><code>options</code></td><td>library</td><td>Width, height, scale or the effective size is out of range, or the output would be too large.</td></tr>
+<tr><td><code>not_available</code></td><td>library</td><td>The library was built without the fallback feature and the figure needs it.</td></tr>
+<tr><td><code>io</code></td><td>CLI</td><td>An input could not be read or an output could not be written.</td></tr>
+<tr><td><code>panic</code></td><td>CLI (batch)</td><td>An internal bug crashed one figure; the worker restarted with a fresh engine and the batch went on. Please report it.</td></tr>
+</tbody></table>
+<h2 id='report-line-schema-json'>Schema: plotkiln batch report line</h2><p>One JSON object per input figure, one per line, written by `plotkiln batch` to --report (or stdout). Lines come in completion order, not input order. Since 0.1.0 (week 1). File: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/report-line.schema.json'>docs/api/report-line.schema.json</a>.</p>
+<table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>input</code> <span class='badge'>required</span></td><td>string</td><td>Input path as given (file, or a file found in a given directory).</td></tr>
+<tr><td><code>output</code> <span class='badge'>required</span></td><td>string | null</td><td>Path written, or null with --no-write or when the figure failed.</td></tr>
+<tr><td><code>ok</code> <span class='badge'>required</span></td><td>boolean</td><td></td></tr>
+<tr><td><code>error_kind</code> <span class='badge'>required</span></td><td>string | null<br><code>figure</code>, <code>unsupported</code>, <code>plotly</code>, <code>js</code>, <code>timeout</code>, <code>memory</code>, <code>fonts</code>, <code>svg</code>, <code>options</code>, <code>not_available</code>, <code>io</code>, <code>panic</code></td><td>Stable failure class; null when ok. See the error kinds table in docs/cli.html.</td></tr>
+<tr><td><code>error</code> <span class='badge'>required</span></td><td>string | null</td><td>Human-readable message; null when ok. Not stable: match on error_kind.</td></tr>
+<tr><td><code>route</code> <span class='badge'>required</span></td><td>string | null<br><code>fallback</code>, <code>native</code></td><td>Render path chosen by the router. Always fallback in week 1. Null only when the figure could not be read.</td></tr>
+<tr><td><code>trace_types</code> <span class='badge'>required</span></td><td>array</td><td>Distinct trace types in the figure (scatter when a trace has no type).</td></tr>
+<tr><td><code>ms_total</code> <span class='badge'>required</span></td><td>number</td><td>Wall time for this figure in ms, prepare + layout + encode.</td></tr>
+<tr><td><code>ms_prepare</code> <span class='badge'>required</span></td><td>number</td><td>JSON parsing, MIME-bundle unwrap, typed-array decode, routing.</td></tr>
+<tr><td><code>ms_layout</code> <span class='badge'>required</span></td><td>number</td><td>plotly.js layout and SVG export in QuickJS (the part --timeout limits).</td></tr>
+<tr><td><code>ms_encode</code> <span class='badge'>required</span></td><td>number</td><td>SVG parsing and PNG or PDF encoding (0 for SVG output).</td></tr>
+<tr><td><code>bytes</code> <span class='badge'>required</span></td><td>integer</td><td>Size of the output in bytes (0 on failure).</td></tr>
+<tr><td><code>worker</code> <span class='badge'>required</span></td><td>integer</td><td>Index of the worker thread that rendered it.</td></tr>
+<tr><td><code>format</code> <span class='badge'>required</span></td><td>string<br><code>svg</code>, <code>png</code>, <code>pdf</code></td><td></td></tr>
+</tbody></table>
+<h2 id='info-schema-json'>Schema: plotkiln info output</h2><p>Pretty-printed JSON object written to stdout by `plotkiln info`. Since 0.1.0 (week 1). File: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/info.schema.json'>docs/api/info.schema.json</a>.</p>
+<table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>plotkiln</code> <span class='badge'>required</span></td><td>string</td><td>plotkiln version (Cargo package version).</td></tr>
+<tr><td><code>plotly_js</code> <span class='badge'>required</span></td><td>string</td><td>Version of the embedded plotly.js bundle, read from Plotly.version inside the engine.</td></tr>
+<tr><td><code>font_faces</code> <span class='badge'>required</span></td><td>integer</td><td>Font faces loaded (system fonts unless --no-system-fonts, plus every --font-dir).</td></tr>
+<tr><td><code>engine_load_ms</code> <span class='badge'>required</span></td><td>number</td><td>Time to create a QuickJS engine and load the bundle, in ms.</td></tr>
+<tr><td><code>fallback_traces</code> <span class='badge'>required</span></td><td>array</td><td>Trace types the fallback bundle draws. Figures with any other type fail with error_kind unsupported.</td></tr>
+</tbody></table></main></div></body></html>

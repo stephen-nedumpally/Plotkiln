@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent roles · Plotkiln</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><div class="wrap"><nav><a class="brand" href="index.html">Plotkiln</a><div class="tag">Plotly figures to SVG, PNG and PDF without a browser</div>
+<a class="item" href="index.html">Agent guide</a><a class="item" href="architecture.html">Architecture</a><a class="item" href="cli.html">CLI reference</a><a class="item" href="plan.html">Planned vs built</a><a class="item" href="reviews.html">Reviews</a><a class="item" href="benchmarks.html">Benchmarks</a><a class="item" href="known-issues.html">Known issues</a><a class="item" href="changelog.html">Changelog</a><a class="item cur" href="roles.html">Agent roles</a>
+<div class="foot">Generated from the repository's Markdown by <code>docs/site/build.py</code>. Edit the sources, not this page.<br><a href="https://github.com/stephen-nedumpally/Plotkiln">Repository</a></div></nav>
+<main>
+<h1 id="agent-roles">Agent roles</h1>
+<p>Each phase of Plotkiln is done by agents in these roles. A brief says what the role reads, what it does, what it must not do, and what it hands back. Start every agent by pointing it at <code>AGENTS.md</code>, the current week's plan and its role file. Reviewers work read-only and report; the implementer fixes.</p>
+<table><thead><tr><th>Role</th><th>File</th><th>When</th></tr></thead><tbody><tr><td>Planner</td><td><code>planner.md</code></td><td>Start of each week</td></tr><tr><td>Implementer</td><td><code>implementer.md</code></td><td>Building the week's deliverables and fixing review findings</td></tr><tr><td>Rust reviewer</td><td><code>rust-reviewer.md</code></td><td>After implementation, on <code>crates/</code></td></tr><tr><td>JavaScript reviewer</td><td><code>js-reviewer.md</code></td><td>After implementation, on <code>js/src/</code></td></tr><tr><td>Benchmark reviewer</td><td><code>bench-reviewer.md</code></td><td>After implementation, on <code>bench/</code> and the published numbers</td></tr></tbody></table>
+<p>Findings format, shared by all reviewers (one block per finding):</p>
+<pre><code>[severity: high|medium|low] path:line  short title
+What is wrong, and the input that shows it (a mock name, a figure, a command).
+Suggested fix, in one or two sentences.</code></pre>
+<p>High means wrong output, a crash, a hang, unsafe behaviour or a misleading benchmark number. Medium means a likely bug or a gap a user will hit. Low means clarity, naming or minor cost. Reviewers report only what they have checked against the code or by running it; guesses are marked as such.</p>
+<div class="src">Source: <a href="https://github.com/stephen-nedumpally/Plotkiln/blob/main/.agents/roles/README.md">.agents/roles/README.md</a></div>
+<hr class="sep">
+<div class="src">Source: <a href="https://github.com/stephen-nedumpally/Plotkiln/blob/main/.agents/roles/planner.md">.agents/roles/planner.md</a></div>
+<h1 id="role-planner">Role: planner</h1>
+<p><strong>Reads:</strong> <code>AGENTS.md</code>, <code>docs/ARCHITECTURE.md</code>, the previous week's plan and its status, <code>docs/KNOWN_ISSUES.md</code>, the latest <code>docs/BENCHMARKS.md</code>.</p>
+<p><strong>Does:</strong> writes <code>docs/plan/week-NN.md</code> with:</p>
+<ul><li>the goal in two or three sentences;</li><li>a deliverables table (number, deliverable, path, "done when");</li><li>design decisions with the reason for each;</li><li>the benchmark changes, if any;</li><li>a work order;</li><li>exit criteria that can be checked by running something;</li><li>what is out of scope.</li></ul>
+<p>Carry over unfinished items from the previous week explicitly, and name the known issues the week will close.</p>
+<p><strong>Must not:</strong> change code; promise numbers that were not measured (mark targets as targets).</p>
+<p><strong>Hands back:</strong> the plan file and a five-line summary of what changed from the previous plan.</p>
+<hr class="sep">
+<div class="src">Source: <a href="https://github.com/stephen-nedumpally/Plotkiln/blob/main/.agents/roles/implementer.md">.agents/roles/implementer.md</a></div>
+<h1 id="role-implementer">Role: implementer</h1>
+<p><strong>Reads:</strong> <code>AGENTS.md</code> (rules and commands), the current week's plan, <code>docs/ARCHITECTURE.md</code>, and any review findings it is asked to fix.</p>
+<p><strong>Does:</strong></p>
+<ol><li>Works through the plan's work order. Keeps each change small enough to benchmark on its own.</li><li>After each change that can move pixels or speed, runs <code>cargo test --workspace</code> and the quick benchmark (<code>bench/run.py --limit 30 --sample 5</code>), and the full one before the week closes.</li><li>Keeps <code>cargo fmt --check</code> and <code>cargo clippy -D warnings</code> clean.</li><li>Rebuilds <code>js/dist/</code> with <code>js/build.sh</code> whenever <code>js/src/</code> changes and commits both together.</li><li>Updates <code>docs/ARCHITECTURE.md</code> when structure changes, and <code>docs/KNOWN_ISSUES.md</code> when it finds or closes an issue.</li><li>Updates the plan's status line at the end of the session.</li></ol>
+<p><strong>Must not:</strong> patch plotly.js, add network access at render time, add dependencies outside the plan without the owner's agreement, or publish anything.</p>
+<p><strong>Hands back:</strong> what was done, test and benchmark results with numbers, and anything left open.</p>
+<hr class="sep">
+<div class="src">Source: <a href="https://github.com/stephen-nedumpally/Plotkiln/blob/main/.agents/roles/rust-reviewer.md">.agents/roles/rust-reviewer.md</a></div>
+<h1 id="role-rust-reviewer">Role: Rust reviewer</h1>
+<p><strong>Scope:</strong> <code>crates/plotkiln/</code> and <code>crates/plotkiln-cli/</code>. Read-only.</p>
+<p><strong>Reads:</strong> <code>AGENTS.md</code>, <code>docs/ARCHITECTURE.md</code>, the current plan.</p>
+<p><strong>Checks, in this order:</strong></p>
+<ol><li><strong>Correctness of the engine loop</strong> (<code>fallback.rs</code>): can a render hang (timers that reschedule forever, a promise that never settles), leak state into the next render, or report success with an empty or partial SVG? Are the time, memory and stack limits actually enforced, and is the engine usable after a timeout or out-of-memory?</li><li><strong>Panics</strong> on bad input: malformed JSON, huge or negative sizes, typed arrays with wrong lengths, non-UTF-8, empty figures. Every public function should return <code>Error</code>, never panic.</li><li><strong>Fonts</strong> (<code>fonts.rs</code>): family parsing edge cases, fallback when no fonts exist at all, cache growth without bound, thread safety of shared <code>Fonts</code>.</li><li><strong>Output</strong> (<code>output.rs</code>): scale limits (a 20000 px figure at scale 4), PNG and PDF correctness, data-URI decoding of hostile input.</li><li><strong>CLI</strong>: exit codes, <code>-</code> for stdin, behaviour when an output directory is missing, report lines when a worker panics, <code>--jobs 0</code>.</li><li><strong>API</strong>: names, docs, things that should not be public.</li><li>Run <code>cargo test</code>, <code>cargo clippy --all-targets -- -D warnings</code> and try the CLI on a few corpus figures and on deliberately broken input.</li></ol>
+<p><strong>Hands back:</strong> findings in the format in <code>.agents/roles/README.md</code>, highest severity first, at most 25.</p>
+<hr class="sep">
+<div class="src">Source: <a href="https://github.com/stephen-nedumpally/Plotkiln/blob/main/.agents/roles/js-reviewer.md">.agents/roles/js-reviewer.md</a></div>
+<h1 id="role-javascript-reviewer">Role: JavaScript reviewer</h1>
+<p><strong>Scope:</strong> <code>js/src/dom.js</code>, <code>js/src/canvas.js</code>, <code>js/src/entry.js</code>, <code>js/build.sh</code>. Read-only. The plotly.js bundle itself is out of scope.</p>
+<p><strong>Reads:</strong> <code>AGENTS.md</code>, the fallback section of <code>docs/ARCHITECTURE.md</code>.</p>
+<p><strong>Checks, in this order:</strong></p>
+<ol><li><strong>Geometry</strong>: <code>getBBox</code>, <code>getBoundingClientRect</code>, text layout (<code>text-anchor</code>, <code>dx</code>/<code>dy</code>, em units, <code>baseline-shift</code>, nested <code>tspan</code>), transforms (<code>matrix</code>, <code>rotate</code> with centre, nested groups), path flattening (arcs, relative commands, implicit repeats). Compare against the SVG spec and what Chrome returns; give a concrete SVG snippet for each bug.</li><li><strong>Serialization</strong>: escaping of text and attributes, namespaces (<code>xlink:href</code>, <code>xmlns</code>), self-closing tags, entity decoding.</li><li><strong>Selectors</strong>: what d3 and plotly.js ask for that the engine gets wrong (search the bundle for <code>select(</code> and <code>selectAll(</code> patterns).</li><li><strong>State between renders</strong>: anything that survives <code>__plotkiln_reset</code> (caches, timers, global styles, ids) and can change the next figure.</li><li><strong>Timers and promises</strong>: ordering of <code>setTimeout(0)</code> versus <code>requestAnimationFrame</code>, timers added during a run, cancellation.</li><li><strong>Canvas</strong>: colour parsing, <code>putImageData</code>, <code>drawImage</code>, <code>toDataURL</code>.</li><li><strong>build.sh</strong>: reproducibility, failure handling, pinned commit.</li></ol>
+<p>Use <code>node js/test/vm_smoke.js</code> and the release binary on corpus figures to show problems.</p>
+<p><strong>Hands back:</strong> findings in the format in <code>.agents/roles/README.md</code>, highest severity first, at most 25.</p>
+<hr class="sep">
+<div class="src">Source: <a href="https://github.com/stephen-nedumpally/Plotkiln/blob/main/.agents/roles/bench-reviewer.md">.agents/roles/bench-reviewer.md</a></div>
+<h1 id="role-benchmark-reviewer">Role: benchmark reviewer</h1>
+<p><strong>Scope:</strong> <code>bench/run.py</code>, <code>bench/kaleido_worker.py</code>, <code>bench/compare.mjs</code>, <code>docs/BENCHMARKS.md</code> and the latest <code>bench/results/*/summary.md</code>. Read-only.</p>
+<p><strong>Checks:</strong></p>
+<ol><li><strong>Fairness</strong>: do both tools render the same figures at the same size and scale? Is Kaleido given its best configuration (warm instance, no MathJax fetch)? Are failures counted the same way for both?</li><li><strong>Timing</strong>: what each number includes (process start, engine load, PNG encoding, file write) and whether the summary says so. Cold numbers must be fresh processes.</li><li><strong>Memory</strong>: whether peak RSS covers child processes (Chrome) and whether polling can miss a short peak; is that stated?</li><li><strong>Accuracy</strong>: pixelmatch threshold and options match plotly.js's own image tests; size mismatches and missing outputs are counted, not dropped.</li><li><strong>Statistics</strong>: medians and p90 computed correctly; small samples flagged.</li><li><strong>Claims</strong>: every number in <code>docs/BENCHMARKS.md</code> and <code>README.md</code> matches a results file, with the date and machine.</li></ol>
+<p><strong>Hands back:</strong> findings in the format in <code>.agents/roles/README.md</code>.</p></main></div></body></html>
