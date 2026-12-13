@@ -8,6 +8,25 @@ semantic versioning once it publishes a release; nothing is published yet.
 Entries are added as each deliverable of `docs/plan/week-03.md` lands; the
 summary is written when the week closes.
 
+### Fixed
+
+- **JSON numbers are read to the nearest double**, as `JSON.parse` does:
+  serde_json now builds with its `float_roundtrip` feature (an existing
+  dependency; no new crate). The default parser can be one unit in the
+  last place off (for example `3e+100` read as 3.0000000000000002e100,
+  `0.9411764705882353` as `0.9411764705882352`). One corpus figure
+  changes: `proxy/tmpl_axes_range_manual` (a `3e+100` range end) still
+  draws identically to plotly.js, with its SVG hash re-blessed. The
+  `plotkiln inspect` dump went through the same parser, so the goldens
+  under `tests/goldens`, `tests/data/axes` and `tests/data/scatter` were
+  written again; the `tests/data/axes` goldens also gained the keys the
+  dump has carried since week 2 (`_categories`, `_r`, `autotypenumbers`
+  and others). The rewrite showed that three small `dtick`s differ from
+  the goldens in the last digit (`1.9999999999999998e-5` against `2e-5`):
+  the native route takes `Math.pow(10, k)` as V8 computes it, and the
+  goldens come from QuickJS, whose `Math.pow` is correctly rounded. The
+  axes test lists them as known; labels and pixels agree.
+
 ### Changed
 
 - **Category axes are native** (D5) under the new tag `category_axis`, on

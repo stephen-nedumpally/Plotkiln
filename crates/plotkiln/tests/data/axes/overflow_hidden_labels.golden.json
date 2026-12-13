@@ -2,11 +2,16 @@
   "axes": {
     "x": {
       "_b": 0,
+      "_categories": [],
       "_depth": null,
       "_id": "x",
       "_length": 314,
       "_m": 31.4,
       "_offset": 3,
+      "_r": [
+        0,
+        10
+      ],
       "_rl": [
         0,
         10
@@ -21,6 +26,7 @@
         30,
         90
       ],
+      "autotypenumbers": "convert types",
       "color": "#444",
       "domain": [
         0,
@@ -55,6 +61,7 @@
         "variant": "normal",
         "weight": "normal"
       },
+      "tickformat": "",
       "ticklabelposition": "outside",
       "ticklabels": [
         {
@@ -107,11 +114,16 @@
     },
     "y": {
       "_b": 247.00000000000003,
+      "_categories": [],
       "_depth": null,
       "_id": "y",
       "_length": 260,
-      "_m": -23.4,
+      "_m": -23.400000000000002,
       "_offset": 0,
+      "_r": [
+        -0.5555555555555556,
+        10.555555555555555
+      ],
       "_rl": [
         -0.5555555555555556,
         10.555555555555555
@@ -121,6 +133,7 @@
       "anchor": "x",
       "automargin": false,
       "autorange": true,
+      "autotypenumbers": "convert types",
       "color": "#444",
       "domain": [
         0,
@@ -155,6 +168,7 @@
         "variant": "normal",
         "weight": "normal"
       },
+      "tickformat": "",
       "ticklabelposition": "outside",
       "ticklabels": [
         {
@@ -202,8 +216,34 @@
       "zerolinewidth": 1
     }
   },
+  "calcdata": [
+    {
+      "n": 2,
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "t": {}
+    }
+  ],
   "drawn_traces": [
     {
+      "geometry": {
+        "fills": [],
+        "lines": [
+          {
+            "d": "M0,247L314,13",
+            "transform": null
+          }
+        ],
+        "points": []
+      },
       "lines": 1,
       "points": 0,
       "type": "scatter"
@@ -243,6 +283,7 @@
       "weight": "normal"
     },
     "height": 300,
+    "hovermode": "closest",
     "margin": {
       "autoexpand": true,
       "b": 40,
@@ -285,6 +326,11 @@
     "title_drawn": null,
     "width": 320
   },
+  "layers": {
+    "xy": [
+      "scatterlayer mlayer"
+    ]
+  },
   "legend": null,
   "plotly_version": "4.3.1",
   "subplots": {
@@ -297,6 +343,47 @@
   },
   "traces": [
     {
+      "_extremes": {
+        "x": {
+          "max": [
+            {
+              "extrapad": false,
+              "pad": 0,
+              "val": 10
+            }
+          ],
+          "min": [
+            {
+              "extrapad": false,
+              "pad": 0,
+              "val": 0
+            }
+          ],
+          "opts": {
+            "padded": false,
+            "ppad": 0
+          }
+        },
+        "y": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 0,
+              "val": 10
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 0,
+              "val": 0
+            }
+          ],
+          "opts": {
+            "padded": true
+          }
+        }
+      },
       "_length": 2,
       "connectgaps": false,
       "fill": "none",
@@ -315,6 +402,7 @@
       "name": "trace 0",
       "opacity": 1,
       "showlegend": true,
+      "stackgroup": "",
       "type": "scatter",
       "visible": true,
       "xaxis": "x",

@@ -1919,7 +1919,8 @@ mod tests {
 
     /// A number as the inspect dump holds it: written by `JSON.stringify`
     /// in plotly.js, then read and written again by serde_json on its way
-    /// out of the engine (which can move the last digit).
+    /// out of the engine. serde_json reads numbers exactly
+    /// (`float_roundtrip`), so this is the shortest form of `x`.
     fn n(x: f64) -> String {
         let s = js_string(x);
         match serde_json::from_str::<Value>(&s) {
@@ -2587,15 +2588,23 @@ mod tests {
     ];
 
     /// Mismatches that come from other modules, as `(figure axis, check)`.
+    ///
+    /// All of them are one engine difference: the native route takes
+    /// `Math.pow(10, k)` as V8 computes it (`jsnum::pow10`, so that it draws
+    /// what plotly.js draws in a browser), and V8 gives
+    /// 9.999999999999999e-6 for `Math.pow(10, -5)` and similar. The goldens
+    /// come from plotly.js in QuickJS, whose `Math.pow` is correctly rounded.
+    /// So the small `dtick`s below differ in the last digit, and the tick
+    /// values built from them too; labels and pixel positions agree.
     const KNOWN: &[(&str, &str)] = &[
-        // calc_ticks (ticks.rs) returns 5.9999999999999995e-5 and
-        // 7.999999999999999e-5 where plotly.js has 6.000000000000001e-5 and
-        // 8e-5 (labels and positions agree)
+        // dtick 1.9999999999999998e-5 (V8) against 2e-5
+        ("exponent_e y", "dtick, tick0"),
         ("exponent_e y", "tick values and texts"),
-        // calc_ticks returns 0.0003 where plotly.js has 3.0000000000000003e-4
+        // dtick 4.9999999999999996e-5 (V8) against 5e-5
+        ("tiny_values x", "dtick, tick0"),
         ("tiny_values x", "tick values and texts"),
-        // calc_ticks returns 0.0006 and 7.999999999999999e-4 where plotly.js
-        // has 6.000000000000001e-4 and 8e-4
+        // dtick 1.9999999999999998e-4 (V8) against 2e-4
+        ("axes/overflow_hidden y", "dtick, tick0"),
         ("axes/overflow_hidden y", "tick values and texts"),
     ];
 
