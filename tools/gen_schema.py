@@ -20,6 +20,8 @@ Tables written (attribute paths are dotted, e.g. `marker.line.width`):
                   leaves (autoshift, shift); x and y agree on every shared leaf
 - Legend:         layout.layoutAttributes.legend
 - Scatter:        traces.scatter.attributes
+- Bar:            traces.bar.attributes (week 3, D7)
+- BarLayout:      traces.bar.layoutAttributes (barmode, bargap, ...)
 
 Component arrays inside a table (rangebreaks, tickformatstops, ...) are
 skipped. Output is deterministic: tables sorted by path, numbers and strings
@@ -250,11 +252,15 @@ def build_tables(schema):
 
     legend = flatten(la["legend"], "", {})
     scatter = flatten(schema["traces"]["scatter"]["attributes"], "", {})
+    bar = flatten(schema["traces"]["bar"]["attributes"], "", {})
+    bar_layout = flatten(schema["traces"]["bar"]["layoutAttributes"], "", {})
     return [
         ("LAYOUT", "Layout", layout),
         ("CARTESIAN_AXIS", "CartesianAxis", axis),
         ("LEGEND", "Legend", legend),
         ("SCATTER", "Scatter", scatter),
+        ("BAR", "Bar", bar),
+        ("BAR_LAYOUT", "BarLayout", bar_layout),
     ]
 
 
@@ -273,7 +279,9 @@ PRELUDE = r'''//! Static attribute metadata for the native renderer: `valType`, 
 //!
 //! Tables: `layout` leaves outside subplot containers and component arrays
 //! ({n_layout}), the cartesian axis (x plus the y-only leaves, {n_axis}),
-//! `layout.legend` ({n_legend}) and `traces.scatter.attributes` ({n_scatter}).
+//! `layout.legend` ({n_legend}), `traces.scatter.attributes` ({n_scatter}),
+//! `traces.bar.attributes` ({n_bar}) and `traces.bar.layoutAttributes`
+//! ({n_bar_layout}).
 //! Nested objects are flattened to dotted paths (`marker.line.width`).
 #![cfg_attr(rustfmt, rustfmt::skip)]
 
@@ -295,6 +303,10 @@ pub enum Table {{
     Legend,
     /// A scatter trace.
     Scatter,
+    /// A bar trace.
+    Bar,
+    /// The layout attributes of the bar module (`barmode`, `bargap`, ...).
+    BarLayout,
 }}
 
 /// The `valType` of an attribute (plotly.js `lib/coerce.js` `valObjectMeta`).
@@ -436,6 +448,8 @@ pub fn table(table: Table) -> &'static [Attr] {{
         Table::CartesianAxis => CARTESIAN_AXIS,
         Table::Legend => LEGEND,
         Table::Scatter => SCATTER,
+        Table::Bar => BAR,
+        Table::BarLayout => BAR_LAYOUT,
     }}
 }}
 
@@ -463,6 +477,8 @@ def render(schema_bytes, source):
             n_axis=sizes["CartesianAxis"],
             n_legend=sizes["Legend"],
             n_scatter=sizes["Scatter"],
+            n_bar=sizes["Bar"],
+            n_bar_layout=sizes["BarLayout"],
         )
     ]
     for const, name, t in tables:

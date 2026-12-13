@@ -33,6 +33,8 @@ pub struct Group {
     pub translate: Option<(f64, f64)>,
     /// `clip-path="url(#id)"`: the id of a [`Clip`] in [`Document::clips`].
     pub clip: Option<String>,
+    /// `shape-rendering="crispEdges"` (bar trace groups whose bars touch).
+    pub crisp: bool,
     /// `style` text (for example `opacity: 0.5;`), empty for none.
     pub style: String,
     /// Children in paint order.
@@ -61,6 +63,9 @@ pub struct Path {
     pub translate: Option<(f64, f64)>,
     /// `style` text.
     pub style: String,
+    /// Writes `transform` after `d` (paths whose `d` plotly.js sets
+    /// first, such as the bar legend swatch).
+    pub transform_last: bool,
 }
 
 /// `<rect class x y width height style>`.

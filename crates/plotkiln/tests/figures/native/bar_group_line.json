@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "x": ["a", "b", "c"], "y": [3, -1, 2], "name": "one"}, {"type": "bar", "x": ["a", "b", "c"], "y": [1, 2, 0], "name": "two", "marker": {"line": {"width": 1}}}], "layout": {"width": 500, "height": 360}}

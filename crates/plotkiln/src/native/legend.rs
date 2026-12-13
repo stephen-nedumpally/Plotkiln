@@ -24,7 +24,7 @@ use std::cmp::Ordering;
 use crate::native::draw::{Clip, Group, Node, Path, Rect, Style, Text};
 use crate::native::geom::{Push, Size};
 use crate::native::jsnum::{js_round, js_string};
-use crate::native::model::{Font, FullFigure, Legend, MarkerSize, Scatter, Trace, Visible};
+use crate::native::model::{Bar, Font, FullFigure, Legend, MarkerSize, Scatter, Trace, Visible};
 use crate::native::reason;
 use crate::native::rich::{self, Rich};
 use crate::native::text::{Measurer, LINE_SPACING};
@@ -583,6 +583,7 @@ fn swatch_line(trace: &Scatter, legend: &Legend) -> Option<Node> {
     Some(Node::Group(Group::new(
         "legendlines",
         vec![Node::Path(Path {
+            transform_last: false,
             class: "js-line".into(),
             d,
             translate: None,
@@ -642,6 +643,7 @@ fn swatch_marker(trace: &Scatter, legend: &Legend) -> Option<Node> {
     // centerTransform = strTranslate((itemWidth + itemGap * 2) / 2, 0)
     let center = (legend.itemwidth + ITEM_GAP * 2.0) / 2.0;
     Some(Node::Path(Path {
+        transform_last: false,
         class: "scatterpts".into(),
         d: circle_path(r),
         translate: translate(center, 0.0),
@@ -652,8 +654,24 @@ fn swatch_marker(trace: &Scatter, legend: &Legend) -> Option<Node> {
 /// The `<g class="layers">` of one item: `style` (src/components/legend/style.js)
 /// for a scatter trace.
 fn swatch(trace: &Scatter, legend: &Legend, item: &LegendItem) -> Node {
+    let mut layers = layers_group(trace.opacity, legend, item);
+    let fill = Node::Group(Group::new("legendfill", Vec::new()));
+    let lines = swatch_line(trace, legend)
+        .unwrap_or_else(|| Node::Group(Group::new("legendlines", Vec::new())));
+    let points: Vec<Node> = swatch_marker(trace, legend).into_iter().collect();
+    let symbols = Node::Group(Group::new(
+        "legendsymbols",
+        vec![Node::Group(Group::new("legendpoints", points))],
+    ));
+    layers.children = vec![fill, lines, symbols];
+    Node::Group(layers)
+}
+
+/// The `g.layers` of a legend item with the trace opacity and the
+/// `valign` shift, before its children.
+fn layers_group(opacity: f64, legend: &Legend, item: &LegendItem) -> Group {
     let mut layers = Group::new("layers", Vec::new());
-    layers.style = Style::new().opacity(trace.opacity).build();
+    layers.style = Style::new().opacity(opacity).build();
     // valign: 'middle' with no indentation draws the swatch on the text's
     // centre line; 'top' / 'bottom' move it.
     if !((legend.valign == "middle" && INDENTATION == 0.0)
@@ -671,15 +689,28 @@ fn swatch(trace: &Scatter, legend: &Legend, item: &LegendItem) -> Node {
         }
         layers.translate = translate(INDENTATION, dy);
     }
-    let fill = Node::Group(Group::new("legendfill", Vec::new()));
-    let lines = swatch_line(trace, legend)
-        .unwrap_or_else(|| Node::Group(Group::new("legendlines", Vec::new())));
-    let points: Vec<Node> = swatch_marker(trace, legend).into_iter().collect();
-    let symbols = Node::Group(Group::new(
-        "legendsymbols",
-        vec![Node::Group(Group::new("legendpoints", points))],
-    ));
-    layers.children = vec![fill, lines, symbols];
+    layers
+}
+
+/// The layers group of a bar trace's legend item: empty fill and line
+/// groups, and the square in `legendpoints` (`styleBars`).
+fn bar_swatch(trace: &Bar, legend: &Legend, item: &LegendItem) -> Node {
+    let mut layers = layers_group(trace.opacity, legend, item);
+    let center = (legend.itemwidth + ITEM_GAP * 2.0) / 2.0;
+    let points = vec![crate::native::bar::legend_swatch(
+        trace,
+        legend,
+        center,
+        CST_MARKER_LINE_WIDTH,
+    )];
+    layers.children = vec![
+        Node::Group(Group::new("legendfill", Vec::new())),
+        Node::Group(Group::new("legendlines", Vec::new())),
+        Node::Group(Group::new(
+            "legendsymbols",
+            vec![Node::Group(Group::new("legendpoints", points))],
+        )),
+    ];
     Node::Group(layers)
 }
 
@@ -781,6 +812,7 @@ pub fn draw(
             }));
             g.children.push(match trace {
                 Trace::Scatter(s) => swatch(s, legend, item),
+                Trace::Bar(b) => bar_swatch(b, legend, item),
             });
             // traceToggle: setRect(0, -h / 2, toggleRectWidth, h)
             let w = if ll.toggle_width != 0.0 && !ll.toggle_width.is_nan() {

@@ -69,6 +69,9 @@ fn node(s: &mut String, n: &Node) {
             if let Some(c) = &g.clip {
                 attr(s, "clip-path", &format!("url(#{c})"));
             }
+            if g.crisp {
+                attr(s, "shape-rendering", "crispEdges");
+            }
             attr(s, "style", &g.style);
             if g.children.is_empty() {
                 s.push_str("/>");
@@ -83,8 +86,13 @@ fn node(s: &mut String, n: &Node) {
         Node::Path(p) => {
             s.push_str("<path");
             attr(s, "class", &p.class);
-            attr(s, "transform", &translate(p.translate));
-            attr(s, "d", &p.d);
+            if p.transform_last {
+                attr(s, "d", &p.d);
+                attr(s, "transform", &translate(p.translate));
+            } else {
+                attr(s, "transform", &translate(p.translate));
+                attr(s, "d", &p.d);
+            }
             attr(s, "style", &p.style);
             s.push_str("/>");
         }

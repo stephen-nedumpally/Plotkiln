@@ -22,6 +22,7 @@ pub(crate) fn legend(
     tmpl_layout: Option<&Value>,
     globals: &Globals,
     traces: &[TraceOut],
+    stack_bars: bool,
 ) -> Gated<Option<Legend>> {
     let lay = Co::new(layout_in, tmpl_layout, Table::Layout, "layout");
     let input = match layout_in.get("legend") {
@@ -54,7 +55,13 @@ pub(crate) fn legend(
     let mut count = 0usize;
     let mut really_has_trace = false;
     let mut grouped = false;
+    // `defaultOrder` gains 'reversed' for a visible bar trace in barmode
+    // 'stack', and 'grouped' for a trace with a legend group.
+    let mut reversed_dflt = false;
     for t in traces.iter().filter(|t| t.visible) {
+        if stack_bars && matches!(t.drawn, Some(crate::native::model::Trace::Bar(_))) {
+            reversed_dflt = true;
+        }
         // Every scatter trace has `_dfltShowLegend`, and the scatter module's
         // `showlegend` default is true, so a visible trace always counts.
         count += 1;
@@ -106,14 +113,16 @@ pub(crate) fn legend(
     let traceorder = js_str(&co.coerce(
         gate,
         "traceorder",
-        Some(Value::from(if grouped { "grouped" } else { "normal" })),
+        Some(Value::from(match (grouped, reversed_dflt) {
+            (true, true) => "grouped+reversed",
+            (true, false) => "grouped",
+            (false, true) => "reversed",
+            (false, false) => "normal",
+        })),
     ));
     let flags: Vec<&str> = traceorder.split('+').collect();
     let is_grouped = flags.contains(&"grouped");
     let reversed = flags.contains(&"reversed");
-    if reversed {
-        return fail(reason::LEGEND_LAYOUT, co.path("traceorder"));
-    }
     let tracegroupgap = if is_grouped {
         num(&co.coerce(gate, "tracegroupgap", None))
     } else {

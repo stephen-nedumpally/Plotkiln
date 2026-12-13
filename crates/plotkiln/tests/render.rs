@@ -183,7 +183,7 @@ fn route_native_rejects_ineligible_figures_without_loading_the_engine() {
         route: RouteRequest::Native,
         ..opts(Format::Svg)
     };
-    let err = r.render(&figure("bar.json"), &native).unwrap_err();
+    let err = r.render(&figure("heatmap.json"), &native).unwrap_err();
     assert_eq!(err.kind(), "not_eligible");
     match err {
         plotkiln::Error::NotEligible { reason, .. } => assert_eq!(reason, "trace_type"),
@@ -195,14 +195,18 @@ fn route_native_rejects_ineligible_figures_without_loading_the_engine() {
 #[test]
 fn auto_records_the_gate_reason_and_draws_with_the_fallback() {
     let mut r = Renderer::new(RendererConfig::default());
-    let out = r.render(&figure("bar.json"), &opts(Format::Svg)).unwrap();
+    let out = r
+        .render(&figure("heatmap.json"), &opts(Format::Svg))
+        .unwrap();
     assert_eq!(out.decision.route, Route::Fallback);
     assert_eq!(out.decision.requested, RouteRequest::Auto);
     assert_eq!(out.decision.reason, "trace_type");
     assert!(out.timings.engine_load.is_some());
     assert!(r.engine_created());
     // the second fallback figure reuses the engine
-    let again = r.render(&figure("bar.json"), &opts(Format::Svg)).unwrap();
+    let again = r
+        .render(&figure("heatmap.json"), &opts(Format::Svg))
+        .unwrap();
     assert!(again.timings.engine_load.is_none());
     let forced = RenderOptions {
         route: RouteRequest::Fallback,

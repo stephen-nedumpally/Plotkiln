@@ -11,13 +11,15 @@
 //!    trace types the native route does not draw);
 //! 2. `doCrossTraceCalc`: each module's `crossTraceCalc` once, for the
 //!    modules in the order their first trace appears (bar groups and
-//!    stacks; scatter has none on the native route);
+//!    stacks, which also force a minimum dtick on the position axis;
+//!    scatter has none on the native route);
 //! 3. `sortAxisCategoriesByValue`, and if it reordered categories, steps 1
 //!    and 2 again (gated out until by-value category orders are admitted).
 //!
 //! The axis extremes are what calc and cross-trace calc left in
 //! `trace._extremes`; the layout loop merges them with `concatExtremes`.
 
+use crate::native::bar;
 use crate::native::geom::Extremes;
 use crate::native::model::{FullFigure, Trace, Visible};
 use crate::native::scatter;
@@ -27,6 +29,8 @@ use crate::native::scatter;
 pub enum Calc {
     /// A scatter trace.
     Scatter(scatter::TraceCalc),
+    /// A bar trace.
+    Bar(bar::TraceCalc),
 }
 
 impl Calc {
@@ -34,6 +38,7 @@ impl Calc {
     pub fn x(&self) -> &Extremes {
         match self {
             Calc::Scatter(c) => &c.x,
+            Calc::Bar(c) => &c.x,
         }
     }
 
@@ -41,6 +46,7 @@ impl Calc {
     pub fn y(&self) -> &Extremes {
         match self {
             Calc::Scatter(c) => &c.y,
+            Calc::Bar(c) => &c.y,
         }
     }
 }
@@ -48,16 +54,69 @@ impl Calc {
 /// Runs calc and cross-trace calc for every trace of `fig`, in `data`
 /// order. The result has one entry per entry of `fig.traces`.
 pub fn calc_all(fig: &FullFigure) -> Vec<Calc> {
+    calc_figure(fig).calcs
+}
+
+/// What the calc stage leaves for the layout loop.
+#[derive(Clone, Debug)]
+pub struct CalcOut {
+    /// One entry per entry of `fig.traces`.
+    pub calcs: Vec<Calc>,
+    /// `xaxis._minDtick` and `_forceTick0` when the minimum is forced
+    /// (bars at regular positions).
+    pub x_min_dtick: Option<(f64, f64)>,
+    /// The same for the y axis.
+    pub y_min_dtick: Option<(f64, f64)>,
+}
+
+impl CalcOut {
+    /// `fig` with the axis minimums of [`CalcOut`] written in (what
+    /// prepTicks reads as `ax._minDtick` and `ax._forceTick0`), or `None`
+    /// when no axis has one.
+    pub fn with_min_dtick(&self, fig: &FullFigure) -> Option<FullFigure> {
+        if self.x_min_dtick.is_none() && self.y_min_dtick.is_none() {
+            return None;
+        }
+        let mut f = fig.clone();
+        f.xaxis.min_dtick = self.x_min_dtick;
+        f.yaxis.min_dtick = self.y_min_dtick;
+        Some(f)
+    }
+}
+
+/// [`calc_all`] with the axis settings cross-trace calc leaves behind.
+pub fn calc_figure(fig: &FullFigure) -> CalcOut {
     // 1: calc
-    let calcs: Vec<Calc> = fig
-        .traces
-        .iter()
-        .map(|t| match t {
-            Trace::Scatter(s) => Calc::Scatter(scatter::calc(s, &fig.xaxis, &fig.yaxis)),
+    let mut scatters = Vec::with_capacity(fig.traces.len());
+    let mut bars = Vec::with_capacity(fig.traces.len());
+    for t in &fig.traces {
+        match t {
+            Trace::Scatter(s) => {
+                scatters.push(Some(scatter::calc(s, &fig.xaxis, &fig.yaxis)));
+                bars.push(None);
+            }
+            Trace::Bar(b) => {
+                scatters.push(None);
+                bars.push(Some(bar::calc(b, &fig.xaxis, &fig.yaxis)));
+            }
+        }
+    }
+    // 2: doCrossTraceCalc: only the bar module has one on the native route.
+    let (bars, xmd, ymd) = bar::cross_trace_calc(fig, bars);
+    let calcs = scatters
+        .into_iter()
+        .zip(bars)
+        .map(|(s, b)| match (s, b) {
+            (Some(s), _) => Calc::Scatter(s),
+            (None, Some(b)) => Calc::Bar(b),
+            (None, None) => unreachable!("every trace has a calc"),
         })
         .collect();
-    // 2: doCrossTraceCalc: no module on the native route has one yet.
-    calcs
+    CalcOut {
+        calcs,
+        x_min_dtick: xmd.get(),
+        y_min_dtick: ymd.get(),
+    }
 }
 
 /// The extremes `concatExtremes` reads on one axis: those of traces with

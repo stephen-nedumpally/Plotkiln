@@ -317,6 +317,11 @@ pub struct Axis {
     /// `true` means all of `height`, `width`, `left`, `right`, `top`,
     /// `bottom`; a flaglist names some.
     pub automargin: Vec<String>,
+    /// `ax._minDtick` and `ax._forceTick0` (linearised) as bar
+    /// cross-trace calc leaves them (`Axes.minDtick`): `Some((min, first))`
+    /// when grouped bars force a minimum tick spacing. Set after calc, not
+    /// by the defaults pass.
+    pub min_dtick: Option<(f64, f64)>,
 }
 
 impl Axis {
@@ -459,6 +464,99 @@ pub struct Scatter {
     pub connectgaps: bool,
 }
 
+/// `orientation` of a bar trace.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Orientation {
+    /// `'v'`: positions on x, sizes on y.
+    V,
+    /// `'h'`: positions on y, sizes on x.
+    H,
+}
+
+/// A per-point or single value (`arrayOk` attributes after `mergeArray`).
+#[derive(Clone, Debug, PartialEq)]
+pub enum PerPoint<T> {
+    /// One value for every bar.
+    Scalar(T),
+    /// One entry per input array item (the array as given, cut to
+    /// `_length` by the reader).
+    Array(Vec<T>),
+}
+
+/// A bar trace that passed the gate (`visible` true or `legendonly`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Bar {
+    /// Position in `data` (`trace.index`).
+    pub index: usize,
+    /// `visible`.
+    pub visible: Visible,
+    /// `name`.
+    pub name: String,
+    /// `showlegend`.
+    pub showlegend: bool,
+    /// `legendgroup`.
+    pub legendgroup: String,
+    /// `legendrank`.
+    pub legendrank: f64,
+    /// `trace._length`.
+    pub len: usize,
+    /// `x`, or `x0` and `dx`.
+    pub x: Column,
+    /// `y`, or `y0` and `dy`.
+    pub y: Column,
+    /// `orientation`.
+    pub orientation: Orientation,
+    /// `opacity` (trace).
+    pub opacity: f64,
+    /// `marker.color`: one colour, or a valid colour string per bar (the
+    /// gate refuses arrays shorter than the trace and other entries).
+    pub marker_color: PerPoint<String>,
+    /// `marker.opacity` (a number; arrays are refused).
+    pub marker_opacity: f64,
+    /// `marker.line.color` (one colour).
+    pub marker_line_color: String,
+    /// `marker.line.width` (one width).
+    pub marker_line_width: f64,
+    /// `width` (bar width in position-axis units), when set.
+    pub width: Option<f64>,
+    /// `offset` (shift from the position, in position-axis units), when set.
+    pub offset: Option<f64>,
+    /// `alignmentgroup`.
+    pub alignmentgroup: String,
+    /// `offsetgroup`.
+    pub offsetgroup: String,
+    /// `trace._offsetIndex` from `handleGroupingDefaults`.
+    pub offset_index: usize,
+    /// The number of offset groups in this trace's alignment group
+    /// (`Object.keys(alignmentGroupOpts.offsetGroups).length`).
+    pub n_offset_groups: usize,
+}
+
+/// `barmode`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BarMode {
+    /// `'group'`.
+    Group,
+    /// `'overlay'`.
+    Overlay,
+    /// `'stack'`.
+    Stack,
+    /// `'relative'`.
+    Relative,
+}
+
+/// The bar module's layout settings, coerced when the figure has a visible
+/// bar trace (`barnorm` and `barcornerradius` are refused when set).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BarLayout {
+    /// `barmode`.
+    pub mode: BarMode,
+    /// `bargap`.
+    pub gap: f64,
+    /// `bargroupgap`.
+    pub groupgap: f64,
+}
+
 /// A figure that passed the gate.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FullFigure {
@@ -490,6 +588,8 @@ pub struct FullFigure {
     pub xaxis: Axis,
     /// `layout.yaxis`.
     pub yaxis: Axis,
+    /// The bar settings, `None` without a visible bar trace.
+    pub bar: Option<BarLayout>,
     /// Traces with `visible` true or `'legendonly'`, in `data` order.
     pub traces: Vec<Trace>,
     /// The feature tags the gate admitted (empty for the week-2 base).
@@ -503,6 +603,8 @@ pub struct FullFigure {
 pub enum Trace {
     /// `type: 'scatter'`.
     Scatter(Scatter),
+    /// `type: 'bar'` (week 3, D7).
+    Bar(Bar),
 }
 
 impl Trace {
@@ -510,6 +612,7 @@ impl Trace {
     pub fn type_name(&self) -> &'static str {
         match self {
             Trace::Scatter(_) => "scatter",
+            Trace::Bar(_) => "bar",
         }
     }
 
@@ -517,6 +620,7 @@ impl Trace {
     pub fn layer_class(&self) -> &'static str {
         match self {
             Trace::Scatter(_) => "scatterlayer",
+            Trace::Bar(_) => "barlayer",
         }
     }
 
@@ -524,6 +628,7 @@ impl Trace {
     pub fn index(&self) -> usize {
         match self {
             Trace::Scatter(t) => t.index,
+            Trace::Bar(t) => t.index,
         }
     }
 
@@ -531,6 +636,7 @@ impl Trace {
     pub fn visible(&self) -> Visible {
         match self {
             Trace::Scatter(t) => t.visible,
+            Trace::Bar(t) => t.visible,
         }
     }
 
@@ -538,6 +644,7 @@ impl Trace {
     pub fn name(&self) -> &str {
         match self {
             Trace::Scatter(t) => &t.name,
+            Trace::Bar(t) => &t.name,
         }
     }
 
@@ -545,6 +652,7 @@ impl Trace {
     pub fn showlegend(&self) -> bool {
         match self {
             Trace::Scatter(t) => t.showlegend,
+            Trace::Bar(t) => t.showlegend,
         }
     }
 
@@ -552,6 +660,7 @@ impl Trace {
     pub fn legendgroup(&self) -> &str {
         match self {
             Trace::Scatter(t) => &t.legendgroup,
+            Trace::Bar(t) => &t.legendgroup,
         }
     }
 
@@ -559,6 +668,7 @@ impl Trace {
     pub fn legendrank(&self) -> f64 {
         match self {
             Trace::Scatter(t) => t.legendrank,
+            Trace::Bar(t) => t.legendrank,
         }
     }
 
@@ -566,6 +676,7 @@ impl Trace {
     pub fn len(&self) -> usize {
         match self {
             Trace::Scatter(t) => t.len,
+            Trace::Bar(t) => t.len,
         }
     }
 
@@ -574,10 +685,27 @@ impl Trace {
         self.len() == 0
     }
 
+    /// The `x` and `y` columns.
+    pub fn columns(&self) -> (&Column, &Column) {
+        match self {
+            Trace::Scatter(t) => (&t.x, &t.y),
+            Trace::Bar(t) => (&t.x, &t.y),
+        }
+    }
+
     /// The scatter trace, if it is one.
     pub fn as_scatter(&self) -> Option<&Scatter> {
         match self {
             Trace::Scatter(t) => Some(t),
+            Trace::Bar(_) => None,
+        }
+    }
+
+    /// The bar trace, if it is one.
+    pub fn as_bar(&self) -> Option<&Bar> {
+        match self {
+            Trace::Bar(t) => Some(t),
+            Trace::Scatter(_) => None,
         }
     }
 }

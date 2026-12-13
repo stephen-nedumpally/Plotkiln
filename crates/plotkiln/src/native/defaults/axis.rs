@@ -437,11 +437,22 @@ fn axis(
         )),
     ));
     let grid_dflt = color::mix(&dflt_color, bg, color::LIGHT_FRACTION);
-    let (gridcolor, _) = co.coerce2(gate, "gridcolor", Some(Value::from(grid_dflt)));
-    let (gridwidth, _) = co.coerce2(gate, "gridwidth", None);
-    let (griddash, _) = co.coerce2(gate, "griddash", None);
-    // showGrid is true for scatter (no 'oriented' traces).
-    let showgrid = truthy(&co.coerce(gate, "showgrid", Some(Value::Bool(true))));
+    let (gridcolor, gc_g) = co.coerce2(gate, "gridcolor", Some(Value::from(grid_dflt)));
+    let (gridwidth, gw_g) = co.coerce2(gate, "gridwidth", None);
+    let (griddash, gd_g) = co.coerce2(gate, "griddash", None);
+    // `showGrid: !noGrids[axName]`: false on the position axis of a bar
+    // trace (layout_defaults.js, `traceIs(trace, 'oriented')`).
+    let show_grid_dflt = !traces.iter().any(|t| t.position_axis == Some(letter));
+    let showgrid = truthy(&co.coerce(
+        gate,
+        "showgrid",
+        Some(Value::Bool(
+            show_grid_dflt
+                || (gc_g && truthy(&gridcolor))
+                || (gw_g && truthy(&gridwidth))
+                || (gd_g && truthy(&griddash)),
+        )),
+    ));
     if showgrid && js_str(&griddash) != "solid" {
         return fail(reason::AXIS_EXTRA, co.path("griddash"));
     }
@@ -471,10 +482,18 @@ fn axis(
         return fail(reason::AXIS_EXTRA, co.path("minor.showgrid"));
     }
     let (zl_layer, _) = co.coerce2(gate, "zerolinelayer", None);
-    let (zerolinecolor, _) =
+    let (zerolinecolor, zlc_g) =
         co.coerce2(gate, "zerolinecolor", Some(Value::from(dflt_color.clone())));
-    let (zerolinewidth, _) = co.coerce2(gate, "zerolinewidth", None);
-    let zeroline = truthy(&co.coerce(gate, "zeroline", Some(Value::Bool(true))));
+    let (zerolinewidth, zlw_g) = co.coerce2(gate, "zerolinewidth", None);
+    let zeroline = truthy(&co.coerce(
+        gate,
+        "zeroline",
+        Some(Value::Bool(
+            show_grid_dflt
+                || (zlc_g && truthy(&zerolinecolor))
+                || (zlw_g && truthy(&zerolinewidth)),
+        )),
+    ));
     // shouldShowZeroLine draws zero lines on linear axes only.
     if zeroline && kind == AxisType::Linear && js_str(&zl_layer) != "below traces" {
         return fail(reason::AXIS_EXTRA, co.path("zerolinelayer"));
@@ -644,6 +663,7 @@ fn axis(
         zerolinecolor: js_str(&zerolinecolor),
         zerolinewidth: num(&zerolinewidth),
         automargin,
+        min_dtick: None,
     };
     Ok(AxisOut {
         axis,
@@ -1241,15 +1261,16 @@ pub(crate) fn finish_categories(out: &mut AxisOut, traces: &[TraceOut], path: &s
         }
     }
     for t in traces {
-        let Some(s) = t.drawn.as_ref().and_then(|d| d.as_scatter()) else {
+        let Some(s) = t.drawn.as_ref() else {
             continue;
         };
-        if s.visible != crate::native::model::Visible::Yes || s.len == 0 {
+        if s.visible() != crate::native::model::Visible::Yes || s.is_empty() {
             continue;
         }
-        let col = if letter == 'x' { &s.x } else { &s.y };
+        let (cx, cy) = s.columns();
+        let col = if letter == 'x' { cx } else { cy };
         if let crate::native::model::Column::Values(a) = col {
-            for v in a.iter().take(s.len) {
+            for v in a.iter().take(s.len()) {
                 if let Some(k) = category_key(v) {
                     cats.set(&k);
                 }

@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "x": ["a", "b"], "y": [3, 1], "offsetgroup": "1"}, {"type": "bar", "x": ["a", "b"], "y": [1, 4], "offsetgroup": "1"}, {"type": "bar", "x": ["a", "b"], "y": [2, 2], "offsetgroup": "2"}], "layout": {"width": 500, "height": 360, "barmode": "group"}}

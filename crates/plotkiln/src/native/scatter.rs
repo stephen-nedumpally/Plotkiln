@@ -113,7 +113,7 @@ fn is_numeric(x: f64) -> bool {
 
 /// `ppad` as `calcMarkerSize` returns it.
 #[derive(Clone, Debug, PartialEq)]
-enum Ppad {
+pub(crate) enum Ppad {
     /// One padding for every point.
     Scalar(f64),
     /// One padding per point (bubble charts).
@@ -210,13 +210,14 @@ fn calc_marker_size(trace: &Scatter, serieslen: usize) -> Option<Ppad> {
 }
 
 /// Options of `findExtremes` that scatter sets.
-struct ExtremeOpts {
+pub(crate) struct ExtremeOpts {
     /// `padded`.
-    padded: bool,
+    pub padded: bool,
     /// `ppad`.
-    ppad: Option<Ppad>,
-    /// `tozero` (scatter sets it only for fills, which the gate rejects).
-    tozero: bool,
+    pub ppad: Option<Ppad>,
+    /// `tozero` (scatter sets it only for fills, which the gate rejects;
+    /// bars set it for their size axis).
+    pub tozero: bool,
 }
 
 /// Port of src/traces/scatter/calc.js `calcAxisExpansion` for a trace with
@@ -255,7 +256,7 @@ fn calc_axis_expansion(
 /// axis with the options scatter passes (`padded`, symmetric `ppad`,
 /// `tozero`; no `vpad`). Symmetric padding makes the result independent of
 /// the sign of `ax._m`, so no axis is needed.
-fn find_extremes(data: &[Option<f64>], opts: &ExtremeOpts) -> Extremes {
+pub(crate) fn find_extremes(data: &[Option<f64>], opts: &ExtremeOpts) -> Extremes {
     let mut min_array: Vec<Bound> = Vec::new();
     let mut max_array: Vec<Bound> = Vec::new();
     let extrapad = opts.padded;
@@ -384,7 +385,7 @@ fn collapse_array(
 
 /// Port of src/plots/cartesian/set_convert.js `l2p` (= `c2p` on a linear
 /// axis): `d3.round(ax._b + ax._m * v, 2)`; `None` is BADNUM.
-fn c2p(ax: &AxisGeom, v: f64) -> Option<f64> {
+pub(crate) fn c2p(ax: &AxisGeom, v: f64) -> Option<f64> {
     if !is_numeric(v) {
         return None;
     }
@@ -423,6 +424,7 @@ pub fn draw(trace: &Scatter, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom) -> 
         let style = line_group_style(trace);
         for seg in &segments {
             lines.push(Node::Path(Path {
+                transform_last: false,
                 class: "js-line".into(),
                 d: path_linear(seg),
                 translate: None,
@@ -455,6 +457,7 @@ pub fn draw(trace: &Scatter, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom) -> 
                 or(size, 6.0) / 2.0
             };
             points.push(Node::Path(Path {
+                transform_last: false,
                 class: "point".into(),
                 d: circle(r),
                 translate: str_translate(px, py),
@@ -474,6 +477,7 @@ pub fn draw(trace: &Scatter, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom) -> 
         class,
         translate: None,
         clip: None,
+        crisp: false,
         // `.style('stroke-miterlimit', 2)` on enter, then
         // `.style('opacity', trace.opacity)`.
         style: Style::new()
@@ -1147,8 +1151,17 @@ mod tests {
             if SKIP.contains(&name.as_str()) {
                 continue;
             }
+            let figure = load(t.join(format!("figures/native/{name}.json")));
+            // figures with bars go through the whole layout in bar.rs's
+            // tests: their autorange needs the bar extremes
+            let bars = figure["data"]
+                .as_array()
+                .is_some_and(|d| d.iter().any(|t| t["type"] == "bar"));
+            if bars {
+                continue;
+            }
             out.push(Fixture {
-                figure: load(t.join(format!("figures/native/{name}.json"))),
+                figure,
                 golden: load(t.join(format!("goldens/{name}.json"))),
                 svg: svg_groups(&data, &name),
                 name,

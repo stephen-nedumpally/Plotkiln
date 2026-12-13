@@ -12,7 +12,8 @@ use serde_json::{json, Value};
 
 use super::{Co, Gate, MAX_POINTS, MAX_TEXT_CHARS};
 use crate::native::model::{
-    Axis, AxisType, Font, FullFigure, Legend, MarkerSize, Scatter, TickSide,
+    Axis, AxisType, Bar, BarMode, Font, FullFigure, Legend, MarkerSize, Orientation, PerPoint,
+    Scatter, TickSide, Trace,
 };
 use crate::native::reason;
 use crate::native::schema::Table;
@@ -152,8 +153,85 @@ fn compare(name: &str, f: &FullFigure, g: &Value, out: &mut Vec<String>) {
         Some(&json!(gtraces.len())),
     );
     for (t, gt) in f.traces.iter().zip(gtraces) {
-        trace(&mut d, t.as_scatter().unwrap(), gt);
+        match t {
+            Trace::Scatter(t) => trace(&mut d, t, gt),
+            Trace::Bar(t) => bar_trace(&mut d, t, gt),
+        }
     }
+    // the bar module's layout attributes exist when a bar trace is drawn
+    match &f.bar {
+        Some(b) => {
+            let mode = match b.mode {
+                BarMode::Group => "group",
+                BarMode::Overlay => "overlay",
+                BarMode::Stack => "stack",
+                BarMode::Relative => "relative",
+            };
+            d.eq("barmode", json!(mode), gf.get("barmode"));
+            d.eq("bargap", json!(b.gap), gf.get("bargap"));
+            d.eq("bargroupgap", json!(b.groupgap), gf.get("bargroupgap"));
+        }
+        None => d.eq("barmode", Value::Null, gf.get("barmode")),
+    }
+}
+
+fn bar_trace(d: &mut Diff, t: &Bar, g: &Value) {
+    let p = |k: &str| format!("data[{}].{k}", t.index);
+    d.eq(&p("type"), json!("bar"), g.get("type"));
+    d.eq(&p("index"), json!(t.index), g.get("index"));
+    let vis = match t.visible {
+        crate::native::model::Visible::Yes => json!(true),
+        crate::native::model::Visible::LegendOnly => json!("legendonly"),
+    };
+    d.eq(&p("visible"), vis, g.get("visible"));
+    d.eq(&p("name"), json!(t.name), g.get("name"));
+    d.eq(&p("showlegend"), json!(t.showlegend), g.get("showlegend"));
+    d.eq(
+        &p("legendgroup"),
+        json!(t.legendgroup),
+        g.get("legendgroup"),
+    );
+    d.eq(&p("legendrank"), json!(t.legendrank), g.get("legendrank"));
+    d.eq(&p("opacity"), json!(t.opacity), g.get("opacity"));
+    d.eq(&p("_length"), json!(t.len), g.get("_length"));
+    let o = match t.orientation {
+        Orientation::V => "v",
+        Orientation::H => "h",
+    };
+    d.eq(&p("orientation"), json!(o), g.get("orientation"));
+    let gm = &g["marker"];
+    let color = match &t.marker_color {
+        PerPoint::Scalar(c) => json!(c),
+        PerPoint::Array(a) => json!(a),
+    };
+    d.eq(&p("marker.color"), color, gm.get("color"));
+    d.eq(
+        &p("marker.opacity"),
+        json!(t.marker_opacity),
+        gm.get("opacity"),
+    );
+    d.eq(
+        &p("marker.line.color"),
+        json!(t.marker_line_color),
+        gm["line"].get("color"),
+    );
+    d.eq(
+        &p("marker.line.width"),
+        json!(t.marker_line_width),
+        gm["line"].get("width"),
+    );
+    d.eq(&p("width"), json!(t.width), g.get("width"));
+    d.eq(&p("offset"), json!(t.offset), g.get("offset"));
+    d.eq(
+        &p("alignmentgroup"),
+        json!(t.alignmentgroup),
+        g.get("alignmentgroup"),
+    );
+    d.eq(
+        &p("offsetgroup"),
+        json!(t.offsetgroup),
+        g.get("offsetgroup"),
+    );
 }
 
 fn axis(d: &mut Diff, p: &str, a: &Axis, g: &Value) {
@@ -472,7 +550,7 @@ fn gate_rejects_what_is_not_drawn() {
     let base = |layout: Value| json!({"data": [{"y": [1, 2, 3]}], "layout": layout});
     assert_eq!(gate_reason(base(json!({}))), None);
     assert_eq!(
-        gate_reason(json!({"data": [{"type": "bar", "y": [1]}]})),
+        gate_reason(json!({"data": [{"type": "histogram", "x": [1]}]})),
         Some(reason::TRACE_TYPE)
     );
     assert_eq!(
@@ -829,5 +907,69 @@ fn gate_draws_date_axes_and_refuses_their_odd_corners() {
         gate_reason(json!({"data": [{"y": [1, 2, 3], "dx": 86400000}],
             "layout": {"xaxis": {"type": "date"}}})),
         Some(reason::DATE_FEATURE)
+    );
+}
+
+#[test]
+fn gate_draws_plain_bars_and_refuses_the_rest() {
+    let bar = |trace: Value, layout: Value| {
+        let mut t = json!({"type": "bar", "x": ["a", "b"], "y": [1, 2]});
+        t.as_object_mut()
+            .unwrap()
+            .extend(trace.as_object().unwrap().clone());
+        gate_reason(json!({"data": [t], "layout": layout}))
+    };
+    let none = json!({});
+    assert_eq!(bar(none.clone(), none.clone()), None);
+    assert_eq!(bar(none.clone(), json!({"barmode": "stack"})), None);
+    assert_eq!(bar(json!({"orientation": "h"}), none.clone()), None);
+    assert_eq!(
+        bar(json!({"marker": {"color": ["red", "blue"]}}), none.clone()),
+        None
+    );
+    assert_eq!(
+        bar(json!({"textposition": "none", "text": "a"}), none.clone()),
+        None
+    );
+    // text drawn inside or outside the bar is not ported yet
+    assert_eq!(
+        bar(json!({"text": ["a", "b"]}), none.clone()),
+        Some(reason::BAR_FEATURE)
+    );
+    assert_eq!(
+        bar(json!({"base": 1}), none.clone()),
+        Some(reason::BAR_FEATURE)
+    );
+    assert_eq!(
+        bar(json!({"width": [1, 2]}), none.clone()),
+        Some(reason::BAR_FEATURE)
+    );
+    assert_eq!(
+        bar(json!({"marker": {"cornerradius": 4}}), none.clone()),
+        Some(reason::BAR_FEATURE)
+    );
+    assert_eq!(
+        bar(json!({"marker": {"pattern": {"shape": "/"}}}), none.clone()),
+        Some(reason::BAR_FEATURE)
+    );
+    assert_eq!(
+        bar(json!({"error_y": {"array": [1, 1]}}), none.clone()),
+        Some(reason::BAR_FEATURE)
+    );
+    assert_eq!(
+        bar(
+            none.clone(),
+            json!({"barmode": "group", "barnorm": "percent"})
+        ),
+        Some(reason::BAR_FEATURE)
+    );
+    assert_eq!(
+        bar(none.clone(), json!({"barcornerradius": "20%"})),
+        Some(reason::BAR_FEATURE)
+    );
+    // square corners pass
+    assert_eq!(
+        bar(json!({"marker": {"cornerradius": 0}}), none.clone()),
+        None
     );
 }

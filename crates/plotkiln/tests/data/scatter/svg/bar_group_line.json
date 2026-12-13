@@ -1,0 +1,7 @@
+{
+"traces": [],
+"bars": [
+"<g class=\"trace bars\" style=\"opacity: 1;\"><g class=\"points\"><g class=\"point\"><path d=\"M11.13,130.5V9H55.67V130.5Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(31, 119, 180); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M122.47,130.5V171H167V130.5Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(31, 119, 180); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M233.8,130.5V49.5H278.33V130.5Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(31, 119, 180); fill-opacity: 1;\"/></g></g></g>",
+"<g class=\"trace bars\" style=\"opacity: 1;\"><g class=\"points\"><g class=\"point\"><path d=\"M55.67,130.5V90H100.2V130.5Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 1px; fill: rgb(255, 127, 14); fill-opacity: 1; stroke: rgb(68, 68, 68); stroke-opacity: 1;\"/></g><g class=\"point\"><path d=\"M167,130.5V49.5H211.53V130.5Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 1px; fill: rgb(255, 127, 14); fill-opacity: 1; stroke: rgb(68, 68, 68); stroke-opacity: 1;\"/></g><g class=\"point\"><path d=\"M278.33,130.5V130.5H322.87V130.5Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 1px; fill: rgb(255, 127, 14); fill-opacity: 1; stroke: rgb(68, 68, 68); stroke-opacity: 1;\"/></g></g></g>"
+]
+}

@@ -139,6 +139,9 @@ pub struct TickSpec {
     /// Date axes; `None` on linear and category axes. `range`, `tick0`,
     /// `tickvals` and a numeric `dtick` are then in ms.
     pub date: Option<DateSpec>,
+    /// `ax._minDtick` and `ax._forceTick0` as bar cross-trace calc left
+    /// them (`Axes.minDtick`); `None` when calc set none.
+    pub min_dtick: Option<(f64, f64)>,
 }
 
 /// What a date axis adds to [`TickSpec`].
@@ -481,6 +484,7 @@ impl Ax<'_> {
                 let (tick0, dtick) = auto_ticks_date(self.rough_dtick, &d.tickformat);
                 self.tick0 = tick0;
                 self.set_date_dtick(dtick);
+                self.force_min_dtick();
                 return self.prep_date_end();
             }
             let (tick0, dtick) = if spec.categories.is_some() {
@@ -491,6 +495,7 @@ impl Ax<'_> {
             };
             self.tick0 = tick0;
             self.dtick = dtick;
+            self.force_min_dtick();
         }
         if spec.date.is_some() {
             return self.prep_date_end();
@@ -513,6 +518,20 @@ impl Ax<'_> {
         );
         self.tickround = tr.tickround;
         self.tickexponent = tr.tickexponent;
+    }
+
+    /// The forced minimum of `prepTicks`: `if(ax._minDtick > 0 &&
+    /// ax.dtick < ax._minDtick * 2)` use `_minDtick` and `_forceTick0`
+    /// (`ax.l2r` is the identity on linear axes; on date axes the ms
+    /// round trip through a date string is exact to the millisecond). A
+    /// `'M<n>'` dtick compares false.
+    fn force_min_dtick(&mut self) {
+        if let Some((md, f0)) = self.spec.min_dtick {
+            if md > 0.0 && self.months.is_none() && self.dtick < md * 2.0 {
+                self.dtick = md;
+                self.tick0 = f0;
+            }
+        }
     }
 
     fn date_dtick(&self) -> DateDtick {
@@ -881,6 +900,7 @@ mod tests {
             categories: None,
             tickfont_size: Some(12.0),
             date: None,
+            min_dtick: None,
         }
     }
 
@@ -997,6 +1017,7 @@ mod tests {
             categories: None,
             tickfont_size: Some(12.0),
             date: None,
+            min_dtick: None,
         };
         let t = calc_ticks(&spec);
         assert_eq!(t.dtick, 0.5);

@@ -17,9 +17,12 @@ use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
 use crate::native::convert::clean_junk;
 use crate::native::dates::{date_time_2ms, DateMs};
-use crate::native::model::{AxisType, Column, MarkerSize, Mode, Scatter, Trace, Visible};
+use crate::native::model::{
+    AxisType, Column, MarkerSize, Mode, Orientation, Scatter, Trace, Visible,
+};
 use crate::native::reason;
 use crate::native::schema::Table;
+use crate::native::tags::Tag;
 
 /// `constants.PTS_LINESONLY`: from this many points the default mode is
 /// `lines` alone.
@@ -50,35 +53,46 @@ pub(crate) struct TraceOut<'a> {
     pub y0: Option<Value>,
     /// The trace as the native renderer draws it (visible traces only).
     pub drawn: Option<Trace>,
+    /// The position axis of an `'oriented'` (bar) trace whose `visible` was
+    /// truthy on input: `'y'` for `orientation: 'h'`, else `'x'` (also when
+    /// `_length` is 0 and orientation was never coerced). Cartesian
+    /// layout_defaults.js turns grid lines off by default there (`noGrids`).
+    pub position_axis: Option<char>,
 }
 
-/// The template list for one trace type: `traceTemplater`'s counter.
+/// `traceTemplater`: the template lists per trace type, each with its own
+/// counter.
 struct Templater<'a> {
-    scatter: Option<&'a Vec<Value>>,
-    count: usize,
+    data: Option<&'a Value>,
+    counts: std::collections::HashMap<String, usize>,
 }
 
 impl<'a> Templater<'a> {
     fn new(data_template: Option<&'a Value>) -> Templater<'a> {
-        let scatter = data_template
-            .and_then(|d| d.get("scatter"))
-            .and_then(Value::as_array)
-            .filter(|a| !a.is_empty());
-        Templater { scatter, count: 0 }
+        Templater {
+            data: data_template,
+            counts: std::collections::HashMap::new(),
+        }
     }
 
-    /// Port of plot_template.js `traceTemplater` `newTrace` for a scatter
-    /// trace: the template item for this trace, cycling.
-    fn next(&mut self) -> Option<&'a Value> {
-        let list = self.scatter?;
-        let item = &list[self.count % list.len()];
-        self.count += 1;
+    /// Port of plot_template.js `traceTemplater` `newTrace`: the template
+    /// item for the next trace of type `ty`, cycling through
+    /// `template.data[ty]`.
+    fn next(&mut self, ty: &str) -> Option<&'a Value> {
+        let list = self
+            .data
+            .and_then(|d| d.get(ty))
+            .and_then(Value::as_array)
+            .filter(|a| !a.is_empty())?;
+        let count = self.counts.entry(ty.to_string()).or_insert(0);
+        let item = &list[*count % list.len()];
+        *count += 1;
         item.is_object().then_some(item)
     }
 }
 
 /// Port of `plots.supplyDataDefaults` / `supplyTraceDefaults` for scatter
-/// traces.
+/// and bar traces.
 pub(crate) fn data<'a>(
     gate: &mut Gate,
     data: &'a [Value],
@@ -97,13 +111,18 @@ pub(crate) fn data<'a>(
             .get("type")
             .and_then(Value::as_str)
             .unwrap_or("scatter");
-        if ty != "scatter" {
-            return fail(reason::TRACE_TYPE, format!("{}.type", bases[i]));
-        }
-        let template = templater.next();
-        let co = Co::new(trace_in, template, Table::Scatter, &bases[i]);
+        let table = match ty {
+            "scatter" => Table::Scatter,
+            "bar" => Table::Bar,
+            _ => return fail(reason::TRACE_TYPE, format!("{}.type", bases[i])),
+        };
+        let template = templater.next(ty);
+        let co = Co::new(trace_in, template, table, &bases[i]);
         co.mark_read(gate, "type");
-        let t = trace_defaults(gate, &co, i, color_cnt, globals)?;
+        if ty == "bar" {
+            gate.feature(Tag::Bar, &co.path("type"))?;
+        }
+        let t = trace_defaults(gate, &co, ty, i, color_cnt, globals)?;
         // `if(fullTrace._input.visible !== false) colorCnt++;`
         if trace_in.get("visible") != Some(&Value::Bool(false)) {
             color_cnt += 1;
@@ -116,6 +135,7 @@ pub(crate) fn data<'a>(
 fn trace_defaults<'a>(
     gate: &mut Gate,
     co: &Co<'a>,
+    ty: &str,
     index: usize,
     color_index: usize,
     globals: &Globals,
@@ -146,6 +166,7 @@ fn trace_defaults<'a>(
         x0: None,
         y0: None,
         drawn: None,
+        position_axis: None,
     };
 
     if !truthy(&visible_v) {
@@ -178,14 +199,26 @@ fn trace_defaults<'a>(
     co.skip(gate, "legendgrouptitle");
     let legendrank = num(&co.coerce(gate, "legendrank", None));
 
-    // ---- scatter/defaults.js ----
-    let (xy, drawn) = scatter_defaults(gate, co, &default_color)?;
+    // ---- the module's supplyDefaults ----
+    let (xy, drawn) = if ty == "bar" {
+        let (xy, b) = super::bar::bar_defaults(gate, co, &default_color, visible)?;
+        (xy, b.map(Module::Bar))
+    } else {
+        let (xy, sd) = scatter_defaults(gate, co, &default_color)?;
+        (xy, sd.map(Module::Scatter))
+    };
     t.x = xy.x;
     t.y = xy.y;
     t.x0 = xy.x0;
     t.y0 = xy.y0;
+    if ty == "bar" {
+        t.position_axis = Some(match &drawn {
+            Some(Module::Bar(b)) if b.orientation == Orientation::H => 'y',
+            _ => 'x',
+        });
+    }
 
-    let Some(sd) = drawn else {
+    let Some(md) = drawn else {
         // `if(!len) traceOut.visible = false;` then return: nothing else is
         // read. Opacity and hover are still coerced by supplyTraceDefaults.
         co.coerce(gate, "opacity", None);
@@ -203,40 +236,90 @@ fn trace_defaults<'a>(
     t.visible = true;
     t.showlegend = showlegend;
     t.legendgroup = legendgroup.clone();
-    t.drawn = Some(Trace::Scatter(Scatter {
+    let common = super::bar::Common {
         index,
         visible,
         name,
         showlegend,
         legendgroup,
         legendrank,
-        len: sd.len,
-        x: sd.x,
-        y: sd.y,
-        mode: sd.mode,
         opacity,
-        marker_color: sd.marker_color,
-        marker_opacity: sd.marker_opacity,
-        marker_size: sd.marker_size,
-        marker_sizeref: sd.marker_sizeref,
-        marker_sizemin: sd.marker_sizemin,
-        marker_sizemode_area: sd.marker_sizemode_area,
-        marker_line_width: sd.marker_line_width,
-        marker_line_color: sd.marker_line_color,
-        line_color: sd.line_color,
-        line_width: sd.line_width,
-        line_dash: sd.line_dash,
-        connectgaps: sd.connectgaps,
-    }));
+    };
+    t.drawn = Some(match md {
+        Module::Bar(b) => Trace::Bar(b.finish(common)),
+        Module::Scatter(sd) => Trace::Scatter(Scatter {
+            index,
+            visible: common.visible,
+            name: common.name,
+            showlegend,
+            legendgroup: common.legendgroup,
+            legendrank,
+            len: sd.len,
+            x: sd.x,
+            y: sd.y,
+            mode: sd.mode,
+            opacity,
+            marker_color: sd.marker_color,
+            marker_opacity: sd.marker_opacity,
+            marker_size: sd.marker_size,
+            marker_sizeref: sd.marker_sizeref,
+            marker_sizemin: sd.marker_sizemin,
+            marker_sizemode_area: sd.marker_sizemode_area,
+            marker_line_width: sd.marker_line_width,
+            marker_line_color: sd.marker_line_color,
+            line_color: sd.line_color,
+            line_width: sd.line_width,
+            line_dash: sd.line_dash,
+            connectgaps: sd.connectgaps,
+        }),
+    });
     Ok(t)
 }
 
+/// What a module's `supplyDefaults` filled in.
+enum Module {
+    Scatter(ScatterDefaults),
+    Bar(super::bar::BarDefaults),
+}
+
 /// What xy_defaults.js leaves on the trace, also when `_length` is 0.
-struct XyIn<'a> {
-    x: Option<&'a Vec<Value>>,
-    y: Option<&'a Vec<Value>>,
-    x0: Option<Value>,
-    y0: Option<Value>,
+pub(super) struct XyIn<'a> {
+    pub x: Option<&'a Vec<Value>>,
+    pub y: Option<&'a Vec<Value>>,
+    pub x0: Option<Value>,
+    pub y0: Option<Value>,
+}
+
+/// What `xy_defaults` reads besides [`XyIn`]: `_length` and the steps.
+pub(super) struct Xy {
+    pub len: usize,
+    pub dx: f64,
+    pub dy: f64,
+}
+
+impl XyIn<'_> {
+    /// The data columns of a trace with points. The columns stay as the
+    /// input gave them; calc converts them with the axis
+    /// (`ax.makeCalcdata`). What each axis type accepts is checked once the
+    /// axis types are known (`check_columns`).
+    pub(super) fn columns(&self, xy: &Xy, co: &Co) -> Gated<(Column, Column)> {
+        let len = xy.len;
+        let x = match self.x {
+            Some(a) => Column::Values(a[..len].to_vec()),
+            None => Column::Steps {
+                start: check_start_value(self.x0.as_ref(), co, "x0")?,
+                step: dx_or(xy.dx),
+            },
+        };
+        let y = match self.y {
+            Some(a) => Column::Values(a[..len].to_vec()),
+            None => Column::Steps {
+                start: check_start_value(self.y0.as_ref(), co, "y0")?,
+                step: dx_or(xy.dy),
+            },
+        };
+        Ok((x, y))
+    }
 }
 
 /// What `scatter_defaults` fills in.
@@ -259,14 +342,9 @@ struct ScatterDefaults {
     connectgaps: bool,
 }
 
-/// Port of src/traces/scatter/defaults.js `supplyDefaults`. `None` when
-/// the trace has no points (plotly.js sets `visible: false`).
-fn scatter_defaults<'a>(
-    gate: &mut Gate,
-    co: &Co<'a>,
-    default_color: &str,
-) -> Gated<(XyIn<'a>, Option<ScatterDefaults>)> {
-    // ---- xy_defaults.js ----
+/// Port of src/traces/scatter/xy_defaults.js (and the calendars
+/// component's `xcalendar` / `ycalendar`, refused).
+pub(super) fn xy_defaults<'a>(gate: &mut Gate, co: &Co<'a>) -> Gated<(XyIn<'a>, Xy)> {
     let x = co.coerce(gate, "x", None);
     let y = co.coerce(gate, "y", None);
     let x_raw = co
@@ -319,17 +397,19 @@ fn scatter_defaults<'a>(
         }
         (None, None) => 0,
     };
-    let xy = XyIn {
-        x: x_raw,
-        y: y_raw,
-        x0: x0.clone(),
-        y0: y0.clone(),
-    };
-    if len == 0 {
-        return Ok((xy, None));
-    }
+    Ok((
+        XyIn {
+            x: x_raw,
+            y: y_raw,
+            x0,
+            y0,
+        },
+        Xy { len, dx, dy },
+    ))
+}
 
-    // ---- period_defaults.js ----
+/// Port of src/traces/scatter/period_defaults.js: periods are refused.
+pub(super) fn period_defaults(gate: &mut Gate, co: &Co) -> Gated<()> {
     for letter in ["x", "y"] {
         let p = co.coerce(gate, &format!("{letter}period"), None);
         if truthy(&p) {
@@ -338,11 +418,54 @@ fn scatter_defaults<'a>(
         co.skip(gate, &format!("{letter}period0"));
         co.skip(gate, &format!("{letter}periodalignment"));
     }
+    Ok(())
+}
 
+/// `coerce('zorder')`: only 0 is drawn natively.
+pub(super) fn zorder_defaults(gate: &mut Gate, co: &Co) -> Gated<()> {
     let zorder = num(&co.coerce(gate, "zorder", None));
     if zorder != 0.0 {
         return fail(reason::TRACE_FEATURE, co.path("zorder"));
     }
+    Ok(())
+}
+
+/// src/components/errorbars/defaults.js: `visible` defaults to whether
+/// data was given; visible error bars are refused with `code`.
+pub(super) fn error_bar_defaults(gate: &mut Gate, co: &Co, code: &'static str) -> Gated<()> {
+    for letter in ["y", "x"] {
+        let obj = format!("error_{letter}");
+        let cin = co.peek(&obj);
+        let has = cin
+            .map(|c| {
+                c.get("array").is_some_and(|v| !v.is_null())
+                    || c.get("value").is_some_and(|v| !v.is_null())
+                    || c.get("type") == Some(&Value::from("sqrt"))
+            })
+            .unwrap_or(false);
+        let v = co.coerce(gate, &format!("{obj}.visible"), Some(Value::Bool(has)));
+        if truthy(&v) {
+            return fail(code, co.path(&obj));
+        }
+        co.skip(gate, &obj);
+    }
+    Ok(())
+}
+
+/// Port of src/traces/scatter/defaults.js `supplyDefaults`. `None` when
+/// the trace has no points (plotly.js sets `visible: false`).
+fn scatter_defaults<'a>(
+    gate: &mut Gate,
+    co: &Co<'a>,
+    default_color: &str,
+) -> Gated<(XyIn<'a>, Option<ScatterDefaults>)> {
+    let (xy_in, xy) = xy_defaults(gate, co)?;
+    let len = xy.len;
+    if len == 0 {
+        return Ok((xy_in, None));
+    }
+    period_defaults(gate, co)?;
+    zorder_defaults(gate, co)?;
 
     // ---- stack_defaults.js ----
     let stackgroup = co.coerce(gate, "stackgroup", None);
@@ -443,43 +566,13 @@ fn scatter_defaults<'a>(
         co.skip(gate, a);
     }
 
-    // errorbars/defaults.js: visible defaults to whether data was given.
-    for letter in ["y", "x"] {
-        let obj = format!("error_{letter}");
-        let cin = co.peek(&obj);
-        let has = cin
-            .map(|c| {
-                c.get("array").is_some_and(|v| !v.is_null())
-                    || c.get("value").is_some_and(|v| !v.is_null())
-                    || c.get("type") == Some(&Value::from("sqrt"))
-            })
-            .unwrap_or(false);
-        let v = co.coerce(gate, &format!("{obj}.visible"), Some(Value::Bool(has)));
-        if truthy(&v) {
-            return fail(reason::TRACE_FEATURE, co.path(&obj));
-        }
-        co.skip(gate, &obj);
-    }
+    error_bar_defaults(gate, co, reason::TRACE_FEATURE)?;
 
-    // Data. The columns stay as the input gave them; calc converts them
-    // with the axis (`ax.makeCalcdata`). What each axis type accepts is
-    // checked once the axis types are known (`check_columns`).
     s.len = len;
-    s.x = match x_raw {
-        Some(a) => Column::Values(a[..len].to_vec()),
-        None => Column::Steps {
-            start: check_start_value(x0.as_ref(), co, "x0")?,
-            step: dx_or(dx),
-        },
-    };
-    s.y = match y_raw {
-        Some(a) => Column::Values(a[..len].to_vec()),
-        None => Column::Steps {
-            start: check_start_value(y0.as_ref(), co, "y0")?,
-            step: dx_or(dy),
-        },
-    };
-    Ok((xy, Some(s)))
+    let (x, y) = xy_in.columns(&xy, co)?;
+    s.x = x;
+    s.y = y;
+    Ok((xy_in, Some(s)))
 }
 
 /// `trace.dx ? Number(trace.dx) : 1` in `makeCalcdata`.
@@ -548,18 +641,8 @@ pub(crate) fn category_value_ok(v: &Value) -> bool {
 pub(crate) fn check_columns(traces: &[TraceOut], x: AxisType, y: AxisType) -> Gated<()> {
     for t in traces {
         for (letter, kind, raw, drawn_col) in [
-            (
-                'x',
-                x,
-                t.x,
-                t.drawn.as_ref().and_then(Trace::as_scatter).map(|s| &s.x),
-            ),
-            (
-                'y',
-                y,
-                t.y,
-                t.drawn.as_ref().and_then(Trace::as_scatter).map(|s| &s.y),
-            ),
+            ('x', x, t.x, t.drawn.as_ref().map(|s| s.columns().0)),
+            ('y', y, t.y, t.drawn.as_ref().map(|s| s.columns().1)),
         ] {
             let path = format!("data[{}].{letter}", t.index);
             match kind {
@@ -624,7 +707,7 @@ pub(crate) fn check_columns(traces: &[TraceOut], x: AxisType, y: AxisType) -> Ga
 
 /// Port of colorscale/helpers.js `hasColorscale(trace, containerStr)` on
 /// the input trace.
-fn has_colorscale(co: &Co, container: &str) -> bool {
+pub(super) fn has_colorscale(co: &Co, container: &str) -> bool {
     let Some(Value::Object(c)) = co.peek(container) else {
         return false;
     };

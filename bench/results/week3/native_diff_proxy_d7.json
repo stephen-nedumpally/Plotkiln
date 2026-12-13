@@ -1,0 +1,5143 @@
+{
+  "candidate": "native",
+  "categories": {
+    "geometry": {
+      "anchors": 14516,
+      "anchors_ok": 14516,
+      "figures": 239,
+      "figures_ok": 239
+    },
+    "layers": {
+      "anchors": 239,
+      "anchors_ok": 239,
+      "figures": 239,
+      "figures_ok": 239
+    },
+    "legend": {
+      "anchors": 1478,
+      "anchors_ok": 1478,
+      "figures": 239,
+      "figures_ok": 239
+    },
+    "plot": {
+      "anchors": 956,
+      "anchors_ok": 956,
+      "figures": 239,
+      "figures_ok": 239
+    },
+    "ticks": {
+      "anchors": 16618,
+      "anchors_ok": 16618,
+      "figures": 239,
+      "figures_ok": 239
+    },
+    "titles": {
+      "anchors": 648,
+      "anchors_ok": 648,
+      "figures": 239,
+      "figures_ok": 239
+    },
+    "traces": {
+      "anchors": 1355,
+      "anchors_ok": 1355,
+      "figures": 239,
+      "figures_ok": 239
+    }
+  },
+  "error_kinds": {},
+  "figures": 394,
+  "gate_reasons": {
+    "automargin_would_push": 6,
+    "axis_domain": 2,
+    "axis_extra": 4,
+    "axis_position": 5,
+    "axis_type": 3,
+    "category_feature": 1,
+    "date_feature": 10,
+    "font_feature": 5,
+    "layout_component": 11,
+    "legend_layout": 23,
+    "margin_option": 8,
+    "rich_text": 5,
+    "scattermode": 2,
+    "tick_label_style": 3,
+    "tickformat": 1,
+    "trace_feature": 66
+  },
+  "geom_tol": 0.01,
+  "identical": 239,
+  "kaleido": null,
+  "outcomes": {
+    "compared": 239,
+    "error": 0,
+    "fallback_error": 0,
+    "not_eligible": 155
+  },
+  "per_figure": [
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "axis_title_empty_automargin",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/axis_title_empty_automargin.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "axis_titles",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/axis_titles.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_colors",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_colors.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_dates",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_dates.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_dates_daily",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_dates_daily.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_empty_with_scatter",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_empty_with_scatter.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_gap0",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_gap0.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_gap0_group",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_gap0_group.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_group_line",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_group_line.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_h_numeric",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_h_numeric.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_h_orient",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_h_orient.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 32,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_h_stack",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_h_stack.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 38,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_hidden_trace",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_hidden_trace.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 5,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 38,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_legendonly",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_legendonly.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 30,
+        "layers": 1,
+        "legend": 35,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 16
+      },
+      "diffs": [],
+      "name": "bar_many_group",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_many_group.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 13,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_mixed",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_mixed.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 13,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_mixed_rev",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_mixed_rev.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_nan_x",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_nan_x.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_num_regular",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_num_regular.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 15,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 32,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_num_sparse",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_num_sparse.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 15,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "bar_offsetgroup",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_offsetgroup.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 5,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 38,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_opacity",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_opacity.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_overlay",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_overlay.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 5,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 38,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_range_set",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_range_set.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 38,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_relative",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_relative.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 5,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 38,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_reversed_axis",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_reversed_axis.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 5,
+        "layers": 1,
+        "legend": 11,
+        "plot": 4,
+        "ticks": 38,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_showlegend",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_showlegend.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_stack_lg",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_stack_lg.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_stack_neg",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_stack_neg.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "bar_stack_red_line",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_stack_red_line.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 13,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 32,
+        "titles": 0,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "bar_template_colors",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_template_colors.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 5,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 38,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_text_none",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_text_none.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_width_offset",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_width_offset.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_x_only",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_x_only.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_y_only",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_y_only.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_zero_line",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_zero_line.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "bar_zero_null",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/bar_zero_null.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_array",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_array.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_array_default_order",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_array_default_order.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_array_invalid_fallback",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_array_invalid_fallback.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_ascending",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_ascending.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_autotype_strings",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_autotype_strings.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_autotypenumbers_strict",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_autotypenumbers_strict.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 32,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_both_axes",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_both_axes.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_descending",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_descending.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_dtick_rounding",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_dtick_rounding.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_explicit_range",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_explicit_range.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_grid_ticks",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_grid_ticks.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_legendonly_not_added",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_legendonly_not_added.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 224,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_many_thinning",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_many_thinning.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 11,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_mixed_mostly_strings",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_mixed_mostly_strings.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_nulls",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_nulls.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_number_string_same",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_number_string_same.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_numeric_strings_linear",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_numeric_strings_linear.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_overflow_allow",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_overflow_allow.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_prefix_suffix",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_prefix_suffix.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_reversed",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_reversed.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_showticklabels_false",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_showticklabels_false.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 176,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_tickfont_large",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_tickfont_large.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_tickvals_strings",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_tickvals_strings.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "category_trace_order",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_trace_order.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_y_axis",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_y_axis.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_zero_length_autotype",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_zero_length_autotype.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "category_zeroline_not_drawn",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/category_zeroline_not_drawn.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 48,
+        "layers": 1,
+        "legend": 77,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 37
+      },
+      "diffs": [],
+      "name": "colorway_cycling",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/colorway_cycling.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 20,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "connectgaps",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/connectgaps.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "constant_values",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/constant_values.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 28,
+        "layers": 1,
+        "legend": 29,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 13
+      },
+      "diffs": [],
+      "name": "custom_colorway",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/custom_colorway.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_both_axes",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_both_axes.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_calendar_gregorian",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_calendar_gregorian.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_days",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_days.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_dtick_hours_ms",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_dtick_hours_ms.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 128,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_dtick_m12_default_tick0",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_dtick_m12_default_tick0.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 122,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_dtick_m3",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_dtick_m3.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_dtick_week_ms",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_dtick_week_ms.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_equal_range",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_equal_range.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_explicit_range",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_explicit_range.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_head_year_change",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_head_year_change.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_hours",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_hours.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 17,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_iso_t",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_iso_t.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_milliseconds",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_milliseconds.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 34,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_minutes",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_minutes.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_months",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_months.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_negative_years",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_negative_years.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_nulls",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_nulls.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_old_years",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_old_years.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_prefix_suffix",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_prefix_suffix.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_reversed",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_reversed.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 188,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_rotated_labels",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_rotated_labels.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_seconds",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_seconds.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 5,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_single_point",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_single_point.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_sub_ms",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_sub_ms.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 104,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_tickformat",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_tickformat.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_tickformat_br",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_tickformat_br.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_tickformat_fraction",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_tickformat_fraction.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_tickformat_time",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_tickformat_time.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_tickvals_only",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_tickvals_only.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_tickvals_ticktext",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_tickvals_ticktext.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 28,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "date_two_traces_legend",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_two_traces_legend.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_weeks",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_weeks.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_weeks_monday",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_weeks_monday.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 19,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_y_axis",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_y_axis.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "date_years",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/date_years.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "default_mode_few_points",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/default_mode_few_points.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "default_mode_many_points",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/default_mode_many_points.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "exponent_e",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/exponent_e.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "exponent_power",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/exponent_power.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "figure_title",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/figure_title.json",
+      "route": "native"
+    },
+    {
+      "detail": "xaxis tick label \"1×10<sup>15</sup>\" needs <sup>",
+      "diffs": [],
+      "name": "huge_values",
+      "outcome": "not_eligible",
+      "path": "crates/plotkiln/tests/figures/native/huge_values.json",
+      "reason": "tick_label_style"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "large_values",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/large_values.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "layout_showlegend_false",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/layout_showlegend_false.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 11,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "layout_showlegend_true_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/layout_showlegend_true_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 20,
+        "layers": 1,
+        "legend": 29,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 13
+      },
+      "diffs": [],
+      "name": "legendgroup",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/legendgroup.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 11,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "legendgroup_hidden_member",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/legendgroup_hidden_member.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 24,
+        "layers": 1,
+        "legend": 41,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 0,
+        "traces": 19
+      },
+      "diffs": [],
+      "name": "line_dash_variants",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/line_dash_variants.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "line_dash_width_color",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/line_dash_width_color.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 13,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "line_nan_pixels",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/line_nan_pixels.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "lines_markers_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/lines_markers_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "lines_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/lines_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "marker_color_opacity",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/marker_color_opacity.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "marker_size_array",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/marker_size_array.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "marker_size_scalar",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/marker_size_scalar.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "markers_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/markers_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "negative_values",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/negative_values.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_autorange_false_no_range",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_autorange_false_no_range.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_autorange_reversed_with_range",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_autorange_reversed_with_range.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_autorange_true_reversed_range",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_autorange_true_reversed_range.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_autorangeoptions",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_autorangeoptions.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_autorangeoptions_allowed",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_autorangeoptions_allowed.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_both_ends",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_both_ends.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_equal_ends",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_equal_ends.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_max_null",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_max_null.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_min_max_reversed",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_min_max_reversed.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_min_null",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_min_null.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_minallowed_collapse",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_minallowed_collapse.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_minallowed_maxallowed",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_minallowed_maxallowed.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_partial_mode_reset",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_partial_mode_reset.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_points_outside",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_points_outside.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_rangemode_with_range",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_rangemode_with_range.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_reversed",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_reversed.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_reversed_mode_reset",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_reversed_mode_reset.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_tick_at_ends",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_tick_at_ends.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_tiny_span",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_tiny_span.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 98,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "range_zeroline_in_and_out",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/range_zeroline_in_and_out.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "rich_axis_title_standoff",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_axis_title_standoff.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 21,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "rich_legend_multiline",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_legend_multiline.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "rich_styles",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_styles.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "rich_ticktext_angle_45",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_ticktext_angle_45.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 38,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "rich_ticktext_angle_90",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_ticktext_angle_90.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "rich_ticktext_multiline",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_ticktext_multiline.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "rich_title_multiline",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_title_multiline.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 98,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "rotated_tick_labels",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rotated_tick_labels.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "rotated_tick_labels_30",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rotated_tick_labels_30.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 21,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "showlegend_false_trace",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/showlegend_false_trace.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "size_1000x300",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/size_1000x300.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 18,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "size_1200x800",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/size_1200x800.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "size_300x300",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/size_300x300.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "size_500x1000",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/size_500x1000.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "template_legend",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/template_legend.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "template_showlegend_false",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/template_showlegend_false.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "template_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/template_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "template_titles",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/template_titles.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 21,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "three_traces_legend",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/three_traces_legend.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "ticktext_null",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/ticktext_null.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tiny_range",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/tiny_range.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tiny_values",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/tiny_values.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 18,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 18,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "titles_and_legend",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/titles_and_legend.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "trace_opacity",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/trace_opacity.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "visible_legendonly",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/visible_legendonly.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_line_10",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_10.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_line_100",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_100.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_line_1000",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_1000.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_line_5000",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_5000.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 24,
+        "layers": 1,
+        "legend": 41,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 19
+      },
+      "diffs": [],
+      "name": "px_line_dash_300",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_dash_300.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 12,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "px_line_dash_only_150",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_dash_only_150.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 24,
+        "layers": 1,
+        "legend": 41,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 12,
+        "traces": 19
+      },
+      "diffs": [],
+      "name": "px_line_dash_same_240",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_dash_same_240.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_line_dates_365",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_dates_365.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_line_large_500",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_large_500.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 54,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_line_markers_50",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_markers_50.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 132,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 12,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "px_line_markers_groups_120",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_markers_groups_120.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 12,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "px_line_neg_400",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_neg_400.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "px_line_sine_3000",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_sine_3000.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "px_line_sine_600",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_sine_600.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 24,
+        "layers": 1,
+        "legend": 41,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 12,
+        "traces": 19
+      },
+      "diffs": [],
+      "name": "px_line_stocks_600",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_line_stocks_600.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[1].marker.symbol",
+      "diffs": [],
+      "name": "px_line_symbol_90",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/px_line_symbol_90.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 13,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_10",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_10.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 103,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_100",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_100.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 1003,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_1000",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_1000.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 2003,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_5000",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_5000.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 1015,
+        "layers": 1,
+        "legend": 35,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 12,
+        "traces": 16
+      },
+      "diffs": [],
+      "name": "px_scatter_clusters_1000",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_clusters_1000.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 5024,
+        "layers": 1,
+        "legend": 53,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 12,
+        "traces": 25
+      },
+      "diffs": [],
+      "name": "px_scatter_clusters_5000",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_clusters_5000.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 303,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_f4_300",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_f4_300.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 157,
+        "layers": 1,
+        "legend": 35,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 12,
+        "traces": 16
+      },
+      "diffs": [],
+      "name": "px_scatter_gapminder_142",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_gapminder_142.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 396,
+        "layers": 1,
+        "legend": 77,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 12,
+        "traces": 37
+      },
+      "diffs": [],
+      "name": "px_scatter_groups12_360",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_groups12_360.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "px_scatter_groups2_10",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_groups2_10.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 53,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_hovername_50",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_hovername_50.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 103,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_int_100",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_int_100.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 159,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 12,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "px_scatter_iris_150",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_iris_150.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 159,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 12,
+        "traces": 10
+      },
+      "diffs": [],
+      "name": "px_scatter_iris_size_150",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_iris_size_150.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[1].marker.symbol",
+      "diffs": [],
+      "name": "px_scatter_iris_symbol_150",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/px_scatter_iris_symbol_150.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 403,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_large_400",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_large_400.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 203,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_neg_200",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_neg_200.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 63,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_size_60",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_size_60.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 803,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "px_scatter_size_int_800",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/px_scatter_size_int_800.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[1].marker.symbol",
+      "diffs": [],
+      "name": "px_scatter_tips_244",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/px_scatter_tips_244.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.margin.pad",
+      "diffs": [],
+      "name": "tmpl_12",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_12.json",
+      "reason": "margin_option"
+    },
+    {
+      "detail": "layout.margin.pad",
+      "diffs": [],
+      "name": "tmpl_14",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_14.json",
+      "reason": "margin_option"
+    },
+    {
+      "detail": "data[0].fill",
+      "diffs": [],
+      "name": "tmpl_15",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_15.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.margin.pad",
+      "diffs": [],
+      "name": "tmpl_17",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_17.json",
+      "reason": "margin_option"
+    },
+    {
+      "detail": "data[0].marker.symbol",
+      "diffs": [],
+      "name": "tmpl_24",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_24.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.line.color",
+      "diffs": [],
+      "name": "tmpl_26",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_26.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.margin.pad",
+      "diffs": [],
+      "name": "tmpl_27",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_27.json",
+      "reason": "margin_option"
+    },
+    {
+      "detail": "layout.margin.pad",
+      "diffs": [],
+      "name": "tmpl_28",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_28.json",
+      "reason": "margin_option"
+    },
+    {
+      "detail": "layout.margin.pad",
+      "diffs": [],
+      "name": "tmpl_29",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_29.json",
+      "reason": "margin_option"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_30",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_30.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.xaxis.range[0]",
+      "diffs": [],
+      "name": "tmpl_32",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_32.json",
+      "reason": "date_feature"
+    },
+    {
+      "detail": "layout.margin.pad",
+      "diffs": [],
+      "name": "tmpl_5",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_5.json",
+      "reason": "margin_option"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 6,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_animation",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_animation.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.annotations",
+      "diffs": [],
+      "name": "tmpl_annotations",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_annotations.json",
+      "reason": "layout_component"
+    },
+    {
+      "detail": "data[0].name (unknown_tag)",
+      "diffs": [],
+      "name": "tmpl_automargin-large-margins-both-sides",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_automargin-large-margins-both-sides.json",
+      "reason": "rich_text"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 6,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_automargin-large-margins-horizontal",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_automargin-large-margins-horizontal.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].name (unknown_tag)",
+      "diffs": [],
+      "name": "tmpl_automargin-large-margins",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_automargin-large-margins.json",
+      "reason": "rich_text"
+    },
+    {
+      "detail": "data[0].name (unknown_tag)",
+      "diffs": [],
+      "name": "tmpl_automargin-minreducedheight",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_automargin-minreducedheight.json",
+      "reason": "rich_text"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 6,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_automargin-minreducedwidth",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_automargin-minreducedwidth.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_automargin-multiline-titles",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_automargin-multiline-titles.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.xaxis.rangeslider",
+      "diffs": [],
+      "name": "tmpl_automargin-rangeslider-and-sidepush",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_automargin-rangeslider-and-sidepush.json",
+      "reason": "axis_extra"
+    },
+    {
+      "detail": "layout.title.automargin",
+      "diffs": [],
+      "name": "tmpl_automargin-title-container-bottom",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_automargin-title-container-bottom.json",
+      "reason": "automargin_would_push"
+    },
+    {
+      "detail": "layout.title.automargin",
+      "diffs": [],
+      "name": "tmpl_automargin-title-container",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_automargin-title-container.json",
+      "reason": "automargin_would_push"
+    },
+    {
+      "detail": "layout.title.automargin",
+      "diffs": [],
+      "name": "tmpl_automargin-title-paper-bottom",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_automargin-title-paper-bottom.json",
+      "reason": "automargin_would_push"
+    },
+    {
+      "detail": "layout.title.automargin",
+      "diffs": [],
+      "name": "tmpl_automargin-title-paper-multiline-bottom",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_automargin-title-paper-multiline-bottom.json",
+      "reason": "automargin_would_push"
+    },
+    {
+      "detail": "layout.title.automargin",
+      "diffs": [],
+      "name": "tmpl_automargin-title-paper-multiline",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_automargin-title-paper-multiline.json",
+      "reason": "automargin_would_push"
+    },
+    {
+      "detail": "layout.title.automargin",
+      "diffs": [],
+      "name": "tmpl_automargin-title-paper",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_automargin-title-paper.json",
+      "reason": "automargin_would_push"
+    },
+    {
+      "anchors": {
+        "geometry": 23,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 146,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_automargin-zoom",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_automargin-zoom.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 26,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 446,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_axes-ticks",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes-ticks.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 26,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 2,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_axes_booleans",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_booleans.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.xaxis.rangebreaks",
+      "diffs": [],
+      "name": "tmpl_axes_breaks-dtick_auto",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_breaks-dtick_auto.json",
+      "reason": "date_feature"
+    },
+    {
+      "detail": "layout.xaxis.rangebreaks",
+      "diffs": [],
+      "name": "tmpl_axes_breaks-dtick_hourly",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_breaks-dtick_hourly.json",
+      "reason": "date_feature"
+    },
+    {
+      "detail": "layout.xaxis.rangebreaks",
+      "diffs": [],
+      "name": "tmpl_axes_breaks-gridlines",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_breaks-gridlines.json",
+      "reason": "date_feature"
+    },
+    {
+      "detail": "layout.xaxis.rangebreaks",
+      "diffs": [],
+      "name": "tmpl_axes_breaks-tickvals",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_breaks-tickvals.json",
+      "reason": "date_feature"
+    },
+    {
+      "detail": "layout.xaxis.rangebreaks",
+      "diffs": [],
+      "name": "tmpl_axes_breaks-values",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_breaks-values.json",
+      "reason": "date_feature"
+    },
+    {
+      "detail": "layout.xaxis.rangebreaks",
+      "diffs": [],
+      "name": "tmpl_axes_breaks-weekends-weeknights",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_breaks-weekends-weeknights.json",
+      "reason": "date_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_axes_category_ascending",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_category_ascending.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_axes_category_categoryarray",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_category_categoryarray.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_axes_category_categoryarray_truncated_tails",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_category_categoryarray_truncated_tails.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_axes_category_descending",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_category_descending.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_axes_category_descending_with_gaps",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_category_descending_with_gaps.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_axes_category_null",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_category_null.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.font.lineposition",
+      "diffs": [],
+      "name": "tmpl_axes_custom-ticks_log-date",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_custom-ticks_log-date.json",
+      "reason": "font_feature"
+    },
+    {
+      "detail": "layout.yaxis.type=log",
+      "diffs": [],
+      "name": "tmpl_axes_enumerated_ticks",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_enumerated_ticks.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "layout.xaxis.anchor",
+      "diffs": [],
+      "name": "tmpl_axes_free_default",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_free_default.json",
+      "reason": "axis_position"
+    },
+    {
+      "detail": "layout.font.lineposition",
+      "diffs": [],
+      "name": "tmpl_axes_labels",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_labels.json",
+      "reason": "font_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 13,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 2,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_axes_line_noticklabels",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_line_noticklabels.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.xaxis.mirror",
+      "diffs": [],
+      "name": "tmpl_axes_lines",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_lines.json",
+      "reason": "axis_position"
+    },
+    {
+      "anchors": {
+        "geometry": 17,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_axes_range_manual",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_range_manual.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_axes_range_mode",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_range_mode.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.xaxis.type=log",
+      "diffs": [],
+      "name": "tmpl_axes_range_type",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_range_type.json",
+      "reason": "axis_type"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_axes_reversed",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axes_reversed.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.xaxis.visible",
+      "diffs": [],
+      "name": "tmpl_axes_visible-false",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_axes_visible-false.json",
+      "reason": "axis_extra"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_axislabel_separatethousands",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_axislabel_separatethousands.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].fill",
+      "diffs": [],
+      "name": "tmpl_basic_area",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_basic_area.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].error_y",
+      "diffs": [],
+      "name": "tmpl_basic_error_bar",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_basic_error_bar.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_basic_line",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_basic_line.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.sliders",
+      "diffs": [],
+      "name": "tmpl_binding",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_binding.json",
+      "reason": "layout_component"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 11,
+        "plot": 4,
+        "ticks": 98,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_bubble_markersize0",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_bubble_markersize0.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 43,
+        "layers": 1,
+        "legend": 11,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_bubble_nonnumeric-sizes",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_bubble_nonnumeric-sizes.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].marker.opacity",
+      "diffs": [],
+      "name": "tmpl_bubblechart",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_bubblechart.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_category_dtick_3",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_category_dtick_3.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_colorscale_constraint",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_colorscale_constraint.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.font.lineposition",
+      "diffs": [],
+      "name": "tmpl_container-legend",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_container-legend.json",
+      "reason": "font_feature"
+    },
+    {
+      "detail": "data[0].error_y",
+      "diffs": [],
+      "name": "tmpl_error_bar_asymmetric_array",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_error_bar_asymmetric_array.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].error_y",
+      "diffs": [],
+      "name": "tmpl_error_bar_asymmetric_constant",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_error_bar_asymmetric_constant.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].error_x",
+      "diffs": [],
+      "name": "tmpl_error_bar_date",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_error_bar_date.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].error_x",
+      "diffs": [],
+      "name": "tmpl_error_bar_horizontal",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_error_bar_horizontal.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].fill",
+      "diffs": [],
+      "name": "tmpl_error_bar_layers",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_error_bar_layers.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].error_y",
+      "diffs": [],
+      "name": "tmpl_error_bar_sqrt",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_error_bar_sqrt.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[1].error_y",
+      "diffs": [],
+      "name": "tmpl_error_bar_style",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_error_bar_style.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "tmpl_font-decorline-scatter",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_font-decorline-scatter.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "tmpl_font-textcase-scatter",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_font-textcase-scatter.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "tmpl_font-textshadow-scatter",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_font-textshadow-scatter.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "tmpl_font-variant-scatter",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_font-variant-scatter.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "tmpl_font-weight-scatter",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_font-weight-scatter.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.annotations",
+      "diffs": [],
+      "name": "tmpl_font-wishlist",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_font-wishlist.json",
+      "reason": "layout_component"
+    },
+    {
+      "detail": "layout.annotations",
+      "diffs": [],
+      "name": "tmpl_fonts",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_fonts.json",
+      "reason": "layout_component"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_gl2d_ultra_zoom",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_gl2d_ultra_zoom.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 13,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_global_font",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_global_font.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.scattermode",
+      "diffs": [],
+      "name": "tmpl_grouped_scatter-linear",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_grouped_scatter-linear.json",
+      "reason": "scattermode"
+    },
+    {
+      "detail": "layout.scattermode",
+      "diffs": [],
+      "name": "tmpl_grouped_scatter",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_grouped_scatter.json",
+      "reason": "scattermode"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar01",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar01.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar01_no-border",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar01_no-border.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar02",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar02.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar03",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar03.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar04",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar04.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar05",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar05.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar06",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar06.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar07",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar07.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar08",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar08.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar09",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar09.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar10",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar10.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar11",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar11.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar12",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar12.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_h-colorbar12_no-border",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_h-colorbar12_no-border.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.annotations",
+      "diffs": [],
+      "name": "tmpl_japanese",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_japanese.json",
+      "reason": "layout_component"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legend-row-group-height",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend-row-group-height.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.x",
+      "diffs": [],
+      "name": "tmpl_legend-vertical-maxheight",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend-vertical-maxheight.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.xaxis.minor.ticks",
+      "diffs": [],
+      "name": "tmpl_legend_horizontal_autowrap",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_horizontal_autowrap.json",
+      "reason": "axis_extra"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legend_horizontal_bg_fit",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_horizontal_bg_fit.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legend_horizontal_one_row",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_horizontal_one_row.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legend_horizontal_testwrap",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_horizontal_testwrap.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legend_horizontal_wrap-alll-lines",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_horizontal_wrap-alll-lines.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.x",
+      "diffs": [],
+      "name": "tmpl_legend_inside",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_inside.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.itemwidth",
+      "diffs": [],
+      "name": "tmpl_legend_itemwidth_dashline",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_itemwidth_dashline.json",
+      "reason": "legend_layout"
+    },
+    {
+      "anchors": {
+        "geometry": 26,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_legend_labels",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_legend_labels.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legend_large_margin",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_large_margin.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.title.text (mathjax)",
+      "diffs": [],
+      "name": "tmpl_legend_mathjax_title_and_items",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_mathjax_title_and_items.json",
+      "reason": "rich_text"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legend_negative_x",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_negative_x.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legend_negative_x2",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_negative_x2.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.x",
+      "diffs": [],
+      "name": "tmpl_legend_negative_y",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_negative_y.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.x",
+      "diffs": [],
+      "name": "tmpl_legend_outside",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_outside.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legend_small_horizontal",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_small_horizontal.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend (taller than the plot)",
+      "diffs": [],
+      "name": "tmpl_legend_small_vertical",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_small_vertical.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.x",
+      "diffs": [],
+      "name": "tmpl_legend_style",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_style.json",
+      "reason": "legend_layout"
+    },
+    {
+      "anchors": {
+        "geometry": 18,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_legend_valign_middle",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_legend_valign_middle.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.legend.x",
+      "diffs": [],
+      "name": "tmpl_legend_x_push_margin_constrained",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legend_x_push_margin_constrained.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "data[2].legendgrouptitle.text",
+      "diffs": [],
+      "name": "tmpl_legendgroup-titles",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legendgroup-titles.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legendgroup_horizontal_bg_fit",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legendgroup_horizontal_bg_fit.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_legendgroup_horizontal_wrapping",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legendgroup_horizontal_wrapping.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "data[0].legendgrouptitle.text",
+      "diffs": [],
+      "name": "tmpl_legendrank2",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_legendrank2.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "data[0].marker.symbol",
+      "diffs": [],
+      "name": "tmpl_line-shape-arrow",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_line-shape-arrow.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.symbol",
+      "diffs": [],
+      "name": "tmpl_line-shape-arrow_backoff-auto",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_line-shape-arrow_backoff-auto.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.symbol",
+      "diffs": [],
+      "name": "tmpl_line-shape-arrow_backoff",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_line-shape-arrow_backoff.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_line_grid_color",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_line_grid_color.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_line_grid_width",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_line_grid_width.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 26,
+        "layers": 1,
+        "legend": 29,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 13
+      },
+      "diffs": [],
+      "name": "tmpl_line_scatter",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_line_scatter.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.xaxis.side",
+      "diffs": [],
+      "name": "tmpl_line_scatter_change_side",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_line_scatter_change_side.json",
+      "reason": "axis_position"
+    },
+    {
+      "detail": "layout.xaxis.side",
+      "diffs": [],
+      "name": "tmpl_line_scatter_change_side_shrunk",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_line_scatter_change_side_shrunk.json",
+      "reason": "axis_position"
+    },
+    {
+      "anchors": {
+        "geometry": 26,
+        "layers": 1,
+        "legend": 29,
+        "plot": 4,
+        "ticks": 2,
+        "titles": 12,
+        "traces": 13
+      },
+      "diffs": [],
+      "name": "tmpl_line_scatter_regular_side",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_line_scatter_regular_side.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.xaxis.domain",
+      "diffs": [],
+      "name": "tmpl_line_scatter_regular_side_shrunk",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_line_scatter_regular_side_shrunk.json",
+      "reason": "axis_domain"
+    },
+    {
+      "anchors": {
+        "geometry": 38,
+        "layers": 1,
+        "legend": 29,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 18,
+        "traces": 13
+      },
+      "diffs": [],
+      "name": "tmpl_line_style",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_line_style.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].marker.symbol",
+      "diffs": [],
+      "name": "tmpl_marker_line_width",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_marker_line_width.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.symbol",
+      "diffs": [],
+      "name": "tmpl_marker_symbols-angle",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_marker_symbols-angle.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.symbol",
+      "diffs": [],
+      "name": "tmpl_marker_symbols",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_marker_symbols.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[3].legend",
+      "diffs": [],
+      "name": "tmpl_multi-legends",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_multi-legends.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "tmpl_multicategory2",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_multicategory2.json",
+      "reason": "category_feature"
+    },
+    {
+      "detail": "data[0].error_y",
+      "diffs": [],
+      "name": "tmpl_percent_error_bar",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_percent_error_bar.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "tmpl_point-selection",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_point-selection.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.xaxis.title.text (link)",
+      "diffs": [],
+      "name": "tmpl_pseudo_html",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_pseudo_html.json",
+      "reason": "rich_text"
+    },
+    {
+      "detail": "layout.xaxis.range[0]",
+      "diffs": [],
+      "name": "tmpl_range_selector",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_range_selector.json",
+      "reason": "date_feature"
+    },
+    {
+      "detail": "data[0].line.shape",
+      "diffs": [],
+      "name": "tmpl_range_slider",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_range_slider.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].line.shape",
+      "diffs": [],
+      "name": "tmpl_range_slider_initial_expanded",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_range_slider_initial_expanded.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].line.shape",
+      "diffs": [],
+      "name": "tmpl_range_slider_initial_valid",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_range_slider_initial_valid.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.xaxis.rangeslider",
+      "diffs": [],
+      "name": "tmpl_range_slider_reversed-range",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_range_slider_reversed-range.json",
+      "reason": "axis_extra"
+    },
+    {
+      "detail": "layout.xaxis.side",
+      "diffs": [],
+      "name": "tmpl_range_slider_top_axis",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_range_slider_top_axis.json",
+      "reason": "axis_position"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_scatter-colorscale-colorbar",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_scatter-colorscale-colorbar.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "tmpl_scatter-marker-line-colorscales",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_scatter-marker-line-colorscales.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].error_y",
+      "diffs": [],
+      "name": "tmpl_scatter_errorbars_inherit_color",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_scatter_errorbars_inherit_color.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].fill",
+      "diffs": [],
+      "name": "tmpl_scatter_fill_gradient_tonext",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_scatter_fill_gradient_tonext.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].fill",
+      "diffs": [],
+      "name": "tmpl_scatter_fill_gradient_tonexty_toself",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_scatter_fill_gradient_tonexty_toself.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[1].fill",
+      "diffs": [],
+      "name": "tmpl_scatter_fill_no_opacity",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_scatter_fill_no_opacity.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].line.shape",
+      "diffs": [],
+      "name": "tmpl_scatter_fill_self_next",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_scatter_fill_self_next.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].fill",
+      "diffs": [],
+      "name": "tmpl_scatter_fill_self_opacity",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_scatter_fill_self_opacity.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.line.dash",
+      "diffs": [],
+      "name": "tmpl_scatter_marker_line_dash",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_scatter_marker_line_dash.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 15,
+        "layers": 1,
+        "legend": 11,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_show_legend",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_show_legend.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.annotations",
+      "diffs": [],
+      "name": "tmpl_simple_annotation",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_simple_annotation.json",
+      "reason": "layout_component"
+    },
+    {
+      "detail": "layout.margin.pad",
+      "diffs": [],
+      "name": "tmpl_size_margins",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_size_margins.json",
+      "reason": "margin_option"
+    },
+    {
+      "detail": "layout.sliders",
+      "diffs": [],
+      "name": "tmpl_sliders",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_sliders.json",
+      "reason": "layout_component"
+    },
+    {
+      "detail": "data[1].stackgroup",
+      "diffs": [],
+      "name": "tmpl_stacked_area_groups",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_stacked_area_groups.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 26,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 18,
+        "traces": 7
+      },
+      "diffs": [],
+      "name": "tmpl_styling_names",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_styling_names.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.title.subtitle.text",
+      "diffs": [],
+      "name": "tmpl_subtitle-font-styling",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_subtitle-font-styling.json",
+      "reason": "layout_component"
+    },
+    {
+      "detail": "layout.title.subtitle.text",
+      "diffs": [],
+      "name": "tmpl_subtitle",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_subtitle.json",
+      "reason": "layout_component"
+    },
+    {
+      "detail": "data[0].marker.symbol",
+      "diffs": [],
+      "name": "tmpl_symbols_string-numbers",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_symbols_string-numbers.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.font.variant",
+      "diffs": [],
+      "name": "tmpl_text_chart_arrays",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_text_chart_arrays.json",
+      "reason": "font_feature"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "tmpl_text_chart_basic",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_text_chart_basic.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "tmpl_text_chart_invalid-arrays",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_text_chart_invalid-arrays.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "tmpl_text_chart_single-string",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_text_chart_single-string.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "tmpl_text_chart_styling",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_text_chart_styling.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.xaxis.domain",
+      "diffs": [],
+      "name": "tmpl_text_export",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_text_export.json",
+      "reason": "axis_domain"
+    },
+    {
+      "detail": "layout.font.variant",
+      "diffs": [],
+      "name": "tmpl_text_on_shapes_basic",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_text_on_shapes_basic.json",
+      "reason": "font_feature"
+    },
+    {
+      "detail": "layout.shapes",
+      "diffs": [],
+      "name": "tmpl_text_on_shapes_position",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_text_on_shapes_position.json",
+      "reason": "layout_component"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 104,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_tick-datafn",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_tick-datafn.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_tick_attributes",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_tick_attributes.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].line.shape",
+      "diffs": [],
+      "name": "tmpl_tick_prefix_suffix",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_tick_prefix_suffix.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 11,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "name": "tmpl_tick_prefix_suffix_exponent",
+      "outcome": "compared",
+      "path": "bench/corpus/proxy/tmpl_tick_prefix_suffix_exponent.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.yaxis.type=log",
+      "diffs": [],
+      "name": "tmpl_tickformat",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_tickformat.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "layout.xaxis.tickformatstops",
+      "diffs": [],
+      "name": "tmpl_tickformatstops",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_tickformatstops.json",
+      "reason": "date_feature"
+    },
+    {
+      "detail": "layout.xaxis.ticklabeloverflow",
+      "diffs": [],
+      "name": "tmpl_ticklabeloverflow-0",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_ticklabeloverflow-0.json",
+      "reason": "tick_label_style"
+    },
+    {
+      "detail": "layout.xaxis.tickformat",
+      "diffs": [],
+      "name": "tmpl_ticklabeloverflow-1",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_ticklabeloverflow-1.json",
+      "reason": "tickformat"
+    },
+    {
+      "detail": "layout.xaxis.ticklabeloverflow",
+      "diffs": [],
+      "name": "tmpl_ticklabeloverflow-2",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_ticklabeloverflow-2.json",
+      "reason": "tick_label_style"
+    },
+    {
+      "detail": "layout.xaxis.ticklabelmode",
+      "diffs": [],
+      "name": "tmpl_ticklabelposition-4",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_ticklabelposition-4.json",
+      "reason": "date_feature"
+    },
+    {
+      "detail": "data[0].fill",
+      "diffs": [],
+      "name": "tmpl_ultra_zoom",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_ultra_zoom.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].fill",
+      "diffs": [],
+      "name": "tmpl_ultra_zoom_fill",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_ultra_zoom_fill.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].line.shape",
+      "diffs": [],
+      "name": "tmpl_updatemenus_positioning",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_updatemenus_positioning.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "layout.updatemenus",
+      "diffs": [],
+      "name": "tmpl_updatemenus_toggle",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_updatemenus_toggle.json",
+      "reason": "layout_component"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "tmpl_wrap_legend_horizontal_first-column",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/proxy/tmpl_wrap_legend_horizontal_first-column.json",
+      "reason": "legend_layout"
+    }
+  ],
+  "tol": 0.5
+}

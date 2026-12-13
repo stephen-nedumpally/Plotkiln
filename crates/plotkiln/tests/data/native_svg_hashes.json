@@ -7,6 +7,245 @@
     "hash": "a1921e685e071296",
     "tags": []
   },
+  "fixtures/bar_colors.json": {
+    "hash": "49e1671fb8a3f869",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_dates.json": {
+    "hash": "2b989d885509735e",
+    "tags": [
+      "date_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_dates_daily.json": {
+    "hash": "9760d1062caebf0d",
+    "tags": [
+      "date_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_empty_with_scatter.json": {
+    "hash": "2caee524066defcf",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_gap0.json": {
+    "hash": "686570b6873ac8e8",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_gap0_group.json": {
+    "hash": "6f2713ae63df4637",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_group_line.json": {
+    "hash": "60521749c8685366",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_h_numeric.json": {
+    "hash": "f2f7b7438a557a9f",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_h_orient.json": {
+    "hash": "7413c148f5b1ceb3",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_h_stack.json": {
+    "hash": "df75c3d59ed69299",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_hidden_trace.json": {
+    "hash": "c5809777c7329d0f",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_legendonly.json": {
+    "hash": "3aa62d8b369b30bf",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_many_group.json": {
+    "hash": "49b65610f508d99a",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_mixed.json": {
+    "hash": "0a7a604c0bf4f76e",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_mixed_rev.json": {
+    "hash": "b97d3edecf00dd1e",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_nan_x.json": {
+    "hash": "238e73506dfbd83a",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_num_regular.json": {
+    "hash": "bf37165c2f481a38",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_num_sparse.json": {
+    "hash": "e1831be84c081626",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_offsetgroup.json": {
+    "hash": "43ad66e0bd6a3b49",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_opacity.json": {
+    "hash": "09b210af32b9e734",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_overlay.json": {
+    "hash": "d83af65536ffeca1",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_range_set.json": {
+    "hash": "d17f72c621476d58",
+    "tags": [
+      "axis_range",
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_relative.json": {
+    "hash": "2c7d4dca59669789",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_reversed_axis.json": {
+    "hash": "af1db80cececb12b",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_showlegend.json": {
+    "hash": "5cb296eb8c4032f2",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_single.json": {
+    "hash": "a86fa605881abfff",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_stack_lg.json": {
+    "hash": "4034a9c6b83930c6",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_stack_neg.json": {
+    "hash": "27e2b25cb629f3d7",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_stack_red_line.json": {
+    "hash": "cb4ee362ebcb26d5",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_template_colors.json": {
+    "hash": "a1d207b6ac28da45",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_text_none.json": {
+    "hash": "8e87871d963817c9",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_width_offset.json": {
+    "hash": "4f2978f16cad0868",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_x_only.json": {
+    "hash": "1b1ffda0d4083e1a",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_y_only.json": {
+    "hash": "a8c67c8e6eeb1b65",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/bar_zero_line.json": {
+    "hash": "ebe7f5d8b3b9ef58",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_zero_null.json": {
+    "hash": "ae5e6845fd21ee1d",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
   "fixtures/category_array.json": {
     "hash": "b13ff04bce8eaf8c",
     "tags": [
@@ -1044,6 +1283,293 @@
   "proxy/tmpl_tick_prefix_suffix_exponent.json": {
     "hash": "016243a8dec6bd50",
     "tags": []
+  },
+  "realistic/bar_election_total.json": {
+    "hash": "2b76f38a556c703f",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_election_wide.json": {
+    "hash": "59aa038e97ce15af",
+    "tags": [
+      "rich_text",
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_election_winner.json": {
+    "hash": "0034fd38aa9043a3",
+    "tags": [
+      "axis_range",
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_experiment_means.json": {
+    "hash": "1ce6b6c70582bfa8",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_gap_continent_pop_years.json": {
+    "hash": "5b3387031116fed1",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_gap_europe_2007_h.json": {
+    "hash": "72637f5a37005355",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_gap_europe_2007_sorted.json": {
+    "hash": "b6dce4b8bbf972b7",
+    "tags": [
+      "axis_range",
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_gap_oceania_2007.json": {
+    "hash": "2569cdda100fa333",
+    "tags": [
+      "axis_range",
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_gap_pop_brazil.json": {
+    "hash": "a3064441728d6558",
+    "tags": [
+      "bar"
+    ]
+  },
+  "realistic/bar_gap_pop_canada.json": {
+    "hash": "72f192dd67cfac3c",
+    "tags": [
+      "bar"
+    ]
+  },
+  "realistic/bar_gap_pop_germany.json": {
+    "hash": "224e1744799d0b72",
+    "tags": [
+      "axis_range",
+      "bar"
+    ]
+  },
+  "realistic/bar_gap_pop_india.json": {
+    "hash": "5223a7aeae8be41d",
+    "tags": [
+      "bar"
+    ]
+  },
+  "realistic/bar_go_categories_colors.json": {
+    "hash": "d49186be80fed7bb",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_go_medals_group.json": {
+    "hash": "3bd2d68938f4aab9",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_go_medals_stack.json": {
+    "hash": "746eff97971411d5",
+    "tags": [
+      "axis_range",
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_go_narrow.json": {
+    "hash": "3187b0377f741856",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_go_negative.json": {
+    "hash": "59243d0db2a88520",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_go_numeric_x.json": {
+    "hash": "266b5b84ac98bd05",
+    "tags": [
+      "bar"
+    ]
+  },
+  "realistic/bar_go_quarters_group.json": {
+    "hash": "cde9ae9130bf7d3e",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_go_stocks_dates.json": {
+    "hash": "5104b71345c12cb6",
+    "tags": [
+      "axis_range",
+      "date_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_go_tips_colored.json": {
+    "hash": "9c07bee1dc8559c1",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_go_tips_h.json": {
+    "hash": "404b3893c09a4b6d",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_go_tips_sum.json": {
+    "hash": "997c42aef68d5d3b",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_iris_species_mean.json": {
+    "hash": "55f06477015add80",
+    "tags": [
+      "rich_text",
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_medals_long.json": {
+    "hash": "cf1adfd5c2c8dcd9",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_medals_long_group.json": {
+    "hash": "c1d134af1ef3dc71",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_medals_wide.json": {
+    "hash": "c35add270a7e4082",
+    "tags": [
+      "axis_range",
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_medals_wide_h.json": {
+    "hash": "14eec2aec78daa7e",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_monthly_revenue_bars.json": {
+    "hash": "493dc4d2370751be",
+    "tags": [
+      "rich_text",
+      "date_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_stocks_dates_goog.json": {
+    "hash": "8244eb0bff111b65",
+    "tags": [
+      "date_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_tips_day_sex.json": {
+    "hash": "313e4a7ae53cefc1",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_tips_day_sex_group.json": {
+    "hash": "1c0ee7b5764f4488",
+    "tags": [
+      "axis_range",
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_tips_day_sum.json": {
+    "hash": "b0af00fa4539e437",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_tips_day_total.json": {
+    "hash": "ca93a0bd52acaef4",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_tips_h.json": {
+    "hash": "b446b03397b2d35b",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_tips_h_color.json": {
+    "hash": "c73d8a264eefae97",
+    "tags": [
+      "rich_text",
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_tips_mean_group.json": {
+    "hash": "cb01fb4c3dc3bb70",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_tips_mean_h_group.json": {
+    "hash": "d7cb4fa140eac6eb",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "realistic/bar_tips_size_count.json": {
+    "hash": "12a14e5718d56926",
+    "tags": [
+      "bar"
+    ]
+  },
+  "realistic/bar_wind_direction.json": {
+    "hash": "7c56dfac7cd53f84",
+    "tags": [
+      "axis_range",
+      "category_axis",
+      "bar"
+    ]
   },
   "realistic/line_daily_visits.json": {
     "hash": "d8aea53df986c133",

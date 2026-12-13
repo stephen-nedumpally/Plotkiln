@@ -29,6 +29,35 @@ summary is written when the week closes.
 
 ### Changed
 
+- **Bar charts are native** (D7) under the new tag `bar`: vertical and
+  horizontal bars (`orientation`, or `x` given without `y`), all four
+  `barmode`s (group, overlay, stack, relative), `bargap` and
+  `bargroupgap`, `offsetgroup` and `alignmentgroup`, scalar `width` and
+  `offset`, a colour per bar in `marker.color`, `marker.line`,
+  `marker.opacity` and trace `opacity`, legendonly bars, bars beside
+  scatter traces, and bars on linear, category and date axes. Ported from
+  plotly.js 4.3.1: the bar defaults (with `handleGroupingDefaults`), calc,
+  cross-trace calc (`Sieve`, `setOffsetAndWidth`, `setBaseAndTop`,
+  `stackBars`, `unhideBarsWithinTrace`), the forced minimum `dtick` that
+  regular bar positions put on their axis (`Axes.minDtick`, read by
+  `prepTicks`), the static drawing of `bar/plot.js` (including
+  `shape-rendering: crispEdges` on gapless and stacked groups) and the
+  legend swatch. 40 realistic corpus figures and 36 new `bar_*` fixtures
+  now draw natively, each identical to plotly.js at every anchor and
+  pixel-identical to the fallback.
+- New gate reason `bar_feature` (28 codes in all): text drawn on the bars,
+  rounded corners, `barnorm`, `base`, array `offset`, `width` or
+  `textposition`, colour scales, per-bar line colours, line widths and
+  opacities, a `marker.color` array that is short or holds a non-colour,
+  patterns and error bars.
+- The legend's default `traceorder` is `reversed` when stacked bars are
+  drawn, as plotly.js sets it; it was refused before. The template's
+  `data` lists are now read per trace type.
+- The position axis of a bar trace has no grid lines or zero line by
+  default (plotly.js's `noGrids`, for `'oriented'` traces); scatter-only
+  figures are unchanged.
+- `tests/figures/bar.json` is no longer refused for its trace type, so the
+  two router tests that need a refused figure use `heatmap.json`.
 - **Date axes are native** (D6) under the new tag `date_axis`, on x and y:
   `type: 'date'` and autotyped date-string columns, date `range` strings,
   automatic ticks from milliseconds to years (day, week, month and year

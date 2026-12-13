@@ -22,6 +22,7 @@
 //! `src/plots/plots.js` (`supplyDefaults` order).
 
 mod axis;
+mod bar;
 mod layout;
 mod legend;
 mod scatter;
@@ -109,7 +110,23 @@ pub fn supply(
     axis::finish_categories(&mut yaxis, &traces, "layout.yaxis")?;
     let (xaxis, yaxis) = (xaxis.axis, yaxis.axis);
 
-    let legend = legend::legend(&mut gate, &layout_in, tmpl_layout, &globals, &traces)?;
+    // supplyLayoutModuleDefaults: the bar module's layout defaults, then
+    // crossTraceDefaults' grouping (it reads `barmode`).
+    let mut traces = traces;
+    let bar = bar::layout(&mut gate, &layout_in, tmpl_layout, &traces)?;
+    if let Some(b) = &bar {
+        bar::grouping(&mut traces, b.mode);
+    }
+    let stack_bars = bar.is_some_and(|b| b.mode == super::model::BarMode::Stack);
+
+    let legend = legend::legend(
+        &mut gate,
+        &layout_in,
+        tmpl_layout,
+        &globals,
+        &traces,
+        stack_bars,
+    )?;
     globals.showlegend = legend.is_some();
 
     gate.unconsumed(&layout_in, data)?;
@@ -144,6 +161,7 @@ pub fn supply(
         legend,
         xaxis,
         yaxis,
+        bar,
         traces,
         features: gate.used,
     })
@@ -417,7 +435,8 @@ const IGNORED_KEYS: &[&str] = &[
     "selectionrevision",
     "computed",
     "legendrank",
-    // other trace types' layout settings (read only when such traces exist)
+    // trace modules' layout settings, read only when such traces exist:
+    // bar::layout coerces the bar ones when a bar trace is drawn
     "barmode",
     "bargap",
     "bargroupgap",

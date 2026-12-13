@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "x": ["a", "b", "c"], "y": [3, 1, 2], "marker": {"color": ["red", "#00ff00", "rgba(0,0,255,0.5)"]}}], "layout": {"width": 500, "height": 360}}

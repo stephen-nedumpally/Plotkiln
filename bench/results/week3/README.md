@@ -211,3 +211,55 @@ values are refused with the new reason `date_feature`.
   figure draws differently on different machines. The fallback pins
   neither; until it does (a possible `js/src/utc.js` shim), the native
   route refuses them rather than pick one answer.
+
+## D7: bar charts
+
+Bar traces are native under the tag `bar`: vertical and horizontal, the
+four `barmode`s, `bargap`/`bargroupgap`, offset and alignment groups,
+scalar `width` and `offset`, per-bar colours, marker lines and opacity,
+legendonly bars, bars beside scatter traces, on linear, category and date
+axes. Text on the bars, rounded corners, `barnorm`, `base`, array widths and
+offsets, colour scales, patterns and error bars are refused with the new
+reason `bar_feature`.
+
+- Newly native: 76 figures, each identical to plotly.js at every anchor and
+  pixel-identical to the fallback at pixelmatch threshold 0. Forty are
+  `bar_*` figures of the realistic corpus; thirty-six are `bar_*` fixtures
+  added for this deliverable.
+  The proxy corpus has no bar figure that passes the rest of the gate.
+- All native figures: default 169/170 (`huge_values` is refused after
+  layout as before), proxy 239/239 (70 from the corpus), realistic 263/263
+  (94 from the corpus) identical at every anchor;
+  `native_diff_proxy_d7.md`, `native_diff_realistic_d7.md`. Pixels at
+  threshold 0: proxy corpus 70/70, realistic corpus 94/94, fixtures
+  169/169.
+- Share of the realistic corpus drawn natively: 94 of 200 (47.0%, was
+  27.0%). Proxy unchanged at 70 of 224.
+- `trace_type` refusals in the realistic corpus: 102 to 51. Of the 51 bar
+  figures, 40 are native, five stop at `bar_feature` (text on the bars in
+  three, numbers for a colour scale in `marker.color` in
+  `bar_gap_lifeexp_japan_color`, `base` in `other_timeline`), four at
+  `subplot` (facets) and two at `legend_layout`.
+- Native text against Chrome (Kaleido): 4712 anchors on 94 realistic
+  figures, none over 2 px; 35 anchors on seven bar figures are 0.5 to
+  1.02 px off (a legend one pixel narrower, a long category label, rotated
+  labels whose margin pushes one pixel less). The fallback route is off by
+  the same amounts on the same anchors: the gap is in shared text
+  measurement, not in the bar port (KNOWN_ISSUES).
+- Fallback self-check (`--candidate fallback --strict`): default 170/170,
+  realistic 366/366 (the four WebGL and splom figures fail in the fallback
+  as before).
+- New unit tests compare the bar port with plotly.js directly: every bar's
+  `p`, `s` and `b`, each trace's `poffset`, `barwidth` and `_extremes`
+  against the goldens' calcdata (`bar::tests::calcdata_matches_plotly`),
+  and the bar and scatter groups of the whole native layout against the
+  text of plotly.js's SVG (`trace_groups_match_plotly_svg`, groups written
+  by `tests/data/scatter/make_expected.py`). The defaults test now checks
+  bar traces and `barmode`, `bargap`, `bargroupgap`.
+- Found on the way: plotly.js turns grid lines and the zero line off by
+  default on the position axis of every bar trace (`noGrids` in cartesian
+  `layout_defaults.js`, also for an empty bar trace). The first native
+  draft drew them; the defaults test caught it, while native_diff did not,
+  because it compares no grid lines (pixels and the new tests do).
+- No hash of an earlier native figure changed; 76 entries were added to
+  `tests/data/native_svg_hashes.json`.

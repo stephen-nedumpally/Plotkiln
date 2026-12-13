@@ -820,6 +820,7 @@ fn tick_spec(ax: &Axis, geom: &AxisGeom) -> TickSpec {
             months: ax.dtick_months,
             tickformat: ax.tickformat.clone(),
         }),
+        min_dtick: ax.min_dtick,
     }
 }
 
@@ -1525,6 +1526,7 @@ pub fn draw(
             .build();
         for v in major {
             out.grid.push(Node::Path(Path {
+                transform_last: false,
                 class: format!("{letter}grid crisp"),
                 d: grid_path.clone(),
                 translate: trans_tick(v),
@@ -1541,6 +1543,7 @@ pub fn draw(
             axis.zerolinecolor.as_str()
         };
         out.zeroline.push(Node::Path(Path {
+            transform_last: false,
             class: format!("{letter}zl zl crisp"),
             d: grid_path.clone(),
             translate: trans_tick(0.0),
@@ -1567,6 +1570,7 @@ pub fn draw(
                 continue;
             }
             out.ticks.push(Node::Path(Path {
+                transform_last: false,
                 class: format!("{letter}tick ticks crisp"),
                 d: d.clone(),
                 translate: trans_tick(t.value),
@@ -1672,6 +1676,7 @@ fn axis_line(ax: &Axis, counter: &Axis, size: &Size) -> Path {
         });
     }
     Path {
+        transform_last: false,
         class,
         d,
         translate: None,
@@ -2656,7 +2661,10 @@ mod tests {
             let w = number(g["figure"].get("width")).unwrap();
             let h = number(g["figure"].get("height")).unwrap();
             let fig = match supply(&c.figure, w, h) {
-                Ok(f) => f,
+                // bar cross-trace calc can force the minimum dtick
+                Ok(f) => crate::native::calc::calc_figure(&f)
+                    .with_min_dtick(&f)
+                    .unwrap_or(f),
                 Err(e) => {
                     r.bad.push(format!("{ctx}: not eligible: {e:?}"));
                     continue;

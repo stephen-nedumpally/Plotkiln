@@ -31,6 +31,7 @@ use std::sync::Arc;
 use crate::fonts::Fonts;
 use crate::native::autorange;
 use crate::native::axes::{self, AxisNodes, Redraw};
+use crate::native::bar;
 use crate::native::calc::{self, Calc};
 use crate::native::color;
 use crate::native::draw::{Clip, Document, Group, Node, Rect, Style};
@@ -142,6 +143,7 @@ fn draw_layers(
     yg: &crate::native::geom::AxisGeom,
 ) -> Vec<Node> {
     let mut layers = Vec::new();
+    let bar_opts = bar::DrawOpts::new(fig);
     for class in TRACE_LAYER_CLASSES {
         let nodes: Vec<Node> = fig
             .traces
@@ -152,6 +154,8 @@ fn draw_layers(
             })
             .map(|(t, c)| match (t, c) {
                 (Trace::Scatter(s), Calc::Scatter(c)) => scatter::draw(s, c, xg, yg),
+                (Trace::Bar(b), Calc::Bar(c)) => bar::draw(b, c, xg, yg, bar_opts),
+                _ => unreachable!("calc matches its trace"),
             })
             .collect();
         if !nodes.is_empty() {
@@ -235,7 +239,12 @@ fn needs_plot_bg(fig: &FullFigure) -> bool {
 /// tree in plotly.js's layer order.
 pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, NotEligible> {
     let m = Measurer::new(fonts.clone());
-    let calcs = calc::calc_all(fig);
+    let out = calc::calc_figure(fig);
+    // `ax._minDtick` / `ax._forceTick0` from bar cross-trace calc, read by
+    // prepTicks.
+    let with_dtick = out.with_min_dtick(fig);
+    let fig = with_dtick.as_ref().unwrap_or(fig);
+    let calcs = out.calcs;
     let p = run(fig, &calcs, &m)?;
     let gs = p.size;
 

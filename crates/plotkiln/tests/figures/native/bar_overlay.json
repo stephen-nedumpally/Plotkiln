@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "x": ["a", "b"], "y": [3, 1], "opacity": 0.6}, {"type": "bar", "x": ["a", "b"], "y": [1, 4], "opacity": 0.6}], "layout": {"width": 500, "height": 360, "barmode": "overlay"}}

@@ -31,6 +31,7 @@
 #[doc(hidden)]
 pub mod autorange;
 pub mod axes;
+pub mod bar;
 pub mod calc;
 #[doc(hidden)]
 pub mod coerce;

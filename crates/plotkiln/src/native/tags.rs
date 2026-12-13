@@ -101,6 +101,7 @@ pub const TAGS: &[Tag] = &[
     Tag::AxisRange,
     Tag::CategoryAxis,
     Tag::DateAxis,
+    Tag::Bar,
 ];
 
 /// A set of tags.

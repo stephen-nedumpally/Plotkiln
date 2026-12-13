@@ -8,10 +8,11 @@ gate rejects) and in crates/plotkiln/tests/data/scatter/figures this runs
     target/release/plotkiln render FIGURE -o OUT.svg --route fallback
 
 and stores the `<g class="trace scatter ...">` groups of plotly.js's SVG, in
-paint order, as `svg/<name>.json`. For the extra figures in `figures/` it
-also stores the part of `plotkiln inspect FIGURE` the tests read (figure
-size, `_size`, per-axis `range`, `_length`, `_offset`, `_m`, `_b`) as
-`goldens/<name>.json`; the native figures use crates/plotkiln/tests/goldens.
+paint order, as `svg/<name>.json` (`traces`), with the `<g class="trace
+bars">` groups under `bars` when the figure has any (read by bar.rs's
+tests). For the extra figures in `figures/` it also stores the part of
+`plotkiln inspect FIGURE` the tests read (figure size, `_size`, per-axis
+`range`, `_length`, `_offset`, `_m`, `_b`) as `goldens/<name>.json`; the native figures use crates/plotkiln/tests/goldens.
 
     cargo build --release -p plotkiln-cli
     python3 crates/plotkiln/tests/data/scatter/make_expected.py
@@ -33,11 +34,11 @@ BINARY = os.path.join(ROOT, "target", "release", "plotkiln")
 SKIP = set()  # every native fixture is eligible since week 3 (D3)
 
 
-def trace_groups(svg):
-    """The trace groups of the scatter layer, as text."""
+def trace_groups(svg, kind="scatter"):
+    """The trace groups of the scatter (or bar) layer, as text."""
     out = []
     pos = 0
-    key = '<g class="trace scatter'
+    key = '<g class="trace ' + kind
     while True:
         i = svg.find(key, pos)
         if i < 0:
@@ -79,9 +80,15 @@ def main():
             out = os.path.join(tmp, name + ".svg")
             run(["render", path, "-o", out, "--route", "fallback"])
             with open(out, encoding="utf-8") as fh:
-                groups = trace_groups(fh.read())
+                svg = fh.read()
+            groups = trace_groups(svg)
+            expected = {"traces": groups}
+            # the bar layer, for the bar module's tests (week 3, D7)
+            bars = trace_groups(svg, "bars")
+            if bars:
+                expected["bars"] = bars
             with open(os.path.join(HERE, "svg", name + ".json"), "w") as fh:
-                json.dump({"traces": groups}, fh, indent=0)
+                json.dump(expected, fh, indent=0)
                 fh.write("\n")
             if extra:
                 g = json.loads(run(["inspect", path]))

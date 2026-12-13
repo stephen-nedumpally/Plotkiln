@@ -75,6 +75,13 @@ pub const CATEGORY_FEATURE: &str = "category_feature";
 /// `maxallowed`, `autorangeoptions` and the partial autorange modes.
 pub const DATE_FEATURE: &str = "date_feature";
 
+/// A bar-trace feature not drawn natively: text on the bars, rounded
+/// corners (`marker.cornerradius`, `barcornerradius`), `barnorm`, `base`,
+/// array `offset` / `width`, per-bar arrays other than a full list of
+/// colour strings in `marker.color`, colour scales, patterns, error bars
+/// and `cliponaxis: false`.
+pub const BAR_FEATURE: &str = "bar_feature";
+
 /// A feature tag the figure needs is not allowed for this render
 /// (`PLOTKILN_NATIVE_DENY`, or a caller that restricted the tags). The
 /// detail names the tag and the path that needed it.
@@ -108,5 +115,6 @@ pub const ALL: &[&str] = &[
     LAYOUT_COMPONENT,
     CATEGORY_FEATURE,
     DATE_FEATURE,
+    BAR_FEATURE,
     TAG_DENIED,
 ];
