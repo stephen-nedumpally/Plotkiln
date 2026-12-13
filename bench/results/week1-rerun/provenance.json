@@ -1,0 +1,63 @@
+{
+ "argv": [
+  "bench/run.py",
+  "--mocks",
+  "/home/claude/plotly/plotly.js/test/image/mocks",
+  "--run",
+  "week1-rerun"
+ ],
+ "started": "2026-12-13T04:10:47+00:00",
+ "finished": "2026-12-13T04:18:57+00:00",
+ "plotkiln_binary": "/home/user/plotkiln/target/release/plotkiln",
+ "plotkiln_sha256": "2765957a4ba0f0bfa2f00eefed9a262ceb737f34e50a2acfcf4780e03f496cbf",
+ "plotkiln_info": {
+  "engine_load_ms": 218.826,
+  "fallback_traces": [
+   "bar",
+   "barpolar",
+   "box",
+   "candlestick",
+   "carpet",
+   "contour",
+   "contourcarpet",
+   "funnel",
+   "funnelarea",
+   "heatmap",
+   "histogram",
+   "histogram2d",
+   "histogram2dcontour",
+   "icicle",
+   "image",
+   "indicator",
+   "ohlc",
+   "parcats",
+   "pie",
+   "quiver",
+   "sankey",
+   "scatter",
+   "scattercarpet",
+   "scatterpolar",
+   "scattersmith",
+   "scatterternary",
+   "sunburst",
+   "table",
+   "treemap",
+   "violin",
+   "waterfall"
+  ],
+  "font_faces": 130,
+  "plotkiln": "0.1.0",
+  "plotly_js": "4.3.1"
+ },
+ "plotly_js": "4.3.1",
+ "kaleido_plotlyjs": "/home/claude/plotly/plotly.js/dist/plotly.min.js",
+ "kaleido_plotlyjs_sha256": "367a0bf2901fce0962aa5eb7b2313b80b09e07fb14a2b19703218717bb21db4f",
+ "versions": {
+  "node": "v22.23.5",
+  "pixelmatch": "7.2.0",
+  "kaleido": "1.5.2",
+  "choreographer": "1.4.0",
+  "plotly": "6.6.0",
+  "chrome": "142.0.7444.175"
+ }
+}

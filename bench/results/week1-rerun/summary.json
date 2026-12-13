@@ -1,0 +1,228 @@
+{
+ "run": "week1-rerun",
+ "machine": "platform: Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39\npython: 3.13.18\ncpus: 4\ncpu: Intel(R) Xeon(R) Processor @ 2.30GHz\nmem: 16473228 kB\n",
+ "provenance": {
+  "argv": [
+   "bench/run.py",
+   "--mocks",
+   "/home/claude/plotly/plotly.js/test/image/mocks",
+   "--run",
+   "week1-rerun"
+  ],
+  "started": "2026-12-13T04:10:47+00:00",
+  "finished": "2026-12-13T04:18:57+00:00",
+  "plotkiln_binary": "/home/user/plotkiln/target/release/plotkiln",
+  "plotkiln_sha256": "2765957a4ba0f0bfa2f00eefed9a262ceb737f34e50a2acfcf4780e03f496cbf",
+  "plotkiln_info": {
+   "engine_load_ms": 218.826,
+   "fallback_traces": [
+    "bar",
+    "barpolar",
+    "box",
+    "candlestick",
+    "carpet",
+    "contour",
+    "contourcarpet",
+    "funnel",
+    "funnelarea",
+    "heatmap",
+    "histogram",
+    "histogram2d",
+    "histogram2dcontour",
+    "icicle",
+    "image",
+    "indicator",
+    "ohlc",
+    "parcats",
+    "pie",
+    "quiver",
+    "sankey",
+    "scatter",
+    "scattercarpet",
+    "scatterpolar",
+    "scattersmith",
+    "scatterternary",
+    "sunburst",
+    "table",
+    "treemap",
+    "violin",
+    "waterfall"
+   ],
+   "font_faces": 130,
+   "plotkiln": "0.1.0",
+   "plotly_js": "4.3.1"
+  },
+  "plotly_js": "4.3.1",
+  "kaleido_plotlyjs": "/home/claude/plotly/plotly.js/dist/plotly.min.js",
+  "kaleido_plotlyjs_sha256": "367a0bf2901fce0962aa5eb7b2313b80b09e07fb14a2b19703218717bb21db4f",
+  "versions": {
+   "node": "v22.23.5",
+   "pixelmatch": "7.2.0",
+   "kaleido": "1.5.2",
+   "choreographer": "1.4.0",
+   "plotly": "6.6.0",
+   "chrome": "142.0.7444.175"
+  }
+ },
+ "memory_metric": "pss",
+ "corpus": {
+  "total_mocks": 1311,
+  "size": 963,
+  "skipped": {
+   "disallowed": 8,
+   "unsupported_traces": 340,
+   "no_baseline": 0,
+   "unreadable": 0
+  },
+  "cold_sample": 40
+ },
+ "plotkiln": {
+  "version": "0.1.0",
+  "plotly_js": "4.3.1",
+  "success_pct": 100.0,
+  "failures": [],
+  "warm_ms": {
+   "median": 72.5,
+   "p90": 207.4,
+   "mean": 116.0,
+   "n": 963
+  },
+  "warm_layout_ms": {
+   "median": 62.8,
+   "p90": 186.4,
+   "mean": 104.1,
+   "n": 963
+  },
+  "warm_encode_ms": {
+   "median": 8.6,
+   "p90": 21.0,
+   "mean": 11.7,
+   "n": 963
+  },
+  "warm_wall_s": 112.26756076299989,
+  "jobs": 4,
+  "parallel_wall_s": 28.92691069400007,
+  "parallel_fps": 33.3,
+  "parallel_failures": 0,
+  "parallel_peak_pss": 468760576,
+  "warm_sample_peak_pss": 55870464,
+  "cold_ms": {
+   "median": 265.7,
+   "p90": 365.7,
+   "mean": 307.5,
+   "n": 40
+  },
+  "cold_failures": 0,
+  "cold_pss_mb": 32.8,
+  "install_mb": 10.9,
+  "accuracy": {
+   "compared": 963,
+   "exact": 2.2,
+   "within_0_1pct": 81.0,
+   "within_1pct": 97.1,
+   "size_mismatch": 0,
+   "missing": 0,
+   "median_diff_pct": 0.015
+  },
+  "worst": [
+   [
+    "font-textshadow-scatter",
+    7.85
+   ],
+   [
+    "legend_mathjax_title_and_items",
+    6.49
+   ],
+   [
+    "font-decorline-scatter",
+    5.46
+   ],
+   [
+    "mathjax",
+    4.88
+   ],
+   [
+    "font-weight-scatter",
+    4.3
+   ],
+   [
+    "font-variant-bar",
+    3.38
+   ],
+   [
+    "font-textcase-scatter",
+    3.07
+   ],
+   [
+    "text_on_shapes_basic",
+    2.76
+   ],
+   [
+    "font-variant-scatter",
+    2.66
+   ],
+   [
+    "image_source_axis_reverse_zsmooth",
+    2.06
+   ],
+   [
+    "table_wrapped_birds",
+    2.06
+   ],
+   [
+    "container-legend",
+    1.62
+   ],
+   [
+    "table_plain_birds",
+    1.62
+   ],
+   [
+    "font-wishlist",
+    1.56
+   ],
+   [
+    "japanese",
+    1.52
+   ]
+  ]
+ },
+ "kaleido": {
+  "success_pct": 100.0,
+  "failures": [],
+  "exit_code": 0,
+  "warm_ms": {
+   "median": 117.8,
+   "p90": 175.4,
+   "mean": 136.0,
+   "n": 963
+  },
+  "warm_wall_s": 132.5261233279998,
+  "warm_sample_peak_pss": 1020803072,
+  "ready_ms": 1138.9053000002605,
+  "cold_ms": {
+   "median": 1517.5,
+   "p90": 1569.6,
+   "mean": 1508.5,
+   "n": 40
+  },
+  "cold_failures": 0,
+  "cold_pss_mb": 535.2,
+  "install_mb": 372.9,
+  "install_parts": {
+   "kaleido": 0.3,
+   "choreographer": 0.3,
+   "logistro": 0.0,
+   "chrome": 372.2
+  },
+  "accuracy": {
+   "compared": 963,
+   "exact": 5.8,
+   "within_0_1pct": 98.4,
+   "within_1pct": 99.0,
+   "size_mismatch": 0,
+   "missing": 0,
+   "median_diff_pct": 0.0046
+  }
+ }
+}

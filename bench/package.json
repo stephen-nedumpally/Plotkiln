@@ -1,0 +1,10 @@
+{
+  "name": "plotkiln-bench",
+  "private": true,
+  "description": "Pixel comparison for the plotkiln benchmark (same comparator as plotly.js's image tests)",
+  "type": "module",
+  "dependencies": {
+    "pixelmatch": "7.2.0",
+    "pngjs": "7.0.0"
+  }
+}

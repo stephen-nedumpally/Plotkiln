@@ -1,0 +1,153 @@
+{
+  "run": "week1",
+  "machine": "date: 2026-12-13T03:31:16+00:00\nplatform: Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39\npython: 3.13.18\ncpus: 4\ncpu: Intel(R) Xeon(R) Processor @ 2.30GHz\nmem: 16473228 kB\nplotkiln commit: uncommitted\n",
+  "corpus": {
+    "total_mocks": 1311,
+    "size": 963,
+    "skipped": {
+      "disallowed": 8,
+      "unsupported_traces": 340,
+      "no_baseline": 0,
+      "unreadable": 0
+    },
+    "cold_sample": 25
+  },
+  "plotkiln": {
+    "version": "0.1.0",
+    "plotly_js": "svg2d - minified) v4.3.1",
+    "success_pct": 100.0,
+    "failures": [],
+    "warm_ms": {
+      "median": 71.4,
+      "p90": 207.8,
+      "mean": 115.3,
+      "n": 963
+    },
+    "warm_layout_ms": {
+      "median": 62.6,
+      "p90": 187.9,
+      "mean": 103.4,
+      "n": 963
+    },
+    "warm_encode_ms": {
+      "median": 8.6,
+      "p90": 21.7,
+      "mean": 11.6,
+      "n": 963
+    },
+    "warm_wall_s": 111.54069256000002,
+    "warm_peak_rss": 358559744,
+    "jobs": 4,
+    "parallel_wall_s": 29.130129444999966,
+    "parallel_fps": 33.1,
+    "parallel_peak_rss": 472457216,
+    "cold_ms": {
+      "median": 303.2,
+      "p90": 411.3,
+      "mean": 319.0,
+      "n": 25
+    },
+    "cold_rss_mb": 61.8,
+    "install_mb": 12.8,
+    "accuracy": {
+      "compared": 963,
+      "exact": 2.2,
+      "within_0_1pct": 80.8,
+      "within_1pct": 96.8,
+      "size_mismatch": 0,
+      "missing": 0,
+      "median_diff_pct": 0.015
+    },
+    "worst": [
+      [
+        "font-textshadow-scatter",
+        7.85
+      ],
+      [
+        "sankey_circular_large",
+        7.26
+      ],
+      [
+        "legend_mathjax_title_and_items",
+        6.49
+      ],
+      [
+        "font-decorline-scatter",
+        5.31
+      ],
+      [
+        "mathjax",
+        4.88
+      ],
+      [
+        "font-variant-bar",
+        4.3
+      ],
+      [
+        "font-weight-scatter",
+        4.3
+      ],
+      [
+        "font-textcase-scatter",
+        3.07
+      ],
+      [
+        "text_on_shapes_basic",
+        2.69
+      ],
+      [
+        "font-variant-scatter",
+        2.66
+      ],
+      [
+        "table_wrapped_birds",
+        2.2
+      ],
+      [
+        "image_source_axis_reverse_zsmooth",
+        2.06
+      ],
+      [
+        "container-legend",
+        1.83
+      ],
+      [
+        "table_plain_birds",
+        1.7
+      ],
+      [
+        "automargin-minreducedwidth",
+        1.61
+      ]
+    ]
+  },
+  "kaleido": {
+    "success_pct": 100.0,
+    "warm_ms": {
+      "median": 116.3,
+      "p90": 168.8,
+      "mean": 133.6,
+      "n": 963
+    },
+    "warm_wall_s": 130.1641163920001,
+    "warm_peak_rss": 7338881024,
+    "ready_ms": 973.3702989999529,
+    "cold_ms": {
+      "median": 1597.0,
+      "p90": 1696.2,
+      "mean": 1603.7,
+      "n": 25
+    },
+    "cold_rss_mb": 1078.3,
+    "install_mb": 372.9,
+    "accuracy": {
+      "compared": 963,
+      "exact": 5.8,
+      "within_0_1pct": 94.7,
+      "within_1pct": 96.5,
+      "size_mismatch": 0,
+      "missing": 0,
+      "median_diff_pct": 0.005
+    }
+  }
+}
