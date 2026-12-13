@@ -187,7 +187,9 @@ struct BatchArgs {
 }
 
 fn renderer_config(c: &CommonArgs) -> RendererConfig {
-    #[allow(unused_mut)] // mutated only with the fallback feature
+    // Without the fallback feature `fonts` is the only field, so the
+    // struct update and the `mut` are unused there.
+    #[allow(unused_mut, clippy::needless_update)]
     let mut cfg = RendererConfig {
         fonts: FontConfig {
             system_fonts: !c.no_system_fonts,

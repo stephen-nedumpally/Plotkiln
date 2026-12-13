@@ -91,6 +91,9 @@ fn node(s: &mut String, n: &Node) {
         Node::Rect(r) => {
             s.push_str("<rect");
             attr(s, "class", &r.class);
+            if r.crisp {
+                attr(s, "shape-rendering", "crispEdges");
+            }
             let _ = write!(
                 s,
                 r#" x="{}" y="{}" width="{}" height="{}""#,
@@ -112,10 +115,13 @@ fn node(s: &mut String, n: &Node) {
             }
             s.push_str(r#" xml:space="preserve""#);
             let fill = color::fill(&t.fill);
+            // `Drawing.font` order: family, size, fill, then weight and style.
             let mut style = format!(
-                "font-family: {}; font-size: {}px;",
+                "font-family: {}; font-size: {}px; fill: {}; fill-opacity: {};",
                 css_family(&t.font.family),
-                js_string(t.font.size)
+                js_string(t.font.size),
+                fill.color,
+                fill.opacity_text()
             );
             if t.font.weight != "normal" {
                 let _ = write!(style, " font-weight: {};", t.font.weight);
@@ -123,12 +129,7 @@ fn node(s: &mut String, n: &Node) {
             if t.font.style != "normal" {
                 let _ = write!(style, " font-style: {};", t.font.style);
             }
-            let _ = write!(
-                style,
-                " fill: {}; fill-opacity: {}; white-space: pre;",
-                fill.color,
-                fill.opacity_text()
-            );
+            style.push_str(" white-space: pre;");
             attr(s, "style", &style);
             s.push('>');
             s.push_str(&escape(&t.text));
@@ -137,10 +138,64 @@ fn node(s: &mut String, n: &Node) {
     }
 }
 
-/// A font-family list as the browser serialises it in a style: double
-/// quotes become single quotes (what plotly.js's SVG shows).
+/// A font-family list as the fallback's DOM shim serialises it in a style
+/// (port of `normalizeFontFamily` in js/src/dom.js): names split at commas
+/// outside quotes, whitespace collapsed, generic families lower-cased, and
+/// names that are not one CSS identifier wrapped in single quotes.
 fn css_family(f: &str) -> String {
-    f.replace('"', "'")
+    const GENERIC: &[&str] = &[
+        "serif",
+        "sans-serif",
+        "monospace",
+        "cursive",
+        "fantasy",
+        "system-ui",
+        "inherit",
+        "initial",
+    ];
+    let mut names = Vec::new();
+    let mut cur = String::new();
+    let mut quote: Option<char> = None;
+    for c in f.chars() {
+        match quote {
+            Some(q) => {
+                if c == q {
+                    quote = None
+                } else {
+                    cur.push(c)
+                }
+            }
+            None if c == '"' || c == '\'' => quote = Some(c),
+            None if c == ',' => names.push(std::mem::take(&mut cur)),
+            None => cur.push(c),
+        }
+    }
+    names.push(cur);
+    names
+        .iter()
+        .filter_map(|n| {
+            let n = n.split_whitespace().collect::<Vec<_>>().join(" ");
+            if n.is_empty() {
+                return None;
+            }
+            let lower = n.to_lowercase();
+            if GENERIC.contains(&lower.as_str()) {
+                return Some(lower);
+            }
+            let ident = n
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_alphabetic() || c == '_' || c == '-')
+                && n.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
+            Some(if ident {
+                n
+            } else {
+                format!("'{}'", n.replace('\'', "\\'"))
+            })
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// XML escaping for text and attribute values.

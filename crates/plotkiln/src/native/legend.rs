@@ -700,6 +700,7 @@ pub fn draw(
         y: bw / 2.0,
         width: ll.width - bw,
         height: height - bw,
+        crisp: true,
         style: Style::new()
             .stroke(&legend.bordercolor)
             .fill(&legend.bgcolor)
@@ -779,6 +780,7 @@ pub fn draw(
                 y: -item.height / 2.0,
                 width: w,
                 height: item.height,
+                crisp: false,
                 style: Style::new().fill("rgba(0,0,0,0)").build(),
             }));
             group.children.push(Node::Group(g));

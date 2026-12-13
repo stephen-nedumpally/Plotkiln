@@ -7,7 +7,7 @@
 //! figure JSON (serde_json::Value)
 //!   -> defaults::supply      coerce() with templates; this is the gate
 //!   -> calc / layout loop    autorange, ticks, margins (axes.rs, margins.rs)
-//!   -> draw tree             draw.rs, built by layout.rs, scatter.rs, legend.rs
+//!   -> draw tree             draw.rs, built by plot.rs from axes.rs, scatter.rs, legend.rs
 //!   -> svg::write            SVG text in plotly.js's structure
 //! ```
 //!
@@ -30,6 +30,7 @@ pub mod legend;
 pub mod margins;
 pub mod model;
 pub mod numfmt;
+pub mod plot;
 pub mod reason;
 pub mod scatter;
 pub mod schema;
@@ -142,10 +143,10 @@ pub fn supply_defaults(figure: &Value, width: f64, height: f64) -> Result<FullFi
 pub fn render(full: FullFigure, fonts: &Arc<Fonts>) -> Result<NativeOutput, Failure> {
     let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let t0 = Instant::now();
-        let tree = layout_figure(full, fonts)?;
+        let tree = plot::layout_figure(&full, fonts).map_err(Failure::NotEligible)?;
         let layout = t0.elapsed();
         let t1 = Instant::now();
-        let svg = tree;
+        let svg = svg::write(&tree);
         Ok(NativeOutput {
             svg,
             layout,
@@ -159,10 +160,4 @@ pub fn render(full: FullFigure, fonts: &Arc<Fonts>) -> Result<NativeOutput, Fail
             panic_message(p)
         )))),
     }
-}
-
-fn layout_figure(_full: FullFigure, _fonts: &Arc<Fonts>) -> Result<String, Failure> {
-    Err(Failure::Error(Error::Native(
-        "native drawing is not built yet".into(),
-    )))
 }

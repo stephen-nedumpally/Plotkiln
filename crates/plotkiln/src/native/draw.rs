@@ -75,6 +75,9 @@ pub struct Rect {
     pub width: f64,
     /// `height`.
     pub height: f64,
+    /// `shape-rendering="crispEdges"` (plotly.js sets it on the legend
+    /// background, which changes how a fractional border is rasterised).
+    pub crisp: bool,
     /// `style` text.
     pub style: String,
 }
