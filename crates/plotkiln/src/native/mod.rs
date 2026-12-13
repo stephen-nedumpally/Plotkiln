@@ -28,11 +28,14 @@
 //! change in any release.
 
 #[doc(hidden)]
+pub mod autorange;
 pub mod axes;
+pub mod calc;
 #[doc(hidden)]
 pub mod coerce;
 #[doc(hidden)]
 pub mod color;
+pub mod convert;
 #[doc(hidden)]
 pub mod defaults;
 #[doc(hidden)]

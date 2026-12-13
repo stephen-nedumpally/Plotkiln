@@ -29,14 +29,16 @@
 use std::sync::Arc;
 
 use crate::fonts::Fonts;
+use crate::native::autorange;
 use crate::native::axes::{self, AxisNodes, Redraw};
+use crate::native::calc::{self, Calc};
 use crate::native::color;
 use crate::native::draw::{Clip, Document, Group, Node, Rect, Style};
-use crate::native::geom::{Extremes, Size};
+use crate::native::geom::Size;
 use crate::native::legend;
 use crate::native::margins::{self, AutoMargin, Opts};
-use crate::native::model::{FullFigure, Visible};
-use crate::native::scatter::{self, TraceCalc};
+use crate::native::model::{FullFigure, Trace, Visible};
+use crate::native::scatter;
 use crate::native::text::Measurer;
 use crate::native::NotEligible;
 
@@ -106,21 +108,63 @@ struct Pass {
     xn: AxisNodes,
     yn: AxisNodes,
     title: Option<Node>,
-    traces: Vec<Node>,
+    /// The trace layers (`g.mlayer`), in plotly.js's layer order.
+    layers: Vec<Node>,
+}
+
+/// `traceLayerClasses` in src/plots/cartesian/constants.ts: the order of
+/// the trace layers inside a subplot.
+const TRACE_LAYER_CLASSES: &[&str] = &[
+    "imagelayer",
+    "heatmaplayer",
+    "contourcarpetlayer",
+    "contourlayer",
+    "funnellayer",
+    "waterfalllayer",
+    "barlayer",
+    "carpetlayer",
+    "violinlayer",
+    "boxlayer",
+    "ohlclayer",
+    "scattercarpetlayer",
+    "scatterlayer",
+];
+
+/// Port of src/plots/cartesian/index.js `plotOne` for one subplot with no
+/// `zorder`: one `g.mlayer` per trace layer that has a trace to draw
+/// (`getModuleCalcData` skips traces that are not `visible: true` and
+/// traces with no points), in `traceLayerClasses` order, each holding its
+/// traces in `data` order.
+fn draw_layers(
+    fig: &FullFigure,
+    calcs: &[Calc],
+    xg: &crate::native::geom::AxisGeom,
+    yg: &crate::native::geom::AxisGeom,
+) -> Vec<Node> {
+    let mut layers = Vec::new();
+    for class in TRACE_LAYER_CLASSES {
+        let nodes: Vec<Node> = fig
+            .traces
+            .iter()
+            .zip(calcs)
+            .filter(|(t, _)| {
+                t.layer_class() == *class && t.visible() == Visible::Yes && !t.is_empty()
+            })
+            .map(|(t, c)| match (t, c) {
+                (Trace::Scatter(s), Calc::Scatter(c)) => scatter::draw(s, c, xg, yg),
+            })
+            .collect();
+        if !nodes.is_empty() {
+            layers.push(Node::Group(Group::new(format!("{class} mlayer"), nodes)));
+        }
+    }
+    layers
 }
 
 /// Runs `_doPlot` until the margins settle and returns the last pass.
-fn run(fig: &FullFigure, calcs: &[TraceCalc], m: &Measurer) -> Result<Pass, NotEligible> {
-    // `ax._extremes` of the traces `concatExtremes` reads: visible === true.
-    let shown: Vec<&TraceCalc> = fig
-        .traces
-        .iter()
-        .zip(calcs)
-        .filter(|(t, _)| t.visible == Visible::Yes)
-        .map(|(_, c)| c)
-        .collect();
-    let xext: Vec<&Extremes> = shown.iter().map(|c| &c.x).collect();
-    let yext: Vec<&Extremes> = shown.iter().map(|c| &c.y).collect();
+fn run(fig: &FullFigure, calcs: &[Calc], m: &Measurer) -> Result<Pass, NotEligible> {
+    let xext = calc::shown_extremes(fig, calcs, 'x');
+    let yext = calc::shown_extremes(fig, calcs, 'y');
 
     let mut am = AutoMargin::new();
     let mut size = margins::init(fig);
@@ -133,8 +177,8 @@ fn run(fig: &FullFigure, calcs: &[TraceCalc], m: &Measurer) -> Result<Pass, NotE
             legend = margin_pushers(fig, &mut am, &mut size, m)?;
         }
         // 3: positionAndAutorange
-        let xr = axes::autorange(&fig.xaxis, &xext, size.w);
-        let yr = axes::autorange(&fig.yaxis, &yext, size.h);
+        let xr = autorange::autorange(&fig.xaxis, &xext, size.w);
+        let yr = autorange::autorange(&fig.yaxis, &yext, size.h);
         // 4: layoutStyles
         size = am.solve(fig);
         let title = axes::figure_title(fig, &size, m);
@@ -154,20 +198,14 @@ fn run(fig: &FullFigure, calcs: &[TraceCalc], m: &Measurer) -> Result<Pass, NotE
         let xn = axes::draw(&fig.xaxis, &xl, fig, &size, m);
         let yn = axes::draw(&fig.yaxis, &yl, fig, &size, m);
         // 6: drawData
-        let traces = fig
-            .traces
-            .iter()
-            .zip(calcs)
-            .filter(|(t, _)| t.visible == Visible::Yes)
-            .map(|(t, c)| scatter::draw(t, c, &xl.geom, &yl.geom))
-            .collect();
+        let layers = draw_layers(fig, calcs, &xl.geom, &yl.geom);
         let pass = Pass {
             size,
             legend,
             xn,
             yn,
             title,
-            traces,
+            layers,
         };
         // 7: doAutoMargin, no longer replotting
         let new = am.solve(fig);
@@ -194,7 +232,7 @@ fn needs_plot_bg(fig: &FullFigure) -> bool {
 /// tree in plotly.js's layer order.
 pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, NotEligible> {
     let m = Measurer::new(fonts.clone());
-    let calcs: Vec<TraceCalc> = fig.traces.iter().map(scatter::calc).collect();
+    let calcs = calc::calc_all(fig);
     let p = run(fig, &calcs, &m)?;
     let gs = p.size;
 
@@ -243,10 +281,7 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, N
     } = p.yn;
     let mut zerolines = xzl;
     zerolines.extend(yzl);
-    let mut xy = Group::new(
-        "xy",
-        vec![Node::Group(Group::new("scatterlayer mlayer", p.traces))],
-    );
+    let mut xy = Group::new("xy", p.layers);
     xy.translate = Some((gs.l, gs.t));
     xy.clip = Some(plot_clip);
     let mut subplot = vec![

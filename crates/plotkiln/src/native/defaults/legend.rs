@@ -175,7 +175,7 @@ pub(crate) fn legend(
     // Shown entries: names are drawn as text.
     for t in traces.iter().filter(|t| t.visible && t.showlegend) {
         if let Some(s) = &t.drawn {
-            check_plain_text(&s.name, || format!("data[{}].name", t.index))?;
+            check_plain_text(s.name(), || format!("data[{}].name", t.index))?;
         }
     }
 

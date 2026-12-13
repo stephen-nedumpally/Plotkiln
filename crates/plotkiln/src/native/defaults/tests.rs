@@ -151,7 +151,7 @@ fn compare(name: &str, f: &FullFigure, g: &Value, out: &mut Vec<String>) {
         Some(&json!(gtraces.len())),
     );
     for (t, gt) in f.traces.iter().zip(gtraces) {
-        trace(&mut d, t, gt);
+        trace(&mut d, t.as_scatter().unwrap(), gt);
     }
 }
 
@@ -329,11 +329,7 @@ fn trace(d: &mut Diff, t: &Scatter, g: &Value) {
     );
     d.eq(&p("legendrank"), json!(t.legendrank), g.get("legendrank"));
     d.eq(&p("opacity"), json!(t.opacity), g.get("opacity"));
-    d.eq(
-        &p("_length"),
-        json!(t.x.len().min(t.y.len())),
-        g.get("_length"),
-    );
+    d.eq(&p("_length"), json!(t.len), g.get("_length"));
     let mode = match (t.mode.lines, t.mode.markers) {
         (true, true) => "lines+markers",
         (true, false) => "lines",
@@ -612,7 +608,11 @@ fn template_values_fill_in_and_cycle() {
     assert_eq!(f.paper_bgcolor, "#eee");
     assert!(!f.xaxis.showgrid);
     assert!(f.yaxis.showgrid);
-    let widths: Vec<f64> = f.traces.iter().map(|t| t.line_width).collect();
+    let widths: Vec<f64> = f
+        .traces
+        .iter()
+        .map(|t| t.as_scatter().unwrap().line_width)
+        .collect();
     assert_eq!(widths, [5.0, 1.0, 5.0]);
 }
 

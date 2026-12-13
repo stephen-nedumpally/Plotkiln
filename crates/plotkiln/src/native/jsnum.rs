@@ -559,6 +559,28 @@ pub fn is_numeric(x: f64) -> bool {
     x.is_finite()
 }
 
+/// `Math.min(a, b)`: NaN wins, and `-0` is smaller than `0`.
+pub fn math_min(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else if a < b || (a == b && a.is_sign_negative()) {
+        a
+    } else {
+        b
+    }
+}
+
+/// `Math.max(a, b)`: NaN wins, and `0` is larger than `-0`.
+pub fn math_max(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else if a > b || (a == b && a.is_sign_positive()) {
+        a
+    } else {
+        b
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -30,10 +30,11 @@
 //! marker symbols with a backoff (arrows), so `applyBackoff` never moves a
 //! point of a circle-marker or line-only trace and is not ported.
 
+use crate::native::convert::make_calcdata;
 use crate::native::draw::{num, Group, Node, Path, Style};
 use crate::native::geom::{AxisGeom, Bound, Extremes};
 use crate::native::jsnum::js_round;
-use crate::native::model::{MarkerSize, Scatter, Visible};
+use crate::native::model::{Axis, MarkerSize, Scatter, Visible};
 
 /// `FP_SAFE` in src/constants/numerical.ts: `Number.MAX_VALUE * 1e-4`.
 const FP_SAFE: f64 = f64::MAX * 1e-4;
@@ -124,11 +125,12 @@ enum Ppad {
 /// out as `concatExtremes` does) on a linear x/y pair, with no stack group
 /// and no periods: calcdata points, `calcMarkerSize`, `calcAxisExpansion`
 /// and `arraysToCalcdata`'s `ms`.
-pub fn calc(trace: &Scatter) -> TraceCalc {
+pub fn calc(trace: &Scatter, xa: &Axis, ya: &Axis) -> TraceCalc {
     // `trace._length`: the defaults pass cut both columns to it.
-    let serieslen = trace.x.len().min(trace.y.len());
-    let x = &trace.x[..serieslen];
-    let y = &trace.y[..serieslen];
+    let serieslen = trace.len;
+    let xv = make_calcdata(xa, &trace.x, serieslen);
+    let yv = make_calcdata(ya, &trace.y, serieslen);
+    let (x, y) = (&xv[..], &yv[..]);
 
     let ppad = calc_marker_size(trace, serieslen);
     let (xe, ye) = calc_axis_expansion(trace, x, y, ppad);
@@ -1094,7 +1096,7 @@ mod tests {
     use crate::native::defaults::supply;
     use crate::native::draw::Document;
     use crate::native::geom::Size;
-    use crate::native::model::{FullFigure, RangeMode};
+    use crate::native::model::{FullFigure, RangeMode, Trace};
     use crate::native::svg;
 
     /// Native figures the gate rejects.
@@ -1399,7 +1401,7 @@ mod tests {
             .traces
             .iter()
             .zip(calcs)
-            .filter(|(t, _)| t.visible == Visible::Yes)
+            .filter(|(t, _)| t.visible() == Visible::Yes)
             .map(|(_, c)| if letter == "x" { &c.x } else { &c.y })
             .collect();
         let len = f.golden["axes"][letter]["_length"].as_f64().unwrap();
@@ -1417,7 +1419,11 @@ mod tests {
                 continue;
             }
             let full = full_figure(&f);
-            let calcs: Vec<TraceCalc> = full.traces.iter().map(calc).collect();
+            let calcs: Vec<TraceCalc> = full
+                .traces
+                .iter()
+                .map(|t| calc(t.as_scatter().unwrap(), &full.xaxis, &full.yaxis))
+                .collect();
             for letter in ["x", "y"] {
                 let got = native_range(&f, &full, &calcs, letter);
                 let want = golden_range(&f.golden, letter);
@@ -1548,7 +1554,11 @@ mod tests {
             let size = size(&f.golden);
             // The native route's own ranges, except where the figure sets
             // one (the gate would reject it; the test draws on it anyway).
-            let calcs: Vec<TraceCalc> = full.traces.iter().map(calc).collect();
+            let calcs: Vec<TraceCalc> = full
+                .traces
+                .iter()
+                .map(|t| calc(t.as_scatter().unwrap(), &full.xaxis, &full.yaxis))
+                .collect();
             let range = |letter: &str| {
                 if explicit_range(&f.name) {
                     golden_range(&f.golden, letter)
@@ -1576,7 +1586,8 @@ mod tests {
             let drawn: Vec<&Scatter> = full
                 .traces
                 .iter()
-                .filter(|t| t.visible == Visible::Yes)
+                .filter(|t| t.visible() == Visible::Yes)
+                .filter_map(Trace::as_scatter)
                 .collect();
             count.add("trace group count", drawn.len() == f.svg.len());
             if drawn.len() != f.svg.len() {
@@ -1598,7 +1609,7 @@ mod tests {
                     count.add("point at the origin (transform=\"\" not written)", true);
                 }
                 let want = &want.replace(" transform=\"\"", "");
-                let mut c = calc(t);
+                let mut c = calc(t, &full.xaxis, &full.yaxis);
                 c.uid = uid_of(want);
                 let got = serialise(draw(t, &c, &xa, &ya), full.width, full.height);
                 count.add("trace group text", got == *want);

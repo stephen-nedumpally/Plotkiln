@@ -1,17 +1,13 @@
-//! Cartesian axes on the native route: autorange, ticks and labels, axis
-//! automargin pushes and the axis drawing (grid, zero line, ticks, labels,
-//! lines, titles), plus the figure title.
+//! Cartesian axes on the native route: ticks and labels, axis automargin
+//! pushes and the axis drawing (grid, zero line, ticks, labels, lines,
+//! titles), plus the figure title. Autorange is in `autorange.rs`, data and
+//! range conversion (`set_convert.js`) in `convert.rs`.
 //!
 //! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
 //! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
 //!
 //! Ported functions, by file:
 //!
-//! - `src/plots/cartesian/autorange.js`: `getAutoRange`, `makePadFn`,
-//!   `concatExtremes`, `collapseArray` (with `collapseMinArray` /
-//!   `collapseMaxArray`).
-//! - `src/plots/cartesian/set_convert.js`: `_cleanRange` (default range),
-//!   `l2p` (`setScale` itself is [`AxisGeom::new`]).
 //! - `src/plots/cartesian/axes.js`: `drawOne` (the parts a single linear
 //!   x/y pair uses), `calcLabelLevelBbox`, `getTickSigns`,
 //!   `makeTransTickFn`, `makeTransTickLabelFn`, `makeTickPath`,
@@ -46,10 +42,11 @@
 use std::f64::consts::PI;
 
 use crate::fonts::TextMetrics;
+use crate::native::convert::l2p;
 use crate::native::draw::{num, Group, Node, Path, Style, Text};
-use crate::native::geom::{AxisGeom, Bound, Extremes, Push, Size};
-use crate::native::jsnum::js_round;
-use crate::native::model::{Axis, Font, FullFigure, RangeMode, TickSide};
+use crate::native::geom::{AxisGeom, Push, Size};
+use crate::native::jsnum::{js_round, math_max as js_max, math_min as js_min};
+use crate::native::model::{Axis, Font, FullFigure, TickSide};
 use crate::native::reason;
 use crate::native::text::{Measurer, CAP_SHIFT, MID_SHIFT};
 use crate::native::ticks::{calc_ticks, TickSpec, Ticks};
@@ -58,36 +55,9 @@ use crate::native::NotEligible;
 /// `FP_SAFE` (src/constants/numerical.ts): `Number.MAX_VALUE * 1e-4`.
 pub const FP_SAFE: f64 = f64::MAX * 1e-4;
 
-/// `DFLTRANGEX` (src/plots/cartesian/constants.ts).
-const DFLTRANGEX: [f64; 2] = [-1.0, 6.0];
-/// `DFLTRANGEY`.
-const DFLTRANGEY: [f64; 2] = [-1.0, 4.0];
-
 // ---------------------------------------------------------------------------
 // JavaScript helpers
 // ---------------------------------------------------------------------------
-
-/// `Math.min(a, b)` (NaN wins).
-fn js_min(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() {
-        f64::NAN
-    } else if a < b || (a == b && a.is_sign_negative()) {
-        a
-    } else {
-        b
-    }
-}
-
-/// `Math.max(a, b)` (NaN wins).
-fn js_max(a: f64, b: f64) -> f64 {
-    if a.is_nan() || b.is_nan() {
-        f64::NAN
-    } else if a > b || (a == b && a.is_sign_positive()) {
-        a
-    } else {
-        b
-    }
-}
 
 /// JavaScript truthiness of a number.
 fn truthy(x: f64) -> bool {
@@ -212,244 +182,6 @@ fn has_title(ax: &Axis) -> bool {
 /// `ax._lw` (`lsInner`): the crisp-rounded line width.
 fn lw(ax: &Axis) -> f64 {
     crisp_round(linewidth(ax), 1.0)
-}
-
-// ---------------------------------------------------------------------------
-// autorange.js
-// ---------------------------------------------------------------------------
-
-/// Port of src/plots/cartesian/autorange.js `collapseArray`
-/// (`collapseMinArray` when `min`, else `collapseMaxArray`).
-fn collapse_array(
-    array: &mut Vec<Bound>,
-    new_val: f64,
-    new_pad: f64,
-    tozero: bool,
-    extrapad: bool,
-    min: bool,
-) {
-    let at_least_as_extreme = |v0: f64, v1: f64| if min { v0 <= v1 } else { v0 >= v1 };
-    let mut include_this = true;
-    let mut j = 0;
-    while j < array.len() && include_this {
-        let v = array[j];
-        if at_least_as_extreme(v.val, new_val) && v.pad >= new_pad && (v.extrapad || !extrapad) {
-            include_this = false;
-            break;
-        } else if at_least_as_extreme(new_val, v.val)
-            && v.pad <= new_pad
-            && (extrapad || !v.extrapad)
-        {
-            array.remove(j);
-            continue;
-        }
-        j += 1;
-    }
-    if include_this {
-        let clip_at_zero = tozero && new_val == 0.0;
-        array.push(Bound {
-            val: new_val,
-            pad: if clip_at_zero { 0.0 } else { new_pad },
-            extrapad: if clip_at_zero { false } else { extrapad },
-        });
-    }
-}
-
-/// Port of src/plots/cartesian/autorange.js `concatExtremes`: the
-/// `_extremes` of the traces on an axis, merged with `collapseArray`.
-pub fn concat_extremes(extremes: &[&Extremes]) -> Extremes {
-    let mut out = Extremes::default();
-    for e in extremes {
-        for d in &e.min {
-            collapse_array(&mut out.min, d.val, d.pad, false, d.extrapad, true);
-        }
-        for d in &e.max {
-            collapse_array(&mut out.max, d.val, d.pad, false, d.extrapad, false);
-        }
-    }
-    out
-}
-
-/// Port of `_cleanRange` (src/plots/cartesian/set_convert.js) for a linear
-/// axis without a range: the default range.
-pub fn default_range(axis: &Axis) -> [f64; 2] {
-    let mut d = if axis.letter == 'y' {
-        DFLTRANGEY
-    } else {
-        DFLTRANGEX
-    };
-    if axis.rangemode != RangeMode::Normal {
-        d[0] = 0.0;
-    }
-    d
-}
-
-/// A point of `getAutoRange`: an extreme, or a replacement with `nopad`.
-#[derive(Clone, Copy, Debug)]
-struct Pt {
-    val: f64,
-    pad: f64,
-    extrapad: bool,
-    nopad: bool,
-}
-
-impl From<Bound> for Pt {
-    fn from(b: Bound) -> Pt {
-        Pt {
-            val: b.val,
-            pad: b.pad,
-            extrapad: b.extrapad,
-            nopad: false,
-        }
-    }
-}
-
-impl Pt {
-    fn nopad(val: f64) -> Pt {
-        Pt {
-            val,
-            pad: 0.0,
-            extrapad: false,
-            nopad: true,
-        }
-    }
-}
-
-/// Port of src/plots/cartesian/autorange.js `getAutoRange` for a linear
-/// axis of `length` px (`ax._length` after `setScale`), over the extremes
-/// of the traces drawn on it (one entry per trace with `visible: true`, as
-/// `findExtremes` returned it; merged as `concatExtremes` does).
-///
-/// `makePadFn` reduces to `pt.pad + (pt.extrapad ? 5% of length : 0)` on
-/// the native route (no inside tick labels, no `constrain`).
-pub fn autorange(axis: &Axis, extremes: &[&Extremes], length: f64) -> [f64; 2] {
-    let ext = concat_extremes(extremes);
-    let min_array: Vec<Pt> = ext.min.iter().map(|&b| b.into()).collect();
-    let max_array: Vec<Pt> = ext.max.iter().map(|&b| b.into()).collect();
-
-    if min_array.is_empty() || max_array.is_empty() {
-        // `Lib.simpleMap(ax.range, ax.r2l)`: the default range, or the
-        // previous pass's (which is the same, as nothing changed it).
-        return default_range(axis);
-    }
-
-    // makePadFn
-    let extrappad = js_max(0.0, 0.05 * length);
-    let get_pad = |pt: &Pt| -> f64 {
-        if pt.nopad {
-            0.0
-        } else {
-            pt.pad + if pt.extrapad { extrappad } else { 0.0 }
-        }
-    };
-
-    let mut minmin = min_array[0].val;
-    let mut maxmax = max_array[0].val;
-    for p in &min_array[1..] {
-        if minmin != maxmax {
-            break;
-        }
-        minmin = js_min(minmin, p.val);
-    }
-    for p in &max_array[1..] {
-        if minmin != maxmax {
-            break;
-        }
-        maxmax = js_max(maxmax, p.val);
-    }
-
-    // `ax.range` before this call is never reversed unless the axis is
-    // (autorange 'reversed' turns into true after the first call, and the
-    // range it left is reversed), so this is `isReversed()`.
-    let ax_reverse = axis.reversed;
-
-    let to_zero = axis.rangemode == RangeMode::ToZero;
-    let non_negative = axis.rangemode == RangeMode::NonNegative;
-    let ax_len = length;
-    // don't allow padding to reduce the data to < 10% of the length
-    let min_span = ax_len / 10.0;
-
-    let mut mbest = 0.0;
-    let mut minbest: Option<Pt> = None;
-    let mut maxbest: Option<Pt> = None;
-
-    for minpt in &min_array {
-        for maxpt in &max_array {
-            let dv = maxpt.val - minpt.val;
-            if dv > 0.0 {
-                let dp = ax_len - get_pad(minpt) - get_pad(maxpt);
-                if dp > min_span {
-                    if dv / dp > mbest {
-                        minbest = Some(*minpt);
-                        maxbest = Some(*maxpt);
-                        mbest = dv / dp;
-                    }
-                } else if dv / ax_len > mbest {
-                    // in case of padding longer than the axis
-                    // at least include the unpadded data values.
-                    minbest = Some(Pt::nopad(minpt.val));
-                    maxbest = Some(Pt::nopad(maxpt.val));
-                    mbest = dv / ax_len;
-                }
-            }
-        }
-    }
-
-    let mut new_range = if minmin == maxmax {
-        let lower = minmin - 1.0;
-        let upper = minmin + 1.0;
-        if to_zero {
-            if minmin == 0.0 {
-                [0.0, 1.0]
-            } else {
-                let arr = if minmin > 0.0 { &max_array } else { &min_array };
-                let max_pad = arr.iter().fold(0.0, |prev, pt| js_max(prev, get_pad(pt)));
-                let range_end = minmin / (1.0 - js_min(0.5, max_pad / ax_len));
-                if minmin > 0.0 {
-                    [0.0, range_end]
-                } else {
-                    [range_end, 0.0]
-                }
-            }
-        } else if non_negative {
-            [js_max(0.0, lower), js_max(1.0, upper)]
-        } else {
-            [lower, upper]
-        }
-    } else {
-        let (Some(mut minb), Some(mut maxb)) = (minbest, maxbest) else {
-            // plotly.js would throw here; it cannot happen with finite
-            // extremes (the global min and max are always kept).
-            return default_range(axis);
-        };
-        if to_zero {
-            if minb.val >= 0.0 {
-                minb = Pt::nopad(0.0);
-            }
-            if maxb.val <= 0.0 {
-                maxb = Pt::nopad(0.0);
-            }
-        } else if non_negative {
-            if minb.val - mbest * get_pad(&minb) < 0.0 {
-                minb = Pt::nopad(0.0);
-            }
-            if maxb.val <= 0.0 {
-                maxb = Pt::nopad(1.0);
-            }
-        }
-        // in case it changed again...
-        mbest = (maxb.val - minb.val) / (ax_len - get_pad(&minb) - get_pad(&maxb));
-        [
-            minb.val - mbest * get_pad(&minb),
-            maxb.val + mbest * get_pad(&maxb),
-        ]
-    };
-
-    // maintain reversal
-    if ax_reverse {
-        new_range.reverse();
-    }
-    new_range
 }
 
 // ---------------------------------------------------------------------------
@@ -674,13 +406,6 @@ fn group_bbox(tm: &TextMetrics, x: f64, y: f64, anchor: &str, ops: &[Op]) -> Lab
 // ---------------------------------------------------------------------------
 // Scale
 // ---------------------------------------------------------------------------
-
-/// Port of `l2p` (src/plots/cartesian/set_convert.js): px inside the plot
-/// area, rounded to 2 decimals with `d3.round` (`AxisGeom::l2p` does not
-/// round).
-pub fn l2p(geom: &AxisGeom, v: f64) -> f64 {
-    d3_round(geom.b + geom.m * v, 2)
-}
 
 /// Port of axes.js `clipEnds`: whether `l` lies more than 1 px inside both
 /// ends of the axis.
@@ -2048,10 +1773,12 @@ mod tests {
 
     use super::*;
     use crate::fonts::{FontConfig, Fonts};
+    use crate::native::autorange::autorange;
     use crate::native::defaults::supply;
     use crate::native::draw::Document;
+    use crate::native::geom::{Bound, Extremes};
     use crate::native::jsnum::js_string;
-    use crate::native::model::{MarkerSize, Scatter, Visible};
+    use crate::native::model::RangeMode;
     use crate::native::svg;
 
     fn root() -> PathBuf {
@@ -2202,104 +1929,14 @@ mod tests {
 
     // -- scatter findExtremes, for the autorange checks --------------------
 
-    enum Ppad {
-        Scalar(f64),
-        Array(Vec<f64>),
-    }
-
-    /// Port of src/traces/scatter/calc.js `calcMarkerSize`.
-    fn calc_marker_size(t: &Scatter, serieslen: usize) -> Option<Ppad> {
-        if !t.mode.markers {
-            return None;
-        }
-        let sizeref = 1.6 * or(Some(t.marker_sizeref), 1.0);
-        let area = t.marker_sizemode_area;
-        let trans = |v: f64| -> f64 {
-            let v = or(Some(v), 0.0);
-            if area {
-                js_max((v / sizeref).sqrt(), 3.0)
-            } else {
-                js_max(v / sizeref, 3.0)
-            }
-        };
-        Some(match &t.marker_size {
-            MarkerSize::Scalar(s) => Ppad::Scalar(trans(*s)),
-            MarkerSize::Array(a) => Ppad::Array(
-                (0..serieslen)
-                    .map(|i| trans(a.get(i).copied().flatten().unwrap_or(0.0)))
-                    .collect(),
-            ),
-        })
-    }
-
-    /// Port of src/plots/cartesian/autorange.js `findExtremes` for a linear
-    /// axis (no `vpad`, no `tozero`).
-    fn find_extremes(data: &[Option<f64>], padded: bool, ppad: Option<&Ppad>) -> Extremes {
-        let pad_at = |i: usize| -> f64 {
-            match ppad {
-                None => 0.0,
-                Some(Ppad::Scalar(v)) => js_max(or(Some(*v), 0.0), 0.0),
-                Some(Ppad::Array(a)) => js_max(or(a.get(i).copied(), 0.0), 0.0),
-            }
-        };
-        let has_array = matches!(ppad, Some(Ppad::Array(_)));
-        let mut pts: Vec<f64> = data.iter().map(|v| v.unwrap_or(f64::NAN)).collect();
-        if !has_array {
-            let (mut vmin, mut vmax) = (f64::INFINITY, f64::NEG_INFINITY);
-            for &v in &pts {
-                if v < vmin && v > -FP_SAFE {
-                    vmin = v;
-                }
-                if v > vmax && v < FP_SAFE {
-                    vmax = v;
-                }
-            }
-            pts = vec![vmin, vmax];
-        }
-        let mut out = Extremes::default();
-        let mut add_item = |i: usize| {
-            let di = pts[i];
-            if !di.is_finite() {
-                return;
-            }
-            let p = if has_array { pad_at(i) } else { pad_at(0) };
-            if di.abs() < FP_SAFE {
-                collapse_array(&mut out.min, di, p, false, padded, true);
-                collapse_array(&mut out.max, di, p, false, padded, false);
-            }
-        };
-        let len = pts.len();
-        let i_max = len.min(6);
-        for i in 0..i_max {
-            add_item(i);
-        }
-        for i in (i_max..len).rev() {
-            add_item(i);
-        }
-        out
-    }
-
-    /// Port of src/traces/scatter/calc.js `calcAxisExpansion` (no fill,
-    /// text or error bars): `trace._extremes[axId]`.
-    fn trace_extremes(t: &Scatter, letter: char) -> Extremes {
-        let serieslen = t.x.len().min(t.y.len());
-        let ppad = calc_marker_size(t, serieslen);
-        if letter == 'x' {
-            if !t.mode.markers {
-                find_extremes(&t.x[..serieslen], false, None)
-            } else {
-                find_extremes(&t.x[..serieslen], true, ppad.as_ref())
-            }
-        } else {
-            find_extremes(&t.y[..serieslen], true, ppad.as_ref())
-        }
-    }
-
+    /// The extremes of the traces drawn on one axis, from the native calc
+    /// stage (ported in `scatter.rs`; checked against plotly.js in its own
+    /// tests).
     fn axis_extremes(fig: &FullFigure, letter: char) -> Vec<Extremes> {
-        fig.traces
-            .iter()
-            .filter(|t| t.visible == Visible::Yes)
-            .map(|t| trace_extremes(t, letter))
+        let calcs = crate::native::calc::calc_all(fig);
+        crate::native::calc::shown_extremes(fig, &calcs, letter)
+            .into_iter()
+            .cloned()
             .collect()
     }
 

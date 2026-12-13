@@ -6,6 +6,8 @@
 //! them into SVG paint when the figure is drawn, as `Color.stroke` and
 //! `Color.fill` do.
 
+use serde_json::Value;
+
 use super::ticks::{TickFormat, TickMode};
 
 /// Scatter traces on one pair of linear axes.
@@ -86,11 +88,35 @@ pub enum RangeMode {
     NonNegative,
 }
 
+/// `ax.type` after `handleTypeDefaults` (autotype included).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AxisType {
+    /// `'linear'`.
+    Linear,
+    /// `'date'`.
+    Date,
+    /// `'category'`.
+    Category,
+}
+
+impl AxisType {
+    /// The name plotly.js uses.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AxisType::Linear => "linear",
+            AxisType::Date => "date",
+            AxisType::Category => "category",
+        }
+    }
+}
+
 /// A cartesian axis (`layout.xaxis` or `layout.yaxis`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Axis {
     /// `'x'` or `'y'`.
     pub letter: char,
+    /// `type`.
+    pub kind: AxisType,
     /// `autorange: 'reversed'`.
     pub reversed: bool,
     /// `rangemode`.
@@ -238,6 +264,22 @@ pub enum MarkerSize {
     Array(Vec<Option<f64>>),
 }
 
+/// A data column as the trace holds it, before the axis converts it
+/// (`ax.makeCalcdata` reads it in calc, after the axis type is known).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Column {
+    /// The input array, cut to the trace's `_length`.
+    Values(Vec<Value>),
+    /// No array: `x0 + i * dx` (or `y0`, `dy`), `start` as the input gave
+    /// it and `step` already `Number(dx) || 1`.
+    Steps {
+        /// `x0` / `y0` (null when absent: plotly.js then uses 0).
+        start: Value,
+        /// `dx` / `dy`.
+        step: f64,
+    },
+}
+
 /// A scatter trace that passed the gate (`visible` true or `legendonly`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scatter {
@@ -253,11 +295,12 @@ pub struct Scatter {
     pub legendgroup: String,
     /// `legendrank` (orders legend items; default 1000).
     pub legendrank: f64,
-    /// `x` values (`None` where the input is not a number), `_length`
-    /// entries long. Built from `x0` and `dx` when `x` is missing.
-    pub x: Vec<Option<f64>>,
-    /// `y` values, as `x`.
-    pub y: Vec<Option<f64>>,
+    /// `trace._length`.
+    pub len: usize,
+    /// `x`, or `x0` and `dx`.
+    pub x: Column,
+    /// `y`, or `y0` and `dy`.
+    pub y: Column,
     /// `mode`.
     pub mode: Mode,
     /// `opacity` (trace).
@@ -319,9 +362,94 @@ pub struct FullFigure {
     pub xaxis: Axis,
     /// `layout.yaxis`.
     pub yaxis: Axis,
-    /// Scatter traces with `visible` true or `'legendonly'`, in `data`
-    /// order.
-    pub traces: Vec<Scatter>,
+    /// Traces with `visible` true or `'legendonly'`, in `data` order.
+    pub traces: Vec<Trace>,
+}
+
+/// A trace that passed the gate. The set of trace types is closed: every
+/// stage matches on it exhaustively, so adding a type is a compile error
+/// everywhere it must be handled.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Trace {
+    /// `type: 'scatter'`.
+    Scatter(Scatter),
+}
+
+impl Trace {
+    /// `trace.type`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Trace::Scatter(_) => "scatter",
+        }
+    }
+
+    /// The trace layer class (`_module.layerName || name + 'layer'`).
+    pub fn layer_class(&self) -> &'static str {
+        match self {
+            Trace::Scatter(_) => "scatterlayer",
+        }
+    }
+
+    /// Position in `data`.
+    pub fn index(&self) -> usize {
+        match self {
+            Trace::Scatter(t) => t.index,
+        }
+    }
+
+    /// `visible`.
+    pub fn visible(&self) -> Visible {
+        match self {
+            Trace::Scatter(t) => t.visible,
+        }
+    }
+
+    /// `name`.
+    pub fn name(&self) -> &str {
+        match self {
+            Trace::Scatter(t) => &t.name,
+        }
+    }
+
+    /// `showlegend`.
+    pub fn showlegend(&self) -> bool {
+        match self {
+            Trace::Scatter(t) => t.showlegend,
+        }
+    }
+
+    /// `legendgroup`.
+    pub fn legendgroup(&self) -> &str {
+        match self {
+            Trace::Scatter(t) => &t.legendgroup,
+        }
+    }
+
+    /// `legendrank`.
+    pub fn legendrank(&self) -> f64 {
+        match self {
+            Trace::Scatter(t) => t.legendrank,
+        }
+    }
+
+    /// `trace._length`.
+    pub fn len(&self) -> usize {
+        match self {
+            Trace::Scatter(t) => t.len,
+        }
+    }
+
+    /// Whether `trace._length` is 0.
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// The scatter trace, if it is one.
+    pub fn as_scatter(&self) -> Option<&Scatter> {
+        match self {
+            Trace::Scatter(t) => Some(t),
+        }
+    }
 }
 
 impl FullFigure {

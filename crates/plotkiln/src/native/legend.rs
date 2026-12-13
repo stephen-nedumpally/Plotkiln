@@ -24,7 +24,7 @@ use std::cmp::Ordering;
 use crate::native::draw::{Clip, Group, Node, Path, Rect, Style, Text};
 use crate::native::geom::{Push, Size};
 use crate::native::jsnum::{js_round, js_string};
-use crate::native::model::{Font, FullFigure, Legend, MarkerSize, Scatter, Visible};
+use crate::native::model::{Font, FullFigure, Legend, MarkerSize, Scatter, Trace, Visible};
 use crate::native::reason;
 use crate::native::text::{Measurer, LINE_SPACING};
 use crate::native::NotEligible;
@@ -66,7 +66,7 @@ pub struct LegendItem {
     pub trace: usize,
     /// Index of the `<g class="groups">` the entry is drawn in.
     pub group: usize,
-    /// The text (`trace.name`).
+    /// The text (`trace.name()`).
     pub name: String,
     /// `legendItem.width`: the text width (`Drawing.bBox(text).width`).
     pub width: f64,
@@ -204,12 +204,12 @@ pub fn legend_data(legend: &Legend, fig: &FullFigure) -> Vec<Vec<usize>> {
     let mut lgroupi = 0usize;
 
     for (i, trace) in fig.traces.iter().enumerate() {
-        // `!trace.visible || !trace.showlegend`: every trace in the model is
+        // `!trace.visible() || !trace.showlegend()`: every trace in the model is
         // visible (true or 'legendonly').
-        if !trace.showlegend {
+        if !trace.showlegend() {
             continue;
         }
-        let lgroup = &trace.legendgroup;
+        let lgroup = &trace.legendgroup();
         // addOneItem
         if lgroup.is_empty() || !grouped {
             // each '' legend group is treated as a separate group
@@ -219,7 +219,7 @@ pub fn legend_data(legend: &Legend, fig: &FullFigure) -> Vec<Vec<usize>> {
         } else if let Some(k) = lgroups.iter().position(|g| g == lgroup) {
             lgroup_to_traces[k].push(i);
         } else {
-            lgroups.push(lgroup.clone());
+            lgroups.push(lgroup.to_string());
             has_one_non_blank_group = true;
             lgroup_to_traces.push(vec![i]);
         }
@@ -237,7 +237,7 @@ pub fn legend_data(legend: &Legend, fig: &FullFigure) -> Vec<Vec<usize>> {
         lgroup_to_traces
     };
 
-    let rank = |i: usize| fig.traces[i].legendrank;
+    let rank = |i: usize| fig.traces[i].legendrank();
     // `a - b || preSort` comparisons: NaN and 0 fall through to the
     // original order.
     let order = |ra: f64, rb: f64, pa: usize, pb: usize| -> Ordering {
@@ -375,11 +375,11 @@ pub fn measure(
     for (gi, group) in data.iter().enumerate() {
         for &ti in group {
             let trace = &fig.traces[ti];
-            let (w, line_height, h, text_y) = item_text_dimensions(&trace.name, &legend.font, m);
+            let (w, line_height, h, text_y) = item_text_dimensions(trace.name(), &legend.font, m);
             let item = LegendItem {
                 trace: ti,
                 group: gi,
-                name: trace.name.clone(),
+                name: trace.name().to_string(),
                 width: w,
                 line_height,
                 height: h,
@@ -719,7 +719,7 @@ pub fn draw(
     scrollbox.clip = Some(clip_id);
 
     if !legend.title_text.is_empty() {
-        let any_visible = fig.traces.iter().any(|t| t.visible == Visible::Yes);
+        let any_visible = fig.traces.iter().any(|t| t.visible() == Visible::Yes);
         let text = Node::Text(Text {
             class: "legendtitletext".into(),
             x: ll.title_x,
@@ -750,7 +750,7 @@ pub fn draw(
             let trace = &fig.traces[item.trace];
             let mut g = Group::new("traces", Vec::new());
             g.translate = translate(item.x, item.y);
-            let opacity = if trace.visible == Visible::LegendOnly {
+            let opacity = if trace.visible() == Visible::LegendOnly {
                 0.5
             } else {
                 1.0
@@ -766,7 +766,9 @@ pub fn draw(
                 fill: legend.font.color.clone(),
                 text: item.name.clone(),
             }));
-            g.children.push(swatch(trace, legend, item));
+            g.children.push(match trace {
+                Trace::Scatter(s) => swatch(s, legend, item),
+            });
             // traceToggle: setRect(0, -h / 2, toggleRectWidth, h)
             let w = if ll.toggle_width != 0.0 && !ll.toggle_width.is_nan() {
                 ll.toggle_width

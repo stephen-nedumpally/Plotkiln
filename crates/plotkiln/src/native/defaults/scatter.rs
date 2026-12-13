@@ -15,7 +15,7 @@ use super::layout::Globals;
 use super::{fail, js_str, num, truthy, Co, Gate, Gated};
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
-use crate::native::model::{MarkerSize, Mode, Scatter, Visible};
+use crate::native::model::{Column, MarkerSize, Mode, Scatter, Trace, Visible};
 use crate::native::reason;
 use crate::native::schema::Table;
 
@@ -45,7 +45,7 @@ pub(crate) struct TraceOut<'a> {
     /// `traceOut.y0`.
     pub y0: Option<Value>,
     /// The trace as the native renderer draws it (visible traces only).
-    pub drawn: Option<Scatter>,
+    pub drawn: Option<Trace>,
 }
 
 /// The template list for one trace type: `traceTemplater`'s counter.
@@ -199,13 +199,14 @@ fn trace_defaults<'a>(
     t.y = sd.y_raw;
     t.x0 = sd.x0.clone();
     t.y0 = sd.y0.clone();
-    t.drawn = Some(Scatter {
+    t.drawn = Some(Trace::Scatter(Scatter {
         index,
         visible,
         name,
         showlegend,
         legendgroup,
         legendrank,
+        len: sd.len,
         x: sd.x,
         y: sd.y,
         mode: sd.mode,
@@ -222,7 +223,7 @@ fn trace_defaults<'a>(
         line_width: sd.line_width,
         line_dash: sd.line_dash,
         connectgaps: sd.connectgaps,
-    });
+    }));
     Ok(t)
 }
 
@@ -232,8 +233,9 @@ struct ScatterDefaults<'a> {
     y_raw: Option<&'a Vec<Value>>,
     x0: Option<Value>,
     y0: Option<Value>,
-    x: Vec<Option<f64>>,
-    y: Vec<Option<f64>>,
+    len: usize,
+    x: Column,
+    y: Column,
     mode: Mode,
     marker_color: String,
     marker_opacity: f64,
@@ -366,8 +368,9 @@ fn scatter_defaults<'a>(
         y_raw,
         x0: x0.clone(),
         y0: y0.clone(),
-        x: Vec::new(),
-        y: Vec::new(),
+        len: 0,
+        x: Column::Values(Vec::new()),
+        y: Column::Values(Vec::new()),
         mode: Mode {
             lines: has_lines,
             markers: has_markers,
@@ -448,20 +451,30 @@ fn scatter_defaults<'a>(
         co.skip(gate, &obj);
     }
 
-    // Data, as `ax.makeCalcdata` reads it on a linear axis.
+    // Data. The columns stay as the input gave them; calc converts them
+    // with the axis (`ax.makeCalcdata`). Until date and category axes are
+    // admitted, anything that is not a number makes this a gate reason,
+    // because plotly.js would consider a date or category axis.
+    s.len = len;
     s.x = match x_raw {
-        Some(a) => numeric_column(&a[..len], co, "x")?,
-        None => {
-            let v0 = start_value(x0.as_ref(), co, "x0")?;
-            (0..len).map(|i| Some(v0 + i as f64 * dx_or(dx))).collect()
+        Some(a) => {
+            check_numeric_column(&a[..len], co, "x")?;
+            Column::Values(a[..len].to_vec())
         }
+        None => Column::Steps {
+            start: check_start_value(x0.as_ref(), co, "x0")?,
+            step: dx_or(dx),
+        },
     };
     s.y = match y_raw {
-        Some(a) => numeric_column(&a[..len], co, "y")?,
-        None => {
-            let v0 = start_value(y0.as_ref(), co, "y0")?;
-            (0..len).map(|i| Some(v0 + i as f64 * dx_or(dy))).collect()
+        Some(a) => {
+            check_numeric_column(&a[..len], co, "y")?;
+            Column::Values(a[..len].to_vec())
         }
+        None => Column::Steps {
+            start: check_start_value(y0.as_ref(), co, "y0")?,
+            step: dx_or(dy),
+        },
     };
     Ok(Some(s))
 }
@@ -475,11 +488,11 @@ fn dx_or(d: f64) -> f64 {
     }
 }
 
-/// `ax.d2c(trace.x0)` for a linear axis: the gate accepts only numbers.
-fn start_value(v: Option<&Value>, co: &Co, attr: &str) -> Gated<f64> {
+/// `x0` / `y0` on a linear axis: the gate accepts only numbers (or none).
+fn check_start_value(v: Option<&Value>, co: &Co, attr: &str) -> Gated<Value> {
     match v {
-        None | Some(Value::Null) => Ok(0.0),
-        Some(v) if is_numeric(v) => Ok(js_to_number(v)),
+        None | Some(Value::Null) => Ok(Value::Null),
+        Some(v) if is_numeric(v) => Ok(v.clone()),
         Some(_) => fail(reason::AXIS_TYPE, co.path(attr)),
     }
 }
@@ -493,20 +506,18 @@ fn min_row_length(a: &[Value], co: &Co, attr: &str) -> Gated<usize> {
     Ok(a.len())
 }
 
-/// A data column as linear-axis numbers (`cleanNumber`); `None` for
-/// missing points. Anything that is not a number or a numeric string would
-/// make plotly.js consider a date or category axis, so it is a gate reason.
-fn numeric_column(a: &[Value], co: &Co, attr: &str) -> Gated<Vec<Option<f64>>> {
-    let mut out = Vec::with_capacity(a.len());
+/// A data column that a linear axis reads as numbers (`cleanNumber`).
+/// Anything that is not a number or a numeric string would make plotly.js
+/// consider a date or category axis, so it is a gate reason.
+fn check_numeric_column(a: &[Value], co: &Co, attr: &str) -> Gated<()> {
     for v in a {
         match v {
-            Value::Null => out.push(None),
-            Value::Number(n) => out.push(n.as_f64()),
-            Value::String(_) if is_numeric(v) => out.push(Some(js_to_number(v))),
+            Value::Null | Value::Number(_) => {}
+            Value::String(_) if is_numeric(v) => {}
             _ => return fail(reason::AXIS_TYPE, co.path(attr)),
         }
     }
-    Ok(out)
+    Ok(())
 }
 
 /// Port of colorscale/helpers.js `hasColorscale(trace, containerStr)` on

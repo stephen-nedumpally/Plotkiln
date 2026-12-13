@@ -1,0 +1,234 @@
+//! Autorange on the native route: ports of src/plots/cartesian/autorange.js
+//! `getAutoRange`, `makePadFn`, `concatExtremes` and `collapseArray`
+//! (with `collapseMinArray` / `collapseMaxArray`).
+//!
+//! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
+//! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
+
+use crate::native::convert::default_range;
+use crate::native::geom::{Bound, Extremes};
+use crate::native::jsnum::{math_max as js_max, math_min as js_min};
+use crate::native::model::{Axis, RangeMode};
+
+/// `FP_SAFE` (src/constants/numerical.ts): `Number.MAX_VALUE * 1e-4`.
+pub const FP_SAFE: f64 = f64::MAX * 1e-4;
+
+/// Port of src/plots/cartesian/autorange.js `collapseArray`
+/// (`collapseMinArray` when `min`, else `collapseMaxArray`).
+fn collapse_array(
+    array: &mut Vec<Bound>,
+    new_val: f64,
+    new_pad: f64,
+    tozero: bool,
+    extrapad: bool,
+    min: bool,
+) {
+    let at_least_as_extreme = |v0: f64, v1: f64| if min { v0 <= v1 } else { v0 >= v1 };
+    let mut include_this = true;
+    let mut j = 0;
+    while j < array.len() && include_this {
+        let v = array[j];
+        if at_least_as_extreme(v.val, new_val) && v.pad >= new_pad && (v.extrapad || !extrapad) {
+            include_this = false;
+            break;
+        } else if at_least_as_extreme(new_val, v.val)
+            && v.pad <= new_pad
+            && (extrapad || !v.extrapad)
+        {
+            array.remove(j);
+            continue;
+        }
+        j += 1;
+    }
+    if include_this {
+        let clip_at_zero = tozero && new_val == 0.0;
+        array.push(Bound {
+            val: new_val,
+            pad: if clip_at_zero { 0.0 } else { new_pad },
+            extrapad: if clip_at_zero { false } else { extrapad },
+        });
+    }
+}
+
+/// Port of src/plots/cartesian/autorange.js `concatExtremes`: the
+/// `_extremes` of the traces on an axis, merged with `collapseArray`.
+pub fn concat_extremes(extremes: &[&Extremes]) -> Extremes {
+    let mut out = Extremes::default();
+    for e in extremes {
+        for d in &e.min {
+            collapse_array(&mut out.min, d.val, d.pad, false, d.extrapad, true);
+        }
+        for d in &e.max {
+            collapse_array(&mut out.max, d.val, d.pad, false, d.extrapad, false);
+        }
+    }
+    out
+}
+
+/// A point of `getAutoRange`: an extreme, or a replacement with `nopad`.
+#[derive(Clone, Copy, Debug)]
+struct Pt {
+    val: f64,
+    pad: f64,
+    extrapad: bool,
+    nopad: bool,
+}
+
+impl From<Bound> for Pt {
+    fn from(b: Bound) -> Pt {
+        Pt {
+            val: b.val,
+            pad: b.pad,
+            extrapad: b.extrapad,
+            nopad: false,
+        }
+    }
+}
+
+impl Pt {
+    fn nopad(val: f64) -> Pt {
+        Pt {
+            val,
+            pad: 0.0,
+            extrapad: false,
+            nopad: true,
+        }
+    }
+}
+
+/// Port of src/plots/cartesian/autorange.js `getAutoRange` for a linear
+/// axis of `length` px (`ax._length` after `setScale`), over the extremes
+/// of the traces drawn on it (one entry per trace with `visible: true`, as
+/// `findExtremes` returned it; merged as `concatExtremes` does).
+///
+/// `makePadFn` reduces to `pt.pad + (pt.extrapad ? 5% of length : 0)` on
+/// the native route (no inside tick labels, no `constrain`).
+pub fn autorange(axis: &Axis, extremes: &[&Extremes], length: f64) -> [f64; 2] {
+    let ext = concat_extremes(extremes);
+    let min_array: Vec<Pt> = ext.min.iter().map(|&b| b.into()).collect();
+    let max_array: Vec<Pt> = ext.max.iter().map(|&b| b.into()).collect();
+
+    if min_array.is_empty() || max_array.is_empty() {
+        // `Lib.simpleMap(ax.range, ax.r2l)`: the default range, or the
+        // previous pass's (which is the same, as nothing changed it).
+        return default_range(axis);
+    }
+
+    // makePadFn
+    let extrappad = js_max(0.0, 0.05 * length);
+    let get_pad = |pt: &Pt| -> f64 {
+        if pt.nopad {
+            0.0
+        } else {
+            pt.pad + if pt.extrapad { extrappad } else { 0.0 }
+        }
+    };
+
+    let mut minmin = min_array[0].val;
+    let mut maxmax = max_array[0].val;
+    for p in &min_array[1..] {
+        if minmin != maxmax {
+            break;
+        }
+        minmin = js_min(minmin, p.val);
+    }
+    for p in &max_array[1..] {
+        if minmin != maxmax {
+            break;
+        }
+        maxmax = js_max(maxmax, p.val);
+    }
+
+    // `ax.range` before this call is never reversed unless the axis is
+    // (autorange 'reversed' turns into true after the first call, and the
+    // range it left is reversed), so this is `isReversed()`.
+    let ax_reverse = axis.reversed;
+
+    let to_zero = axis.rangemode == RangeMode::ToZero;
+    let non_negative = axis.rangemode == RangeMode::NonNegative;
+    let ax_len = length;
+    // don't allow padding to reduce the data to < 10% of the length
+    let min_span = ax_len / 10.0;
+
+    let mut mbest = 0.0;
+    let mut minbest: Option<Pt> = None;
+    let mut maxbest: Option<Pt> = None;
+
+    for minpt in &min_array {
+        for maxpt in &max_array {
+            let dv = maxpt.val - minpt.val;
+            if dv > 0.0 {
+                let dp = ax_len - get_pad(minpt) - get_pad(maxpt);
+                if dp > min_span {
+                    if dv / dp > mbest {
+                        minbest = Some(*minpt);
+                        maxbest = Some(*maxpt);
+                        mbest = dv / dp;
+                    }
+                } else if dv / ax_len > mbest {
+                    // in case of padding longer than the axis
+                    // at least include the unpadded data values.
+                    minbest = Some(Pt::nopad(minpt.val));
+                    maxbest = Some(Pt::nopad(maxpt.val));
+                    mbest = dv / ax_len;
+                }
+            }
+        }
+    }
+
+    let mut new_range = if minmin == maxmax {
+        let lower = minmin - 1.0;
+        let upper = minmin + 1.0;
+        if to_zero {
+            if minmin == 0.0 {
+                [0.0, 1.0]
+            } else {
+                let arr = if minmin > 0.0 { &max_array } else { &min_array };
+                let max_pad = arr.iter().fold(0.0, |prev, pt| js_max(prev, get_pad(pt)));
+                let range_end = minmin / (1.0 - js_min(0.5, max_pad / ax_len));
+                if minmin > 0.0 {
+                    [0.0, range_end]
+                } else {
+                    [range_end, 0.0]
+                }
+            }
+        } else if non_negative {
+            [js_max(0.0, lower), js_max(1.0, upper)]
+        } else {
+            [lower, upper]
+        }
+    } else {
+        let (Some(mut minb), Some(mut maxb)) = (minbest, maxbest) else {
+            // plotly.js would throw here; it cannot happen with finite
+            // extremes (the global min and max are always kept).
+            return default_range(axis);
+        };
+        if to_zero {
+            if minb.val >= 0.0 {
+                minb = Pt::nopad(0.0);
+            }
+            if maxb.val <= 0.0 {
+                maxb = Pt::nopad(0.0);
+            }
+        } else if non_negative {
+            if minb.val - mbest * get_pad(&minb) < 0.0 {
+                minb = Pt::nopad(0.0);
+            }
+            if maxb.val <= 0.0 {
+                maxb = Pt::nopad(1.0);
+            }
+        }
+        // in case it changed again...
+        mbest = (maxb.val - minb.val) / (ax_len - get_pad(&minb) - get_pad(&maxb));
+        [
+            minb.val - mbest * get_pad(&minb),
+            maxb.val + mbest * get_pad(&maxb),
+        ]
+    };
+
+    // maintain reversal
+    if ax_reverse {
+        new_range.reverse();
+    }
+    new_range
+}

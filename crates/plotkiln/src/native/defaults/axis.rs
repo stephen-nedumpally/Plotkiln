@@ -17,7 +17,7 @@ use super::{check_plain_text, enumerated, fail, js_str, num, truthy, Co, FontDfl
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
 use crate::native::jsnum::js_round;
-use crate::native::model::{Axis, RangeMode, TickSide};
+use crate::native::model::{Axis, AxisType, RangeMode, TickSide};
 use crate::native::reason;
 use crate::native::schema::{Lit, Table};
 use crate::native::ticks::{ExponentFormat, ShowExponent, TickFormat, TickMode};
@@ -540,6 +540,7 @@ fn axis(
 
     Ok(Axis {
         letter,
+        kind: AxisType::Linear,
         reversed,
         rangemode,
         tickmode,

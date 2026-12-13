@@ -31,7 +31,7 @@ use std::collections::HashSet;
 use serde_json::{Map, Value};
 
 use super::coerce::{coerce_leaf, js_number_to_string, validate};
-use super::model::{Font, FullFigure};
+use super::model::{Font, FullFigure, Trace};
 use super::reason;
 use super::schema::{self, Attr, Dimensions, Items, Lit, Table, ValType};
 use super::NotEligible;
@@ -100,8 +100,8 @@ pub fn supply(figure: &Value, width: f64, height: f64) -> Result<FullFigure, Not
 
     gate.unconsumed(&layout_in, data)?;
 
-    let traces: Vec<_> = traces.into_iter().filter_map(|t| t.drawn).collect();
-    let points: usize = traces.iter().map(|t| t.x.len()).sum();
+    let traces: Vec<Trace> = traces.into_iter().filter_map(|t| t.drawn).collect();
+    let points: usize = traces.iter().map(Trace::len).sum();
     if points > MAX_POINTS {
         return fail(
             reason::TRACE_FEATURE,
@@ -110,7 +110,7 @@ pub fn supply(figure: &Value, width: f64, height: f64) -> Result<FullFigure, Not
     }
     if !traces
         .iter()
-        .any(|t| t.visible == super::model::Visible::Yes)
+        .any(|t| t.visible() == super::model::Visible::Yes)
     {
         return fail(reason::NO_VISIBLE_DATA, "data");
     }
