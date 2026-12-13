@@ -480,8 +480,9 @@ pub struct Scatter {
     pub y: Column,
     /// `mode`.
     pub mode: Mode,
-    /// `opacity` (trace).
-    pub opacity: f64,
+    /// `opacity` (trace); `None` where cross-trace defaults remove it from
+    /// a filled trace, which then gets no `opacity` style.
+    pub opacity: Option<f64>,
     /// `marker.symbol` as coerced: a number or name, or an array of them
     /// (strings, numbers and nulls; read per point with
     /// [`Scatter::point_symbol`]).
@@ -517,8 +518,107 @@ pub struct Scatter {
     pub line_smoothing: f64,
     /// `line.simplify`.
     pub line_simplify: bool,
-    /// `connectgaps`.
+    /// `connectgaps` (false without lines).
     pub connectgaps: bool,
+    /// `line.backoff` is truthy (`'auto'`; false without lines).
+    pub line_backoff: bool,
+    /// `fill`.
+    pub fill: Fill,
+    /// `fillcolor` (with a fill only).
+    pub fillcolor: String,
+    /// The stack group, `None` without `stackgroup`.
+    pub stack: Option<StackOpts>,
+}
+
+/// `fill` of a scatter trace.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fill {
+    /// `'none'`.
+    None,
+    /// `'tozeroy'`: down (or up) to y = 0.
+    ToZeroY,
+    /// `'tozerox'`: across to x = 0.
+    ToZeroX,
+    /// `'tonexty'`: to the previous trace's line, joined at the ends by
+    /// vertical lines.
+    ToNextY,
+    /// `'tonextx'`: the same with horizontal lines.
+    ToNextX,
+    /// `'toself'`: the trace's own points as a closed shape.
+    ToSelf,
+    /// `'tonext'`: the area between this trace and the previous one, each
+    /// closed on itself.
+    ToNext,
+}
+
+impl Fill {
+    /// The fill for an attribute value; `None` for an unknown one.
+    pub fn parse(s: &str) -> Option<Fill> {
+        Some(match s {
+            "none" => Fill::None,
+            "tozeroy" => Fill::ToZeroY,
+            "tozerox" => Fill::ToZeroX,
+            "tonexty" => Fill::ToNextY,
+            "tonextx" => Fill::ToNextX,
+            "toself" => Fill::ToSelf,
+            "tonext" => Fill::ToNext,
+            _ => return None,
+        })
+    }
+
+    /// The attribute value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Fill::None => "none",
+            Fill::ToZeroY => "tozeroy",
+            Fill::ToZeroX => "tozerox",
+            Fill::ToNextY => "tonexty",
+            Fill::ToNextX => "tonextx",
+            Fill::ToSelf => "toself",
+            Fill::ToNext => "tonext",
+        }
+    }
+
+    /// `LINKEDFILLS` in src/traces/scatter/link_traces.js: fills that join
+    /// the previous trace.
+    pub fn linked(self) -> bool {
+        matches!(self, Fill::ToNextY | Fill::ToNextX | Fill::ToNext)
+    }
+
+    /// The last letter of the value when it is `x` or `y` (`ownFillDir` in
+    /// plot.js).
+    pub fn dir(self) -> Option<char> {
+        match self {
+            Fill::ToZeroY | Fill::ToNextY => Some('y'),
+            Fill::ToZeroX | Fill::ToNextX => Some('x'),
+            _ => None,
+        }
+    }
+}
+
+/// `groupnorm` of a scatter stack group.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GroupNorm {
+    /// `''`: plain sums.
+    None,
+    /// `'fraction'`: each position sums to 1.
+    Fraction,
+    /// `'percent'`: each position sums to 100.
+    Percent,
+}
+
+/// The stack group of a scatter trace: `layout._scatterStackOpts` for the
+/// group, as stack_defaults.js leaves it once every trace is read.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StackOpts {
+    /// `stackgroup`.
+    pub group: String,
+    /// `orientation` of the group.
+    pub orientation: Orientation,
+    /// `groupnorm` of the group.
+    pub groupnorm: GroupNorm,
+    /// `stackgaps` of the group is `'interpolate'` (else `'infer zero'`).
+    pub interpolate: bool,
 }
 
 /// `orientation` of a bar trace.

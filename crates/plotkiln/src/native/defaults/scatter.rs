@@ -18,7 +18,8 @@ use crate::native::color;
 use crate::native::convert::clean_junk;
 use crate::native::dates::{date_time_2ms, DateMs};
 use crate::native::model::{
-    AxisType, Column, LineShape, MarkerSize, Mode, Orientation, PerPoint, Scatter, Trace, Visible,
+    AxisType, Column, Fill, GroupNorm, LineShape, MarkerSize, Mode, Orientation, PerPoint, Scatter,
+    StackOpts, Trace, Visible,
 };
 use crate::native::reason;
 use crate::native::schema::Table;
@@ -103,7 +104,8 @@ pub(crate) fn data<'a>(
 ) -> Gated<Vec<TraceOut<'a>>> {
     let mut templater = Templater::new(data_template);
     let mut color_cnt = 0usize;
-    let mut out = Vec::with_capacity(data.len());
+    let mut stacks = StackState::default();
+    let mut out: Vec<TraceOut<'a>> = Vec::with_capacity(data.len());
     for (i, trace_in) in data.iter().enumerate() {
         if !trace_in.is_object() {
             return fail(reason::UNSUPPORTED_VALUE, bases[i].clone());
@@ -123,14 +125,181 @@ pub(crate) fn data<'a>(
         if ty == "bar" {
             gate.feature(Tag::Bar, &co.path("type"))?;
         }
-        let t = trace_defaults(gate, &co, ty, i, color_cnt, globals)?;
+        let t = trace_defaults(gate, &co, ty, i, color_cnt, globals, &mut stacks)?;
         // `if(fullTrace._input.visible !== false) colorCnt++;`
         if trace_in.get("visible") != Some(&Value::Bool(false)) {
             color_cnt += 1;
         }
+        // stack_defaults.js: an `orientation` found after the group's first
+        // trace changes the default fill of the traces before it.
+        if let Some((members, fill)) = stacks.reset.take() {
+            for m in members {
+                if let Some(Trace::Scatter(sc)) = &mut out[m].drawn {
+                    // `if(trace2._input.fill !== trace2.fill)`
+                    if data[m].get("fill") != Some(&Value::from(sc.fill.as_str())) {
+                        sc.fill = fill;
+                    }
+                }
+            }
+        }
         out.push(t);
     }
+    // Every trace of a group uses the group's options as the last trace
+    // left them (`layout._scatterStackOpts`).
+    for t in &mut out {
+        if let Some(Trace::Scatter(sc)) = &mut t.drawn {
+            if let Some(st) = &mut sc.stack {
+                *st = stacks.opts(&st.group);
+            }
+        }
+    }
+    cross_trace_defaults(&mut out);
     Ok(out)
+}
+
+/// Port of src/traces/scatter/cross_trace_defaults.js (`scattermode` is
+/// `'overlay'`): a scatter trace filled to zero or to the next trace has no
+/// `opacity` (its group and legend item get none), nor does the scatter
+/// trace before one filled `tonexty` or `tonextx`. Traces with `visible:
+/// false` have no axes there, so they are skipped.
+fn cross_trace_defaults(out: &mut [TraceOut<'_>]) {
+    for i in 0..out.len() {
+        let Some(Trace::Scatter(si)) = &mut out[i].drawn else {
+            continue;
+        };
+        let fill = si.fill;
+        if matches!(fill, Fill::None | Fill::ToSelf) {
+            continue;
+        }
+        si.opacity = None;
+        if matches!(fill, Fill::ToNextY | Fill::ToNextX) {
+            if let Some(Trace::Scatter(sj)) = out[..i]
+                .iter_mut()
+                .rev()
+                .map(|t| &mut t.drawn)
+                .find(|d| matches!(d, Some(Trace::Scatter(_))))
+                .and_then(|d| d.as_mut())
+            {
+                sj.opacity = None;
+            }
+        }
+    }
+}
+
+/// `layout._scatterStackOpts` for the one subplot while the traces are
+/// read (src/traces/scatter/stack_defaults.js).
+#[derive(Default)]
+pub(super) struct StackState {
+    /// The groups, in the order their first trace appears.
+    groups: Vec<StackGroup>,
+    /// Set when a trace's `orientation` reset the fill default: the earlier
+    /// traces of its group (data indices) and their new default fill.
+    reset: Option<(Vec<usize>, Fill)>,
+}
+
+/// One stack group's options.
+struct StackGroup {
+    name: String,
+    orientation: Orientation,
+    groupnorm: GroupNorm,
+    interpolate: bool,
+    /// `orientationFound`, `groupnormFound`, `stackgapsFound`.
+    found: [bool; 3],
+    /// `fillDflt`.
+    fill_dflt: Fill,
+    /// `traces`: the data indices of the group's traces.
+    members: Vec<usize>,
+}
+
+impl StackState {
+    /// Port of `handleStackDefaults` once `stackgroup` is a non-empty
+    /// string: reads the per-group attributes this trace decides and
+    /// returns the group's default fill (`fillDflt`). `dflt_h` is
+    /// `traceOut.x && !traceOut.y`.
+    fn defaults(
+        &mut self,
+        gate: &mut Gate,
+        co: &Co,
+        group: &str,
+        index: usize,
+        dflt_h: bool,
+    ) -> Gated<Fill> {
+        let gi = match self.groups.iter().position(|g| g.name == group) {
+            Some(gi) => gi,
+            None => {
+                self.groups.push(StackGroup {
+                    name: group.to_string(),
+                    orientation: Orientation::V,
+                    groupnorm: GroupNorm::None,
+                    interpolate: false,
+                    found: [false; 3],
+                    fill_dflt: Fill::ToNextY,
+                    members: Vec::new(),
+                });
+                self.groups.len() - 1
+            }
+        };
+        let g = &mut self.groups[gi];
+        let first_trace = g.members.is_empty();
+        g.members.push(index);
+        for (k, attr) in ["orientation", "groupnorm", "stackgaps"].iter().enumerate() {
+            // `traceIn[attr] !== undefined` (a JSON null counts)
+            let has = co.peek(attr).is_some();
+            if g.found[k] || !(has || first_trace) {
+                co.skip(gate, attr);
+                continue;
+            }
+            match k {
+                0 => {
+                    let d = if dflt_h { "h" } else { "v" };
+                    let v = js_str(&co.coerce(gate, attr, Some(Value::from(d))));
+                    g.orientation = if v == "h" {
+                        Orientation::H
+                    } else {
+                        Orientation::V
+                    };
+                    g.fill_dflt = if g.orientation == Orientation::H {
+                        Fill::ToNextX
+                    } else {
+                        Fill::ToNextY
+                    };
+                }
+                1 => {
+                    g.groupnorm = match js_str(&co.coerce(gate, attr, None)).as_str() {
+                        "fraction" => GroupNorm::Fraction,
+                        "percent" => GroupNorm::Percent,
+                        _ => GroupNorm::None,
+                    };
+                }
+                _ => {
+                    g.interpolate = js_str(&co.coerce(gate, attr, None)) == "interpolate";
+                }
+            }
+            if has {
+                g.found[k] = true;
+                if !first_trace && k == 0 {
+                    let earlier = g.members[..g.members.len() - 1].to_vec();
+                    self.reset = Some((earlier, g.fill_dflt));
+                }
+            }
+        }
+        Ok(self.groups[gi].fill_dflt)
+    }
+
+    /// The options of group `name` as they stand.
+    fn opts(&self, name: &str) -> StackOpts {
+        let g = self
+            .groups
+            .iter()
+            .find(|g| g.name == name)
+            .expect("every stacked trace has a group");
+        StackOpts {
+            group: g.name.clone(),
+            orientation: g.orientation,
+            groupnorm: g.groupnorm,
+            interpolate: g.interpolate,
+        }
+    }
 }
 
 fn trace_defaults<'a>(
@@ -140,6 +309,7 @@ fn trace_defaults<'a>(
     index: usize,
     color_index: usize,
     globals: &Globals,
+    stacks: &mut StackState,
 ) -> Gated<TraceOut<'a>> {
     let colorway = &globals.colorway;
     let default_color = colorway[color_index % colorway.len()].clone();
@@ -205,7 +375,7 @@ fn trace_defaults<'a>(
         let (xy, b) = super::bar::bar_defaults(gate, co, &default_color, visible)?;
         (xy, b.map(Module::Bar))
     } else {
-        let (xy, sd) = scatter_defaults(gate, co, &default_color)?;
+        let (xy, sd) = scatter_defaults(gate, co, &default_color, index, stacks)?;
         (xy, sd.map(Module::Scatter))
     };
     t.x = xy.x;
@@ -259,7 +429,7 @@ fn trace_defaults<'a>(
             x: sd.x,
             y: sd.y,
             mode: sd.mode,
-            opacity,
+            opacity: Some(opacity),
             marker_symbol: sd.marker_symbol,
             marker_color: sd.marker_color,
             marker_opacity: sd.marker_opacity,
@@ -276,6 +446,10 @@ fn trace_defaults<'a>(
             line_smoothing: sd.line_smoothing,
             line_simplify: sd.line_simplify,
             connectgaps: sd.connectgaps,
+            line_backoff: sd.line_backoff_auto,
+            fill: sd.fill,
+            fillcolor: sd.fillcolor,
+            stack: sd.stack,
         }),
     });
     Ok(t)
@@ -350,6 +524,9 @@ struct ScatterDefaults {
     line_smoothing: f64,
     line_simplify: bool,
     connectgaps: bool,
+    fill: Fill,
+    fillcolor: String,
+    stack: Option<StackOpts>,
 }
 
 /// Port of src/traces/scatter/xy_defaults.js (and the calendars
@@ -468,6 +645,8 @@ fn scatter_defaults<'a>(
     gate: &mut Gate,
     co: &Co<'a>,
     default_color: &str,
+    index: usize,
+    stacks: &mut StackState,
 ) -> Gated<(XyIn<'a>, Option<ScatterDefaults>)> {
     let (xy_in, xy) = xy_defaults(gate, co)?;
     let len = xy.len;
@@ -479,16 +658,24 @@ fn scatter_defaults<'a>(
 
     // ---- stack_defaults.js ----
     let stackgroup = co.coerce(gate, "stackgroup", None);
-    if truthy(&stackgroup) {
-        return fail(reason::TRACE_FEATURE, co.path("stackgroup"));
-    }
-    // orientation, groupnorm, stackgaps: read only inside a stack group
-    // (orientation also in scattermode 'group', which the gate rejects).
-    for a in ["orientation", "groupnorm", "stackgaps"] {
-        co.skip(gate, a);
-    }
+    let stack_fill = if truthy(&stackgroup) {
+        let group = js_str(&stackgroup);
+        gate.feature(Tag::Fill, &co.path("stackgroup"))?;
+        let dflt_h = xy_in.x.is_some() && xy_in.y.is_none();
+        Some((
+            group.clone(),
+            stacks.defaults(gate, co, &group, index, dflt_h)?,
+        ))
+    } else {
+        // orientation, groupnorm, stackgaps: read only inside a stack group
+        // (orientation also in scattermode 'group', which the gate rejects).
+        for a in ["orientation", "groupnorm", "stackgaps"] {
+            co.skip(gate, a);
+        }
+        None
+    };
 
-    let default_mode = if len < PTS_LINESONLY {
+    let default_mode = if stack_fill.is_none() && len < PTS_LINESONLY {
         "lines+markers"
     } else {
         "lines"
@@ -533,8 +720,16 @@ fn scatter_defaults<'a>(
         line_shape: LineShape::Linear,
         line_backoff_auto: false,
         line_smoothing: 1.0,
-        line_simplify: true,
+        line_simplify: false,
         connectgaps: false,
+        fill: Fill::None,
+        fillcolor: String::new(),
+        stack: stack_fill.as_ref().map(|(group, _)| StackOpts {
+            group: group.clone(),
+            orientation: Orientation::V,
+            groupnorm: GroupNorm::None,
+            interpolate: false,
+        }),
     };
 
     s.len = len;
@@ -551,20 +746,7 @@ fn scatter_defaults<'a>(
         if has_markers && s.line_backoff_auto && symbols_back_off(&s.marker_symbol) {
             return fail(reason::TRACE_FEATURE, co.path("marker.symbol"));
         }
-        // line_shape_defaults.js
-        let shape = js_str(&co.coerce(gate, "line.shape", None));
-        let Some(shape) = LineShape::parse(&shape) else {
-            return fail(reason::TRACE_FEATURE, co.path("line.shape"));
-        };
-        s.line_shape = shape;
-        if shape != LineShape::Linear {
-            gate.feature(Tag::LineShape, &co.path("line.shape"))?;
-        }
-        if shape == LineShape::Spline {
-            s.line_smoothing = num(&co.coerce(gate, "line.smoothing", None));
-        } else {
-            co.skip(gate, "line.smoothing");
-        }
+        line_shape_defaults(gate, co, &mut s)?;
         s.connectgaps = truthy(&co.coerce(gate, "connectgaps", None));
         s.line_simplify = truthy(&co.coerce(gate, "line.simplify", None));
         if !s.line_simplify {
@@ -588,12 +770,31 @@ fn scatter_defaults<'a>(
         co.skip(gate, "cliponaxis");
     }
 
-    let fill = js_str(&co.coerce(gate, "fill", Some(Value::from("none"))));
-    if fill != "none" {
-        return fail(reason::TRACE_FEATURE, co.path("fill"));
+    // `coerce('fill', stackGroupOpts ? stackGroupOpts.fillDflt : 'none')`
+    let fill_dflt = stack_fill.as_ref().map_or(Fill::None, |(_, f)| *f);
+    let fill_v = js_str(&co.coerce(gate, "fill", Some(Value::from(fill_dflt.as_str()))));
+    s.fill = Fill::parse(&fill_v).unwrap_or(fill_dflt);
+    if s.fill != Fill::None {
+        gate.feature(Tag::Fill, &co.path("fill"))?;
+        fillcolor_defaults(gate, co, default_color, has_markers, &mut s)?;
+        if !has_lines {
+            line_shape_defaults(gate, co, &mut s)?;
+        }
+        // coercePattern(coerce, 'fillpattern', ...): a pattern is drawn
+        // only with a shape or a path.
+        for a in ["fillpattern.shape", "fillpattern.path"] {
+            if truthy(&co.coerce(gate, a, None)) {
+                return fail(reason::TRACE_FEATURE, co.path(a));
+            }
+        }
+        co.skip(gate, "fillpattern");
+    } else {
+        for a in ["fillcolor", "fillpattern", "fillgradient"] {
+            co.skip(gate, a);
+        }
     }
-    for a in ["fillcolor", "fillpattern", "fillgradient"] {
-        co.skip(gate, a);
+    if s.stack.is_some() && has_markers {
+        refuse_stacked_marker_arrays(co, &s)?;
     }
 
     error_bar_defaults(gate, co, reason::TRACE_FEATURE)?;
@@ -603,6 +804,88 @@ fn scatter_defaults<'a>(
     s.x = x;
     s.y = y;
     Ok((xy_in, Some(s)))
+}
+
+/// Port of src/traces/scatter/line_shape_defaults.js: `line.shape`, and
+/// `line.smoothing` for a spline.
+fn line_shape_defaults(gate: &mut Gate, co: &Co, s: &mut ScatterDefaults) -> Gated<()> {
+    let shape = js_str(&co.coerce(gate, "line.shape", None));
+    let Some(shape) = LineShape::parse(&shape) else {
+        return fail(reason::TRACE_FEATURE, co.path("line.shape"));
+    };
+    s.line_shape = shape;
+    if shape != LineShape::Linear {
+        gate.feature(Tag::LineShape, &co.path("line.shape"))?;
+    }
+    if shape == LineShape::Spline {
+        s.line_smoothing = num(&co.coerce(gate, "line.smoothing", None));
+    } else {
+        co.skip(gate, "line.smoothing");
+    }
+    Ok(())
+}
+
+/// Port of src/traces/scatter/fillcolor_defaults.js (with
+/// `moduleHasFillgradient`): `fillcolor` defaults to the line colour, else
+/// a single marker colour or marker outline colour, else the trace colour,
+/// at half opacity. Gradients are refused.
+fn fillcolor_defaults(
+    gate: &mut Gate,
+    co: &Co,
+    default_color: &str,
+    has_markers: bool,
+    s: &mut ScatterDefaults,
+) -> Gated<()> {
+    // `traceOut.marker` exists only with markers; arrays are not inherited.
+    let inherit = if has_markers {
+        match (&s.marker_color, &s.marker_line_color) {
+            (PerPoint::Scalar(c), _) if !c.is_empty() => c.clone(),
+            (_, PerPoint::Scalar(c)) if !c.is_empty() => c.clone(),
+            _ => String::new(),
+        }
+    } else {
+        String::new()
+    };
+    let gtype = js_str(&co.coerce(gate, "fillgradient.type", None));
+    if gtype != "none" {
+        return fail(reason::TRACE_FEATURE, co.path("fillgradient"));
+    }
+    co.skip(gate, "fillgradient");
+    let base = [s.line_color.as_str(), inherit.as_str(), default_color]
+        .into_iter()
+        .find(|c| !c.is_empty())
+        .unwrap_or(default_color);
+    let dflt = color::add_opacity(base, 0.5);
+    s.fillcolor = js_str(&co.coerce(gate, "fillcolor", Some(Value::from(dflt))));
+    Ok(())
+}
+
+/// The native route stacks only traces whose markers look the same at
+/// every point: cross-trace calc inserts blank points without the per-point
+/// values, and the stack's autorange pads them as plotly.js's
+/// `calcMarkerSize(trace, trace._rawLength)` does for a single size only.
+fn refuse_stacked_marker_arrays(co: &Co, s: &ScatterDefaults) -> Gated<()> {
+    let arrays = [
+        ("marker.symbol", s.marker_symbol.is_array()),
+        ("marker.color", matches!(s.marker_color, PerPoint::Array(_))),
+        (
+            "marker.opacity",
+            matches!(s.marker_opacity, PerPoint::Array(_)),
+        ),
+        ("marker.size", matches!(s.marker_size, MarkerSize::Array(_))),
+        (
+            "marker.line.width",
+            matches!(s.marker_line_width, PerPoint::Array(_)),
+        ),
+        (
+            "marker.line.color",
+            matches!(s.marker_line_color, PerPoint::Array(_)),
+        ),
+    ];
+    match arrays.iter().find(|(_, a)| *a) {
+        Some((attr, _)) => fail(reason::TRACE_FEATURE, co.path(attr)),
+        None => Ok(()),
+    }
 }
 
 /// `trace.dx ? Number(trace.dx) : 1` in `makeCalcdata`.
@@ -730,6 +1013,36 @@ pub(crate) fn check_columns(traces: &[TraceOut], x: AxisType, y: AxisType) -> Ga
                     }
                 }
             }
+        }
+        check_stack_positions(t, x, y)?;
+    }
+    Ok(())
+}
+
+/// A stacked trace (its size axis linear) needs a point with a position:
+/// plotly.js's cross-trace calc would otherwise read the placeholder
+/// calcdata point `{x: BADNUM, y: BADNUM}` as a position. Once the axis
+/// types are checked, a position is valid exactly when it is not null.
+fn check_stack_positions(t: &TraceOut, x: AxisType, y: AxisType) -> Gated<()> {
+    let Some(Trace::Scatter(sc)) = &t.drawn else {
+        return Ok(());
+    };
+    let Some(st) = &sc.stack else {
+        return Ok(());
+    };
+    let (size_axis, pos) = match st.orientation {
+        Orientation::V => (y, &sc.x),
+        Orientation::H => (x, &sc.y),
+    };
+    if size_axis != AxisType::Linear {
+        return Ok(());
+    }
+    if let Column::Values(a) = pos {
+        if a.iter().all(Value::is_null) {
+            return fail(
+                reason::TRACE_FEATURE,
+                format!("data[{}].stackgroup", t.index),
+            );
         }
     }
     Ok(())

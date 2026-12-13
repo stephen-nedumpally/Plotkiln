@@ -104,6 +104,7 @@ pub const TAGS: &[Tag] = &[
     Tag::DateAxis,
     Tag::Bar,
     Tag::MarkerStyle,
+    Tag::Fill,
     Tag::LineShape,
 ];
 

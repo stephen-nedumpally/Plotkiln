@@ -12,12 +12,17 @@
 //! 2. `doCrossTraceCalc`: each module's `crossTraceCalc` once, for the
 //!    modules in the order their first trace appears (bar groups and
 //!    stacks, which also force a minimum dtick on the position axis;
-//!    scatter has none on the native route);
+//!    scatter stack groups);
 //! 3. `sortAxisCategoriesByValue`, and if it reordered categories, steps 1
 //!    and 2 again (gated out until by-value category orders are admitted).
 //!
 //! The axis extremes are what calc and cross-trace calc left in
 //! `trace._extremes`; the layout loop merges them with `concatExtremes`.
+//!
+//! `ax._minDtick` starts `undefined`. Every scatter trace that calc runs
+//! on sets it to 0 (`calcAxisExpansion`), and `Axes.minDtick` never raises
+//! a 0, so a forced minimum from bars only survives with no shown scatter
+//! trace, whichever module runs first.
 
 use crate::native::bar;
 use crate::native::geom::Extremes;
@@ -89,10 +94,37 @@ pub fn calc_figure(fig: &FullFigure) -> CalcOut {
     // 1: calc
     let mut scatters = Vec::with_capacity(fig.traces.len());
     let mut bars = Vec::with_capacity(fig.traces.len());
-    for t in &fig.traces {
+    // `fullLayout._firstScatter`: the first trace calc runs on per
+    // `firstScatterGroup` (one subplot here, so type and stack group).
+    let mut first_groups: Vec<&str> = Vec::new();
+    let mut first = vec![false; fig.traces.len()];
+    let mut stacked = Vec::new();
+    let mut scatter_shown = false;
+    for (i, t) in fig.traces.iter().enumerate() {
         match t {
             Trace::Scatter(s) => {
-                scatters.push(Some(scatter::calc(s, &fig.xaxis, &fig.yaxis)));
+                // plots.js calci: only `visible: true` traces with points
+                // are calc'd; the others keep a calc for the legend, with
+                // no stack and extremes the axes skip.
+                let shown = s.visible == Visible::Yes && s.len > 0;
+                let mut ctx = scatter::CalcCtx {
+                    first_scatter: false,
+                    stack: None,
+                };
+                if shown {
+                    scatter_shown = true;
+                    let group = s.stack.as_ref().map_or("", |st| st.group.as_str());
+                    if !first_groups.contains(&group) {
+                        first_groups.push(group);
+                        first[i] = true;
+                    }
+                    ctx.first_scatter = first[i];
+                    ctx.stack = scatter::stack_opts(s, &fig.xaxis, &fig.yaxis);
+                    if let Some(st) = ctx.stack {
+                        stacked.push((i, st));
+                    }
+                }
+                scatters.push(Some(scatter::calc(s, &fig.xaxis, &fig.yaxis, ctx)));
                 bars.push(None);
             }
             Trace::Bar(b) => {
@@ -101,8 +133,17 @@ pub fn calc_figure(fig: &FullFigure) -> CalcOut {
             }
         }
     }
-    // 2: doCrossTraceCalc: only the bar module has one on the native route.
+    // 2: doCrossTraceCalc. Bars and scatter stacks touch different traces,
+    // so their order does not matter.
     let (bars, xmd, ymd) = bar::cross_trace_calc(fig, bars);
+    if !stacked.is_empty() {
+        scatter::cross_trace_calc(&fig.traces, &mut scatters, &stacked, &first);
+    }
+    let (xmd, ymd) = if scatter_shown {
+        (None, None)
+    } else {
+        (xmd.get(), ymd.get())
+    };
     let calcs = scatters
         .into_iter()
         .zip(bars)
@@ -114,8 +155,8 @@ pub fn calc_figure(fig: &FullFigure) -> CalcOut {
         .collect();
     CalcOut {
         calcs,
-        x_min_dtick: xmd.get(),
-        y_min_dtick: ymd.get(),
+        x_min_dtick: xmd,
+        y_min_dtick: ymd,
     }
 }
 

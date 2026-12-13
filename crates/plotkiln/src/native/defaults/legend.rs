@@ -11,7 +11,7 @@ use super::layout::Globals;
 use super::scatter::TraceOut;
 use super::{check_text, fail, js_str, num, number, truthy, Co, FontDflt, Gate, Gated};
 use crate::native::jsnum::js_round;
-use crate::native::model::{Font, Legend};
+use crate::native::model::{Fill, Font, Legend};
 use crate::native::reason;
 use crate::native::schema::Table;
 
@@ -56,11 +56,18 @@ pub(crate) fn legend(
     let mut really_has_trace = false;
     let mut grouped = false;
     // `defaultOrder` gains 'reversed' for a visible bar trace in barmode
-    // 'stack', and 'grouped' for a trace with a legend group.
+    // 'stack' or a trace filled to the next one, and 'grouped' for a trace
+    // with a legend group.
     let mut reversed_dflt = false;
     for t in traces.iter().filter(|t| t.visible) {
         if stack_bars && matches!(t.drawn, Some(crate::native::model::Trace::Bar(_))) {
             reversed_dflt = true;
+        }
+        // `['tonextx', 'tonexty'].indexOf(trace.fill) !== -1`
+        if let Some(crate::native::model::Trace::Scatter(sc)) = &t.drawn {
+            if matches!(sc.fill, Fill::ToNextX | Fill::ToNextY) {
+                reversed_dflt = true;
+            }
         }
         // Every scatter trace has `_dfltShowLegend`, and the scatter module's
         // `showlegend` default is true, so a visible trace always counts.

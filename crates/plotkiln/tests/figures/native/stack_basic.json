@@ -1,0 +1,1 @@
+{"data": [{"x": [1, 2, 3, 4], "y": [1, 2, 1, 2], "stackgroup": "one", "name": "a"}, {"x": [1, 2, 3, 4], "y": [2, 1, 2, 1], "stackgroup": "one", "name": "b"}, {"x": [1, 2, 3, 4], "y": [1, 1, 1, 1], "stackgroup": "one", "name": "c"}], "layout": {"width": 500, "height": 360}}

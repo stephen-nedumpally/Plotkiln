@@ -25,7 +25,7 @@ use crate::native::draw::{Clip, Group, Node, Path, Rect, Style, Text};
 use crate::native::geom::{Push, Size};
 use crate::native::jsnum::js_string;
 use crate::native::model::{
-    Bar, Font, FullFigure, Legend, MarkerSize, PerPoint, Scatter, Trace, Visible,
+    Bar, Fill, Font, FullFigure, Legend, MarkerSize, PerPoint, Scatter, Trace, Visible,
 };
 use crate::native::reason;
 use crate::native::rich::{self, Rich};
@@ -556,9 +556,43 @@ fn bound_val(v: f64, bounds: Option<(f64, f64)>, cst: Option<f64>, constant: boo
     v
 }
 
+/// `pathStart` of `styleLines`: with a fill and no markers, the line and
+/// fill move up a bit (2px with a line, 3px without).
+fn path_start(trace: &Scatter) -> &'static str {
+    let any_fill = trace.fill != Fill::None;
+    if trace.mode.markers || !any_fill {
+        "M5,0"
+    } else if trace.mode.lines {
+        "M5,-2"
+    } else {
+        "M5,-3"
+    }
+}
+
+/// The fill part of `styleLines`: with `showFill` a `path.js-fill`
+/// rectangle `itemwidth` by `itemheight`, styled by
+/// `Drawing.fillGroupStyle(.., forLegend)` (`stroke-width: 0`, then the
+/// fill color). `fillShiftY` is 0 at the default `itemheight`.
+fn swatch_fill(trace: &Scatter, legend: &Legend) -> Vec<Node> {
+    if trace.fill == Fill::None {
+        return Vec::new();
+    }
+    let w = js_string(legend.itemwidth);
+    vec![Node::Path(Path {
+        transform_last: false,
+        class: "js-fill".into(),
+        d: format!("{}h{w}v{}h-{w}z", path_start(trace), js_string(ITEM_HEIGHT)),
+        translate: None,
+        style: Style::new()
+            .prop("stroke-width", "0")
+            .fill(&trace.fillcolor)
+            .build(),
+    })]
+}
+
 /// Port of `styleLines` (src/components/legend/style.js) for a scatter
-/// trace without fill: the `<path class="js-line">` of the swatch, styled
-/// by `Drawing.lineGroupStyle` with the line width bounded by
+/// trace: the `<path class="js-line">` of the swatch, styled by
+/// `Drawing.lineGroupStyle` with the line width bounded by
 /// `boundLineWidth`.
 fn swatch_line(trace: &Scatter, legend: &Legend) -> Option<Node> {
     // getStyleGuide: showLine = subTypes.hasLines(trace)
@@ -575,8 +609,7 @@ fn swatch_line(trace: &Scatter, legend: &Legend) -> Option<Node> {
     } else {
         0.0
     };
-    // hasMarkers || !anyFill: 'M5,0'
-    let d = format!("M5,0h{}", js_string(legend.itemwidth));
+    let d = format!("{}h{}", path_start(trace), js_string(legend.itemwidth));
     // Drawing.lineGroupStyle: fill none, Color.stroke, Drawing.dashLine
     let dash = dash_style(&trace.line_dash, lw);
     let mut style = Style::new().fill_none().stroke(&trace.line_color);
@@ -666,7 +699,7 @@ fn swatch_marker(trace: &Scatter, legend: &Legend) -> Option<Node> {
 /// for a scatter trace.
 fn swatch(trace: &Scatter, legend: &Legend, item: &LegendItem) -> Node {
     let mut layers = layers_group(trace.opacity, legend, item);
-    let fill = Node::Group(Group::new("legendfill", Vec::new()));
+    let fill = Node::Group(Group::new("legendfill", swatch_fill(trace, legend)));
     let lines = swatch_line(trace, legend)
         .unwrap_or_else(|| Node::Group(Group::new("legendlines", Vec::new())));
     let points: Vec<Node> = swatch_marker(trace, legend).into_iter().collect();
@@ -680,9 +713,9 @@ fn swatch(trace: &Scatter, legend: &Legend, item: &LegendItem) -> Node {
 
 /// The `g.layers` of a legend item with the trace opacity and the
 /// `valign` shift, before its children.
-fn layers_group(opacity: f64, legend: &Legend, item: &LegendItem) -> Group {
+fn layers_group(opacity: Option<f64>, legend: &Legend, item: &LegendItem) -> Group {
     let mut layers = Group::new("layers", Vec::new());
-    layers.style = Style::new().opacity(opacity).build();
+    layers.style = Style::new().opacity_opt(opacity).build();
     // valign: 'middle' with no indentation draws the swatch on the text's
     // centre line; 'top' / 'bottom' move it.
     if !((legend.valign == "middle" && INDENTATION == 0.0)
@@ -706,7 +739,7 @@ fn layers_group(opacity: f64, legend: &Legend, item: &LegendItem) -> Group {
 /// The layers group of a bar trace's legend item: empty fill and line
 /// groups, and the square in `legendpoints` (`styleBars`).
 fn bar_swatch(trace: &Bar, legend: &Legend, item: &LegendItem) -> Node {
-    let mut layers = layers_group(trace.opacity, legend, item);
+    let mut layers = layers_group(Some(trace.opacity), legend, item);
     let center = (legend.itemwidth + ITEM_GAP * 2.0) / 2.0;
     let points = vec![crate::native::bar::legend_swatch(
         trace,

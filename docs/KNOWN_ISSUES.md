@@ -40,6 +40,7 @@ under `white-space: pre`. See `docs/reviews/week-01.md`.
 | No time limit inside the native route | Bounded instead by the gate limits (1,000 characters of text, 100,000 points, the size limits) | A time limit if a slow case turns up |
 | Large point counts | Warm render grows about linearly: 1k markers about 19 ms, 5k about 49 ms, 20k about 158 ms, mostly SVG parse and rasterisation | A direct drawing backend that skips SVG text, when figures over about 1k markers become common (plan decision 4) |
 | Three tick sets differ from plotly.js by one unit in the last place of a float | Not visible: labels and positions are identical | Recorded; `serde_json`'s `float_roundtrip` would remove the related golden noise |
+| A fill path's style says `stroke-width: 0`, as the fallback writes it; plotly.js in a browser writes `0px` (week 3, D8) | None in pixels; the native route follows the fallback, which is the test reference | Change both if a test against browser SVG text is added |
 | Cosmetic SVG differences from plotly.js (trace `uid` values, an empty `d=""` on some paths, text `dy`/opacity attributes) | None in pixels | Not planned |
 
 ## Limits

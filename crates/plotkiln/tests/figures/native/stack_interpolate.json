@@ -1,0 +1,1 @@
+{"data": [{"x": [1, 2, 4, 5], "y": [1, 2, 1, 2], "stackgroup": "g", "stackgaps": "interpolate", "mode": "lines+markers", "name": "a"}, {"x": [0, 3, 5, 6], "y": [2, 1, 2, 1], "stackgroup": "g", "mode": "lines+markers", "name": "b"}], "layout": {"width": 500, "height": 360}}

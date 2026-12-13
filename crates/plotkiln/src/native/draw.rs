@@ -194,6 +194,14 @@ impl Style {
         self.push("opacity", &js_string(o))
     }
 
+    /// `opacity` when set (d3 removes the property for `undefined`).
+    pub fn opacity_opt(self, o: Option<f64>) -> Style {
+        match o {
+            Some(o) => self.opacity(o),
+            None => self,
+        }
+    }
+
     /// Any other property.
     pub fn prop(self, name: &str, value: &str) -> Style {
         self.push(name, value)

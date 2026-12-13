@@ -263,3 +263,51 @@ reason `bar_feature`.
   because it compares no grid lines (pixels and the new tests do).
 - No hash of an earlier native figure changed; 76 entries were added to
   `tests/data/native_svg_hashes.json`.
+
+## D8: line shapes, marker symbols, fills and stack groups
+
+Landed in three parts. Part 1 (`line_shape`): steps, splines and
+`line.simplify: false`. Part 2 (`marker_style`): all 55 marker symbols and
+per-point marker arrays. Part 3 (`fill`): every `fill` mode with
+`fillcolor`, stack groups with `orientation`, `groupnorm` and `stackgaps`,
+and the fill swatch in the legend.
+
+- Newly native: 58 figures, each identical to plotly.js at every anchor and
+  pixel-identical to the fallback at pixelmatch threshold 0.
+  - Part 1: four fixtures, two realistic figures, one proxy figure.
+  - Part 2: five fixtures, two realistic figures, six proxy figures.
+  - Part 3: 25 fixtures, seven realistic figures (`area_gap_oceania`,
+    `area_go_stackgroup`, `area_go_tonexty`, `area_monthly`,
+    `area_stocks_wide`, `area_gap_continent_pop`, `line_go_daily_fill`),
+    six proxy figures (`tmpl_basic_area`, `tmpl_scatter_fill_no_opacity`,
+    `tmpl_scatter_fill_self_opacity`, `tmpl_scatter_fill_self_next`,
+    `tmpl_stacked_area_groups`, `tmpl_ultra_zoom_fill`).
+- All native figures: default 203/204 (`huge_values` refused after layout
+  as before), proxy 286/286 (83 from the corpus), realistic 308/308 (105
+  from the corpus) identical at every anchor; `native_diff_proxy_d8.md`,
+  `native_diff_realistic_d8.md`. Pixels at threshold 0: fixtures 203/203,
+  proxy corpus 83/83, realistic corpus 105/105.
+- Share drawn natively: realistic 105 of 200 (52.5%, was 47.0%), proxy 83
+  of 224 (37.1%, was 31.3%).
+- Native text against Chrome (Kaleido): 5271 anchors on 105 realistic
+  figures, none over 2 px, 35 between 0.5 and 1.02 px (the same shared
+  text-measurement gap as in D7).
+- Fallback self-check (`--candidate fallback --strict`): default 204/204,
+  realistic 400/400 (the four WebGL and splom figures fail in the fallback
+  as before).
+- The scatter SVG comparison (`trace_groups_match_plotly_svg`) now covers
+  fill paths and their styles, stack groups, and the order in which
+  plotly.js draws linked traces.
+- Found on the way:
+  - plotly.js's `crossTraceDefaults` removes `opacity` from a filled
+    trace and from the trace its `tonext` fill reaches, so neither group
+    nor legend layer carries an `opacity` style.
+  - Every shown scatter trace sets the axis `_minDtick` to 0, which
+    cancels the forced minimum `dtick` from bars. Fixture
+    `bar_line_min_dtick`: plotly.js gives `dtick` 5 for the bars alone
+    and 2 with the line, and the native route now does the same.
+  - The fallback writes a fill's `stroke-width: 0` without a unit (its
+    DOM shim), while a browser writes `0px`. The native route follows the
+    fallback, the test reference (KNOWN_ISSUES).
+- No hash of an earlier native figure changed; the 58 new figures were
+  added to `tests/data/native_svg_hashes.json`.

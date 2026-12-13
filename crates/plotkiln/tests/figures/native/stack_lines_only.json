@@ -1,0 +1,1 @@
+{"data": [{"x": [1, 2, 3], "y": [1, 2, 1], "stackgroup": "s", "fill": "none", "mode": "lines", "name": "a"}, {"x": [1, 2, 3], "y": [1, 1, 2], "stackgroup": "s", "fill": "none", "mode": "lines+markers", "name": "b"}], "layout": {"width": 500, "height": 360}}

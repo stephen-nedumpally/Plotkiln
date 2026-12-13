@@ -1,0 +1,1 @@
+{"data": [{"x": [1, 2, 3, 4], "y": [1, 2, 1, 2], "mode": "lines", "line": {"shape": "hv"}, "name": "a"}, {"x": [1, 2, 3, 4], "y": [3, 4, 2, 5], "mode": "lines", "line": {"shape": "vh"}, "fill": "tonexty", "name": "b"}], "layout": {"width": 500, "height": 360}}

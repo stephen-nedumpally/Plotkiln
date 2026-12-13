@@ -40,7 +40,10 @@ use crate::native::convert::make_calcdata;
 use crate::native::draw::{num, Group, Node, Path, Style};
 use crate::native::geom::{AxisGeom, Bound, Extremes};
 use crate::native::jsnum::js_round;
-use crate::native::model::{Axis, LineShape, MarkerSize, PerPoint, Scatter, Visible};
+use crate::native::model::{
+    Axis, AxisType, Fill, GroupNorm, LineShape, MarkerSize, Orientation, PerPoint, Scatter,
+    StackOpts, Trace,
+};
 use crate::native::symbols::{is_open, make_point_path};
 
 /// `FP_SAFE` in src/constants/numerical.ts: `Number.MAX_VALUE * 1e-4`.
@@ -76,6 +79,34 @@ pub struct TraceCalc {
     /// it from `Lib.randstr`, so the figure code that knows the random
     /// sequence fills it in.
     pub uid: String,
+    /// `d.gap` per point of a stacked trace (blank points cross-trace calc
+    /// inserted, and positions without a size); empty for other traces.
+    pub gaps: Vec<bool>,
+    /// A stacked trace's calcdata between calc and cross-trace calc.
+    pub(crate) stack_cd: Option<Vec<StackPt>>,
+}
+
+/// One calcdata point of a stacked trace: its position, size `s`,
+/// original index `i` and `gap` flag (src/traces/scatter/calc.js and
+/// cross_trace_calc.js); `val` is the stacked (and normalised) size.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct StackPt {
+    pos: f64,
+    s: f64,
+    i: Option<usize>,
+    gap: bool,
+    val: f64,
+}
+
+/// What calc needs to know about the other traces.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct CalcCtx<'a> {
+    /// The trace is the first of its `firstScatterGroup` (subplot, type and
+    /// stack group) that calc ran on (`fullLayout._firstScatter`).
+    pub first_scatter: bool,
+    /// The stack group's options when the trace stacks: `getStackOpts`,
+    /// which needs a linear size axis.
+    pub stack: Option<&'a StackOpts>,
 }
 
 /// Port of `Lib.constrain` (src/lib/index.js), NaN as JavaScript has it.
@@ -136,20 +167,39 @@ pub(crate) enum Ppad {
     Array(Vec<f64>),
 }
 
+/// `getStackOpts` (src/traces/scatter/calc.js): the trace's stack group
+/// options when it has one and the group's size axis is linear (stacking
+/// needs a numeric axis; the native route has no log axes).
+pub(crate) fn stack_opts<'a>(trace: &'a Scatter, xa: &Axis, ya: &Axis) -> Option<&'a StackOpts> {
+    let st = trace.stack.as_ref()?;
+    let size_axis = match st.orientation {
+        Orientation::V => ya,
+        Orientation::H => xa,
+    };
+    (size_axis.kind == AxisType::Linear).then_some(st)
+}
+
 /// Port of src/traces/scatter/calc.js `calc` for a trace with
-/// `visible: true` (or `'legendonly'`, whose extremes the axis code leaves
-/// out as `concatExtremes` does) on a linear x/y pair, with no stack group
-/// and no periods: calcdata points, `calcMarkerSize`, `calcAxisExpansion`
-/// and `arraysToCalcdata`'s `ms`.
-pub fn calc(trace: &Scatter, xa: &Axis, ya: &Axis) -> TraceCalc {
+/// `visible: true` and no periods: calcdata points, `calcMarkerSize`,
+/// `calcAxisExpansion` and `arraysToCalcdata`'s `ms`. A stacked trace keeps
+/// its sorted, gap-filled sizes for [`cross_trace_calc`], which sets its
+/// points and extremes.
+pub(crate) fn calc(trace: &Scatter, xa: &Axis, ya: &Axis, ctx: CalcCtx) -> TraceCalc {
     // `trace._length`: the defaults pass cut both columns to it.
     let serieslen = trace.len;
     let xv = make_calcdata(xa, &trace.x, serieslen);
     let yv = make_calcdata(ya, &trace.y, serieslen);
     let (x, y) = (&xv[..], &yv[..]);
 
+    if let Some(st) = ctx.stack {
+        return TraceCalc {
+            stack_cd: Some(stack_calcdata(x, y, st)),
+            ..TraceCalc::default()
+        };
+    }
+
     let ppad = calc_marker_size(trace, serieslen);
-    let (xe, ye) = calc_axis_expansion(trace, x, y, ppad);
+    let (xe, ye) = calc_axis_expansion(trace, x, y, ppad, ctx.first_scatter, None, serieslen);
 
     let points = (0..serieslen)
         .map(|i| match (x[i], y[i]) {
@@ -169,7 +219,270 @@ pub fn calc(trace: &Scatter, xa: &Axis, ya: &Axis) -> TraceCalc {
         y: ye,
         points,
         ms,
-        uid: String::new(),
+        ..TraceCalc::default()
+    }
+}
+
+/// The stack branch of src/traces/scatter/calc.js `calc`: points with a
+/// position and a size, gaps (a position without a size: size 0, or
+/// interpolated with `stackgaps: 'interpolate'`), sorted by position then
+/// index; positions that are not numbers are dropped.
+fn stack_calcdata(x: &[Option<f64>], y: &[Option<f64>], st: &StackOpts) -> Vec<StackPt> {
+    let is_v = st.orientation == Orientation::V;
+    let interpolate = st.interpolate;
+    let mut interpolate_gaps = false;
+    let valid = |v: Option<f64>| v.filter(|v| is_numeric(*v));
+    let mut cd = Vec::with_capacity(x.len());
+    for i in 0..x.len() {
+        let (xv, yv) = (valid(x[i]), valid(y[i]));
+        let (pos, size) = if is_v { (xv, yv) } else { (yv, xv) };
+        let Some(pos) = pos else {
+            // `cdi[xAttr] = cdi[yAttr] = BADNUM`: removed below.
+            continue;
+        };
+        let (s, gap) = match (xv, yv) {
+            (Some(_), Some(_)) => (size.unwrap_or(f64::NAN), false),
+            _ if interpolate => {
+                interpolate_gaps = true;
+                (f64::NAN, true)
+            }
+            _ => (0.0, true),
+        };
+        cd.push(StackPt {
+            pos,
+            s,
+            i: Some(i),
+            gap,
+            val: f64::NAN,
+        });
+    }
+    // `Lib.sort(cd, (a, b) => (a[posAttr] - b[posAttr]) || (a.i - b.i))`
+    cd.sort_by(|a, b| {
+        a.pos
+            .partial_cmp(&b.pos)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(a.i.cmp(&b.i))
+    });
+    if interpolate_gaps && !cd.is_empty() {
+        let n = cd.len();
+        // first fill the beginning with constant from the first point
+        let mut i = 0;
+        while i < n - 1 && cd[i].gap {
+            i += 1;
+        }
+        let mut vali = cd[i].s;
+        if !truthy(vali) {
+            vali = 0.0;
+            cd[i].s = 0.0;
+        }
+        for p in cd.iter_mut().take(i) {
+            p.s = vali;
+        }
+        // then fill the end with constant from the last point
+        let mut k = n - 1;
+        while k > i && cd[k].gap {
+            k -= 1;
+        }
+        vali = cd[k].s;
+        for p in cd.iter_mut().skip(k + 1) {
+            p.s = vali;
+        }
+        // now interpolate internal gaps linearly
+        while i < k {
+            i += 1;
+            if cd[i].gap {
+                let mut j = i + 1;
+                while cd[j].gap {
+                    j += 1;
+                }
+                let pos0 = cd[i - 1].pos;
+                let size0 = cd[i - 1].s;
+                let m = (cd[j].s - size0) / (cd[j].pos - pos0);
+                while i < j {
+                    cd[i].s = size0 + (cd[i].pos - pos0) * m;
+                    i += 1;
+                }
+            }
+        }
+    }
+    cd
+}
+
+/// Port of src/traces/scatter/cross_trace_calc.js `crossTraceCalc` for the
+/// one subplot (`scattermode` is `'overlay'`): every stack group's traces
+/// get the union of their positions (blank points where a trace has none,
+/// `insertBlank`), their sizes stacked and normalised (`groupnorm`), and
+/// their axis extremes. `stacked` lists the traces calc kept stack
+/// calcdata for, with their stack options, in `data` order; `first` is
+/// `firstScatter` per trace.
+pub(crate) fn cross_trace_calc(
+    traces: &[Trace],
+    calcs: &mut [Option<TraceCalc>],
+    stacked: &[(usize, &StackOpts)],
+    first: &[bool],
+) {
+    // `for(var stackGroup in subplotStackOpts)`: groups are independent.
+    let mut names: Vec<&str> = Vec::new();
+    for (_, st) in stacked {
+        if !names.contains(&st.group.as_str()) {
+            names.push(&st.group);
+        }
+    }
+    for name in names {
+        let members: Vec<(usize, &StackOpts)> = stacked
+            .iter()
+            .filter(|(_, st)| st.group == name)
+            .map(|(i, st)| (*i, *st))
+            .collect();
+        let opts = members[0].1;
+        stack_group(traces, calcs, &members, opts, first);
+    }
+}
+
+/// One stack group of [`cross_trace_calc`].
+fn stack_group(
+    traces: &[Trace],
+    calcs: &mut [Option<TraceCalc>],
+    members: &[(usize, &StackOpts)],
+    opts: &StackOpts,
+    first: &[bool],
+) {
+    let interpolate = opts.interpolate;
+    let is_v = opts.orientation == Orientation::V;
+    let mut cds: Vec<Vec<StackPt>> = members
+        .iter()
+        .map(|(i, _)| {
+            calcs[*i]
+                .as_mut()
+                .and_then(|c| c.stack_cd.take())
+                .unwrap_or_default()
+        })
+        .collect();
+    let n = cds.len();
+    let mut has_any_blanks = vec![false; n];
+
+    // Collect the complete set of all positions across all traces.
+    let mut all: Vec<f64> = cds[0].iter().map(|p| p.pos).collect();
+    for i in 1..n {
+        let (mut j, mut k) = (0usize, 0usize);
+        while j < cds[i].len() {
+            let posj = cds[i][j].pos;
+            // the current trace is missing a position from earlier traces
+            while k < all.len() && posj > all[k] {
+                insert_blank(&mut cds[i], j, all[k], interpolate);
+                has_any_blanks[i] = true;
+                j += 1;
+                k += 1;
+            }
+            if all.get(k) != Some(&posj) {
+                // earlier traces are missing a position from this one
+                for (i2, cd2) in cds.iter_mut().enumerate().take(i) {
+                    insert_blank(cd2, k, posj, interpolate);
+                    has_any_blanks[i2] = true;
+                }
+                all.insert(k, posj);
+            }
+            k += 1;
+            j += 1;
+        }
+        while k < all.len() {
+            insert_blank(&mut cds[i], j, all[k], interpolate);
+            has_any_blanks[i] = true;
+            j += 1;
+            k += 1;
+        }
+    }
+    let serieslen = all.len();
+
+    // stack (and normalize)
+    for j in 0..cds[0].len() {
+        let mut sumj = cds[0][j].s;
+        cds[0][j].val = sumj;
+        for cd in cds.iter_mut().skip(1) {
+            sumj += cd[j].s;
+            cd[j].val = sumj;
+        }
+        if opts.groupnorm != GroupNorm::None {
+            let norm = if opts.groupnorm == GroupNorm::Fraction {
+                sumj
+            } else {
+                sumj / 100.0
+            };
+            let norm = or(norm, 1.0);
+            for cd in cds.iter_mut() {
+                cd[j].val /= norm;
+            }
+        }
+    }
+
+    // autorange
+    for (m, cd) in cds.into_iter().enumerate() {
+        let idx = members[m].0;
+        let trace = traces[idx]
+            .as_scatter()
+            .expect("a stacked trace is a scatter trace");
+        let mut ppad = calc_marker_size(trace, trace.len);
+        if let (Some(Ppad::Scalar(p)), true) = (&ppad, has_any_blanks[m]) {
+            let p = *p;
+            ppad = Some(Ppad::Array(
+                cd.iter().map(|q| if q.gap { 0.0 } else { p }).collect(),
+            ));
+        }
+        let (pos, val): (Vec<Option<f64>>, Vec<Option<f64>>) =
+            cd.iter().map(|q| (Some(q.pos), Some(q.val))).unzip();
+        let (x, y) = if is_v { (pos, val) } else { (val, pos) };
+        // `trace._length`: the stack's length, except on the group's first
+        // trace, whose `_length` cross-trace calc never changes.
+        let len = if m == 0 { trace.len } else { serieslen };
+        let (xe, ye) =
+            calc_axis_expansion(trace, &x, &y, ppad, first[idx], Some(opts.orientation), len);
+        let c = calcs[idx].as_mut().expect("a stacked trace has a calc");
+        c.x = xe;
+        c.y = ye;
+        c.points = x
+            .iter()
+            .zip(&y)
+            .map(|(a, b)| Some((a.unwrap(), b.unwrap())))
+            .collect();
+        c.gaps = cd.iter().map(|q| q.gap).collect();
+    }
+}
+
+/// Port of cross_trace_calc.js `insertBlank`: a blank point at `index`.
+/// One at the same position as the point before it copies that point (it
+/// is ambiguous which of the two is real); otherwise its size is 0, or
+/// interpolated.
+fn insert_blank(cd: &mut Vec<StackPt>, index: usize, position: f64, interpolate: bool) {
+    cd.insert(
+        index,
+        StackPt {
+            pos: position,
+            s: 0.0,
+            i: None,
+            gap: true,
+            val: f64::NAN,
+        },
+    );
+    if index > 0 && position == cd[index - 1].pos {
+        let prev = cd[index - 1];
+        let e = &mut cd[index];
+        e.s = prev.s;
+        e.i = prev.i;
+        e.gap = prev.gap;
+    } else if interpolate {
+        cd[index].s = get_interp(cd, index, position);
+    }
+}
+
+/// Port of cross_trace_calc.js `getInterp`.
+fn get_interp(cd: &[StackPt], index: usize, position: f64) -> f64 {
+    let pt0 = index.checked_sub(1).map(|k| cd[k]);
+    let pt1 = cd.get(index + 1).copied();
+    match (pt0, pt1) {
+        (Some(p0), None) => p0.s,
+        (None, Some(p1)) => p1.s,
+        (Some(p0), Some(p1)) => p0.s + (p1.s - p0.s) * (position - p0.pos) / (p1.pos - p0.pos),
+        (None, None) => 0.0,
     }
 }
 
@@ -231,18 +544,23 @@ pub(crate) struct ExtremeOpts {
     pub padded: bool,
     /// `ppad`.
     pub ppad: Option<Ppad>,
-    /// `tozero` (scatter sets it only for fills, which the gate rejects;
-    /// bars set it for their size axis).
+    /// `tozero` (fills to zero and stacks; bars set it for their size
+    /// axis).
     pub tozero: bool,
 }
 
 /// Port of src/traces/scatter/calc.js `calcAxisExpansion` for a trace with
-/// no fill, no stack group, no text and no error bars.
+/// no text and no error bars. `serieslen` is `trace._length`, which only
+/// decides whether the trace is open-ended (`x` and `y` may be longer or
+/// shorter on the first trace of a stack).
 fn calc_axis_expansion(
     trace: &Scatter,
     x: &[Option<f64>],
     y: &[Option<f64>],
     ppad: Option<Ppad>,
+    first_scatter: bool,
+    stack_orientation: Option<Orientation>,
+    serieslen: usize,
 ) -> (Extremes, Extremes) {
     // `if(ppad) xOptions.ppad = yOptions.ppad = ppad;`
     let ppad = match ppad {
@@ -254,16 +572,43 @@ fn calc_axis_expansion(
         ppad: ppad.clone(),
         tozero: false,
     };
-    let y_opts = ExtremeOpts {
+    let mut y_opts = ExtremeOpts {
         padded: true,
         ppad,
         tozero: false,
     };
-    // fill is 'none' and there are no error bars or text: x is tight
-    // unless the trace has markers.
-    if !trace.mode.markers {
+    let fill = trace.fill;
+    // `x[0] !== x[serieslen - 1]`: undefined past the end of the array.
+    // (BADNUM and a missing entry are both `undefined` there.)
+    let differs = |a: &[Option<f64>]| match serieslen.checked_sub(1) {
+        Some(last) => a.first().copied().flatten() != a.get(last).copied().flatten(),
+        None => false,
+    };
+    let open_ended = serieslen < 2 || differs(x) || differs(y);
+
+    if open_ended
+        && (fill == Fill::ToZeroX
+            || (fill == Fill::ToNextX
+                && (first_scatter || stack_orientation == Some(Orientation::H))))
+    {
+        // include zero (tight) and extremes (padded) if fill to zero
+        x_opts.tozero = true;
+    } else if fill == Fill::ToNextY || fill == Fill::ToZeroY || !trace.mode.markers {
+        // no error bars or text: x is tight for a fill to y or without
+        // markers
         x_opts.padded = false;
         x_opts.ppad = Some(Ppad::Scalar(0.0));
+    }
+
+    if open_ended
+        && (fill == Fill::ToZeroY
+            || (fill == Fill::ToNextY
+                && (first_scatter || stack_orientation == Some(Orientation::V))))
+    {
+        y_opts.tozero = true;
+    } else if fill == Fill::ToNextX || fill == Fill::ToZeroX {
+        // tight y: any x fill
+        y_opts.padded = false;
     }
     (find_extremes(x, &x_opts), find_extremes(y, &y_opts))
 }
@@ -408,56 +753,326 @@ pub(crate) fn c2p(ax: &AxisGeom, v: f64) -> Option<f64> {
     Some(js_round((ax.b + ax.m * v) * 100.0) / 100.0)
 }
 
-/// Draws one trace: the `<g class="trace scatter">` group in plot-area
-/// coordinates (the caller wraps it in the subplot's translated, clipped
-/// group).
+/// One trace of the scatter layer: a trace with `visible: true` and
+/// points (what `getModuleCalcData` passes to the scatter module), its
+/// index in `data` and its calc.
+#[derive(Clone, Copy, Debug)]
+pub struct LayerTrace<'a> {
+    /// `trace.index`.
+    pub index: usize,
+    /// The trace.
+    pub trace: &'a Scatter,
+    /// Its calc.
+    pub calc: &'a TraceCalc,
+}
+
+/// A trace's fill as plot.js leaves it: no `js-fill` path's `d` set, a
+/// cleared fill (`M0,0Z`) or a fill path, with the style its datum gives.
+#[derive(Clone, Debug)]
+struct FillPath {
+    d: String,
+    style: String,
+}
+
+/// Draws the scatter layer of one subplot: the `<g class="trace scatter">`
+/// groups in plot-area coordinates (the caller wraps them in the subplot's
+/// translated, clipped group), in the order plotly.js leaves them.
 ///
-/// Port of src/traces/scatter/plot.js `plotOne` (with `createFills` and
-/// `makePoints`) followed by style.js `style`, for a static plot. plotly.js
-/// draws only traces with `visible: true` in the scatter layer; for a
-/// `'legendonly'` trace this returns a group with no class and no
-/// children, which the caller leaves out.
-pub fn draw(trace: &Scatter, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom) -> Node {
-    if trace.visible != Visible::Yes {
-        return Node::Group(Group::default());
+/// Port of src/traces/scatter/plot.js `plot` for a static plot:
+/// link_traces.js `linkTraces` (stack groups and fills to the next trace
+/// kept together, which may reorder the groups), `createFills`, `plotOne`
+/// for each trace with `makePoints`, then style.js `style`.
+pub fn draw_layer(items: &[LayerTrace<'_>], xa: &AxisGeom, ya: &AxisGeom) -> Vec<Node> {
+    let order = link_order(items);
+    let n = items.len();
+    // linkTraces: `_prevtrace`, `_nexttrace` and `_ownfill`, by position in
+    // `items`.
+    let mut prev: Vec<Option<usize>> = vec![None; n];
+    let mut next: Vec<Option<usize>> = vec![None; n];
+    let mut own: Vec<bool> = vec![false; n];
+    let mut prevtraces: Vec<(&str, usize)> = Vec::new();
+    for &k in &order {
+        let t = items[k].trace;
+        let group = stack_group_name(t);
+        if t.fill.linked() {
+            let p = prevtraces
+                .iter()
+                .rev()
+                .find(|(g, _)| *g == group)
+                .map(|x| x.1);
+            prev[k] = p;
+            if let Some(p) = p {
+                next[p] = Some(k);
+            }
+        }
+        own[k] = match t.fill {
+            Fill::None => false,
+            Fill::ToZeroX | Fill::ToZeroY | Fill::ToSelf => true,
+            Fill::ToNextX | Fill::ToNextY | Fill::ToNext => prev[k].is_none(),
+        };
+        prevtraces.push((group, k));
     }
+
+    // plotOne for each trace in the sorted order: a trace fills its own
+    // `_ownFill`, or the `_nextFill` of the trace it links to.
+    let mut own_fill: Vec<Option<FillPath>> = vec![None; n];
+    let mut next_fill: Vec<Option<FillPath>> = vec![None; n];
+    let mut prev_revpath: Vec<Option<String>> = vec![None; n];
+    let mut lines: Vec<Vec<Node>> = vec![Vec::new(); n];
+    for &k in &order {
+        let it = items[k];
+        let trace = it.trace;
+        // `prevtrace._prevRevpath || ''`
+        let prev_rev = prev[k]
+            .and_then(|p| prev_revpath[p].clone())
+            .unwrap_or_default();
+        let tonext = prev[k].is_some();
+        let own_dir = if own[k] { trace.fill.dir() } else { None };
+        // `singleFillStyle` on a drawn fill, then the style.js pass over
+        // every js-fill: `stroke-width: 0`, then the fill (already set)
+        // when the path's datum is calcdata.
+        let drawn = || {
+            Style::new()
+                .fill(&trace.fillcolor)
+                .prop("stroke-width", FILL_STROKE_WIDTH)
+                .build()
+        };
+        let cleared = || {
+            Style::new()
+                .prop("stroke-width", FILL_STROKE_WIDTH)
+                .fill(&trace.fillcolor)
+                .build()
+        };
+
+        let mut segments = Vec::new();
+        let (mut fullpath, mut revpath) = (String::new(), String::new());
+        if trace.mode.lines || trace.fill != Fill::None {
+            segments = line_points(
+                &it.calc.points,
+                xa,
+                ya,
+                &LineOpts {
+                    connect_gaps: trace.connectgaps,
+                    // `Math.max(line.width || 1, 3) / 4`, with `line.width`
+                    // undefined when the trace has no lines.
+                    base_tolerance: if trace.mode.lines {
+                        js_max(or(trace.line_width, 1.0), 3.0) / 4.0
+                    } else {
+                        0.75
+                    },
+                    shape: trace.line_shape,
+                    simplify: trace.line_simplify,
+                    backoff: trace.line_backoff,
+                    fill: trace.fill != Fill::None,
+                },
+            );
+            let rev_shape = match trace.line_shape {
+                LineShape::Hv => LineShape::Vh,
+                LineShape::Vh => LineShape::Hv,
+                s => s,
+            };
+            let line_style = line_group_style(trace);
+            for seg in &segments {
+                let thispath = line_path(trace.line_shape, trace.line_smoothing, seg);
+                let reversed: Vec<Pt> = seg.iter().rev().copied().collect();
+                let thisrev = line_path(rev_shape, trace.line_smoothing, &reversed);
+                if fullpath.is_empty() {
+                    fullpath = thispath.clone();
+                    revpath = thisrev;
+                } else if own_dir.is_some() {
+                    // for fills with fill direction: ignore gaps
+                    fullpath += &format!("L{}", &thispath[1..]);
+                    revpath = format!("{thisrev}L{}", &revpath[1..]);
+                } else {
+                    fullpath += &format!("Z{thispath}");
+                    revpath = format!("{thisrev}Z{revpath}");
+                }
+                if trace.mode.lines {
+                    lines[k].push(Node::Path(Path {
+                        transform_last: false,
+                        class: "js-line".into(),
+                        d: thispath,
+                        translate: None,
+                        style: line_style.clone(),
+                    }));
+                }
+            }
+        }
+
+        let clear = "M0,0Z".to_string();
+        if !segments.is_empty() {
+            if own[k] {
+                let d = if let Some(dir) = own_dir {
+                    // fill to zero: the trace path, joined at both ends to
+                    // the axis
+                    let first = segments[0][0];
+                    let last_seg = &segments[segments.len() - 1];
+                    let last = last_seg[last_seg.len() - 1];
+                    let (mut p0, mut p1) = ((first.x, first.y), (last.x, last.y));
+                    if dir == 'y' {
+                        let z = c2p(ya, 0.0).unwrap_or(f64::NAN);
+                        p0.1 = z;
+                        p1.1 = z;
+                    } else {
+                        let z = c2p(xa, 0.0).unwrap_or(f64::NAN);
+                        p0.0 = z;
+                        p1.0 = z;
+                    }
+                    format!(
+                        "M{}L{}L{}",
+                        pair(p1.0, p1.1),
+                        pair(p0.0, p0.1),
+                        &fullpath[1..]
+                    )
+                } else {
+                    // fill to self: join the path to itself
+                    format!("{fullpath}Z")
+                };
+                own_fill[k] = Some(FillPath { d, style: drawn() });
+            } else if tonext {
+                let p = prev[k].expect("tonext has a previous trace");
+                next_fill[p] = Some(if !fullpath.is_empty() && !prev_rev.is_empty() {
+                    let d = if trace.fill == Fill::ToNext {
+                        format!("{fullpath}Z{prev_rev}Z")
+                    } else {
+                        format!("{fullpath}L{}Z", &prev_rev[1..])
+                    };
+                    FillPath { d, style: drawn() }
+                } else {
+                    FillPath {
+                        d: clear.clone(),
+                        style: cleared(),
+                    }
+                });
+            }
+            prev_revpath[k] = Some(revpath);
+        } else {
+            if own[k] {
+                // The path keeps the `<g>`'s string datum, so style.js only
+                // sets the stroke width.
+                own_fill[k] = Some(FillPath {
+                    d: clear.clone(),
+                    style: Style::new().prop("stroke-width", FILL_STROKE_WIDTH).build(),
+                });
+            } else if tonext {
+                let p = prev[k].expect("tonext has a previous trace");
+                next_fill[p] = Some(FillPath {
+                    d: clear.clone(),
+                    style: cleared(),
+                });
+            }
+            prev_revpath[k] = None;
+        }
+    }
+
+    order
+        .iter()
+        .map(|&k| {
+            let it = items[k];
+            let mut fills = Vec::new();
+            // `fillData`: '_ownFill' then '_nextFill', each a `<g>` holding
+            // its `path.js-fill` (one whose `d` was never set is removed).
+            for (has, fp) in [(own[k], &own_fill[k]), (next[k].is_some(), &next_fill[k])] {
+                if !has {
+                    continue;
+                }
+                let children = fp
+                    .iter()
+                    .map(|f| {
+                        Node::Path(Path {
+                            transform_last: false,
+                            class: "js-fill".into(),
+                            d: f.d.clone(),
+                            translate: None,
+                            style: f.style.clone(),
+                        })
+                    })
+                    .collect();
+                fills.push(Node::Group(Group::new("", children)));
+            }
+            trace_group(it, fills, std::mem::take(&mut lines[k]), xa, ya)
+        })
+        .collect()
+}
+
+/// `stroke-width` of a `js-fill` path: d3 sets the number 0, which the
+/// fallback's DOM writes as `0` (a browser's CSSOM would write `0px`; the
+/// same picture).
+const FILL_STROKE_WIDTH: &str = "0";
+
+/// `trace.stackgroup || ''`.
+fn stack_group_name(t: &Scatter) -> &str {
+    t.stack.as_ref().map_or("", |s| s.group.as_str())
+}
+
+/// The order link_traces.js `linkTraces` leaves the traces in: each trace
+/// gets a group index (its stack group's, the previous unstacked group's
+/// for a fill to the next trace, or a new one), and when the indices are
+/// out of order the traces are sorted by group index, then `data` index.
+fn link_order(items: &[LayerTrace<'_>]) -> Vec<usize> {
+    let mut group_indices: Vec<(&str, usize)> = Vec::new();
+    let mut needs_sort = false;
+    let mut prev_group_index: Option<usize> = None;
+    let mut next_group_index = 0;
+    let mut prev_unstacked: Option<usize> = None;
+    let mut gi = Vec::with_capacity(items.len());
+    for it in items {
+        let group = stack_group_name(it.trace);
+        let group_index = if !group.is_empty() {
+            match group_indices.iter().find(|(g, _)| *g == group) {
+                Some((_, i)) => *i,
+                None => {
+                    group_indices.push((group, next_group_index));
+                    next_group_index += 1;
+                    next_group_index - 1
+                }
+            }
+        } else if let (true, Some(p)) = (it.trace.fill.linked(), prev_unstacked) {
+            p
+        } else {
+            prev_unstacked = Some(next_group_index);
+            next_group_index += 1;
+            next_group_index - 1
+        };
+        if prev_group_index.is_some_and(|p| group_index < p) {
+            needs_sort = true;
+        }
+        prev_group_index = Some(group_index);
+        gi.push(group_index);
+    }
+    let mut order: Vec<usize> = (0..items.len()).collect();
+    if needs_sort {
+        order.sort_by_key(|&k| (gi[k], items[k].index));
+    }
+    order
+}
+
+/// One trace's `<g class="trace scatter">`: its fills, lines and markers
+/// (`makePoints`), styled as style.js leaves them.
+fn trace_group(
+    it: LayerTrace<'_>,
+    fills: Vec<Node>,
+    lines: Vec<Node>,
+    xa: &AxisGeom,
+    ya: &AxisGeom,
+) -> Node {
+    let (trace, calc) = (it.trace, it.calc);
     let class = if calc.uid.is_empty() {
         "trace scatter".to_string()
     } else {
         format!("trace scatter trace{}", calc.uid)
     };
 
-    let mut lines = Vec::new();
-    if trace.mode.lines {
-        let segments = line_points(
-            &calc.points,
-            xa,
-            ya,
-            &LineOpts {
-                connect_gaps: trace.connectgaps,
-                // `Math.max(line.width || 1, 3) / 4`
-                base_tolerance: js_max(or(trace.line_width, 1.0), 3.0) / 4.0,
-                shape: trace.line_shape,
-                simplify: trace.line_simplify,
-                fill: false,
-            },
-        );
-        let style = line_group_style(trace);
-        for seg in &segments {
-            lines.push(Node::Path(Path {
-                transform_last: false,
-                class: "js-line".into(),
-                d: line_path(trace.line_shape, trace.line_smoothing, seg),
-                translate: None,
-                style: style.clone(),
-            }));
-        }
-    }
-
     let mut points = Vec::new();
     if trace.mode.markers {
+        // A stack that interpolates its gaps draws no markers at the
+        // points it made up (`gapFilter`).
+        let gap_filter = trace.stack.as_ref().is_some_and(|s| s.interpolate);
         let bubble = matches!(trace.marker_size, MarkerSize::Array(_));
         for (i, p) in calc.points.iter().enumerate() {
+            if gap_filter && calc.gaps.get(i).copied().unwrap_or(false) {
+                continue;
+            }
             // translatePoint: a point with no pixel position is removed.
             let Some((x, y)) = p else { continue };
             let (Some(px), Some(py)) = (c2p(xa, *x), c2p(ya, *y)) else {
@@ -488,7 +1103,7 @@ pub fn draw(trace: &Scatter, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom) -> 
     }
 
     let children = vec![
-        Node::Group(Group::new("fills", Vec::new())),
+        Node::Group(Group::new("fills", fills)),
         Node::Group(Group::new("errorbars", Vec::new())),
         Node::Group(Group::new("lines", lines)),
         Node::Group(Group::new("points", points)),
@@ -503,7 +1118,7 @@ pub fn draw(trace: &Scatter, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom) -> 
         // `.style('opacity', trace.opacity)`.
         style: Style::new()
             .prop("stroke-miterlimit", "2")
-            .opacity(trace.opacity)
+            .opacity_opt(trace.opacity)
             .build(),
         children,
     })
@@ -1365,8 +1980,9 @@ fn line_points(
         segments.push(lp.pts[..lp.pti].to_vec());
         i += 1;
     }
-    // The backoff pass runs for shapes that do not end in h or v.
-    if matches!(opts.shape, LineShape::Linear | LineShape::Spline) {
+    // The backoff pass runs for a truthy `line.backoff` and shapes that do
+    // not end in h or v.
+    if opts.backoff && matches!(opts.shape, LineShape::Linear | LineShape::Spline) {
         backoff_split(segments)
     } else {
         segments
@@ -1379,6 +1995,8 @@ struct LineOpts {
     base_tolerance: f64,
     shape: LineShape,
     simplify: bool,
+    /// `line.backoff` is truthy.
+    backoff: bool,
     /// `trace.fill && trace.fill !== 'none'`.
     fill: bool,
 }
@@ -1423,7 +2041,34 @@ mod tests {
     use crate::native::draw::Document;
     use crate::native::geom::Size;
     use crate::native::model::{AutoRange, AutoRangeOptions};
-    use crate::native::model::{FullFigure, RangeMode, Trace};
+    use crate::native::model::{FullFigure, RangeMode, Visible};
+
+    /// The scatter layer's items: `shown` traces with their calcs.
+    fn layer_items<'a>(
+        full: &'a FullFigure,
+        shown: &[usize],
+        cs: &'a [TraceCalc],
+    ) -> Vec<LayerTrace<'a>> {
+        shown
+            .iter()
+            .map(|&index| LayerTrace {
+                index,
+                trace: full.traces[index].as_scatter().unwrap(),
+                calc: &cs[index],
+            })
+            .collect()
+    }
+
+    /// Every trace's scatter calc after cross-trace calc.
+    fn scatter_calcs(full: &FullFigure) -> Vec<TraceCalc> {
+        crate::native::calc::calc_all(full)
+            .into_iter()
+            .map(|c| match c {
+                crate::native::calc::Calc::Scatter(c) => c,
+                crate::native::calc::Calc::Bar(_) => unreachable!("scatter fixtures only"),
+            })
+            .collect()
+    }
     use crate::native::supply_defaults as supply;
     use crate::native::svg;
 
@@ -1776,11 +2421,7 @@ mod tests {
                 continue;
             }
             let full = full_figure(&f);
-            let calcs: Vec<TraceCalc> = full
-                .traces
-                .iter()
-                .map(|t| calc(t.as_scatter().unwrap(), &full.xaxis, &full.yaxis))
-                .collect();
+            let calcs = scatter_calcs(&full);
             for letter in ["x", "y"] {
                 let got = native_range(&f, &full, &calcs, letter);
                 let want = golden_range(&f.golden, letter);
@@ -1911,11 +2552,7 @@ mod tests {
             let size = size(&f.golden);
             // The native route's own ranges, except where the figure sets
             // one (the gate would reject it; the test draws on it anyway).
-            let calcs: Vec<TraceCalc> = full
-                .traces
-                .iter()
-                .map(|t| calc(t.as_scatter().unwrap(), &full.xaxis, &full.yaxis))
-                .collect();
+            let calcs = scatter_calcs(&full);
             let range = |letter: &str| {
                 if explicit_range(&f.name) {
                     golden_range(&f.golden, letter)
@@ -1940,12 +2577,12 @@ mod tests {
                     ));
                 }
             }
-            let drawn: Vec<&Scatter> = full
-                .traces
-                .iter()
-                .filter(|t| t.visible() == Visible::Yes)
-                .filter_map(Trace::as_scatter)
+            let mut uid_calcs = calcs.clone();
+            let shown: Vec<usize> = (0..full.traces.len())
+                .filter(|&i| full.traces[i].visible() == Visible::Yes && !full.traces[i].is_empty())
                 .collect();
+            let order = link_order(&layer_items(&full, &shown, &calcs));
+            let drawn: Vec<usize> = order.iter().map(|&k| shown[k]).collect();
             count.add("trace group count", drawn.len() == f.svg.len());
             if drawn.len() != f.svg.len() {
                 mismatches.push(format!(
@@ -1956,7 +2593,11 @@ mod tests {
                 ));
                 continue;
             }
-            for (k, (t, want)) in drawn.iter().zip(&f.svg).enumerate() {
+            for (&index, want) in drawn.iter().zip(&f.svg) {
+                uid_calcs[index].uid = uid_of(&want.replace(" transform=\"\"", ""));
+            }
+            let nodes = draw_layer(&layer_items(&full, &shown, &uid_calcs), &xa, &ya);
+            for (k, (node, want)) in nodes.into_iter().zip(&f.svg).enumerate() {
                 // A point at the plot origin gets `transform=""` from
                 // plotly.js (`strTranslate(0, 0)` is ''); the draw tree has
                 // no empty transform and svg.rs writes no empty attribute.
@@ -1966,9 +2607,7 @@ mod tests {
                     count.add("point at the origin (transform=\"\" not written)", true);
                 }
                 let want = &want.replace(" transform=\"\"", "");
-                let mut c = calc(t, &full.xaxis, &full.yaxis);
-                c.uid = uid_of(want);
-                let got = serialise(draw(t, &c, &xa, &ya), full.width, full.height);
+                let got = serialise(node, full.width, full.height);
                 count.add("trace group text", got == *want);
                 compare_parts(&f.name, k, &got, want, &mut count, &mut mismatches);
                 if got != *want && !mismatches.iter().any(|m| m.starts_with(&f.name)) {

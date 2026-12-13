@@ -135,7 +135,8 @@ const TRACE_LAYER_CLASSES: &[&str] = &[
 /// `zorder`: one `g.mlayer` per trace layer that has a trace to draw
 /// (`getModuleCalcData` skips traces that are not `visible: true` and
 /// traces with no points), in `traceLayerClasses` order, each holding its
-/// traces in `data` order.
+/// traces in `data` order (the scatter layer in the order `linkTraces`
+/// leaves them).
 fn draw_layers(
     fig: &FullFigure,
     calcs: &[Calc],
@@ -145,19 +146,29 @@ fn draw_layers(
     let mut layers = Vec::new();
     let bar_opts = bar::DrawOpts::new(fig);
     for class in TRACE_LAYER_CLASSES {
-        let nodes: Vec<Node> = fig
+        let shown = fig
             .traces
             .iter()
             .zip(calcs)
-            .filter(|(t, _)| {
+            .enumerate()
+            .filter(|(_, (t, _))| {
                 t.layer_class() == *class && t.visible() == Visible::Yes && !t.is_empty()
-            })
-            .map(|(t, c)| match (t, c) {
-                (Trace::Scatter(s), Calc::Scatter(c)) => scatter::draw(s, c, xg, yg),
-                (Trace::Bar(b), Calc::Bar(c)) => bar::draw(b, c, xg, yg, bar_opts),
+            });
+        let mut scatters = Vec::new();
+        let mut nodes: Vec<Node> = Vec::new();
+        for (index, (t, c)) in shown {
+            match (t, c) {
+                (Trace::Scatter(trace), Calc::Scatter(calc)) => {
+                    scatters.push(scatter::LayerTrace { index, trace, calc })
+                }
+                (Trace::Bar(b), Calc::Bar(c)) => nodes.push(bar::draw(b, c, xg, yg, bar_opts)),
                 _ => unreachable!("calc matches its trace"),
-            })
-            .collect();
+            }
+        }
+        // The scatter module draws its traces together (fills link them).
+        if !scatters.is_empty() {
+            nodes.extend(scatter::draw_layer(&scatters, xg, yg));
+        }
         if !nodes.is_empty() {
             layers.push(Node::Group(Group::new(format!("{class} mlayer"), nodes)));
         }

@@ -431,7 +431,16 @@ fn trace(d: &mut Diff, t: &Scatter, g: &Value) {
     );
     d.eq(&p("legendrank"), json!(t.legendrank), g.get("legendrank"));
     d.eq(&p("opacity"), json!(t.opacity), g.get("opacity"));
-    d.eq(&p("_length"), json!(t.len), g.get("_length"));
+    // Cross-trace calc gives every stacked trace but its group's first the
+    // length of the group's merged positions, and the goldens are read
+    // after plotting; the defaults' own length is the shorter one.
+    let stacked_len = t.stack.is_some()
+        && g.get("_length")
+            .and_then(Value::as_u64)
+            .is_some_and(|n| n as usize > t.len);
+    if !stacked_len {
+        d.eq(&p("_length"), json!(t.len), g.get("_length"));
+    }
     let mode = match (t.mode.lines, t.mode.markers) {
         (true, true) => "lines+markers",
         (true, false) => "lines",
@@ -649,7 +658,23 @@ fn gate_rejects_what_is_not_drawn() {
     );
     assert_eq!(
         gate_reason(json!({"data": [{"y": [1, 2], "fill": "tozeroy"}]})),
+        None,
+        "plain fills are drawn"
+    );
+    assert_eq!(
+        gate_reason(json!({"data": [{"y": [1, 2], "fill": "tozeroy",
+            "fillgradient": {"type": "vertical"}}]})),
         Some(reason::TRACE_FEATURE)
+    );
+    assert_eq!(
+        gate_reason(json!({"data": [{"y": [1, 2], "fill": "tozeroy",
+            "fillpattern": {"shape": "/"}}]})),
+        Some(reason::TRACE_FEATURE)
+    );
+    // A pattern or gradient on a trace with no fill is never read.
+    assert_eq!(
+        gate_reason(json!({"data": [{"y": [1, 2], "fillpattern": {"shape": "/"}}]})),
+        None
     );
     assert_eq!(
         gate_reason(json!({"data": [{"y": [1, 2], "visible": false}]})),

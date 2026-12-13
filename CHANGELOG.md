@@ -29,6 +29,42 @@ summary is written when the week closes.
 
 ### Changed
 
+- **Scatter line shapes, marker symbols, fills and stack groups are
+  native** (D8), under three new feature tags:
+  - `line_shape`: every `line.shape` (linear, the four steps `hv`, `vh`,
+    `hvh`, `vhv`, and `spline` with `line.smoothing`) and
+    `line.simplify: false`. Ported from `line_shape_defaults.js`,
+    `line_points.js` (the clip-box edge intersections per shape, the
+    #3147 rule that keeps the ends of a filled trace) and the step and
+    spline paths of `drawing/index.js`.
+  - `marker_style`: all 55 marker symbols of `symbol_defs.js` with
+    `-open` and `-dot`, as names or numbers, scalar or per point, and
+    per-point `marker.color`, `marker.opacity`, `marker.line.color` and
+    `marker.line.width`, in the plot and in the legend swatch. Arrow
+    symbols that back off a line are still refused (`applyBackoff` is
+    not ported).
+  - Fills and stacks (tag `fill`): every `fill` (`tozerox`, `tozeroy`,
+    `tonextx`, `tonexty`, `tonext`, `toself`) with `fillcolor`, and
+    `stackgroup` with `orientation`, `groupnorm` (`fraction`, `percent`)
+    and `stackgaps`. Ported from `link_traces.js`, `stack_defaults.js`,
+    `fillcolor_defaults.js`, `cross_trace_calc.js`,
+    `cross_trace_defaults.js`, the fill paths of `scatter/plot.js` and
+    the fill swatch of `legend/style.js`. `fillgradient` and
+    `fillpattern` with a fill stay refused.
+  - 34 new fixtures and 24 corpus figures are newly native (proxy 70 to
+    83 of 224, realistic 94 to 105 of 200), each identical to plotly.js
+    at every anchor and pixel-identical to the fallback.
+- A filled scatter trace, and the trace a `tonext` fill reaches, have no
+  `opacity` on their group or legend layer, as plotly.js's
+  `crossTraceDefaults` removes it.
+- A shown scatter trace on an axis now cancels the forced minimum `dtick`
+  that bars put there (plotly.js sets `_minDtick = 0` for every scatter
+  trace). New fixture `bar_line_min_dtick`: plotly.js gives `dtick` 5 for
+  its bars alone and 2 with the line, and so does the native route now.
+- The line backoff split runs only when `line.backoff` is in force; before,
+  it ran for every linear and spline trace, with no visible effect on any
+  figure.
+
 - **Bar charts are native** (D7) under the new tag `bar`: vertical and
   horizontal bars (`orientation`, or `x` given without `y`), all four
   `barmode`s (group, overlay, stack, relative), `bargap` and
