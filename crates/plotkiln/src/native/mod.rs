@@ -19,14 +19,22 @@
 //! Every native entry point catches panics, so a bug in the native code can
 //! never take down a render that `auto` would have sent to the fallback.
 
+pub mod axes;
 pub mod coerce;
 pub mod color;
 pub mod defaults;
+pub mod draw;
+pub mod geom;
 pub mod jsnum;
+pub mod legend;
+pub mod margins;
 pub mod model;
 pub mod numfmt;
 pub mod reason;
+pub mod scatter;
 pub mod schema;
+pub mod svg;
+pub mod text;
 pub mod ticks;
 
 use std::sync::Arc;

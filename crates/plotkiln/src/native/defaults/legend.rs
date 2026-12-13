@@ -129,9 +129,7 @@ pub(crate) fn legend(
     if num(&co.coerce(gate, "indentation", None)) != 0.0 {
         return fail(reason::LEGEND_LAYOUT, co.path("indentation"));
     }
-    if js_str(&co.coerce(gate, "itemsizing", None)) != "trace" {
-        return fail(reason::LEGEND_LAYOUT, co.path("itemsizing"));
-    }
+    let itemsizing_constant = js_str(&co.coerce(gate, "itemsizing", None)) == "constant";
     let itemwidth = num(&co.coerce(gate, "itemwidth", None));
     if itemwidth != 30.0 {
         return fail(reason::LEGEND_LAYOUT, co.path("itemwidth"));
@@ -156,10 +154,23 @@ pub(crate) fn legend(
     let valign = js_str(&co.coerce(gate, "valign", None));
 
     let title_text = js_str(&co.coerce(gate, "title.text", None));
-    if !title_text.is_empty() {
-        return fail(reason::LEGEND_LAYOUT, co.path("title.text"));
-    }
-    co.skip(gate, "title");
+    let title_font = if !title_text.is_empty() {
+        check_plain_text(&title_text, || co.path("title.text"))?;
+        // vertical legend: side defaults to 'top'
+        let side = js_str(&co.coerce(gate, "title.side", Some(Value::from("top"))));
+        if side != "top" {
+            return fail(reason::LEGEND_LAYOUT, co.path("title.side"));
+        }
+        // Lib.bigFont(itemFont.size)
+        let dflt = FontDflt::from_font(&item_font).with(Some(js_round(1.2 * item_font.size)), None);
+        co.font(gate, "title.font", Some(&dflt))?
+    } else {
+        co.skip(gate, "title");
+        Font {
+            size: js_round(1.2 * item_font.size),
+            ..item_font.clone()
+        }
+    };
 
     // Shown entries: names are drawn as text.
     for t in traces.iter().filter(|t| t.visible && t.showlegend) {
@@ -168,11 +179,6 @@ pub(crate) fn legend(
         }
     }
 
-    // Lib.bigFont(itemFont.size): used only when a title is drawn.
-    let title_font = Font {
-        size: js_round(1.2 * item_font.size),
-        ..item_font.clone()
-    };
     Ok(Some(Legend {
         font: item_font,
         bgcolor,
@@ -187,6 +193,7 @@ pub(crate) fn legend(
         tracegroupgap,
         valign,
         itemwidth,
+        itemsizing_constant,
         title_text,
         title_font,
     }))

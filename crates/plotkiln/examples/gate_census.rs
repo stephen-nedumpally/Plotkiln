@@ -74,7 +74,7 @@ fn main() {
         100.0 * ok as f64 / total.max(1) as f64
     );
     let mut sorted: Vec<_> = reasons.into_iter().collect();
-    sorted.sort_by(|a, b| b.1 .0.cmp(&a.1 .0));
+    sorted.sort_by_key(|e| std::cmp::Reverse(e.1 .0));
     for (code, (n, examples)) in sorted {
         println!("{n:6}  {code:24}  e.g. {}", examples.join(" | "));
     }

@@ -197,9 +197,12 @@ pub struct Legend {
     pub valign: String,
     /// `itemwidth`.
     pub itemwidth: f64,
-    /// `title.text` (empty for none).
+    /// `itemsizing: 'constant'`: legend symbols at a fixed size instead of
+    /// the trace's own.
+    pub itemsizing_constant: bool,
+    /// `title.text` (empty for none). Only `title.side: 'top'` is drawn.
     pub title_text: String,
-    /// `title.font`.
+    /// `title.font` (defaults to the item font at `bigFont` size).
     pub title_font: Font,
 }
 
