@@ -1093,10 +1093,10 @@ mod tests {
     use serde_json::Value;
 
     use super::*;
-    use crate::native::defaults::supply;
     use crate::native::draw::Document;
     use crate::native::geom::Size;
     use crate::native::model::{FullFigure, RangeMode, Trace};
+    use crate::native::supply_defaults as supply;
     use crate::native::svg;
 
     /// Native figures the gate rejects.

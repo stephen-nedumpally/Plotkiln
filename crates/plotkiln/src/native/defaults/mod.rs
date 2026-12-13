@@ -34,6 +34,7 @@ use super::coerce::{coerce_leaf, js_number_to_string, validate};
 use super::model::{Font, FullFigure, Trace};
 use super::reason;
 use super::schema::{self, Attr, Dimensions, Items, Lit, Table, ValType};
+use super::tags::{Tag, TagSet};
 use super::NotEligible;
 
 /// Result type of the pass: the first reason wins.
@@ -47,7 +48,15 @@ pub(crate) fn fail<T>(code: &'static str, detail: impl Into<String>) -> Gated<T>
 /// Fills in the full figure or says why the native renderer cannot draw it.
 /// `figure` is the prepared figure (typed arrays decoded); `width` and
 /// `height` are the figure size in CSS px.
-pub fn supply(figure: &Value, width: f64, height: f64) -> Result<FullFigure, NotEligible> {
+///
+/// `allowed` holds the feature tags the gate may admit; a figure that needs
+/// any other tag is refused with [`reason::TAG_DENIED`].
+pub fn supply(
+    figure: &Value,
+    width: f64,
+    height: f64,
+    allowed: TagSet,
+) -> Result<FullFigure, NotEligible> {
     let empty = Value::Object(Map::new());
     let data: &[Value] = match figure.get("data") {
         Some(Value::Array(a)) => a,
@@ -69,7 +78,7 @@ pub fn supply(figure: &Value, width: f64, height: f64) -> Result<FullFigure, Not
         }
     }
 
-    let mut gate = Gate::default();
+    let mut gate = Gate::new(allowed);
     // `layout.template` is read as a whole by supplyLayoutGlobalDefaults.
     gate.consume("layout.template");
 
@@ -131,6 +140,7 @@ pub fn supply(figure: &Value, width: f64, height: f64) -> Result<FullFigure, Not
         xaxis,
         yaxis,
         traces,
+        features: gate.used,
     })
 }
 
@@ -205,13 +215,39 @@ fn clean_layout(layout: &mut Value) -> Gated<()> {
     Ok(())
 }
 
-/// The record of which user keys a coerce read.
+/// The record of which user keys a coerce read, and of the feature tags
+/// the figure needed.
 #[derive(Default, Debug)]
 pub(crate) struct Gate {
     consumed: HashSet<String>,
+    /// Tags this render may admit.
+    allowed: TagSet,
+    /// Tags admitted so far.
+    used: TagSet,
 }
 
 impl Gate {
+    pub(crate) fn new(allowed: TagSet) -> Gate {
+        Gate {
+            allowed,
+            ..Gate::default()
+        }
+    }
+
+    /// Admits a feature outside the week-2 base. Every such admission goes
+    /// through here: it refuses with [`reason::TAG_DENIED`] when `tag` is
+    /// not allowed, and otherwise records the tag on the figure. `path` is
+    /// the user attribute that needed it (for the refusal's detail).
+    #[allow(dead_code)] // the first callers land with the tags (D3 onwards)
+    pub(crate) fn feature(&mut self, tag: Tag, path: &str) -> Gated<()> {
+        debug_assert!(tag.landed(), "tag {tag} recorded before it landed");
+        if !self.allowed.contains(tag) {
+            return fail(reason::TAG_DENIED, format!("{tag} at {path}"));
+        }
+        self.used.insert(tag);
+        Ok(())
+    }
+
     /// Records a user path (`layout.xaxis.title.text`, `data[0].marker`)
     /// as read. A path covers everything under it.
     pub(crate) fn consume(&mut self, path: impl Into<String>) {

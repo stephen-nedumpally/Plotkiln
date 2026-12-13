@@ -23,6 +23,7 @@
     "route_reason",
     "route_detail",
     "feature_set",
+    "features",
     "ms_start",
     "ms_defaults",
     "ms_native_layout",
@@ -148,14 +149,24 @@
         "string",
         "null"
       ],
-      "description": "What triggered a gate reason (usually an attribute path such as layout.xaxis.type), or the native error for native_bailed. Not stable: match on route_reason. Week 2."
+      "description": "What triggered a gate reason (usually an attribute path such as layout.xaxis.type), or the native error for native_bailed. Not stable: match on route_reason. Week 2. For route_reason auto_native_off: the feature tags not yet approved for auto, comma-separated (week 3)."
     },
     "feature_set": {
       "type": [
         "string",
         "null"
       ],
-      "description": "The native feature set the figure belongs to when it passed the gate (week 2: scatter_linear). Week 2."
+      "description": "Deprecated since week 3; read features. scatter_linear when the figure passed the native gate with no feature tags, tagged when it has some; null when the gate refused it or did not run. Week 2."
+    },
+    "features": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "The native feature tags (names from info's native_tags) when the figure passed the native gate, in a fixed order; an empty array for the week-2 base; null when the gate refused the figure or did not run. Week 3."
     },
     "trace_types": {
       "type": "array",

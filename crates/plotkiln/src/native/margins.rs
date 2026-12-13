@@ -326,11 +326,10 @@ impl AutoMargin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::native::defaults;
     use serde_json::json;
 
     fn fig(layout: serde_json::Value) -> FullFigure {
-        defaults::supply(
+        crate::native::supply_defaults(
             &json!({"data": [{"y": [1, 2]}], "layout": layout}),
             700.0,
             500.0,

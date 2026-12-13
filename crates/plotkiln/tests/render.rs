@@ -214,6 +214,33 @@ fn auto_records_the_gate_reason_and_draws_with_the_fallback() {
 }
 
 #[test]
+fn auto_draws_the_untagged_base_natively_without_the_engine() {
+    // Week 3, D1: the week-2 base (no feature tags) is approved for auto.
+    let mut r = Renderer::new(RendererConfig::default());
+    let fig = r#"{"data": [{"y": [1, 3, 2]}]}"#;
+    let out = r.render(fig, &opts(Format::Svg)).unwrap();
+    assert_eq!(out.decision.route, Route::Native);
+    assert_eq!(out.decision.reason, "auto_native");
+    assert_eq!(out.decision.detail, None);
+    assert_eq!(
+        out.decision.features,
+        Some(plotkiln::native::TagSet::empty())
+    );
+    assert_eq!(out.decision.feature_set, Some("scatter_linear"));
+    assert!(!r.engine_created());
+    // the gate-only entry points agree
+    let o = opts(Format::Svg);
+    assert!(plotkiln::native_features(fig, &o).unwrap().is_empty());
+    assert_eq!(
+        plotkiln::native_eligibility(fig, &o).unwrap(),
+        "scatter_linear"
+    );
+    // a refused figure has no tags
+    let out = r.render(&figure("bar.json"), &o).unwrap();
+    assert_eq!(out.decision.features, None);
+}
+
+#[test]
 fn recycled_engine_renders_the_same_figure() {
     // batch --engine-recycle-mb drops a worker's engine and lets the next
     // fallback figure start a new one; the output must not change.

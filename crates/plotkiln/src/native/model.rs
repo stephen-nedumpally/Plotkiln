@@ -8,10 +8,15 @@
 
 use serde_json::Value;
 
+use super::tags::TagSet;
 use super::ticks::{TickFormat, TickMode};
 
-/// Scatter traces on one pair of linear axes.
+/// Deprecated feature-set name: a figure with no feature tags (the week-2
+/// base, scatter traces on one pair of linear axes).
 pub const FEATURE_SCATTER_LINEAR: &str = "scatter_linear";
+/// Deprecated feature-set name: a figure with one or more feature tags.
+/// Read [`FullFigure::features`] instead.
+pub const FEATURE_TAGGED: &str = "tagged";
 
 /// A font as `Lib.coerceFont` fills it in.
 #[derive(Clone, Debug, PartialEq)]
@@ -364,6 +369,8 @@ pub struct FullFigure {
     pub yaxis: Axis,
     /// Traces with `visible` true or `'legendonly'`, in `data` order.
     pub traces: Vec<Trace>,
+    /// The feature tags the gate admitted (empty for the week-2 base).
+    pub features: TagSet,
 }
 
 /// A trace that passed the gate. The set of trace types is closed: every
@@ -453,8 +460,14 @@ impl Trace {
 }
 
 impl FullFigure {
-    /// The feature set this figure belongs to.
+    /// Deprecated: the feature-set name, `scatter_linear` when the figure
+    /// has no feature tags and `tagged` otherwise. Read
+    /// [`FullFigure::features`] instead.
     pub fn feature_set(&self) -> &'static str {
-        FEATURE_SCATTER_LINEAR
+        if self.features.is_empty() {
+            FEATURE_SCATTER_LINEAR
+        } else {
+            FEATURE_TAGGED
+        }
     }
 }

@@ -1,0 +1,261 @@
+//! Feature tags: the named parts of the native renderer that go beyond the
+//! week-2 base (scatter on one pair of linear axes, plain text).
+//!
+//! Every time the gate admits something outside the base it calls
+//! `Gate::feature` with a [`Tag`]. That one call both checks the tag is
+//! allowed for this render and records it on the figure, so a feature
+//! cannot be admitted without being named. The figure's tags
+//! ([`crate::native::FullFigure::features`]) then decide routing: `auto`
+//! draws natively only when every tag is in
+//! [`crate::router::AUTO_NATIVE_TAGS`], and `PLOTKILN_NATIVE_DENY` refuses
+//! the listed tags on every route.
+//!
+//! Tag names are stable: reports, the `info` command and the benchmark
+//! print them, and they never change meaning once released. Variants are
+//! declared for every feature planned in `docs/plan/week-03.md` so the
+//! names are fixed early, but only the tags in [`TAGS`] can be recorded by
+//! this build; the others are refused under their old gate reasons until
+//! their feature lands.
+
+use std::fmt;
+
+/// One feature beyond the week-2 base.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Tag {
+    /// Pseudo-HTML in text: `<br>`, `<b>`, `<i>`, `<sup>`, `<sub>`,
+    /// `<span style>` and entities (week 3, D3).
+    RichText,
+    /// An explicit axis `range` (week 3, D4).
+    AxisRange,
+    /// A category axis (week 3, D5).
+    CategoryAxis,
+    /// A date axis (week 3, D6).
+    DateAxis,
+    /// Bar traces (week 3, D7).
+    Bar,
+    /// Marker symbols, per-point marker arrays and `marker.line` (week 3,
+    /// D8).
+    MarkerStyle,
+    /// `fill` and `stackgroup` on scatter traces (week 3, D8).
+    Fill,
+    /// `line.shape` other than linear, and `line.dash` (week 3, D8).
+    LineShape,
+    /// A legend placed by `x`, `y`, anchors or `orientation` (week 3, D9).
+    LegendPosition,
+}
+
+impl Tag {
+    /// Every declared tag, in a fixed order (the order reports list them).
+    pub const ALL: [Tag; 9] = [
+        Tag::RichText,
+        Tag::AxisRange,
+        Tag::CategoryAxis,
+        Tag::DateAxis,
+        Tag::Bar,
+        Tag::MarkerStyle,
+        Tag::Fill,
+        Tag::LineShape,
+        Tag::LegendPosition,
+    ];
+
+    /// The stable name.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Tag::RichText => "rich_text",
+            Tag::AxisRange => "axis_range",
+            Tag::CategoryAxis => "category_axis",
+            Tag::DateAxis => "date_axis",
+            Tag::Bar => "bar",
+            Tag::MarkerStyle => "marker_style",
+            Tag::Fill => "fill",
+            Tag::LineShape => "line_shape",
+            Tag::LegendPosition => "legend_position",
+        }
+    }
+
+    /// The tag with this stable name, declared or not yet landed.
+    pub fn from_name(name: &str) -> Option<Tag> {
+        Tag::ALL.into_iter().find(|t| t.as_str() == name)
+    }
+
+    /// Whether this build's gate can record the tag (its feature landed).
+    pub fn landed(self) -> bool {
+        TAGS.contains(&self)
+    }
+
+    fn bit(self) -> u32 {
+        1 << (self as u32)
+    }
+}
+
+impl fmt::Display for Tag {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// Tags the native gate of this build can record, in [`Tag::ALL`] order.
+/// A tag joins this list in the commit that lands its feature.
+pub const TAGS: &[Tag] = &[];
+
+/// A set of tags.
+#[derive(Copy, Clone, Default, PartialEq, Eq, Hash)]
+pub struct TagSet(u32);
+
+impl TagSet {
+    /// No tags: the week-2 base only.
+    pub const fn empty() -> TagSet {
+        TagSet(0)
+    }
+
+    /// Every tag in [`TAGS`].
+    pub fn landed() -> TagSet {
+        TagSet::from_tags(TAGS)
+    }
+
+    /// The set of these tags.
+    pub fn from_tags(tags: &[Tag]) -> TagSet {
+        let mut s = TagSet::empty();
+        for &t in tags {
+            s.insert(t);
+        }
+        s
+    }
+
+    /// Adds a tag.
+    pub fn insert(&mut self, tag: Tag) {
+        self.0 |= tag.bit();
+    }
+
+    /// Removes a tag.
+    pub fn remove(&mut self, tag: Tag) {
+        self.0 &= !tag.bit();
+    }
+
+    /// Whether the set holds `tag`.
+    pub fn contains(self, tag: Tag) -> bool {
+        self.0 & tag.bit() != 0
+    }
+
+    /// Whether the set holds no tag.
+    pub fn is_empty(self) -> bool {
+        self.0 == 0
+    }
+
+    /// Whether every tag of `self` is in `other`.
+    pub fn is_subset(self, other: TagSet) -> bool {
+        self.0 & !other.0 == 0
+    }
+
+    /// Tags of `self` not in `other`.
+    pub fn difference(self, other: TagSet) -> TagSet {
+        TagSet(self.0 & !other.0)
+    }
+
+    /// The tags, in [`Tag::ALL`] order.
+    pub fn iter(self) -> impl Iterator<Item = Tag> {
+        Tag::ALL.into_iter().filter(move |t| self.contains(*t))
+    }
+
+    /// The stable names, in [`Tag::ALL`] order.
+    pub fn names(self) -> Vec<&'static str> {
+        self.iter().map(Tag::as_str).collect()
+    }
+}
+
+impl fmt::Debug for TagSet {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_set().entries(self.iter()).finish()
+    }
+}
+
+impl serde::Serialize for TagSet {
+    /// A list of stable names, in [`Tag::ALL`] order.
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_seq(self.iter().map(Tag::as_str))
+    }
+}
+
+impl serde::Serialize for Tag {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.as_str())
+    }
+}
+
+/// Parses a comma-separated list of tag names (`PLOTKILN_NATIVE_DENY`).
+/// Blank items are skipped; an unknown name is an error naming it. Tags
+/// that have not landed are accepted, so a deny list keeps working when
+/// the tag arrives.
+pub fn parse_list(list: &str) -> Result<TagSet, String> {
+    let mut s = TagSet::empty();
+    for item in list.split(',') {
+        let name = item.trim();
+        if name.is_empty() {
+            continue;
+        }
+        match Tag::from_name(name) {
+            Some(t) => s.insert(t),
+            None => {
+                let known: Vec<&str> = Tag::ALL.iter().map(|t| t.as_str()).collect();
+                return Err(format!(
+                    "unknown native tag `{name}` (known: {})",
+                    known.join(", ")
+                ));
+            }
+        }
+    }
+    Ok(s)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_round_trip_and_are_unique() {
+        let mut seen = std::collections::HashSet::new();
+        for t in Tag::ALL {
+            assert_eq!(Tag::from_name(t.as_str()), Some(t));
+            assert!(seen.insert(t.as_str()));
+            assert!(t
+                .as_str()
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b == b'_'));
+        }
+        assert_eq!(Tag::from_name("scatter_linear"), None);
+    }
+
+    #[test]
+    fn landed_tags_are_in_declared_order() {
+        let order: Vec<Tag> = Tag::ALL.into_iter().filter(|t| t.landed()).collect();
+        assert_eq!(order, TAGS);
+    }
+
+    #[test]
+    fn set_operations() {
+        let mut s = TagSet::empty();
+        assert!(s.is_empty());
+        s.insert(Tag::Bar);
+        s.insert(Tag::RichText);
+        assert_eq!(s.names(), ["rich_text", "bar"]);
+        assert!(TagSet::from_tags(&[Tag::Bar]).is_subset(s));
+        assert!(!s.is_subset(TagSet::from_tags(&[Tag::Bar])));
+        assert_eq!(
+            s.difference(TagSet::from_tags(&[Tag::Bar])).names(),
+            ["rich_text"]
+        );
+        s.remove(Tag::Bar);
+        assert_eq!(format!("{s:?}"), "{RichText}");
+    }
+
+    #[test]
+    fn parses_lists() {
+        assert_eq!(parse_list("").unwrap(), TagSet::empty());
+        assert_eq!(
+            parse_list(" bar, ,date_axis").unwrap().names(),
+            ["date_axis", "bar"]
+        );
+        let e = parse_list("bar,bars").unwrap_err();
+        assert!(e.contains("`bars`"), "{e}");
+    }
+}

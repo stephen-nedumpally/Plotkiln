@@ -10,10 +10,11 @@ use std::path::PathBuf;
 
 use serde_json::{json, Value};
 
-use super::{supply, Co, Gate, MAX_POINTS, MAX_TEXT_CHARS};
+use super::{Co, Gate, MAX_POINTS, MAX_TEXT_CHARS};
 use crate::native::model::{Axis, Font, FullFigure, Legend, MarkerSize, Scatter, TickSide};
 use crate::native::reason;
 use crate::native::schema::Table;
+use crate::native::supply_defaults as supply;
 use crate::native::ticks::{ExponentFormat, ShowExponent, TickMode};
 
 /// Figures of the native set the gate rejects today, with the reason code.

@@ -291,6 +291,7 @@ impl Renderer {
             reason: router::reason::REQUESTED,
             detail: None,
             feature_set: None,
+            features: None,
         };
         let prepare_time = t0.elapsed();
         let mut timings = Timings {
@@ -303,8 +304,9 @@ impl Renderer {
         let gated = if wants == RouteRequest::Fallback {
             None
         } else {
+            let allowed = router::allowed_tags()?;
             let td = Instant::now();
-            let g = native::supply_defaults(&value, width, height);
+            let g = native::supply_defaults_with(&value, width, height, allowed);
             timings.defaults = Some(td.elapsed());
             Some(g)
         };
@@ -329,19 +331,22 @@ impl Renderer {
             }
             (Some(Ok(full)), RouteRequest::Native) => {
                 decision.feature_set = Some(full.feature_set());
+                decision.features = Some(full.features);
                 true
             }
             (Some(Ok(full)), _) => {
-                let set = full.feature_set();
-                decision.feature_set = Some(set);
+                decision.feature_set = Some(full.feature_set());
+                decision.features = Some(full.features);
+                let off = router::unapproved(full.features);
                 if !cfg!(feature = "fallback") {
                     decision.reason = router::reason::NO_FALLBACK;
                     true
-                } else if router::AUTO_NATIVE_FEATURE_SETS.contains(&set) {
+                } else if off.is_empty() {
                     decision.reason = router::reason::AUTO_NATIVE;
                     true
                 } else {
                     decision.reason = router::reason::AUTO_NATIVE_OFF;
+                    decision.detail = Some(off.names().join(","));
                     false
                 }
             }
@@ -525,20 +530,55 @@ pub fn trace_types_of(figure_json: &str) -> Option<Vec<String>> {
 
 /// Runs only the native gate (the defaults pass) on a figure and says
 /// whether `--route native` would accept it: `Ok(feature_set)` or the
-/// `not_eligible` error. Uses the same size rule as [`Renderer::render`].
+/// `not_eligible` error. Deprecated since week 3 in favour of
+/// [`native_features`]; the feature set is `scatter_linear` for a figure
+/// with no tags and `tagged` otherwise.
 pub fn native_eligibility(figure_json: &str, opts: &RenderOptions) -> Result<&'static str, Error> {
+    gate_only(figure_json, opts).map(|full| full.feature_set())
+}
+
+/// Runs only the native gate (the defaults pass) on a figure and says
+/// whether `--route native` would accept it: `Ok` with the figure's feature
+/// tags (empty for the week-2 base), or the `not_eligible` error. Uses the
+/// same size rule as [`Renderer::render`] and honours
+/// [`router::ENV_NATIVE_DENY`]. Whether `auto` would draw it natively is
+/// `router::unapproved(tags).is_empty()`.
+pub fn native_features(figure_json: &str, opts: &RenderOptions) -> Result<native::TagSet, Error> {
+    gate_only(figure_json, opts).map(|full| full.features)
+}
+
+/// [`native_features`] with the allowed tags given instead of read from
+/// [`router::ENV_NATIVE_DENY`]: a figure that needs a tag outside `allowed`
+/// is refused with reason `tag_denied`. Tests and tools use it to measure
+/// what each tag admits.
+pub fn native_features_with(
+    figure_json: &str,
+    opts: &RenderOptions,
+    allowed: native::TagSet,
+) -> Result<native::TagSet, Error> {
+    gate_allowing(figure_json, opts, allowed).map(|full| full.features)
+}
+
+fn gate_only(figure_json: &str, opts: &RenderOptions) -> Result<native::FullFigure, Error> {
+    let allowed = router::allowed_tags()?;
+    gate_allowing(figure_json, opts, allowed)
+}
+
+fn gate_allowing(
+    figure_json: &str,
+    opts: &RenderOptions,
+    allowed: native::TagSet,
+) -> Result<native::FullFigure, Error> {
     check_size("width", opts.width)?;
     check_size("height", opts.height)?;
     let (value, _) = prepare_value(figure_json)?;
     let (w, h) = effective_size(&value, opts);
     check_size("width", Some(w))?;
     check_size("height", Some(h))?;
-    native::supply_defaults(&value, w, h)
-        .map(|full| full.feature_set())
-        .map_err(|ne| Error::NotEligible {
-            reason: ne.reason,
-            detail: ne.detail,
-        })
+    native::supply_defaults_with(&value, w, h, allowed).map_err(|ne| Error::NotEligible {
+        reason: ne.reason,
+        detail: ne.detail,
+    })
 }
 
 fn prepare_value(figure_json: &str) -> Result<(serde_json::Value, Vec<String>), Error> {

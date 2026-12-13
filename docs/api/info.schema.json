@@ -11,6 +11,8 @@
     "engine_load_ms",
     "fallback_traces",
     "native_traces",
+    "native_tags",
+    "auto_native_tags",
     "native_feature_sets",
     "auto_native_feature_sets",
     "gate_reasons"
@@ -55,19 +57,33 @@
       },
       "description": "Trace types the native renderer draws in some configurations (week 2: scatter). Week 2."
     },
+    "native_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Feature tags the native gate of this build can admit beyond the week-2 base (scatter on linear axes, plain text). Tag names are stable. Week 3."
+    },
+    "auto_native_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Feature tags approved for --route auto: a figure that passed the gate goes native when all its tags are listed here. A figure with no tags (the base) always is. Week 3."
+    },
     "native_feature_sets": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Named groups of figures the native gate accepts (week 2: scatter_linear). Week 2."
+      "description": "Deprecated since week 3; read native_tags. Always [scatter_linear, tagged]. Week 2."
     },
     "auto_native_feature_sets": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Feature sets that --route auto sends to the native renderer. Empty in week 2: auto always uses the fallback. Week 2."
+      "description": "Deprecated since week 3; read auto_native_tags. [scatter_linear]: the base goes native under auto. Week 2."
     },
     "gate_reasons": {
       "type": "array",

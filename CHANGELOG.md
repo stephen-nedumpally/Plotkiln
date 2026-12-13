@@ -3,6 +3,50 @@
 All notable changes, newest first. Dates are UTC. The project follows
 semantic versioning once it publishes a release; nothing is published yet.
 
+## [Unreleased] - week 3 (in progress)
+
+Entries are added as each deliverable of `docs/plan/week-03.md` lands; the
+summary is written when the week closes.
+
+### Changed
+
+- **`auto` now draws the week-2 base natively** (D1): a figure that passes
+  the native gate with no feature tags goes native with reason
+  `auto_native`. Every such figure was checked identical to plotly.js in
+  week 2. `PLOTKILN_ROUTE=fallback` still sends everything to the fallback.
+- **Routing is by feature tag** (D1). Each feature beyond the base is a
+  `native::Tag` with a stable name, recorded by the one gate call that
+  admits it. `auto` goes native only when every tag of the figure is in
+  `router::AUTO_NATIVE_TAGS`; otherwise `auto_native_off` with the
+  unapproved tags in `route_detail`.
+- Internal structure (D0): traces are `native::model::Trace`, axes carry
+  `AxisType`, columns stay raw until calc (`convert.rs`, `calc.rs`,
+  `autorange.rs`). Native SVG output is byte-identical to week 2 on all 90
+  native figures, pinned by `tests/native_svg_hashes.rs`.
+
+### Added
+
+- Report lines: `features` (array of tag names, `[]` for the base, null when
+  the gate refused the figure). `info`: `native_tags`, `auto_native_tags`.
+- `PLOTKILN_NATIVE_DENY=<tag,...>`: refuses the listed tags on every route
+  (gate reason `tag_denied`, the 25th code); an unknown name is an options
+  error.
+- Library: `native::{Tag, TagSet, TAGS}`, `native::supply_defaults_with`,
+  `router::{AUTO_NATIVE_TAGS, ENV_NATIVE_DENY, allowed_tags, unapproved}`,
+  `native_features`, `native_features_with`, `Decision::features`.
+- Tests: the tags of every native golden are pinned; with no tags allowed
+  the gate accepts exactly the 92 week-2 gate figures
+  (`tests/data/native_base_set.json`); disallowing a landed tag refuses
+  every figure carrying it.
+
+### Deprecated
+
+- `feature_set` (report line, `Decision`), `native::FEATURE_SETS`,
+  `router::AUTO_NATIVE_FEATURE_SETS`, `native_eligibility` and `info`'s
+  `native_feature_sets` / `auto_native_feature_sets`. They stay until a
+  release says otherwise; `feature_set` is now `scatter_linear` (no tags) or
+  `tagged`.
+
 ## [Unreleased] - week 2 (2026-12-13)
 
 A native renderer for scatter figures on linear axes: plotly.js's own

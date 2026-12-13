@@ -1774,11 +1774,11 @@ mod tests {
     use super::*;
     use crate::fonts::{FontConfig, Fonts};
     use crate::native::autorange::autorange;
-    use crate::native::defaults::supply;
     use crate::native::draw::Document;
     use crate::native::geom::{Bound, Extremes};
     use crate::native::jsnum::js_string;
     use crate::native::model::RangeMode;
+    use crate::native::supply_defaults as supply;
     use crate::native::svg;
 
     fn root() -> PathBuf {

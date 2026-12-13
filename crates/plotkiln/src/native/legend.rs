@@ -811,8 +811,8 @@ mod tests {
 
     use super::*;
     use crate::fonts::{FontConfig, Fonts};
-    use crate::native::defaults::supply;
     use crate::native::draw::Document;
+    use crate::native::supply_defaults as supply;
     use crate::native::svg;
 
     fn tests_dir() -> PathBuf {

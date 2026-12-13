@@ -60,6 +60,11 @@ pub const NO_VISIBLE_DATA: &str = "no_visible_data";
 /// images, sliders, updatemenus, colorbars, ...).
 pub const LAYOUT_COMPONENT: &str = "layout_component";
 
+/// A feature tag the figure needs is not allowed for this render
+/// (`PLOTKILN_NATIVE_DENY`, or a caller that restricted the tags). The
+/// detail names the tag and the path that needed it.
+pub const TAG_DENIED: &str = "tag_denied";
+
 /// Every gate reason, for docs and the benchmark.
 pub const ALL: &[&str] = &[
     TRACE_TYPE,
@@ -86,4 +91,5 @@ pub const ALL: &[&str] = &[
     SEPARATORS,
     NO_VISIBLE_DATA,
     LAYOUT_COMPONENT,
+    TAG_DENIED,
 ];

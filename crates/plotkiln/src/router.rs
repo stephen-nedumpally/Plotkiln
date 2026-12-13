@@ -11,6 +11,8 @@
 
 use serde_json::Value;
 
+use crate::native::tags::{self, Tag, TagSet};
+
 /// Trace types compiled into the fallback bundle (`js/build.sh`, TRACES).
 pub const FALLBACK_TRACES: &[&str] = &[
     "bar",
@@ -113,6 +115,26 @@ impl RouteRequest {
 /// Environment variable that decides what `auto` means.
 pub const ENV_ROUTE: &str = "PLOTKILN_ROUTE";
 
+/// Environment variable with a comma-separated list of native feature tags
+/// ([`crate::native::Tag`] names) the native gate refuses on every route,
+/// with reason `tag_denied`. Under `auto` those figures go to the fallback.
+/// A finer kill switch than `PLOTKILN_ROUTE=fallback`.
+pub const ENV_NATIVE_DENY: &str = "PLOTKILN_NATIVE_DENY";
+
+/// The tags the native gate may admit for this process: every landed tag
+/// minus those listed in [`ENV_NATIVE_DENY`]. An unknown tag name there is
+/// an options error, so a typo cannot silently leave a tag on.
+pub fn allowed_tags() -> Result<TagSet, crate::Error> {
+    let landed = TagSet::landed();
+    match std::env::var(ENV_NATIVE_DENY) {
+        Ok(v) => match tags::parse_list(&v) {
+            Ok(deny) => Ok(landed.difference(deny)),
+            Err(e) => Err(crate::Error::Options(format!("{ENV_NATIVE_DENY}: {e}"))),
+        },
+        Err(_) => Ok(landed),
+    }
+}
+
 impl std::str::FromStr for RouteRequest {
     type Err = crate::Error;
     fn from_str(s: &str) -> Result<Self, crate::Error> {
@@ -141,10 +163,12 @@ pub mod reason {
     pub const REQUESTED: &str = "requested";
     /// `auto` was resolved by the `PLOTKILN_ROUTE` environment variable.
     pub const ENV: &str = "env";
-    /// `auto`: the figure passed the native gate, but its feature set is
-    /// not switched on for `auto` yet.
+    /// `auto`: the figure passed the native gate, but one or more of its
+    /// feature tags is not approved for `auto` yet. The route detail lists
+    /// those tags, comma-separated.
     pub const AUTO_NATIVE_OFF: &str = "auto_native_off";
-    /// `auto`: the figure passed the gate and its feature set is on.
+    /// `auto`: the figure passed the gate and every one of its feature tags
+    /// is approved (the week-2 base, with no tags, is approved).
     pub const AUTO_NATIVE: &str = "auto_native";
     /// `auto`: the native renderer failed, so the fallback drew it.
     pub const NATIVE_BAILED: &str = "native_bailed";
@@ -152,9 +176,22 @@ pub mod reason {
     pub const NO_FALLBACK: &str = "no_fallback";
 }
 
-/// Native feature sets that `auto` sends to the native renderer. Empty in
-/// week 2; week 3 adds sets that meet the rule in `docs/plan/week-02.md`.
-pub const AUTO_NATIVE_FEATURE_SETS: &[&str] = &[];
+/// Feature tags approved for `auto`: a figure that passed the native gate
+/// goes native under `auto` when every one of its tags is listed here. A
+/// figure with no tags (the week-2 base) is always approved. A tag is added
+/// only when it meets the rule in `docs/plan/week-03.md` ("Decisions",
+/// item 1), measured in `bench/results/`.
+pub const AUTO_NATIVE_TAGS: &[Tag] = &[];
+
+/// Deprecated since week 3: feature-set names `auto` sends native. Only the
+/// base, `scatter_linear`, is on; routing now goes by [`AUTO_NATIVE_TAGS`].
+pub const AUTO_NATIVE_FEATURE_SETS: &[&str] = &[crate::native::model::FEATURE_SCATTER_LINEAR];
+
+/// The tags of `features` not approved for `auto` (empty when `auto` may
+/// draw the figure natively).
+pub fn unapproved(features: TagSet) -> TagSet {
+    features.difference(TagSet::from_tags(AUTO_NATIVE_TAGS))
+}
 
 /// The router's decision and the facts behind it.
 #[derive(Clone, Debug, serde::Serialize)]
@@ -171,8 +208,12 @@ pub struct Decision {
     /// What triggered a gate reason (an attribute path), or the native
     /// error for `native_bailed`.
     pub detail: Option<String>,
-    /// The native feature set the figure belongs to, when it passed the gate.
+    /// Deprecated: the native feature-set name (`scatter_linear` or
+    /// `tagged`), when the figure passed the gate. Read `features`.
     pub feature_set: Option<&'static str>,
+    /// The figure's native feature tags when it passed the gate (empty for
+    /// the week-2 base); `None` when the gate refused it or did not run.
+    pub features: Option<TagSet>,
 }
 
 /// Distinct trace types of a figure. A trace with no `type` is a scatter, as

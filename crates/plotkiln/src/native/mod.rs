@@ -21,8 +21,9 @@
 //! have sent to the fallback (a panic still prints the default panic
 //! message to stderr, and nothing is caught under `panic = "abort"`).
 //!
-//! Only [`supply_defaults`], [`render`], [`NotEligible`], [`Failure`],
-//! [`NATIVE_TRACES`], [`FEATURE_SETS`] and [`reason`] are the public
+//! Only [`supply_defaults`], [`supply_defaults_with`], [`render`],
+//! [`NotEligible`], [`Failure`], [`NATIVE_TRACES`], [`Tag`], [`TagSet`],
+//! [`TAGS`], [`reason`] and the deprecated [`FEATURE_SETS`] are the public
 //! interface. The other submodules are public so that tests, tools and
 //! benchmarks can reach the ports; they are hidden from the docs and may
 //! change in any release.
@@ -61,6 +62,7 @@ pub mod scatter;
 pub mod schema;
 #[doc(hidden)]
 pub mod svg;
+pub mod tags;
 #[doc(hidden)]
 pub mod text;
 #[doc(hidden)]
@@ -74,13 +76,15 @@ use serde_json::Value;
 use crate::error::Error;
 use crate::fonts::Fonts;
 pub use model::FullFigure;
+pub use tags::{Tag, TagSet, TAGS};
 
 /// Trace types the native renderer can draw (in some configurations).
 pub const NATIVE_TRACES: &[&str] = &["scatter"];
 
-/// Feature sets: named groups of figures the native renderer accepts.
-/// `auto` turns them on one at a time (`router::AUTO_NATIVE_FEATURE_SETS`).
-pub const FEATURE_SETS: &[&str] = &[model::FEATURE_SCATTER_LINEAR];
+/// Deprecated since week 3: feature-set names. A figure reports
+/// `scatter_linear` when it has no feature tags and `tagged` otherwise;
+/// routing now goes by [`Tag`] (see [`crate::router::AUTO_NATIVE_TAGS`]).
+pub const FEATURE_SETS: &[&str] = &[model::FEATURE_SCATTER_LINEAR, model::FEATURE_TAGGED];
 
 /// Why the native renderer will not draw a figure.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -156,9 +160,21 @@ fn panic_message(p: Box<dyn std::any::Any + Send>) -> String {
 /// The defaults pass and the gate: fills in every attribute the native
 /// renderer reads (user value, then template, then default, as
 /// `Lib.coerce` does) and rejects the figure at the first thing it cannot
-/// draw. `width` and `height` are the figure size in CSS px.
+/// draw. `width` and `height` are the figure size in CSS px. Every landed
+/// feature tag is allowed.
 pub fn supply_defaults(figure: &Value, width: f64, height: f64) -> Result<FullFigure, NotEligible> {
-    match std::panic::catch_unwind(|| defaults::supply(figure, width, height)) {
+    supply_defaults_with(figure, width, height, TagSet::landed())
+}
+
+/// [`supply_defaults`] with only the tags in `allowed` admitted; a figure
+/// that needs another tag is refused with [`reason::TAG_DENIED`].
+pub fn supply_defaults_with(
+    figure: &Value,
+    width: f64,
+    height: f64,
+    allowed: TagSet,
+) -> Result<FullFigure, NotEligible> {
+    match std::panic::catch_unwind(|| defaults::supply(figure, width, height, allowed)) {
         Ok(r) => r,
         Err(p) => Err(NotEligible::new(
             NATIVE_BAILED,

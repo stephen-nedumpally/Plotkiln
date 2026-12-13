@@ -87,7 +87,7 @@
       "name": "--route",
       "value": "auto|native|fallback",
       "default": "auto",
-      "description": "Renderer. native: draw in Rust or fail with error kind not_eligible (the gate reason is in the message and in the report's route_reason). fallback: plotly.js in QuickJS. auto: the router chooses; in week 2 it always uses the fallback, but runs the native gate so reports say which figures would qualify. The environment variable PLOTKILN_ROUTE (auto, native or fallback) fixes what auto means, as a kill switch; it does not override an explicit --route native or fallback."
+      "description": "Renderer. native: draw in Rust or fail with error kind not_eligible (the gate reason is in the message and in the report's route_reason). fallback: plotly.js in QuickJS. auto: the router runs the native gate and draws natively when the figure passed it and every one of its feature tags is approved (info's auto_native_tags; the week-2 base, with no tags, is approved since week 3); otherwise the fallback draws it. The environment variable PLOTKILN_ROUTE (auto, native or fallback) fixes what auto means, as a kill switch; it does not override an explicit --route native or fallback. PLOTKILN_NATIVE_DENY=<tag,...> refuses the listed native tags on every route (gate reason tag_denied); an unknown tag name is an options error. Week 3."
     },
     {
       "name": "--png-compression",
@@ -367,7 +367,8 @@
       "autotypenumbers": "autotypenumbers: strict.",
       "separators": "separators other than the default.",
       "no_visible_data": "Nothing visible to draw (no traces, or all hidden); plotly.js then draws an empty plot area with different defaults.",
-      "layout_component": "A layout component that is not drawn natively (shapes, annotations, images, sliders, updatemenus, colorbars, ...)."
+      "layout_component": "A layout component that is not drawn natively (shapes, annotations, images, sliders, updatemenus, colorbars, ...).",
+      "tag_denied": "A feature tag the figure needs is refused for this run (PLOTKILN_NATIVE_DENY); the detail names the tag and the path. Week 3."
     }
   },
   "route_reasons": {
@@ -375,8 +376,8 @@
     "codes": {
       "requested": "the caller asked for this route explicitly",
       "env": "auto was resolved by PLOTKILN_ROUTE",
-      "auto_native_off": "auto: the figure passed the gate, but its feature set is not switched on for auto yet (every gate-passing figure in week 2)",
-      "auto_native": "auto: the figure passed the gate and its feature set is on",
+      "auto_native_off": "auto: the figure passed the gate, but one or more of its feature tags is not approved for auto yet; route_detail lists them, comma-separated (week 3; in week 2 every gate-passing figure)",
+      "auto_native": "auto: the figure passed the gate and all its feature tags are approved (the base, with no tags, since week 3)",
       "native_bailed": "auto: the native renderer failed, so the fallback drew it",
       "no_fallback": "auto in a build without the fallback: native is the only route"
     }

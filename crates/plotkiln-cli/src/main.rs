@@ -294,7 +294,7 @@ fn render_on_thread(a: RenderArgs) -> Result<()> {
         let t = &out.timings;
         let opt = |v: Option<Duration>| v.map_or("-".to_string(), |v| format!("{:.1}ms", ms(v)));
         eprintln!(
-            "route={} requested={} reason={}{} feature_set={} traces={}",
+            "route={} requested={} reason={}{} features={} traces={}",
             d.route.as_str(),
             d.requested,
             d.reason,
@@ -302,7 +302,13 @@ fn render_on_thread(a: RenderArgs) -> Result<()> {
                 .as_deref()
                 .map(|x| format!(" ({x})"))
                 .unwrap_or_default(),
-            d.feature_set.unwrap_or("-"),
+            d.features.map_or("-".to_string(), |f| {
+                if f.is_empty() {
+                    "base".to_string()
+                } else {
+                    f.names().join(",")
+                }
+            }),
             d.trace_types.join(","),
         );
         eprintln!(
@@ -371,7 +377,12 @@ struct ReportLine<'a> {
     route_requested: RouteRequest,
     route_reason: Option<&'static str>,
     route_detail: Option<String>,
+    /// Deprecated: `scatter_linear` or `tagged`; read `features`.
     feature_set: Option<&'static str>,
+    /// The native feature tags when the figure passed the native gate (an
+    /// empty list for the week-2 base); null when the gate refused it or
+    /// did not run.
+    features: Option<plotkiln::native::TagSet>,
     trace_types: Vec<String>,
     /// When the figure started, in ms since the batch started (before the
     /// font database loaded); lets a memory sampler place its samples.
@@ -415,6 +426,7 @@ impl ReportLine<'static> {
             route_reason: None,
             route_detail: None,
             feature_set: None,
+            features: None,
             trace_types: Vec::new(),
             ms_start: 0.0,
             ms_total: 0.0,
@@ -569,6 +581,7 @@ fn render_one(
             line.route_reason = Some(d.reason);
             line.route_detail = d.detail.clone();
             line.feature_set = d.feature_set;
+            line.features = d.features;
             line.trace_types = d.trace_types.clone();
             line.ms_prepare = ms(t.prepare);
             line.ms_layout = ms(t.layout);
@@ -763,6 +776,8 @@ fn cmd_info(c: CommonArgs) -> Result<()> {
                 "engine_load_ms": load,
                 "fallback_traces": plotkiln::router::FALLBACK_TRACES,
                 "native_traces": plotkiln::native::NATIVE_TRACES,
+                "native_tags": plotkiln::native::TAGS,
+                "auto_native_tags": plotkiln::router::AUTO_NATIVE_TAGS,
                 "native_feature_sets": plotkiln::native::FEATURE_SETS,
                 "auto_native_feature_sets": plotkiln::router::AUTO_NATIVE_FEATURE_SETS,
                 "gate_reasons": plotkiln::native::reason::ALL,
