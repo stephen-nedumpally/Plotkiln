@@ -2512,7 +2512,7 @@ mod tests {
             clips: Vec::new(),
             children: vec![node],
         };
-        let s = svg::write(&doc);
+        let s = svg::write_plotly_text(&doc);
         let i = s.find("<g class=\"trace scatter").expect("trace group");
         s[i..s.len() - "</svg>".len()].to_string()
     }

@@ -941,7 +941,7 @@ mod tests {
             let full = supplied(name, fig, golden);
             let doc = crate::native::plot::layout_figure(&full, &fonts)
                 .unwrap_or_else(|e| panic!("{name}: {e:?}"));
-            let text = crate::native::svg::write(&doc);
+            let text = crate::native::svg::write_plotly_text(&doc);
             for (key, kind) in [("bars", "bars"), ("traces", "scatter")] {
                 // plotly.js names a scatter group by the trace's random
                 // uid, and writes `transform=""` for a point at the origin;

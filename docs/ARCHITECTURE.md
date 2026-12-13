@@ -212,7 +212,7 @@ ported function names its source file and function in a comment.
 | Calc | `scatter.rs` | Trace calc: data to numbers (`cleanNumber`), axis extremes with marker-size padding. |
 | Layout loop | `plot.rs`, `margins.rs`, `axes.rs`, `ticks.rs`, `numfmt.rs`, `legend.rs`, `text.rs` | The `_doPlot` loop: autorange, ticks and tick labels, legend size, then the margin solver (`autoMargin` / `doAutoMargin`) pushes margins until they settle, as plotly.js does. Text is measured with the same fonts as the PNG (`fonts.rs`). |
 | Draw tree | `draw.rs`, `plot.rs`, `axes.rs`, `scatter.rs`, `legend.rs` | A small tree of groups, paths and text in plotly.js's SVG structure and class names. |
-| SVG writer | `svg.rs` | The only place that writes SVG text. Escapes text and font names. |
+| SVG writer | `svg.rs` | The only place that writes SVG text. Escapes text and font names. `write` moves the fill and stroke that every point of a trace repeats onto its `g.points` group (same pixels, about a third less text); `write_plotly_text` writes every style in full, as plotly.js does, for the tests (phase 3, D12). |
 | Numbers | `jsnum.rs`, `geom.rs` | JavaScript number behaviour reproduced: `Number.prototype.toString`, V8's `Math.log` (an fdlibm port), `toFixed`, `toPrecision`, so ticks and labels match to the digit. |
 
 The two public entry points, `native::supply_defaults` and `native::render`,

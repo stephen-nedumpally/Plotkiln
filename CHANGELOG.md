@@ -77,6 +77,18 @@ summary is written when the phase closes.
   - New tool `tools/legend_svg.py` writes plotly.js's legend SVG for a
     figure into `tests/data/legend/svg/` (and `--check` compares them),
     which the legend test reads.
+- **Smaller, faster native SVG** (D12). The points of one trace that
+  repeat the same fill and stroke now get them once on their
+  `g.points` group, and drop `vector-effect: none` and `opacity: 1`,
+  which are the initial values; a point keeps whatever differs (per-point
+  colour or opacity). The writer also escapes and writes transforms
+  without a string per attribute. Pixels are unchanged on every native
+  figure; SVG text is 28% smaller on the realistic corpus (34% on proxy),
+  writing it 18% faster and parsing it 9 to 11% faster
+  (`bench/results/phase3/d12_svg_writer.md`). `svg::write_plotly_text`
+  still writes every style in full, as plotly.js does, for the tests that
+  compare the native SVG with plotly.js's text. Every native hash in
+  `tests/data/native_svg_hashes.json` changed.
 - A filled scatter trace, and the trace a `tonext` fill reaches, have no
   `opacity` on their group or legend layer, as plotly.js's
   `crossTraceDefaults` removes it.

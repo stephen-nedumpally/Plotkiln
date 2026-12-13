@@ -358,3 +358,20 @@ every `title.side`.
 - Fallback self-check (`--candidate fallback --strict`): default 239/239.
 - No hash of an earlier native figure changed; the new figures were added
   to `tests/data/native_svg_hashes.json`.
+
+## D12: SVG writer savings
+
+Points that repeat the same inherited style share it on their group;
+details and numbers in `d12_svg_writer.md`.
+
+- SVG text: realistic -27.9%, proxy -33.5%; 5,000 markers -45%, 100 bars
+  -56%.
+- `svg_write` about -18%, `svg_parse` -9 to -11% on the corpora (-23% on
+  5,000 markers), whole-figure time -0.5% to -8%: rasterising and PNG
+  encoding dominate.
+- Every native figure is unchanged in pixels (fixtures by PNG bytes,
+  corpora by pixelmatch at threshold 0) and in anchors.
+- Not done: dropping the empty `g.point` of a blank bar. plotly.js writes
+  it (with `d="M0,0Z"`), and the anchor comparison counts bar points
+  against plotly.js's, so it stays.
+

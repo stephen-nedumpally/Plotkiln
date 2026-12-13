@@ -3,11 +3,23 @@
 use std::fmt::Write as _;
 
 use crate::native::color;
-use crate::native::draw::{num, Document, Node};
+use crate::native::draw::{num, Document, Group, Node};
 use crate::native::jsnum::js_string;
 
-/// The SVG text of `doc`.
+/// The SVG text of `doc`. Points of one trace that repeat the same fill
+/// and stroke get them once on their group (see [`shared_point_style`]);
+/// the pixels are the same as [`write_plotly_text`]'s.
 pub fn write(doc: &Document) -> String {
+    write_doc(doc, true)
+}
+
+/// The SVG text of `doc` with every element's style written in full, as
+/// plotly.js writes it: the text the tests compare with plotly.js's SVG.
+pub fn write_plotly_text(doc: &Document) -> String {
+    write_doc(doc, false)
+}
+
+fn write_doc(doc: &Document, share: bool) -> String {
     let mut s = String::with_capacity(16 * 1024);
     let w = num(doc.width);
     let h = num(doc.height);
@@ -37,8 +49,12 @@ pub fn write(doc: &Document) -> String {
         }
         s.push_str("</defs>");
     }
+    let top = Hoist {
+        share,
+        ..Hoist::default()
+    };
     for n in &doc.children {
-        node(&mut s, n);
+        node_shared(&mut s, n, &top);
     }
     s.push_str("</svg>");
     s
@@ -51,35 +67,201 @@ fn attr(s: &mut String, name: &str, value: &str) {
     s.push(' ');
     s.push_str(name);
     s.push_str("=\"");
-    s.push_str(&escape(value));
+    escape_into(s, value);
     s.push('"');
 }
 
-fn translate(t: Option<(f64, f64)>) -> String {
-    t.map(|(x, y)| format!("translate({},{})", num(x), num(y)))
-        .unwrap_or_default()
+/// ` transform="translate(x,y)"`, written straight into `s`.
+fn translate_attr(s: &mut String, t: Option<(f64, f64)>) {
+    if let Some((x, y)) = t {
+        s.push_str(" transform=\"translate(");
+        s.push_str(&num(x));
+        s.push(',');
+        s.push_str(&num(y));
+        s.push_str(")\"");
+    }
 }
 
-fn node(s: &mut String, n: &Node) {
+/// Style properties that SVG children inherit from their group. `opacity`
+/// and `vector-effect` are not inherited, so they stay on each element.
+const INHERITED: &[&str] = &[
+    "fill",
+    "fill-opacity",
+    "stroke",
+    "stroke-opacity",
+    "stroke-width",
+    "stroke-dasharray",
+];
+
+/// The `name: value` declarations of a style text, in order.
+fn declarations(style: &str) -> impl Iterator<Item = (&str, &str)> {
+    style.split(';').filter_map(|d| {
+        let (k, v) = d.split_once(':')?;
+        Some((k.trim(), v.trim()))
+    })
+}
+
+/// The path that stands for one point of a `g.points` group: a point path,
+/// or a bar's `g.point` holding one path and nothing else.
+fn point_path(n: &Node) -> Option<&crate::native::draw::Path> {
+    match n {
+        Node::Path(p) => Some(p),
+        Node::Group(g)
+            if g.style.is_empty()
+                && g.translate.is_none()
+                && g.clip.is_none()
+                && !g.crisp
+                && g.children.len() == 1 =>
+        {
+            match &g.children[0] {
+                Node::Path(p) => Some(p),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+/// Style that a `g.points` group declares once for all its points
+/// (phase 3, D12).
+#[derive(Default)]
+struct Hoist<'a> {
+    /// Whether groups below may share point styles at all.
+    share: bool,
+    /// Inherited declarations every point repeats with the same value.
+    shared: Vec<(&'a str, &'a str)>,
+    /// The style text most points carry, and what is left of it once the
+    /// shared declarations move to the group (written once, reused).
+    common: Option<(&'a str, String)>,
+}
+
+/// Inherited declarations that every point of a `g.points` group repeats
+/// with the same value (phase 3, D12). Writing them once on the group
+/// draws the same pixels, since each point then inherits exactly the
+/// value it declared, and saves the SVG parser most of the style text.
+/// Empty unless the group has at least two points, every child is a
+/// point, the group sets no style of its own and each point declares each
+/// shared property once.
+fn shared_point_style(g: &Group) -> Hoist<'_> {
+    if g.class != "points" || !g.style.is_empty() || g.children.len() < 2 {
+        return Hoist::default();
+    }
+    let mut paths = Vec::with_capacity(g.children.len());
+    for c in &g.children {
+        match point_path(c) {
+            Some(p) => paths.push(p.style.as_str()),
+            None => return Hoist::default(),
+        }
+    }
+    let first = paths[0];
+    let mut shared: Vec<(&str, &str)> = declarations(first)
+        .filter(|(k, _)| INHERITED.contains(k))
+        .collect();
+    // a property declared twice on one point is left alone
+    shared.retain(|(k, _)| declarations(first).filter(|(k2, _)| k2 == k).count() == 1);
+    for style in &paths[1..] {
+        if shared.is_empty() {
+            return Hoist::default();
+        }
+        if *style == first {
+            continue;
+        }
+        shared.retain(|(k, v)| {
+            let mut found = declarations(style).filter(|(k2, _)| k2 == k);
+            matches!((found.next(), found.next()), (Some((_, v2)), None) if v2 == *v)
+        });
+    }
+    if shared.is_empty() {
+        return Hoist::default();
+    }
+    let mut rest = String::new();
+    style_without(&mut rest, first, &shared);
+    Hoist {
+        share: true,
+        shared,
+        common: Some((first, rest)),
+    }
+}
+
+/// Declarations a point path can leave out once its group carries the
+/// shared style: the initial values of two properties that are not
+/// inherited, which every point would otherwise repeat.
+const POINT_DEFAULTS: &[(&str, &str)] = &[("vector-effect", "none"), ("opacity", "1")];
+
+/// A point's `style` with the `shared` properties (and the
+/// [`POINT_DEFAULTS`]) left out, written straight into `s` as an
+/// attribute; nothing when no declaration is left.
+fn style_without(s: &mut String, style: &str, shared: &[(&str, &str)]) {
+    if shared.is_empty() {
+        attr(s, "style", style);
+        return;
+    }
+    let mut open = false;
+    for (k, v) in declarations(style) {
+        if shared.iter().any(|(k2, _)| *k2 == k) || POINT_DEFAULTS.contains(&(k, v)) {
+            continue;
+        }
+        s.push_str(if open { " " } else { " style=\"" });
+        open = true;
+        escape_into(s, k);
+        s.push_str(": ");
+        escape_into(s, v);
+        s.push(';');
+    }
+    if open {
+        s.push('"');
+    }
+}
+
+/// Writes `n`; `shared` lists style properties its parent group already
+/// declares for it (see [`shared_point_style`]).
+fn node_shared(s: &mut String, n: &Node, shared: &Hoist) {
     match n {
         Node::Group(g) => {
             s.push_str("<g");
             attr(s, "class", &g.class);
-            attr(s, "transform", &translate(g.translate));
+            translate_attr(s, g.translate);
             if let Some(c) = &g.clip {
-                attr(s, "clip-path", &format!("url(#{c})"));
+                s.push_str(" clip-path=\"url(#");
+                escape_into(s, c);
+                s.push_str(")\"");
             }
             if g.crisp {
                 attr(s, "shape-rendering", "crispEdges");
             }
-            attr(s, "style", &g.style);
+            let hoisted = if shared.share {
+                shared_point_style(g)
+            } else {
+                Hoist::default()
+            };
+            if hoisted.shared.is_empty() {
+                attr(s, "style", &g.style);
+            } else {
+                s.push_str(" style=\"");
+                for (i, (k, v)) in hoisted.shared.iter().enumerate() {
+                    if i > 0 {
+                        s.push(' ');
+                    }
+                    escape_into(s, k);
+                    s.push_str(": ");
+                    escape_into(s, v);
+                    s.push(';');
+                }
+                s.push('"');
+            }
             if g.children.is_empty() {
                 s.push_str("/>");
                 return;
             }
             s.push('>');
+            // a bar's `g.point` passes the shared properties on to its path
+            let inner = if hoisted.shared.is_empty() {
+                shared
+            } else {
+                &hoisted
+            };
             for c in &g.children {
-                node(s, c);
+                node_shared(s, c, inner);
             }
             s.push_str("</g>");
         }
@@ -88,12 +270,15 @@ fn node(s: &mut String, n: &Node) {
             attr(s, "class", &p.class);
             if p.transform_last {
                 attr(s, "d", &p.d);
-                attr(s, "transform", &translate(p.translate));
+                translate_attr(s, p.translate);
             } else {
-                attr(s, "transform", &translate(p.translate));
+                translate_attr(s, p.translate);
                 attr(s, "d", &p.d);
             }
-            attr(s, "style", &p.style);
+            match &shared.common {
+                Some((style, rest)) if *style == p.style => s.push_str(rest),
+                _ => style_without(s, &p.style, &shared.shared),
+            }
             s.push_str("/>");
         }
         Node::Rect(r) => {
@@ -214,6 +399,20 @@ fn css_family(f: &str) -> String {
 /// `xmlSafe`) drops them; the gate already refuses them in shown text.
 pub fn escape(v: &str) -> String {
     let mut out = String::with_capacity(v.len());
+    escape_into(&mut out, v);
+    out
+}
+
+/// [`escape`], appended to `out` (no allocation when nothing needs it).
+fn escape_into(out: &mut String, v: &str) {
+    let plain = |c: char| {
+        !matches!(c, '&' | '<' | '>' | '"' | '\u{FFFE}' | '\u{FFFF}')
+            && ((c as u32) >= 0x20 || matches!(c, '\t' | '\n' | '\r'))
+    };
+    if v.chars().all(plain) {
+        out.push_str(v);
+        return;
+    }
     for c in v.chars() {
         match c {
             '\t' | '\n' | '\r' => out.push(c),
@@ -225,5 +424,81 @@ pub fn escape(v: &str) -> String {
             _ => out.push(c),
         }
     }
-    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::native::draw::Path;
+
+    fn point(style: &str) -> Node {
+        Node::Path(Path {
+            class: "point".into(),
+            d: "M0,0Z".into(),
+            style: style.into(),
+            ..Path::default()
+        })
+    }
+
+    fn written(children: Vec<Node>) -> String {
+        let mut s = String::new();
+        let top = Hoist {
+            share: true,
+            ..Hoist::default()
+        };
+        node_shared(&mut s, &Node::Group(Group::new("points", children)), &top);
+        s
+    }
+
+    #[test]
+    fn points_share_the_inherited_style_they_all_repeat() {
+        let st = "vector-effect: none; opacity: 0.5; stroke-width: 0px; fill: rgb(1, 2, 3); fill-opacity: 1;";
+        let out = written(vec![point(st), point(st)]);
+        assert_eq!(
+            out,
+            r#"<g class="points" style="stroke-width: 0px; fill: rgb(1, 2, 3); fill-opacity: 1;"><path class="point" d="M0,0Z" style="opacity: 0.5;"/><path class="point" d="M0,0Z" style="opacity: 0.5;"/></g>"#
+        );
+    }
+
+    #[test]
+    fn a_property_that_differs_stays_on_each_point() {
+        let out = written(vec![
+            point("opacity: 1; stroke-width: 0px; fill: red;"),
+            point("opacity: 1; stroke-width: 0px; fill: blue;"),
+        ]);
+        assert_eq!(
+            out,
+            r#"<g class="points" style="stroke-width: 0px;"><path class="point" d="M0,0Z" style="fill: red;"/><path class="point" d="M0,0Z" style="fill: blue;"/></g>"#
+        );
+    }
+
+    #[test]
+    fn nothing_moves_when_a_point_lacks_the_property_or_repeats_it() {
+        let plain = |a: &str, b: &str| {
+            format!(
+                r#"<g class="points"><path class="point" d="M0,0Z" style="{a}"/><path class="point" d="M0,0Z" style="{b}"/></g>"#
+            )
+        };
+        let (a, b) = ("fill: red;", "opacity: 1;");
+        assert_eq!(written(vec![point(a), point(b)]), plain(a, b));
+        let (a, b) = ("fill: red; fill: red;", "fill: red;");
+        assert_eq!(written(vec![point(a), point(b)]), plain(a, b));
+    }
+
+    #[test]
+    fn bars_pass_the_shared_style_through_their_point_group() {
+        let bar = |st: &str| Node::Group(Group::new("point", vec![point(st)]));
+        let st = "vector-effect: none; opacity: 1; stroke-width: 0px; fill: red;";
+        assert_eq!(
+            written(vec![bar(st), bar(st)]),
+            r#"<g class="points" style="stroke-width: 0px; fill: red;"><g class="point"><path class="point" d="M0,0Z"/></g><g class="point"><path class="point" d="M0,0Z"/></g></g>"#
+        );
+    }
+
+    #[test]
+    fn escaping_matches_the_allocating_version() {
+        let mut s = String::from("x");
+        escape_into(&mut s, "a<b & \"c\"\u{1}\n");
+        assert_eq!(s, "xa&lt;b &amp; &quot;c&quot;\n");
+    }
 }
