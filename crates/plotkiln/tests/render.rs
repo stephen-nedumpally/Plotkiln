@@ -234,7 +234,6 @@ fn recycled_engine_renders_the_same_figure() {
     r.collect_garbage();
     r.recycle_engine();
     assert_eq!(r.engine_heap(), None);
-    plotkiln::release_free_memory();
     let after = r.render(&figure("bar.json"), &opts(Format::Png)).unwrap();
     assert!(
         after.timings.engine_load.is_some(),

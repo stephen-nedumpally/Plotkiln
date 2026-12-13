@@ -900,7 +900,8 @@ fn pt_dist(p1: Pt, p2: Pt) -> f64 {
 }
 
 /// Port of src/traces/scatter/line_points.js `linePoints` for the linear
-/// shape with `simplify: true`, no fill and no backoff on linear axes: the
+/// shape with `simplify: true` and no fill on linear axes (the default
+/// `backoff: 'auto'` step is [`backoff_split`]): the
 /// line segments in pixels, with clusters of nearly collinear points
 /// reduced to their extremes and lines far off screen clipped to a box
 /// `maxScreensAway` plot sizes around the plot.
@@ -1050,7 +1051,28 @@ fn line_points(
         segments.push(lp.pts[..lp.pti].to_vec());
         i += 1;
     }
+    backoff_split(segments)
+}
+
+/// The end of `linePoints` for `line.backoff: 'auto'` (scatter's default)
+/// with circle markers. `Drawing.applyBackoff` then moves no point (the
+/// circle's backoff is 0), so the comparison `xy[0] !== end[0] || xy[1]
+/// !== end[1]` is true only where a segment's second or later point has a
+/// NaN coordinate (`NaN !== NaN`). When it is, plotly.js replaces every
+/// segment with its consecutive pairs, dropping one-point segments; usvg
+/// stops a path at its first NaN, so this decides which pieces are drawn
+/// (review, week 2).
+fn backoff_split(segments: Vec<Vec<Pt>>) -> Vec<Vec<Pt>> {
+    let trimmed = segments
+        .iter()
+        .any(|seg| seg.iter().skip(1).any(|p| p.x.is_nan() || p.y.is_nan()));
+    if !trimmed {
+        return segments;
+    }
     segments
+        .iter()
+        .flat_map(|seg| seg.windows(2).map(|w| w.to_vec()))
+        .collect()
 }
 
 #[cfg(test)]

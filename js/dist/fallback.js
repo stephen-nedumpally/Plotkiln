@@ -462,8 +462,14 @@
         return out.map(function (name) {
             name = name.trim().replace(/\s+/g, ' ');
             if (!name) return null;
+            // A name with a semicolon, backslash or control character is no
+            // installed font, and usvg's style parser ends the declaration
+            // at a semicolon even inside quotes, so such a name could set
+            // other properties (review, week 2). A browser would skip it as
+            // an unknown family; dropping it has the same effect.
+            if (/[;\\\u0000-\u001f\u007f]/.test(name)) return null;
             if (GENERIC_FAMILIES[name.toLowerCase()]) return name.toLowerCase();
-            return /^[A-Za-z_-][\w-]*$/.test(name) ? name : '"' + name.replace(/"/g, '\\"') + '"';
+            return /^[A-Za-z_-][\w-]*$/.test(name) ? name : '"' + name.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
         }).filter(Boolean).join(', ');
     }
 
@@ -471,7 +477,10 @@
         name = dashed(String(name)).trim();
         if (value === null || value === undefined || value === '') { this.props.delete(name); return; }
         value = String(value).trim();
-        if (name === 'font-family') value = normalizeFontFamily(value);
+        if (name === 'font-family') {
+            value = normalizeFontFamily(value);
+            if (!value) { this.props.delete(name); return; }
+        }
         this.props.set(name, value);
     };
     StyleStore.prototype.get = function (name) {

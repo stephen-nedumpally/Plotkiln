@@ -206,7 +206,7 @@ fn side(ax: &Axis) -> &'static str {
 /// `ax.title.text !== fullLayout._dfltTitle[axLetter]`: the user gave a
 /// title (it may still be blank).
 fn has_title(ax: &Axis) -> bool {
-    !ax.title_text.is_empty()
+    ax.title_given
 }
 
 /// `ax._lw` (`lsInner`): the crisp-rounded line width.
@@ -1518,8 +1518,7 @@ fn filter_push(p: &mut AxisPush, automargin: &[String]) {
 /// Port of the last step of src/plots/cartesian/axes.js `drawOne` (the
 /// `ax.automargin` branch and `filterPush`) for an anchored axis without
 /// mirror, shift or rangeslider.
-pub fn push_full(axis: &Axis, al: &AxisLayout, fig: &FullFigure, size: &Size) -> Option<AxisPush> {
-    let _ = (fig, size);
+pub fn push_full(axis: &Axis, al: &AxisLayout) -> Option<AxisPush> {
     if axis.automargin.is_empty() {
         return None;
     }
@@ -1604,14 +1603,14 @@ pub fn push_full(axis: &Axis, al: &AxisLayout, fig: &FullFigure, size: &Size) ->
 /// [`Push`] has one anchor per direction, so this drops the per-side
 /// anchors of [`push_full`]: when tick labels overhang the right end of an
 /// x axis (`xr = 1`) or the top of a y axis (`yt = 1`), use [`push_full`].
-pub fn push(axis: &Axis, al: &AxisLayout, fig: &FullFigure, size: &Size) -> Option<Push> {
-    push_full(axis, al, fig, size).map(|p| p.push)
+pub fn push(axis: &Axis, al: &AxisLayout) -> Option<Push> {
+    push_full(axis, al).map(|p| p.push)
 }
 
 /// `ax._depth` at the end of `drawOne`: the automargin depth, else the
 /// `title.standoff` depth, else `None` (plotly.js's `null`).
-pub fn depth(axis: &Axis, al: &AxisLayout, fig: &FullFigure, size: &Size) -> Option<f64> {
-    match push_full(axis, al, fig, size) {
+pub fn depth(axis: &Axis, al: &AxisLayout) -> Option<f64> {
+    match push_full(axis, al) {
         Some(p) => Some(p.depth),
         None => al.standoff_depth,
     }
@@ -2482,8 +2481,8 @@ mod tests {
             let yr = autorange(&fig.yaxis, &ey, size.h);
             let x = layout_redraw(&fig.xaxis, xr, &size, fig, m, redraw(0))?;
             let y = layout_redraw(&fig.yaxis, yr, &size, fig, m, redraw(1))?;
-            pushes[0] = push_full(&fig.xaxis, &x, fig, &size).map(|p| push_margin(fig, &p));
-            pushes[1] = push_full(&fig.yaxis, &y, fig, &size).map(|p| push_margin(fig, &p));
+            pushes[0] = push_full(&fig.xaxis, &x).map(|p| push_margin(fig, &p));
+            pushes[1] = push_full(&fig.yaxis, &y).map(|p| push_margin(fig, &p));
             prev = [Some(x.tick_angle), Some(y.tick_angle)];
             let p: Vec<PushMargin> = pushes.iter().flatten().copied().collect();
             let new = fixed.unwrap_or_else(|| do_auto_margin(fig, &p));
@@ -2997,7 +2996,7 @@ mod tests {
             }
             for (letter, ax, al) in [('x', &fig.xaxis, &d.x), ('y', &fig.yaxis, &d.y)] {
                 let ga = &g["axes"][letter.to_string()];
-                let dp = depth(ax, al, &fig, &d.draw_size);
+                let dp = depth(ax, al);
                 compare_axis(&mut r, &format!("{ctx} {letter}"), ax, al, dp, ga);
             }
             compare_figure_title(&mut r, ctx, &fig, &d.draw_size, g);

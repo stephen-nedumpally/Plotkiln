@@ -130,6 +130,10 @@ pub struct Axis {
     pub ticklabeloverflow: String,
     /// `title.text`; empty when the user gave none.
     pub title_text: String,
+    /// `title.text` differs from plotly.js's placeholder
+    /// (`fullLayout._dfltTitle`): the user gave a title, possibly `""`,
+    /// and plotly.js then counts its depth in the automargin push.
+    pub title_given: bool,
     /// `title.font`.
     pub title_font: Font,
     /// `title.standoff`, `None` when not set (plotly.js then uses its own

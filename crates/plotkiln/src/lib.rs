@@ -527,8 +527,12 @@ pub fn trace_types_of(figure_json: &str) -> Option<Vec<String>> {
 /// whether `--route native` would accept it: `Ok(feature_set)` or the
 /// `not_eligible` error. Uses the same size rule as [`Renderer::render`].
 pub fn native_eligibility(figure_json: &str, opts: &RenderOptions) -> Result<&'static str, Error> {
+    check_size("width", opts.width)?;
+    check_size("height", opts.height)?;
     let (value, _) = prepare_value(figure_json)?;
     let (w, h) = effective_size(&value, opts);
+    check_size("width", Some(w))?;
+    check_size("height", Some(h))?;
     native::supply_defaults(&value, w, h)
         .map(|full| full.feature_set())
         .map_err(|ne| Error::NotEligible {
@@ -561,25 +565,4 @@ fn prepare_value(figure_json: &str) -> Result<(serde_json::Value, Vec<String>), 
         return Err(Error::Unsupported(missing));
     }
     Ok((v, types))
-}
-
-/// Asks the C allocator to return freed memory to the operating system
-/// (`malloc_trim(0)`). Long batch runs use it before deciding to recycle an
-/// engine, since much of a process's growth can be freed pages the allocator
-/// still holds. Returns whether the allocator released anything. Only glibc
-/// on Linux has this call; elsewhere it does nothing and returns `false`.
-pub fn release_free_memory() -> bool {
-    #[cfg(all(target_os = "linux", target_env = "gnu"))]
-    {
-        extern "C" {
-            fn malloc_trim(pad: usize) -> std::os::raw::c_int;
-        }
-        // SAFETY: malloc_trim takes no pointers and is safe to call from any
-        // thread at any time; glibc serialises it with its own arena locks.
-        unsafe { malloc_trim(0) != 0 }
-    }
-    #[cfg(not(all(target_os = "linux", target_env = "gnu")))]
-    {
-        false
-    }
 }

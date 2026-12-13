@@ -16,26 +16,51 @@
 //! function names its source file and function. JavaScript number
 //! behaviour is reproduced by [`jsnum`].
 //!
-//! Every native entry point catches panics, so a bug in the native code can
-//! never take down a render that `auto` would have sent to the fallback.
+//! The two entry points, [`supply_defaults`] and [`render`], catch panics,
+//! so a bug in the native code cannot take down a render that `auto` would
+//! have sent to the fallback (a panic still prints the default panic
+//! message to stderr, and nothing is caught under `panic = "abort"`).
+//!
+//! Only [`supply_defaults`], [`render`], [`NotEligible`], [`Failure`],
+//! [`NATIVE_TRACES`], [`FEATURE_SETS`] and [`reason`] are the public
+//! interface. The other submodules are public so that tests, tools and
+//! benchmarks can reach the ports; they are hidden from the docs and may
+//! change in any release.
 
+#[doc(hidden)]
 pub mod axes;
+#[doc(hidden)]
 pub mod coerce;
+#[doc(hidden)]
 pub mod color;
+#[doc(hidden)]
 pub mod defaults;
+#[doc(hidden)]
 pub mod draw;
+#[doc(hidden)]
 pub mod geom;
+#[doc(hidden)]
 pub mod jsnum;
+#[doc(hidden)]
 pub mod legend;
+#[doc(hidden)]
 pub mod margins;
+#[doc(hidden)]
 pub mod model;
+#[doc(hidden)]
 pub mod numfmt;
+#[doc(hidden)]
 pub mod plot;
 pub mod reason;
+#[doc(hidden)]
 pub mod scatter;
+#[doc(hidden)]
 pub mod schema;
+#[doc(hidden)]
 pub mod svg;
+#[doc(hidden)]
 pub mod text;
+#[doc(hidden)]
 pub mod ticks;
 
 use std::sync::Arc;

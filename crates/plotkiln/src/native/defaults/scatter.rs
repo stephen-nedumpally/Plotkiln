@@ -558,6 +558,19 @@ fn marker_defaults(
     }
     s.marker_opacity = num(&opacity);
     let size = co.coerce(gate, "marker.size", None);
+    // Entries that plotly.js's drawing (`+v`) and its autorange padding
+    // (`cleanNumber`) read differently: true, [25], "$60", "1,000"; not
+    // ported (review, week 2). Other strings ("x") are NaN to both.
+    if let Value::Array(a) = &size {
+        let differs = |v: &Value| match v {
+            Value::Bool(_) | Value::Array(_) | Value::Object(_) => true,
+            Value::String(t) => !is_numeric(v) && is_numeric(&Value::String(clean_junk(t))),
+            _ => false,
+        };
+        if a.iter().any(differs) {
+            return fail(reason::TRACE_FEATURE, co.path("marker.size"));
+        }
+    }
     s.marker_size = match &size {
         Value::Array(a) => MarkerSize::Array(
             a.iter()
@@ -658,4 +671,14 @@ fn line_defaults(
         return fail(reason::TRACE_FEATURE, co.path("line.backoff"));
     }
     Ok(())
+}
+
+/// The string step of src/lib/clean_number.ts `cleanNumber`: drops the
+/// `JUNK` characters, `/^['"%,$#\s']+|[, ]|['"%,$#\s']+$/g`.
+fn clean_junk(s: &str) -> String {
+    let junk = |c: char| matches!(c, '\'' | '"' | '%' | ',' | '$' | '#') || c.is_whitespace();
+    s.trim_matches(junk)
+        .chars()
+        .filter(|c| *c != ',' && *c != ' ')
+        .collect()
 }

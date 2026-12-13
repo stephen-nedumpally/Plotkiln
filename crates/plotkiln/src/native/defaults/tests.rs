@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 use serde_json::{json, Value};
 
-use super::{supply, Co, Gate};
+use super::{supply, Co, Gate, MAX_POINTS, MAX_TEXT_CHARS};
 use crate::native::model::{Axis, Font, FullFigure, Legend, MarkerSize, Scatter, TickSide};
 use crate::native::reason;
 use crate::native::schema::Table;
@@ -512,6 +512,90 @@ fn gate_rejects_what_is_not_drawn() {
     assert_eq!(
         gate_reason(json!({"data": [{"y": [1, 2]}, {"y": [1], "visible": false, "fill": "x"}]})),
         None
+    );
+}
+
+#[test]
+fn gate_closes_what_the_week_2_review_found() {
+    let base = |layout: Value| json!({"data": [{"y": [1, 2, 3]}], "layout": layout});
+    let trace = |t: Value| {
+        let mut t = t;
+        t["y"] = json!([1, 2, 3]);
+        json!({"data": [t]})
+    };
+    // characters XML 1.0 does not allow, and very long text
+    assert_eq!(
+        gate_reason(base(json!({"title": {"text": "a\u{0}b"}}))),
+        Some(reason::UNSUPPORTED_VALUE)
+    );
+    assert_eq!(
+        gate_reason(
+            json!({"data": [{"y": [1], "name": "n\u{b}"}], "layout": {"showlegend": true}})
+        ),
+        Some(reason::UNSUPPORTED_VALUE)
+    );
+    assert_eq!(
+        gate_reason(base(json!({"title": {"text": "tab\tok"}}))),
+        None
+    );
+    let long = "x".repeat(MAX_TEXT_CHARS + 1);
+    assert_eq!(
+        gate_reason(base(json!({"title": {"text": long}}))),
+        Some(reason::UNSUPPORTED_VALUE)
+    );
+    // font names that could end a CSS declaration
+    for fam in ["x\\, a", "a;b", "a\u{1}"] {
+        assert_eq!(
+            gate_reason(base(json!({"font": {"family": fam}}))),
+            Some(reason::FONT_FEATURE),
+            "{fam:?}"
+        );
+    }
+    // named items in a template's layout arrays are added by plotly.js
+    assert_eq!(
+        gate_reason(base(
+            json!({"template": {"layout": {"annotations": [{"name": "wm", "text": "draft"}]}}})
+        )),
+        Some(reason::LAYOUT_COMPONENT)
+    );
+    assert_eq!(
+        gate_reason(base(
+            json!({"template": {"layout": {"shapes": [{"type": "line"}]}}})
+        )),
+        None,
+        "an unnamed template item is not applied"
+    );
+    // repeated tick values
+    assert_eq!(
+        gate_reason(base(json!({"xaxis": {"tickvals": [5, 5, 2]}}))),
+        Some(reason::UNSUPPORTED_VALUE)
+    );
+    // marker sizes plotly.js reads two ways
+    for size in [
+        json!([true, 2, 3]),
+        json!([[25], 2, 3]),
+        json!(["$60", 2, 3]),
+        json!(["1,000", 2, 3]),
+    ] {
+        assert_eq!(
+            gate_reason(trace(json!({"mode": "markers", "marker": {"size": size}}))),
+            Some(reason::TRACE_FEATURE),
+            "{size}"
+        );
+    }
+    assert_eq!(
+        gate_reason(trace(
+            json!({"mode": "markers", "marker": {"size": ["x", "12", 3]}})
+        )),
+        None
+    );
+    // too many points
+    let n = MAX_POINTS + 1;
+    assert_eq!(
+        gate_reason(
+            json!({"data": [{"x": (0..n).collect::<Vec<_>>(), "y": (0..n).collect::<Vec<_>>()}]})
+        ),
+        Some(reason::TRACE_FEATURE)
     );
 }
 

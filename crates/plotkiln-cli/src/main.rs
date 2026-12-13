@@ -181,11 +181,12 @@ struct BatchArgs {
     #[arg(long, value_name = "FILE")]
     report: Option<PathBuf>,
     /// Memory budget per worker for the JavaScript engine, in MB (Linux).
-    /// After a fallback figure, when the process's resident memory divided
-    /// by the worker count is above this, the worker first asks the
-    /// allocator to return freed pages (and runs the engine's garbage
-    /// collector); if that is not enough it drops its engine and the next
-    /// fallback figure starts a new one (about 180 ms). 0 turns this off.
+    /// After a figure that did not go native, when the process's anonymous
+    /// resident memory divided by the worker count is above this, the
+    /// worker runs the engine's garbage collector and asks the allocator to
+    /// return freed pages; if that is not enough it drops its engine and
+    /// the next fallback figure starts a new one (about 180 ms). Bounds
+    /// memory between figures, not inside one. 0 turns this off.
     #[arg(long, value_name = "MB", default_value_t = 256)]
     engine_recycle_mb: u64,
     #[command(flatten)]
@@ -386,11 +387,12 @@ struct ReportLine<'a> {
     bytes: usize,
     worker: usize,
     format: &'a str,
-    /// Bytes on the worker's JavaScript heap after the figure (null when the
-    /// worker has no engine).
+    /// MB on the worker's JavaScript heap, read only when the memory budget
+    /// acts (reading it walks the heap); null otherwise.
     engine_heap_mb: Option<f64>,
-    /// Process resident memory after the figure and any memory action, in
-    /// MB (null when the budget is off, the figure was native, or not Linux).
+    /// Anonymous resident memory of the process after the figure and any
+    /// memory action, in MB (null when the budget is off, the figure was
+    /// native, the worker has no engine, or not Linux).
     rss_mb: Option<f64>,
     /// What the memory budget did after this figure: `trim` (freed pages
     /// returned, engine kept) or `recycle` (engine dropped). Null: nothing.
@@ -436,66 +438,97 @@ impl ReportLine<'static> {
 ///
 /// A QuickJS engine that has rendered hundreds of figures holds more memory
 /// than a new one: its own heap grows, and the C allocator keeps pages that
-/// were freed. The process's resident set (RSS, from /proc/self/status) is
-/// the measure, shared out evenly between workers, because per-thread
-/// memory is not observable. Over budget, the cheap step comes first
-/// (garbage collection, then `malloc_trim`); only if the process is still
-/// over budget is the engine dropped. A recycled worker does not recycle
-/// again for `RECYCLE_GAP` fallback figures, so memory held outside the
-/// engine (fonts, the rasteriser) cannot make every figure pay for a new
-/// engine.
+/// were freed. The measure is the process's anonymous resident memory
+/// (`RssAnon` in /proc/self/status: heap and stacks, without the mapped
+/// font files and the binary), shared out evenly between the workers that
+/// can be running, because per-thread memory is not observable. It is read
+/// after each figure that did not go native, including failed ones.
+///
+/// Over budget, the cheap step comes first: the engine's garbage collector
+/// and `malloc_trim`. That step is not repeated until memory has grown by
+/// another eighth of the budget (at least 16 MB), so memory held outside the engine cannot
+/// make every figure pay for it. If the process is still over budget the
+/// engine is dropped (the next fallback figure starts a new one), at most
+/// once per `RECYCLE_GAP` such figures. The budget bounds memory between
+/// figures, not the peak inside one figure.
 struct MemoryBudget {
     limit_bytes: u64,
-    jobs: u64,
+    workers: u64,
     since_recycle: u64,
+    /// RSS after the last trim; no new trim until RSS passes this plus
+    /// the trim step.
+    after_trim: u64,
 }
 
 const RECYCLE_GAP: u64 = 50;
+/// Least growth, in bytes, between two trims.
+const TRIM_STEP_MIN: u64 = 16_000_000;
 
 impl MemoryBudget {
-    fn new(limit_mb: u64, jobs: usize) -> MemoryBudget {
+    fn new(limit_mb: u64, workers: usize) -> MemoryBudget {
         MemoryBudget {
-            limit_bytes: limit_mb * 1_000_000,
-            jobs: jobs.max(1) as u64,
+            limit_bytes: limit_mb.saturating_mul(1_000_000),
+            workers: workers.max(1) as u64,
             since_recycle: RECYCLE_GAP,
+            after_trim: 0,
         }
     }
 
     fn over(&self, rss: u64) -> bool {
-        rss / self.jobs > self.limit_bytes
+        rss / self.workers > self.limit_bytes
     }
 
-    fn after_fallback(&mut self, r: &mut Renderer, line: &mut ReportLine) {
+    fn after_figure(&mut self, r: &mut Renderer, line: &mut ReportLine) {
         self.since_recycle += 1;
-        if self.limit_bytes == 0 {
+        if self.limit_bytes == 0 || !r.engine_created() {
             return;
         }
         let Some(mut rss) = process_rss() else {
             return;
         };
-        if self.over(rss) {
+        let step = (self.limit_bytes.saturating_mul(self.workers) / 8).max(TRIM_STEP_MIN);
+        if self.over(rss) && rss > self.after_trim.saturating_add(step) {
+            line.engine_heap_mb = r.engine_heap().map(|b| b as f64 / 1e6);
             r.collect_garbage();
-            plotkiln::release_free_memory();
+            release_free_memory();
             line.memory_action = Some("trim");
             rss = process_rss().unwrap_or(rss);
             if self.over(rss) && self.since_recycle >= RECYCLE_GAP {
                 r.recycle_engine();
-                plotkiln::release_free_memory();
+                release_free_memory();
                 line.memory_action = Some("recycle");
                 self.since_recycle = 0;
                 rss = process_rss().unwrap_or(rss);
             }
+            self.after_trim = rss;
         }
         line.rss_mb = Some(rss as f64 / 1e6);
     }
 }
 
-/// Resident memory of this process in bytes (Linux; `None` elsewhere).
+/// Anonymous resident memory of this process in bytes (`RssAnon`, Linux;
+/// `None` elsewhere).
 fn process_rss() -> Option<u64> {
     let status = std::fs::read_to_string("/proc/self/status").ok()?;
-    let line = status.lines().find(|l| l.starts_with("VmRSS:"))?;
+    let line = status.lines().find(|l| l.starts_with("RssAnon:"))?;
     let kb: u64 = line.split_whitespace().nth(1)?.parse().ok()?;
     Some(kb * 1024)
+}
+
+/// Asks glibc to return freed heap pages to the operating system
+/// (`malloc_trim(0)`). Elsewhere it does nothing.
+fn release_free_memory() {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    {
+        extern "C" {
+            fn malloc_trim(pad: usize) -> std::os::raw::c_int;
+        }
+        // SAFETY: malloc_trim takes no pointers and may be called from any
+        // thread at any time; glibc serialises it with its arena locks.
+        unsafe {
+            malloc_trim(0);
+        }
+    }
 }
 
 fn output_stem(path: &Path) -> String {
@@ -613,6 +646,8 @@ fn cmd_batch(a: BatchArgs) -> Result<i32> {
     }));
     let failed = Arc::new(AtomicUsize::new(0));
     let jobs = a.jobs.clamp(1, 256);
+    // workers that can be running at once, for the memory budget's share
+    let workers = jobs.min(total.max(1));
     let load_times = Arc::new(Mutex::new(Vec::new()));
 
     std::thread::scope(|s| {
@@ -635,7 +670,7 @@ fn cmd_batch(a: BatchArgs) -> Result<i32> {
                     // takes the fallback, so native-only batches never load it
                     let new_renderer = || Renderer::with_fonts(fonts.clone(), cfg.clone());
                     let mut r = new_renderer();
-                    let mut budget = MemoryBudget::new(recycle_mb, jobs);
+                    let mut budget = MemoryBudget::new(recycle_mb, workers);
                     loop {
                         let Some(path) = queue.lock().unwrap().pop_front() else {
                             break;
@@ -661,10 +696,11 @@ fn cmd_batch(a: BatchArgs) -> Result<i32> {
                             }
                         };
                         line.ms_total = ms(t.elapsed());
-                        if line.route == Some(plotkiln::Route::Fallback) {
-                            budget.after_fallback(&mut r, &mut line);
+                        // after ms_total, so the budget's own cost is not
+                        // counted as the figure's
+                        if line.route != Some(plotkiln::Route::Native) {
+                            budget.after_figure(&mut r, &mut line);
                         }
-                        line.engine_heap_mb = r.engine_heap().map(|b| b as f64 / 1e6);
                         if let Some(l) = line.ms_engine_load {
                             load_times.lock().unwrap().push(l);
                         }

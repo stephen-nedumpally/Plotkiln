@@ -223,7 +223,8 @@ fn axis(
         PLACEHOLDER_Y
     };
     let title_text = js_str(&co.coerce(gate, "title.text", Some(Value::from(placeholder))));
-    let title_text = if title_text == placeholder {
+    let title_given = title_text != placeholder;
+    let title_text = if !title_given {
         String::new()
     } else {
         title_text
@@ -558,6 +559,7 @@ fn axis(
         autotickangles,
         ticklabeloverflow: tlo,
         title_text,
+        title_given,
         title_font,
         title_standoff: standoff.as_f64(),
         color: dflt_color,
@@ -702,9 +704,30 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str) -> Gated<TickValues> {
                     }
                     tv.tickvals.push(js_to_number(v));
                 }
+                // plotly.js keys its tick join by label and position, so a
+                // repeated tick value is drawn once; not ported (review,
+                // week 2).
+                let mut seen = tv.tickvals.clone();
+                seen.sort_by(f64::total_cmp);
+                if seen.windows(2).any(|w| w[0] == w[1]) {
+                    return fail(
+                        reason::UNSUPPORTED_VALUE,
+                        co.path(&format!("{prefix}tickvals")),
+                    );
+                }
                 if prefix.is_empty() {
                     if let Value::Array(t) = co.coerce(gate, "ticktext", None) {
-                        tv.ticktext = t.iter().map(js_str).collect();
+                        // `String(ax.ticktext[i])`: null is "null".
+                        tv.ticktext = t
+                            .iter()
+                            .map(|v| {
+                                if v.is_null() {
+                                    "null".into()
+                                } else {
+                                    js_str(v)
+                                }
+                            })
+                            .collect();
                     }
                     for t in &tv.ticktext {
                         check_plain_text(t, || co.path("ticktext"))?;

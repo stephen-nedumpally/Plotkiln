@@ -191,18 +191,22 @@ fn css_family(f: &str) -> String {
             Some(if ident {
                 n
             } else {
-                format!("'{}'", n.replace('\'', "\\'"))
+                format!("'{}'", n.replace('\\', "\\\\").replace('\'', "\\'"))
             })
         })
         .collect::<Vec<_>>()
         .join(", ")
 }
 
-/// XML escaping for text and attribute values.
+/// XML escaping for text and attribute values. Characters XML 1.0 does not
+/// allow are dropped, as the fallback's serialiser (`js/src/dom.js`
+/// `xmlSafe`) drops them; the gate already refuses them in shown text.
 pub fn escape(v: &str) -> String {
     let mut out = String::with_capacity(v.len());
     for c in v.chars() {
         match c {
+            '\t' | '\n' | '\r' => out.push(c),
+            c if (c as u32) < 0x20 || c == '\u{FFFE}' || c == '\u{FFFF}' => {}
             '&' => out.push_str("&amp;"),
             '<' => out.push_str("&lt;"),
             '>' => out.push_str("&gt;"),

@@ -82,6 +82,8 @@ pub fn supply(figure: &Value, width: f64, height: f64) -> Result<FullFigure, Not
         .and_then(|t| t.get("data"))
         .filter(|v| v.is_object());
 
+    template_items(tmpl_layout)?;
+
     let lay = Co::new(&layout_in, tmpl_layout, Table::Layout, "layout");
     let mut globals = layout::globals(&mut gate, &lay, width, height)?;
 
@@ -99,6 +101,13 @@ pub fn supply(figure: &Value, width: f64, height: f64) -> Result<FullFigure, Not
     gate.unconsumed(&layout_in, data)?;
 
     let traces: Vec<_> = traces.into_iter().filter_map(|t| t.drawn).collect();
+    let points: usize = traces.iter().map(|t| t.x.len()).sum();
+    if points > MAX_POINTS {
+        return fail(
+            reason::TRACE_FEATURE,
+            format!("data: {points} points (most {MAX_POINTS})"),
+        );
+    }
     if !traces
         .iter()
         .any(|t| t.visible == super::model::Visible::Yes)
@@ -628,8 +637,18 @@ impl<'a> Co<'a> {
         if style_s != "normal" {
             return fail(reason::FONT_FEATURE, self.path(&format!("{prefix}.style")));
         }
+        let family = js_str(&fam);
+        // A backslash, semicolon or control character in a family name is written
+        // into the CSS of the text's style attribute, where it can end a
+        // quoted name early (review, week 2). No real font needs either.
+        if family
+            .chars()
+            .any(|c| c == '\\' || c == ';' || c.is_control())
+        {
+            return fail(reason::FONT_FEATURE, self.path(&format!("{prefix}.family")));
+        }
         Ok(Font {
-            family: js_str(&fam),
+            family,
             size: num(&size),
             color: js_str(&color),
             weight: weight_s,
@@ -772,11 +791,63 @@ pub(crate) fn number(path: &'static str, min: f64, max: f64) -> Attr {
 /// treats `<` (tags), `&` (entities), a leading/trailing `$` (MathJax) and
 /// `%{` (templates) specially.
 pub(crate) fn check_plain_text(text: &str, path: impl FnOnce() -> String) -> Gated<()> {
+    // Characters XML 1.0 does not allow: the fallback's serialiser drops
+    // them after plotly.js has measured the text with them, which the
+    // native route does not reproduce (review, week 2).
+    if text.chars().any(|c| {
+        (c.is_control() && !matches!(c, '\t' | '\n' | '\r')) || c == '\u{FFFE}' || c == '\u{FFFF}'
+    }) {
+        return fail(reason::UNSUPPORTED_VALUE, path());
+    }
+    // Text layout in usvg grows faster than linearly with length (a 50k
+    // character title takes 1.5 s); no plot label needs this much.
+    if text.chars().count() > MAX_TEXT_CHARS {
+        return fail(reason::UNSUPPORTED_VALUE, path());
+    }
     if text.contains('<') || text.contains('&') || text.contains('$') || text.contains("%{") {
         return fail(reason::RICH_TEXT, path());
     }
     if text.contains('\n') || text.contains('\r') {
         return fail(reason::RICH_TEXT, path());
+    }
+    Ok(())
+}
+
+/// Longest shown text (title, trace name, tick label) the native route
+/// draws.
+pub(crate) const MAX_TEXT_CHARS: usize = 1000;
+
+/// Most points the native route draws in one figure. The SVG text and its
+/// parse grow with the point count (20k markers take about 150 ms warm), and
+/// usvg stops at a fixed node limit near a million.
+pub(crate) const MAX_POINTS: usize = 100_000;
+
+/// plotly.js `plot_template.js` `arrayTemplater` adds every item with a
+/// non-empty string `name` in a template's layout array (annotations,
+/// shapes, ...) to the figure even when the user gave none
+/// (`array_container_defaults.js`). The native route draws none of those
+/// components, so such a template is refused (review, week 2).
+fn template_items(tmpl_layout: Option<&Value>) -> Gated<()> {
+    let Some(Value::Object(t)) = tmpl_layout else {
+        return Ok(());
+    };
+    for (key, v) in t {
+        if !LAYOUT_COMPONENTS.contains(&key.as_str()) {
+            continue;
+        }
+        let named = |item: &Value| {
+            item.get("name")
+                .and_then(Value::as_str)
+                .is_some_and(|n| !n.is_empty())
+        };
+        if let Value::Array(items) = v {
+            if items.iter().any(named) {
+                return fail(
+                    reason::LAYOUT_COMPONENT,
+                    format!("layout.template.layout.{key}"),
+                );
+            }
+        }
     }
     Ok(())
 }

@@ -29,7 +29,7 @@
 use std::sync::Arc;
 
 use crate::fonts::Fonts;
-use crate::native::axes::{self, AxisLayout, AxisNodes, Redraw};
+use crate::native::axes::{self, AxisNodes, Redraw};
 use crate::native::color;
 use crate::native::draw::{Clip, Document, Group, Node, Rect, Style};
 use crate::native::geom::{Extremes, Size};
@@ -103,8 +103,6 @@ fn margin_pushers(
 struct Pass {
     size: Size,
     legend: Option<LegendDrawn>,
-    xl: AxisLayout,
-    yl: AxisLayout,
     xn: AxisNodes,
     yn: AxisNodes,
     title: Option<Node>,
@@ -147,10 +145,10 @@ fn run(fig: &FullFigure, calcs: &[TraceCalc], m: &Measurer) -> Result<Pass, NotE
             from_automargin,
         };
         let xl = axes::layout_redraw(&fig.xaxis, xr, &size, fig, m, redraw(prev_angles.0))?;
-        let xpush = axes::push_full(&fig.xaxis, &xl, fig, &size);
+        let xpush = axes::push_full(&fig.xaxis, &xl);
         am.set(fig, axis_margin_id('x'), xpush.map(Opts::from));
         let yl = axes::layout_redraw(&fig.yaxis, yr, &size, fig, m, redraw(prev_angles.1))?;
-        let ypush = axes::push_full(&fig.yaxis, &yl, fig, &size);
+        let ypush = axes::push_full(&fig.yaxis, &yl);
         am.set(fig, axis_margin_id('y'), ypush.map(Opts::from));
         prev_angles = (Some(xl.tick_angle), Some(yl.tick_angle));
         let xn = axes::draw(&fig.xaxis, &xl, fig, &size, m);
@@ -166,8 +164,6 @@ fn run(fig: &FullFigure, calcs: &[TraceCalc], m: &Measurer) -> Result<Pass, NotE
         let pass = Pass {
             size,
             legend,
-            xl,
-            yl,
             xn,
             yn,
             title,
@@ -201,7 +197,6 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, N
     let calcs: Vec<TraceCalc> = fig.traces.iter().map(scatter::calc).collect();
     let p = run(fig, &calcs, &m)?;
     let gs = p.size;
-    let _ = (&p.xl, &p.yl);
 
     let plot_clip = format!("clip{LAYOUT_UID}xyplot");
     let mut clips = vec![Clip {
