@@ -4,7 +4,9 @@
 //! `autorange_options_defaults.js`, `prefix_suffix_defaults.js`,
 //! `show_dflt.js`, `tick_value_defaults.js`, `clean_ticks.js`,
 //! `tick_label_defaults.js`, `tick_mark_defaults.js`,
-//! `line_grid_defaults.js` and `position_defaults.js`.
+//! `line_grid_defaults.js`, `position_defaults.js` and
+//! `category_order_defaults.js`, with the category list that
+//! `setCategoryIndex` (set_convert.js) builds during calc.
 //!
 //! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
 //! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
@@ -12,15 +14,20 @@
 use serde_json::Value;
 
 use super::layout::Globals;
-use super::scatter::TraceOut;
+use super::scatter::{category_value_ok, TraceOut};
 use super::{
     check_text, check_title_text, enumerated, fail, js_str, num, truthy, Co, FontDflt, Gate, Gated,
 };
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
-use crate::native::convert::{clean_range, default_range, limit_range};
+use crate::native::convert::{
+    category_key, category_position, clean_number, clean_range, default_range, limit_range,
+};
+use crate::native::dates::{is_date_time, DateTest};
 use crate::native::jsnum::js_round;
-use crate::native::model::{AutoRange, AutoRangeOptions, Axis, AxisType, RangeMode, TickSide};
+use crate::native::model::{
+    AutoRange, AutoRangeOptions, Axis, AxisType, Categories, RangeMode, TickSide,
+};
 use crate::native::reason;
 use crate::native::schema::{Lit, Table};
 use crate::native::tags::Tag;
@@ -60,7 +67,7 @@ pub(crate) fn axes(
     tmpl_layout: Option<&Value>,
     globals: &Globals,
     traces: &[TraceOut],
-) -> Gated<(Axis, Axis, String)> {
+) -> Gated<(AxisOut, AxisOut, String)> {
     let lay = Co::new(layout_in, tmpl_layout, Table::Layout, "layout");
     let plot_bgcolor = js_str(&lay.coerce(gate, "plot_bgcolor", None));
     let bg = color::combine(&plot_bgcolor, Some(&globals.paper_bgcolor));
@@ -86,6 +93,29 @@ pub(crate) fn axes(
     Ok((x, y, plot_bgcolor))
 }
 
+/// An axis as the defaults pass leaves it, with what the category list
+/// still needs (see [`finish_categories`]).
+pub(crate) struct AxisOut {
+    pub axis: Axis,
+    /// `_initialCategories` (category axes).
+    initial: InitialCategories,
+    /// `tickvals` as given (category axes map them with `d2l_noadd` once
+    /// the categories are known).
+    tickvals_in: Vec<Value>,
+}
+
+/// `categoryorder` as category_order_defaults.js turns it into
+/// `_initialCategories`.
+enum InitialCategories {
+    /// `'trace'`: none.
+    Trace,
+    /// `'array'`: `categoryarray`.
+    Array(Vec<Value>),
+    /// `'category ascending'` or `'category descending'`: the values of all
+    /// traces on the axis, sorted as strings.
+    Sorted { descending: bool },
+}
+
 fn axis(
     gate: &mut Gate,
     co: &Co,
@@ -93,7 +123,7 @@ fn axis(
     globals: &Globals,
     bg: &str,
     traces: &[TraceOut],
-) -> Gated<Axis> {
+) -> Gated<AxisOut> {
     let font = &globals.font;
 
     // ---- type_defaults.js ----
@@ -104,7 +134,10 @@ fn axis(
     ));
     let ty = js_str(&co.coerce(gate, "type", None));
     let ty = if ty == "-" {
-        let t = auto_type(traces, letter, autotypenumbers != "strict");
+        let t = auto_type(traces, letter, autotypenumbers != "strict").map_or_else(
+            || fail(reason::AXIS_TYPE, format!("{} (autotype)", co.path("type"))),
+            Ok,
+        )?;
         if t == "-" {
             "linear".to_string()
         } else {
@@ -113,9 +146,16 @@ fn axis(
     } else {
         ty
     };
-    if ty != "linear" {
-        return fail(reason::AXIS_TYPE, co.path("type"));
-    }
+    let kind = match ty.as_str() {
+        "linear" => AxisType::Linear,
+        "category" => {
+            gate.feature(Tag::CategoryAxis, &co.path("type"))?;
+            AxisType::Category
+        }
+        "multicategory" => return fail(reason::CATEGORY_FEATURE, co.path("type")),
+        _ => return fail(reason::AXIS_TYPE, format!("{}={ty}", co.path("type"))),
+    };
+    let is_cat = kind == AxisType::Category;
 
     // ---- axis_defaults.js ----
     let visible = co.coerce(gate, "visible", Some(Value::Bool(true)));
@@ -125,9 +165,14 @@ fn axis(
     // date only
     co.skip(gate, "ticklabelmode");
     co.skip(gate, "calendar");
-    let tli = co.coerce(gate, "ticklabelindex", None);
-    if !tli.is_null() {
-        return fail(reason::TICK_LABEL_STYLE, co.path("ticklabelindex"));
+    // date and linear only
+    if is_cat {
+        co.skip(gate, "ticklabelindex");
+    } else {
+        let tli = co.coerce(gate, "ticklabelindex", None);
+        if !tli.is_null() {
+            return fail(reason::TICK_LABEL_STYLE, co.path("ticklabelindex"));
+        }
     }
     let tlp_attr = enumerated(
         "ticklabelposition",
@@ -145,19 +190,26 @@ fn axis(
     let tlo = js_str(&co.coerce(
         gate,
         "ticklabeloverflow",
-        Some(Value::from("hide past div")),
+        Some(Value::from(if is_cat { "allow" } else { "hide past div" })),
     ));
-    if tlo != "hide past div" {
+    // 'allow' (the category default) hides nothing; 'hide past domain'
+    // goes with inside labels.
+    if !(tlo == "hide past div" || (is_cat && tlo == "allow")) {
         return fail(reason::TICK_LABEL_STYLE, co.path("ticklabeloverflow"));
     }
 
     // ---- range_defaults.js ----
-    let rd = range_defaults(gate, co, letter)?;
+    let rd = range_defaults(gate, co, letter, kind)?;
     let (autorange, range, rangemode) = (rd.autorange, rd.range, rd.rangemode);
 
-    // category_order_defaults.js: category axes only.
-    co.skip(gate, "categoryorder");
-    co.skip(gate, "categoryarray");
+    // ---- category_order_defaults.js ----
+    let initial = if is_cat {
+        category_order(gate, co, traces, letter)?
+    } else {
+        co.skip(gate, "categoryorder");
+        co.skip(gate, "categoryarray");
+        InitialCategories::Trace
+    };
 
     let dflt_color = js_str(&co.coerce(gate, "color", None));
     let dflt_font_color = if dflt_color != color::DEFAULT_LINE {
@@ -211,9 +263,9 @@ fn axis(
     )?;
 
     // ---- tick_value_defaults.js (major) ----
-    let tv = tick_values(gate, co, "")?;
+    let tv = tick_values(gate, co, "", kind)?;
     // ---- minor (Template.newContainer(containerOut, 'minor')) ----
-    let minor = tick_values(gate, co, "minor.")?;
+    let minor = tick_values(gate, co, "minor.", kind)?;
     let _ = minor;
 
     // ---- tick_label_defaults.js ----
@@ -268,34 +320,21 @@ fn axis(
             tickangle = Some(num(&ta));
             co.skip(gate, "autotickangles");
         }
-        let tickformat = js_str(&co.coerce(gate, "tickformat", None));
-        if !tickformat.is_empty() {
-            return fail(reason::TICKFORMAT, co.path("tickformat"));
-        }
-        co.mark_read(gate, "tickformatstops");
-        if let Some(Value::Array(a)) = co.peek("tickformatstops") {
-            if !a.is_empty() {
-                return fail(reason::TICKFORMAT, co.path("tickformatstops"));
+        if is_cat {
+            // `if(axType !== 'category')`: no number formatting.
+            for a in [
+                "tickformat",
+                "tickformatstops",
+                "showexponent",
+                "exponentformat",
+                "minexponent",
+                "separatethousands",
+            ] {
+                co.skip(gate, a);
             }
+        } else {
+            number_format(gate, co, &mut format, show_dflt.clone())?;
         }
-        format.showexponent = show_exponent(&co.coerce(gate, "showexponent", show_dflt.clone()));
-        format.exponentformat = match js_str(&co.coerce(gate, "exponentformat", None)).as_str() {
-            "none" => ExponentFormat::None,
-            "e" => ExponentFormat::LowerE,
-            "E" => ExponentFormat::UpperE,
-            "power" => {
-                // Labels such as 1×10<sup>6</sup> are rich text. Tagged even
-                // when the range ends up needing no exponent: the labels are
-                // only known after calcTicks.
-                gate.feature(Tag::RichText, &co.path("exponentformat"))?;
-                ExponentFormat::Power
-            }
-            "SI" => ExponentFormat::SI,
-            "SI extended" => ExponentFormat::SIExtended,
-            _ => ExponentFormat::B,
-        };
-        format.minexponent = num(&co.coerce(gate, "minexponent", None));
-        format.separatethousands = truthy(&co.coerce(gate, "separatethousands", None));
     } else {
         for a in [
             "ticklabelshift",
@@ -410,7 +449,8 @@ fn axis(
         co.coerce2(gate, "zerolinecolor", Some(Value::from(dflt_color.clone())));
     let (zerolinewidth, _) = co.coerce2(gate, "zerolinewidth", None);
     let zeroline = truthy(&co.coerce(gate, "zeroline", Some(Value::Bool(true))));
-    if zeroline && js_str(&zl_layer) != "below traces" {
+    // shouldShowZeroLine draws zero lines on linear axes only.
+    if zeroline && !is_cat && js_str(&zl_layer) != "below traces" {
         return fail(reason::AXIS_EXTRA, co.path("zerolinelayer"));
     }
 
@@ -421,9 +461,16 @@ fn axis(
     } else {
         co.skip(gate, "mirror");
     }
-    // category / multicategory / date only
+    // tickson: category axes with ticks or grid lines.
+    if is_cat && (ticks != TickSide::None || showgrid) {
+        if js_str(&co.coerce(gate, "tickson", None)) == "boundaries" {
+            return fail(reason::CATEGORY_FEATURE, co.path("tickson"));
+        }
+    } else {
+        co.skip(gate, "tickson");
+    }
+    // multicategory / date only
     for a in [
-        "tickson",
         "showdividers",
         "dividercolor",
         "dividerwidth",
@@ -511,9 +558,11 @@ fn axis(
     co.skip(gate, "rangeslider");
     co.skip(gate, "rangeselector");
 
-    Ok(Axis {
+    let tickvals_in = tv.tickvals_in;
+    let axis = Axis {
         letter,
-        kind: AxisType::Linear,
+        kind,
+        categories: Categories::default(),
         autorange,
         range,
         minallowed: rd.minallowed,
@@ -551,7 +600,52 @@ fn axis(
         zerolinecolor: js_str(&zerolinecolor),
         zerolinewidth: num(&zerolinewidth),
         automargin,
+    };
+    Ok(AxisOut {
+        axis,
+        initial,
+        tickvals_in,
     })
+}
+
+/// The number-label part of tick_label_defaults.js (`tickformat`,
+/// `tickformatstops`, `showexponent`, `exponentformat`, `minexponent`,
+/// `separatethousands`), read on axes other than category ones.
+fn number_format(
+    gate: &mut Gate,
+    co: &Co,
+    format: &mut TickFormat,
+    show_dflt: Option<Value>,
+) -> Gated<()> {
+    let tickformat = js_str(&co.coerce(gate, "tickformat", None));
+    if !tickformat.is_empty() {
+        return fail(reason::TICKFORMAT, co.path("tickformat"));
+    }
+    co.mark_read(gate, "tickformatstops");
+    if let Some(Value::Array(a)) = co.peek("tickformatstops") {
+        if !a.is_empty() {
+            return fail(reason::TICKFORMAT, co.path("tickformatstops"));
+        }
+    }
+    format.showexponent = show_exponent(&co.coerce(gate, "showexponent", show_dflt));
+    format.exponentformat = match js_str(&co.coerce(gate, "exponentformat", None)).as_str() {
+        "none" => ExponentFormat::None,
+        "e" => ExponentFormat::LowerE,
+        "E" => ExponentFormat::UpperE,
+        "power" => {
+            // Labels such as 1×10<sup>6</sup> are rich text. Tagged even
+            // when the range ends up needing no exponent: the labels are
+            // only known after calcTicks.
+            gate.feature(Tag::RichText, &co.path("exponentformat"))?;
+            ExponentFormat::Power
+        }
+        "SI" => ExponentFormat::SI,
+        "SI extended" => ExponentFormat::SIExtended,
+        _ => ExponentFormat::B,
+    };
+    format.minexponent = num(&co.coerce(gate, "minexponent", None));
+    format.separatethousands = truthy(&co.coerce(gate, "separatethousands", None));
+    Ok(())
 }
 
 /// `automargin` as a list of flags.
@@ -605,13 +699,18 @@ struct TickValues {
     nticks: Value,
     tick0: f64,
     dtick: f64,
+    /// Linear axes: the values. Category axes: filled in by
+    /// [`finish_categories`] from `tickvals_in`.
     tickvals: Vec<f64>,
+    /// `tickvals` as given (strings and numbers), category axes only.
+    tickvals_in: Vec<Value>,
     ticktext: Vec<String>,
 }
 
-/// Port of src/plots/cartesian/tick_value_defaults.js for a linear axis;
-/// `prefix` is `""` or `"minor."`.
-fn tick_values(gate: &mut Gate, co: &Co, prefix: &str) -> Gated<TickValues> {
+/// Port of src/plots/cartesian/tick_value_defaults.js for a linear or
+/// category axis; `prefix` is `""` or `"minor."`.
+fn tick_values(gate: &mut Gate, co: &Co, prefix: &str, kind: AxisType) -> Gated<TickValues> {
+    let is_cat = kind == AxisType::Category;
     // readInput: user value, else the template's.
     let read = |gate: &mut Gate, a: &str| -> Option<Value> {
         let p = format!("{prefix}{a}");
@@ -632,7 +731,7 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str) -> Gated<TickValues> {
         "array"
     } else if dtick_in.as_ref().is_some_and(truthy) {
         "linear"
-    } else if overlaying_in.as_ref().is_some_and(truthy) {
+    } else if overlaying_in.as_ref().is_some_and(truthy) && !is_cat {
         "sync"
     } else {
         "auto"
@@ -648,6 +747,7 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str) -> Gated<TickValues> {
         tick0: 0.0,
         dtick: 1.0,
         tickvals: Vec::new(),
+        tickvals_in: Vec::new(),
         ticktext: Vec::new(),
     };
     let skip = |gate: &mut Gate, names: &[&str]| {
@@ -662,7 +762,7 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str) -> Gated<TickValues> {
         }
         "linear" => {
             tv.mode = TickMode::Linear;
-            tv.dtick = clean_dtick(dtick_in.as_ref());
+            tv.dtick = clean_dtick(dtick_in.as_ref(), kind);
             tv.tick0 = match &tick0_in {
                 Some(v) if is_numeric(v) => js_to_number(v),
                 _ => 0.0,
@@ -673,25 +773,24 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str) -> Gated<TickValues> {
             let tickvals = co.coerce(gate, &format!("{prefix}tickvals"), None);
             if let Value::Array(a) = &tickvals {
                 tv.mode = TickMode::Array;
+                let path = || co.path(&format!("{prefix}tickvals"));
                 for v in a {
-                    if !is_numeric(v) {
-                        return fail(
-                            reason::UNSUPPORTED_VALUE,
-                            co.path(&format!("{prefix}tickvals")),
-                        );
+                    if is_cat {
+                        // d2l_noadd: a category name or a number.
+                        let ok = is_numeric(v) || (v.is_string() && category_value_ok(v));
+                        if !ok {
+                            return fail(reason::UNSUPPORTED_VALUE, path());
+                        }
+                        tv.tickvals_in.push(v.clone());
+                    } else {
+                        if !is_numeric(v) {
+                            return fail(reason::UNSUPPORTED_VALUE, path());
+                        }
+                        tv.tickvals.push(js_to_number(v));
                     }
-                    tv.tickvals.push(js_to_number(v));
                 }
-                // plotly.js keys its tick join by label and position, so a
-                // repeated tick value is drawn once; not ported (review,
-                // week 2).
-                let mut seen = tv.tickvals.clone();
-                seen.sort_by(f64::total_cmp);
-                if seen.windows(2).any(|w| w[0] == w[1]) {
-                    return fail(
-                        reason::UNSUPPORTED_VALUE,
-                        co.path(&format!("{prefix}tickvals")),
-                    );
+                if !is_cat && has_repeats(&tv.tickvals) {
+                    return fail(reason::UNSUPPORTED_VALUE, path());
                 }
                 if prefix.is_empty() {
                     if let Value::Array(t) = co.coerce(gate, "ticktext", None) {
@@ -724,13 +823,24 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str) -> Gated<TickValues> {
     Ok(tv)
 }
 
-/// Port of src/plots/cartesian/clean_ticks.js `dtick` for a linear axis.
-fn clean_dtick(v: Option<&Value>) -> f64 {
+/// plotly.js keys its tick join by label and position, so a repeated tick
+/// value is drawn once; not ported (review, week 2): repeats are refused.
+fn has_repeats(vals: &[f64]) -> bool {
+    let mut seen: Vec<f64> = vals.iter().copied().filter(|v| !v.is_nan()).collect();
+    seen.sort_by(f64::total_cmp);
+    seen.windows(2).any(|w| w[0] == w[1])
+}
+
+/// Port of src/plots/cartesian/clean_ticks.js `dtick` for a linear or
+/// category axis.
+fn clean_dtick(v: Option<&Value>, kind: AxisType) -> f64 {
     match v {
         Some(d) if truthy(d) && is_numeric(d) => {
             let n = js_to_number(d);
             if n <= 0.0 {
                 1.0
+            } else if kind == AxisType::Category {
+                js_round(n).max(1.0)
             } else {
                 n
             }
@@ -741,8 +851,9 @@ fn clean_dtick(v: Option<&Value>) -> f64 {
 
 /// Port of type_defaults.js `setAutoType` with axis_autotype.js `autoType`
 /// for scatter traces on the one axis pair: the first trace with data on
-/// this axis decides.
-fn auto_type(traces: &[TraceOut], letter: char, convert_numeric: bool) -> &'static str {
+/// this axis decides. `None` when a sampled value might or might not be a
+/// date (see [`DateTest::Unsure`]).
+fn auto_type(traces: &[TraceOut], letter: char, convert_numeric: bool) -> Option<&'static str> {
     for t in traces {
         let (arr, start) = if letter == 'x' {
             (t.x, &t.x0)
@@ -759,18 +870,23 @@ fn auto_type(traces: &[TraceOut], letter: char, convert_numeric: bool) -> &'stat
         };
         return auto_type_values(&values, convert_numeric);
     }
-    "-"
+    Some("-")
 }
 
-/// Port of axis_autotype.js `autoType` for the values the gate lets
-/// through (numbers, numeric strings and nulls), so `moreDates` is always
-/// false: each sampled value that is a date is also numeric.
-fn auto_type_values(a: &[Value], convert_numeric: bool) -> &'static str {
+/// Port of axis_autotype.js `autoType` (gregorian calendar, scatter
+/// traces: multicategory allowed).
+fn auto_type_values(a: &[Value], convert_numeric: bool) -> Option<&'static str> {
     if a.is_empty() {
-        return "-";
+        return Some("-");
+    }
+    if a.len() > 1 && a[0].is_array() && a[1].is_array() {
+        return Some("multicategory");
+    }
+    if more_dates(a)? {
+        return Some("date");
     }
     if category(a, convert_numeric) {
-        return "category";
+        return Some("category");
     }
     let linear_ok = a.iter().any(|v| {
         if convert_numeric {
@@ -779,31 +895,60 @@ fn auto_type_values(a: &[Value], convert_numeric: bool) -> &'static str {
             v.is_number()
         }
     });
-    if linear_ok {
-        "linear"
-    } else {
-        "-"
-    }
+    Some(if linear_ok { "linear" } else { "-" })
 }
 
-/// Port of axis_autotype.js `category` (with `getIncrement`).
-fn category(a: &[Value], convert_numeric: bool) -> bool {
+/// The indices `autoType` samples (`getIncrement`: at most 1000 evenly
+/// spaced), each distinct `String(value)` once.
+fn sampled_distinct(a: &[Value]) -> Vec<&Value> {
     let len = a.len();
     let inc = ((len as f64 - 1.0) / 1000.0).max(1.0);
-    let mut nums = 0usize;
-    let mut cats = 0usize;
     let mut seen = std::collections::HashSet::new();
+    let mut out = Vec::new();
     let mut f = 0.0;
     while f < len as f64 {
         let i = js_round(f) as usize;
-        let ai = &a[i.min(len - 1)];
         f += inc;
-        if !seen.insert(js_str(ai)) {
-            continue;
+        let ai = &a[i.min(len - 1)];
+        let stri = if ai.is_null() {
+            "null".to_string()
+        } else {
+            js_str(ai)
+        };
+        if seen.insert(stri) {
+            out.push(ai);
         }
+    }
+    out
+}
+
+/// Port of axis_autotype.js `moreDates`; `None` when a value is
+/// [`DateTest::Unsure`].
+fn more_dates(a: &[Value]) -> Option<bool> {
+    let (mut dats, mut nums) = (0usize, 0usize);
+    for ai in sampled_distinct(a) {
+        match is_date_time(ai) {
+            DateTest::Yes => dats += 1,
+            DateTest::No => {}
+            DateTest::Unsure => return None,
+        }
+        if is_numeric(ai) {
+            nums += 1;
+        }
+    }
+    Some(dats > nums * 2)
+}
+
+/// Port of axis_autotype.js `category`: numbers counted by `cleanNumber`
+/// (`"$5"` is a number) unless `autotypenumbers` is `'strict'`.
+fn category(a: &[Value], convert_numeric: bool) -> bool {
+    let (mut nums, mut cats) = (0usize, 0usize);
+    for ai in sampled_distinct(a) {
         match ai {
             Value::Bool(_) => cats += 1,
-            v if (convert_numeric && is_numeric(v)) || (!convert_numeric && v.is_number()) => {
+            v if (convert_numeric && clean_number(v).is_some())
+                || (!convert_numeric && v.is_number()) =>
+            {
                 nums += 1
             }
             Value::String(_) => cats += 1,
@@ -811,6 +956,152 @@ fn category(a: &[Value], convert_numeric: bool) -> bool {
         }
     }
     cats > nums * 2
+}
+
+/// Port of src/plots/cartesian/category_order_defaults.js for the one axis
+/// pair. Orders by value (`total ascending`, `mean descending`, ...) are
+/// refused.
+fn category_order(
+    gate: &mut Gate,
+    co: &Co,
+    traces: &[TraceOut],
+    letter: char,
+) -> Gated<InitialCategories> {
+    let array_in = co.peek("categoryarray");
+    let valid_array = matches!(array_in, Some(Value::Array(a)) if !a.is_empty());
+    let order_dflt = valid_array.then(|| Value::from("array"));
+    let mut order = js_str(&co.coerce(gate, "categoryorder", order_dflt));
+    let array = if order == "array" {
+        co.coerce(gate, "categoryarray", None)
+    } else {
+        co.skip(gate, "categoryarray");
+        Value::Null
+    };
+    if !valid_array && order == "array" {
+        order = "trace".into();
+    }
+    Ok(match order.as_str() {
+        "trace" => InitialCategories::Trace,
+        "array" => {
+            let Value::Array(a) = array else {
+                unreachable!("a valid categoryarray is an array");
+            };
+            if let Some(i) = a.iter().position(|v| !category_value_ok(v)) {
+                return fail(
+                    reason::CATEGORY_FEATURE,
+                    format!("{}[{i}]", co.path("categoryarray")),
+                );
+            }
+            InitialCategories::Array(a)
+        }
+        "category ascending" | "category descending" => {
+            // findCategories reads `trace[letter].length` of every trace
+            // on the axis; one without the array makes plotly.js throw.
+            // Every trace is on the axis (an invisible one too, with no
+            // array at all).
+            for t in traces {
+                let arr = if letter == 'x' { t.x } else { t.y };
+                if arr.is_none() {
+                    return fail(
+                        reason::CATEGORY_FEATURE,
+                        format!(
+                            "{} (data[{}] has no {letter})",
+                            co.path("categoryorder"),
+                            t.index
+                        ),
+                    );
+                }
+            }
+            InitialCategories::Sorted {
+                descending: order == "category descending",
+            }
+        }
+        _ => return fail(reason::CATEGORY_FEATURE, co.path("categoryorder")),
+    })
+}
+
+/// JavaScript's default `Array.prototype.sort` order for strings: by UTF-16
+/// code units.
+fn js_string_cmp(a: &str, b: &str) -> std::cmp::Ordering {
+    a.encode_utf16().cmp(b.encode_utf16())
+}
+
+/// Fills in the category list of a category axis as plotly.js has it after
+/// calc, and maps its `tickvals` (`d2l_noadd`).
+///
+/// `clearCalc` starts the list from `_initialCategories`; scatter calc then
+/// runs `makeCalcdata` (`setCategoryIndex` per value) for each trace with
+/// `visible: true` and points, in data order. `legendonly` traces add
+/// nothing there, but their values count for the sorted orders, as do
+/// those of traces with no points (`findCategories` reads every trace on
+/// the axis).
+pub(crate) fn finish_categories(out: &mut AxisOut, traces: &[TraceOut], path: &str) -> Gated<()> {
+    let ax = &mut out.axis;
+    if ax.kind != AxisType::Category {
+        return Ok(());
+    }
+    let letter = ax.letter;
+    let mut cats = Categories::default();
+    match &out.initial {
+        InitialCategories::Trace => {}
+        InitialCategories::Array(a) => {
+            for v in a {
+                if let Some(k) = category_key(v) {
+                    cats.set(&k);
+                }
+            }
+        }
+        InitialCategories::Sorted { descending } => {
+            // `lookup[v] = 1` then `Object.keys(lookup).sort()`.
+            let mut keys: Vec<String> = Vec::new();
+            let mut seen = std::collections::HashSet::new();
+            for t in traces {
+                let arr = if letter == 'x' { t.x } else { t.y };
+                for v in arr.into_iter().flatten() {
+                    if let Some(k) = category_key(v) {
+                        if seen.insert(k.clone()) {
+                            keys.push(k);
+                        }
+                    }
+                }
+            }
+            keys.sort_by(|a, b| js_string_cmp(a, b));
+            if *descending {
+                keys.reverse();
+            }
+            for k in &keys {
+                cats.set(k);
+            }
+        }
+    }
+    for t in traces {
+        let Some(s) = t.drawn.as_ref().and_then(|d| d.as_scatter()) else {
+            continue;
+        };
+        if s.visible != crate::native::model::Visible::Yes || s.len == 0 {
+            continue;
+        }
+        let col = if letter == 'x' { &s.x } else { &s.y };
+        if let crate::native::model::Column::Values(a) = col {
+            for v in a.iter().take(s.len) {
+                if let Some(k) = category_key(v) {
+                    cats.set(&k);
+                }
+            }
+        }
+    }
+    ax.categories = cats;
+    if ax.tickmode == TickMode::Array {
+        ax.tickvals = out
+            .tickvals_in
+            .iter()
+            .map(|v| category_position(ax, v).unwrap_or(f64::NAN))
+            .collect();
+        if has_repeats(&ax.tickvals) {
+            return fail(reason::UNSUPPORTED_VALUE, format!("{path}.tickvals"));
+        }
+    }
+    Ok(())
 }
 
 /// What range_defaults.js leaves on a linear axis.
@@ -853,7 +1144,7 @@ fn range_number(
 /// no `range`) is admitted under the `axis_range` tag. Refused:
 /// `insiderange` (it needs inside tick labels), ranges that are not two
 /// items, and range values that are not numbers.
-fn range_defaults(gate: &mut Gate, co: &Co, letter: char) -> Gated<RangeDefaults> {
+fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gated<RangeDefaults> {
     let mut tagged = false;
     let mut tag = |gate: &mut Gate, attr: &str| -> Gated<()> {
         if !tagged {
@@ -1009,10 +1300,16 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char) -> Gated<RangeDefaults
         if !options.include.is_empty() {
             tag(gate, path)?;
         }
-        match js_str(&co.coerce(gate, "rangemode", None)).as_str() {
-            "tozero" => RangeMode::ToZero,
-            "nonnegative" => RangeMode::NonNegative,
-            _ => RangeMode::Normal,
+        // `if(axType === 'linear' || axType === '-') coerce('rangemode');`
+        if kind == AxisType::Linear {
+            match js_str(&co.coerce(gate, "rangemode", None)).as_str() {
+                "tozero" => RangeMode::ToZero,
+                "nonnegative" => RangeMode::NonNegative,
+                _ => RangeMode::Normal,
+            }
+        } else {
+            co.skip(gate, "rangemode");
+            RangeMode::Normal
         }
     } else {
         co.skip(gate, "autorangeoptions");

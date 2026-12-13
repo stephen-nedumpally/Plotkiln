@@ -7,6 +7,165 @@
     "hash": "a1921e685e071296",
     "tags": []
   },
+  "fixtures/category_array.json": {
+    "hash": "b13ff04bce8eaf8c",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_array_default_order.json": {
+    "hash": "6c3d6658f6a9cefc",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_array_invalid_fallback.json": {
+    "hash": "44c453dc4e6ea6f6",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_ascending.json": {
+    "hash": "da72bece11a1e4cd",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_autotype_strings.json": {
+    "hash": "faa0e1c2908a8975",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_autotypenumbers_strict.json": {
+    "hash": "00753c88deb49d37",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_both_axes.json": {
+    "hash": "25701a52ad995db7",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_descending.json": {
+    "hash": "605b29c09d332921",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_dtick_rounding.json": {
+    "hash": "7ef4c9aa00083681",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_explicit_range.json": {
+    "hash": "b30ab01f5a774ff7",
+    "tags": [
+      "axis_range",
+      "category_axis"
+    ]
+  },
+  "fixtures/category_grid_ticks.json": {
+    "hash": "87dcb0209344bd6f",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_legendonly_not_added.json": {
+    "hash": "ef81141fbe5916b2",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_many_thinning.json": {
+    "hash": "ecc4440d8a52154f",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_mixed_mostly_strings.json": {
+    "hash": "02eec64cc42c9516",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_nulls.json": {
+    "hash": "2b92892a7b1d9d4e",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_number_string_same.json": {
+    "hash": "05eb6bcfd09a88c3",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_numeric_strings_linear.json": {
+    "hash": "0c4a425a4c7b7ff1",
+    "tags": []
+  },
+  "fixtures/category_overflow_allow.json": {
+    "hash": "faac699f9019ffed",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_prefix_suffix.json": {
+    "hash": "8ed0d394c0dd92d4",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_reversed.json": {
+    "hash": "f498d5851533f504",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_showticklabels_false.json": {
+    "hash": "6369c14b0253dfa4",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_tickfont_large.json": {
+    "hash": "981a5786aecd270b",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_tickvals_strings.json": {
+    "hash": "e242adeca6dbdc3b",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_trace_order.json": {
+    "hash": "f213ba2f8547528d",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_y_axis.json": {
+    "hash": "683ac39f65605bb4",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "fixtures/category_zero_length_autotype.json": {
+    "hash": "060002c91c3f438d",
+    "tags": []
+  },
+  "fixtures/category_zeroline_not_drawn.json": {
+    "hash": "57a769dbb5fe3551",
+    "tags": [
+      "category_axis"
+    ]
+  },
   "fixtures/colorway_cycling.json": {
     "hash": "93254ea65d9b09b0",
     "tags": []
@@ -481,6 +640,12 @@
       "rich_text"
     ]
   },
+  "proxy/tmpl_automargin-zoom.json": {
+    "hash": "3a849ff6a36e55db",
+    "tags": [
+      "category_axis"
+    ]
+  },
   "proxy/tmpl_axes-ticks.json": {
     "hash": "7f44b6ec8703114a",
     "tags": []
@@ -488,6 +653,46 @@
   "proxy/tmpl_axes_booleans.json": {
     "hash": "44116e43066cdb13",
     "tags": []
+  },
+  "proxy/tmpl_axes_category_ascending.json": {
+    "hash": "b279f0d4b50a666c",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "proxy/tmpl_axes_category_categoryarray.json": {
+    "hash": "7e3cbf23e19d2205",
+    "tags": [
+      "axis_range",
+      "category_axis"
+    ]
+  },
+  "proxy/tmpl_axes_category_categoryarray_truncated_tails.json": {
+    "hash": "a7411d0189e66c52",
+    "tags": [
+      "category_axis"
+    ]
+  },
+  "proxy/tmpl_axes_category_descending.json": {
+    "hash": "265cce79c08f4bb0",
+    "tags": [
+      "axis_range",
+      "category_axis"
+    ]
+  },
+  "proxy/tmpl_axes_category_descending_with_gaps.json": {
+    "hash": "60d5509e798ac169",
+    "tags": [
+      "axis_range",
+      "category_axis"
+    ]
+  },
+  "proxy/tmpl_axes_category_null.json": {
+    "hash": "e0b9153bbd734461",
+    "tags": [
+      "axis_range",
+      "category_axis"
+    ]
   },
   "proxy/tmpl_axes_line_noticklabels.json": {
     "hash": "7a911ed271e22c1e",
@@ -524,6 +729,12 @@
   "proxy/tmpl_bubble_nonnumeric-sizes.json": {
     "hash": "ae17177eaaa18059",
     "tags": []
+  },
+  "proxy/tmpl_category_dtick_3.json": {
+    "hash": "7e4182acc0870e80",
+    "tags": [
+      "category_axis"
+    ]
   },
   "proxy/tmpl_gl2d_ultra_zoom.json": {
     "hash": "e08b57c4cc112d48",
@@ -576,6 +787,12 @@
   "proxy/tmpl_styling_names.json": {
     "hash": "08b79575196a0a3d",
     "tags": []
+  },
+  "proxy/tmpl_tick-datafn.json": {
+    "hash": "cc355b8117600853",
+    "tags": [
+      "category_axis"
+    ]
   },
   "proxy/tmpl_tick_attributes.json": {
     "hash": "ffeccebe1956cf60",
@@ -742,5 +959,11 @@
   "realistic/scatter_tips_total_bill_tip.json": {
     "hash": "a89629fc762ef6ef",
     "tags": []
+  },
+  "realistic/scatter_wind_strength_frequency.json": {
+    "hash": "693192ec69209308",
+    "tags": [
+      "category_axis"
+    ]
   }
 }

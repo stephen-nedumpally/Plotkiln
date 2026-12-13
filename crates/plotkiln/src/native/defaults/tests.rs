@@ -11,7 +11,9 @@ use std::path::PathBuf;
 use serde_json::{json, Value};
 
 use super::{Co, Gate, MAX_POINTS, MAX_TEXT_CHARS};
-use crate::native::model::{Axis, Font, FullFigure, Legend, MarkerSize, Scatter, TickSide};
+use crate::native::model::{
+    Axis, AxisType, Font, FullFigure, Legend, MarkerSize, Scatter, TickSide,
+};
 use crate::native::reason;
 use crate::native::schema::Table;
 use crate::native::supply_defaults as supply;
@@ -156,7 +158,19 @@ fn compare(name: &str, f: &FullFigure, g: &Value, out: &mut Vec<String>) {
 
 fn axis(d: &mut Diff, p: &str, a: &Axis, g: &Value) {
     let ax = |k: &str| format!("{p}.{k}");
-    d.eq(&ax("type"), json!("linear"), g.get("type"));
+    let linear = a.kind == AxisType::Linear;
+    let ty = if linear { "linear" } else { "category" };
+    d.eq(&ax("type"), json!(ty), g.get("type"));
+    // setCategoryIndex fills _categories from categoryarray or the sorted
+    // keys, then from the drawn traces in calc; the golden is dumped after
+    // calc, so the whole list must match
+    if !linear {
+        d.eq(
+            &ax("_categories"),
+            json!(a.categories.names),
+            g.get("_categories"),
+        );
+    }
     // getAutoRange turns 'reversed' into `true` the first time it runs
     // ("one-time setting to easily reverse the axis"); the reversed
     // range carries the direction from then on, and the golden is
@@ -166,8 +180,8 @@ fn axis(d: &mut Diff, p: &str, a: &Axis, g: &Value) {
         (ar, _) => ar.to_json(),
     };
     d.eq(&ax("autorange"), autorange, g.get("autorange"));
-    // plotly.js coerces rangemode only for an autoranged axis
-    if a.autorange != crate::native::model::AutoRange::Off {
+    // plotly.js coerces rangemode only for an autoranged linear axis
+    if linear && a.autorange != crate::native::model::AutoRange::Off {
         let rangemode = match a.rangemode {
             crate::native::model::RangeMode::Normal => "normal",
             crate::native::model::RangeMode::ToZero => "tozero",
@@ -213,19 +227,22 @@ fn axis(d: &mut Diff, p: &str, a: &Axis, g: &Value) {
             ExponentFormat::B => "B",
             ExponentFormat::SIExtended => "SI extended",
         };
-        d.eq(&ax("exponentformat"), json!(ef), g.get("exponentformat"));
-        let se = match a.format.showexponent {
-            ShowExponent::All => "all",
-            ShowExponent::First => "first",
-            ShowExponent::Last => "last",
-            ShowExponent::None => "none",
-        };
-        d.eq(&ax("showexponent"), json!(se), g.get("showexponent"));
-        d.eq(
-            &ax("separatethousands"),
-            json!(a.format.separatethousands),
-            g.get("separatethousands"),
-        );
+        // the number-format attributes are not coerced on a category axis
+        if linear {
+            d.eq(&ax("exponentformat"), json!(ef), g.get("exponentformat"));
+            let se = match a.format.showexponent {
+                ShowExponent::All => "all",
+                ShowExponent::First => "first",
+                ShowExponent::Last => "last",
+                ShowExponent::None => "none",
+            };
+            d.eq(&ax("showexponent"), json!(se), g.get("showexponent"));
+            d.eq(
+                &ax("separatethousands"),
+                json!(a.format.separatethousands),
+                g.get("separatethousands"),
+            );
+        }
         d.eq(
             &ax("tickprefix"),
             json!(a.format.tickprefix),
@@ -537,6 +554,83 @@ fn gate_rejects_what_is_not_drawn() {
     assert_eq!(
         gate_reason(json!({"data": [{"y": [1, 2]}, {"y": [1], "visible": false, "fill": "x"}]})),
         None
+    );
+}
+
+#[test]
+fn gate_draws_category_axes_and_refuses_their_odd_corners() {
+    let cat = |x: Value, xaxis: Value| json!({"data": [{"x": x, "y": [1, 2, 3]}], "layout": {"xaxis": xaxis}});
+    let abc = json!(["a", "b", "c"]);
+    assert_eq!(gate_reason(cat(abc.clone(), json!({}))), None);
+    assert_eq!(
+        gate_reason(cat(abc.clone(), json!({"type": "category"}))),
+        None
+    );
+    // the category_axis tag is needed to draw one
+    let mut no_cat = crate::native::tags::TagSet::landed();
+    no_cat.remove(crate::native::tags::Tag::CategoryAxis);
+    assert_eq!(
+        crate::native::supply_defaults_with(&cat(abc.clone(), json!({})), 700.0, 500.0, no_cat)
+            .err()
+            .map(|e| e.reason),
+        Some(reason::TAG_DENIED)
+    );
+    // orders by value need the trace values summed per category
+    for order in ["total ascending", "mean descending", "median ascending"] {
+        assert_eq!(
+            gate_reason(cat(abc.clone(), json!({"categoryorder": order}))),
+            Some(reason::CATEGORY_FEATURE),
+            "{order}"
+        );
+    }
+    assert_eq!(
+        gate_reason(cat(abc.clone(), json!({"type": "multicategory"}))),
+        Some(reason::CATEGORY_FEATURE)
+    );
+    // a 2D column autotypes multicategory
+    assert_eq!(
+        gate_reason(cat(json!([["a", "a", "b"], ["q", "r", "q"]]), json!({}))),
+        Some(reason::CATEGORY_FEATURE)
+    );
+    assert_eq!(
+        gate_reason(cat(
+            abc.clone(),
+            json!({"ticks": "outside", "tickson": "boundaries"})
+        )),
+        Some(reason::CATEGORY_FEATURE)
+    );
+    // booleans, objects and Object.prototype names behave oddly in the
+    // category map
+    assert_eq!(
+        gate_reason(cat(json!([true, false, "x"]), json!({}))),
+        Some(reason::CATEGORY_FEATURE)
+    );
+    assert_eq!(
+        gate_reason(cat(json!(["a", "toString", "b"]), json!({}))),
+        Some(reason::CATEGORY_FEATURE)
+    );
+    // x0/dx would put x0 into the category map
+    assert_eq!(
+        gate_reason(json!({"data": [{"y": [1, 2, 3], "x0": 1}],
+            "layout": {"xaxis": {"type": "category"}}})),
+        Some(reason::CATEGORY_FEATURE)
+    );
+    // plotly.js throws when a trace on a sorted category axis has no x
+    assert_eq!(
+        gate_reason(json!({"data": [{"x": ["b", "a"], "y": [1, 2]},
+            {"y": [1, 2], "visible": false}],
+            "layout": {"xaxis": {"type": "category", "categoryorder": "category ascending"}}})),
+        Some(reason::CATEGORY_FEATURE)
+    );
+    // a mostly numeric column autotypes linear and keeps refusing strings
+    assert_eq!(
+        gate_reason(cat(json!([1, 2, "c"]), json!({}))),
+        Some(reason::AXIS_TYPE)
+    );
+    // two tickvals naming one category repeat a position
+    assert_eq!(
+        gate_reason(cat(abc, json!({"tickmode": "array", "tickvals": ["a", 0]}))),
+        Some(reason::UNSUPPORTED_VALUE)
     );
 }
 

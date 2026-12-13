@@ -1,6 +1,8 @@
 [
   "fixtures/axis_title_empty_automargin.json",
   "fixtures/axis_titles.json",
+  "fixtures/category_numeric_strings_linear.json",
+  "fixtures/category_zero_length_autotype.json",
   "fixtures/colorway_cycling.json",
   "fixtures/connectgaps.json",
   "fixtures/constant_values.json",

@@ -146,7 +146,9 @@ fn with_no_tags_allowed_the_gate_accepts_the_week_2_set() {
     // are refused later (a legend taller than the plot, a tick overflow).
     // `PLOTKILN_BLESS_BASE=1` wrote the list from the week-2 gate (at D1,
     // and again at D2 to add the realistic corpus, before any tag landed);
-    // it must not be blessed again.
+    // it must not be blessed again. A new fixture that needs no tag is
+    // added by hand: week 3 D5 added category_numeric_strings_linear and
+    // category_zero_length_autotype, which autotype linear.
     let want: Vec<String> =
         serde_json::from_str(&std::fs::read_to_string(data_path("native_base_set.json")).unwrap())
             .unwrap();

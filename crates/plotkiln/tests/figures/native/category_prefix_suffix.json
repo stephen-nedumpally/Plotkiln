@@ -1,0 +1,1 @@
+{"data": [{"type": "scatter", "x": ["a", "b", "c"], "y": [1, 2, 3]}], "layout": {"xaxis": {"tickprefix": "#", "ticksuffix": " pts", "showtickprefix": "all"}}}

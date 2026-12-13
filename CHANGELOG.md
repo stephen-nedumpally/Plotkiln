@@ -10,6 +10,37 @@ summary is written when the week closes.
 
 ### Changed
 
+- **Category axes are native** (D5) under the new tag `category_axis`, on
+  x and y: `type: 'category'` and autotyped string columns,
+  `categoryorder` `trace`, `category ascending`/`category descending`
+  (JavaScript's default UTF-16 sort over every trace on the axis, hidden
+  and empty ones included) and `array` (with the fallback to `trace` for an
+  empty array, and `categoryarray` alone selecting `array`); `1` and `"1"`
+  are one category; `null` values leave gaps; `tickvals` may name
+  categories; category ticks with `dtick` rounding and thinning by
+  `1.2 x tickfont.size` (15 px without labels); `ticklabeloverflow`
+  defaults to `allow`; no zero line; prefix and suffix on category labels.
+  10 corpus figures (9 proxy, 1 realistic) and 27 new fixtures now draw
+  natively, each identical to plotly.js.
+- New gate reason `category_feature` (26 codes in all): multicategory,
+  by-value `categoryorder`, `tickson: 'boundaries'`, `x0`/`dx` steps on a
+  category axis, booleans, objects or `Object.prototype` names as
+  category values, and a sorted order with a trace that has no array on
+  that axis (plotly.js throws there). `axis_type` now means log, date and
+  other unported types, or a value the axis type cannot draw.
+- Parity fixes found while porting (they change no earlier native
+  figure): autotype now reads the first trace whose column is non-empty
+  even when the trace draws nothing (its other column is empty), as
+  `getFirstNonEmptyTrace` does; a 2D (multicategory) column is refused
+  with `category_feature` instead of `axis_type`; autotype's number
+  count uses `cleanNumber` (`"$5"` counts as a number unless
+  `autotypenumbers: 'strict'`); the junk cleanup strips JavaScript's
+  whitespace set (line terminators and U+FEFF) rather than Rust's.
+- `rangemode` is read only on linear axes, `ticklabelindex` only on linear
+  (and later date) axes, and the six number-format attributes
+  (`tickformat`, `tickformatstops`, `showexponent`, `exponentformat`,
+  `minexponent`, `separatethousands`) are not read on category axes, all
+  as in plotly.js.
 - **Explicit axis ranges are native** (D4) under the new tag `axis_range`:
   `range` with both ends, either end `null` (autorange `min`/`max`), a
   reversed range, the reversed modes `min reversed`/`max reversed`,
@@ -53,6 +84,25 @@ summary is written when the week closes.
 
 ### Added
 
+- Category axes (D5): ports of `setCategoryIndex`, `getCategoryPosition`
+  (`d2l_noadd`), `category_order_defaults.js`, the category branches of
+  `autoType` (`category()`, `moreDates`, sampling), `prepTicks`,
+  `autoTicks`, `tickFirst`, `calcTicks` and `formatCategory`;
+  `native::model::Categories` on every axis. `native/dates.rs` holds a
+  deterministic port of plotly.js's `isDateTime` (the date regexp and
+  calendar validity) for autotype; date axes themselves are D6.
+  `native::TAGS` is `[rich_text, axis_range, category_axis]`.
+- 27 `category_*` fixtures with goldens and scatter paths, one per trap:
+  trace order, `1` and `"1"`, nulls, both sorted orders, arrays (extra,
+  missing, empty, implied), autotype of strings, mixed and numeric
+  strings, `autotypenumbers: 'strict'`, thinning with 120 labels, a large
+  and a hidden tick font, string `tickvals` with `ticktext`, `dtick`
+  rounding, reversed and explicit ranges, a legend-only trace, an empty
+  first trace, prefix and suffix, overflowing labels, zero line, y and
+  both axes, grid with `tickson: 'labels'`. The defaults test now checks
+  `type` and the whole `_categories` list against plotly.js.
+- `docs/api/report-line.schema.json` lists `category_feature` and the
+  `tag_denied` code D1 added but left out of the enum.
 - Explicit ranges (D4): ports of `range_defaults.js`,
   `autorange_options_defaults.js`, `getAutorangeDflt`, `_cleanRange`,
   `limitRange` (set_convert.js) and `applyAutorangeOptions` (autorange.js);

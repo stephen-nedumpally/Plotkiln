@@ -37,6 +37,7 @@ pub mod coerce;
 #[doc(hidden)]
 pub mod color;
 pub mod convert;
+pub mod dates;
 #[doc(hidden)]
 pub mod defaults;
 #[doc(hidden)]

@@ -346,7 +346,7 @@
     "codes": {
       "trace_type": "A trace type the native renderer does not draw.",
       "subplot": "More than one pair of cartesian axes, or traces on axes other than x/y.",
-      "axis_type": "An axis type other than linear.",
+      "axis_type": "An axis type other than linear or category (log, date and other unported types), or a value the axis type cannot draw (a non-number on a linear axis). Narrowed in week 3: category axes are native (D5).",
       "unsupported_key": "A user attribute the defaults pass did not consume and that is not on the audited ignore list.",
       "unsupported_value": "A consumed attribute whose value the native renderer does not draw.",
       "axis_range_explicit": "range given explicitly on an axis.",
@@ -368,6 +368,7 @@
       "separators": "separators other than the default.",
       "no_visible_data": "Nothing visible to draw (no traces, or all hidden); plotly.js then draws an empty plot area with different defaults.",
       "layout_component": "A layout component that is not drawn natively (shapes, annotations, images, sliders, updatemenus, colorbars, ...).",
+      "category_feature": "A category-axis feature not drawn natively: multicategory, by-value categoryorder (total, sum, min, max, mean, median, geometric mean), tickson: boundaries, x0/dx steps on a category axis, booleans, objects or Object.prototype names as category values, or a sorted order with a trace that has no array on that axis (plotly.js throws). Week 3.",
       "tag_denied": "A feature tag the figure needs is refused for this run (PLOTKILN_NATIVE_DENY); the detail names the tag and the path. Week 3."
     }
   },

@@ -109,3 +109,53 @@ cannot foresee, so those figures stay refused after layout
 - Found on the way: the `info_array` coerce dropped a trailing `null`
   item, so `range: [-3, null]` read as one item. plotly.js keeps an
   explicit `null` for an `any` item; the port now does too.
+
+## D5: category axes
+
+`type: 'category'` and autotyped string columns are native on x and y under
+the tag `category_axis`: `categoryorder` `trace`, `category ascending`,
+`category descending` and `array`, `1` and `"1"` as one category, `null`
+gaps, category `tickvals`, `dtick` rounding and label thinning by tick font
+size. Multicategory, by-value orders, `tickson: 'boundaries'`, `x0`/`dx` on
+a category axis and odd category values (booleans, objects,
+`Object.prototype` names) are refused with the new reason
+`category_feature`.
+
+- Newly native: 37 figures, each identical to plotly.js at every anchor and
+  pixel-identical to the fallback at pixelmatch threshold 0. Ten are from
+  the corpora: nine proxy (`tmpl_automargin-zoom`,
+  `tmpl_axes_category_ascending`, `tmpl_axes_category_categoryarray`,
+  `tmpl_axes_category_categoryarray_truncated_tails`,
+  `tmpl_axes_category_descending`,
+  `tmpl_axes_category_descending_with_gaps`, `tmpl_axes_category_null`,
+  `tmpl_category_dtick_3`, `tmpl_tick-datafn`) and one realistic
+  (`scatter_wind_strength_frequency`). Twenty-seven are `category_*`
+  fixtures added for this deliverable (two of them autotype linear and
+  joined the untagged base list by hand).
+- All native figures: default 98/99 (the 99th, `huge_values`, is refused
+  after layout as before), proxy 164/164 (66 from the corpus), realistic
+  134/134 (36 from the corpus) identical at every anchor;
+  `native_diff_proxy_d5.md`, `native_diff_realistic_d5.md`. Pixels at
+  threshold 0: proxy corpus 66/66, realistic corpus 36/36, fixtures 98/98.
+- The defaults test now compares `type` and the full `_categories` list of
+  every fixture against plotly.js; all 99 match.
+- `axis_type` refusals: proxy 35 to 20, realistic 25 to 23. One proxy
+  figure (`tmpl_multicategory2`) is refused with `category_feature`. The realistic figures that still
+  stop at `axis_type` are date axes (D6); the rest of the old category
+  refusals now stop at a later reason (legend layout, subplots, bar).
+- Native text against Chrome (Kaleido): 1825 anchors on 36 realistic
+  figures, largest 0.485 px, none over 0.5 px.
+- Fallback self-check (`--candidate fallback --strict`): default 99/99,
+  realistic 295/295 (the four WebGL and splom figures fail in the fallback
+  as before).
+- No hash of an earlier native figure changed; 37 entries were added to
+  `tests/data/native_svg_hashes.json`.
+- Found on the way, all in code the base already used: autotype skipped a
+  trace that draws nothing (one column empty) whose other column plotly.js
+  reads; autotype counted numbers with
+  `isNumeric` instead of `cleanNumber`; the junk cleanup used Rust's
+  whitespace set instead of JavaScript's. None changed an earlier figure.
+- Checked against plotly.js before porting: a sorted category order with a
+  trace that has no array on that axis (even a hidden one) makes plotly.js
+  throw, so the gate refuses it; hidden and empty traces still add their
+  values to a sorted order, while only drawn traces add values in calc.

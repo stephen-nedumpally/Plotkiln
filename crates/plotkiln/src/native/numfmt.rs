@@ -201,6 +201,8 @@ pub struct LinearAxis<'a> {
     pub tickvals: &'a [f64],
     /// `ax.ticktext` (array mode).
     pub ticktext: &'a [String],
+    /// `ax._categories` on a category axis (labels by `formatCategory`).
+    pub categories: Option<&'a [String]>,
 }
 
 /// Port of `isHidden` inside axes.js `tickText` (with `hover` false).
@@ -238,10 +240,18 @@ impl LinearAxis<'_> {
         }
 
         let f = self.format;
-        let mut hide =
-            f.exponentformat != ExponentFormat::None && is_hidden(f.showexponent, first, last);
-        let mut text = {
+        let mut text = if let Some(cats) = self.categories {
+            // formatCategory: `String(ax._categories[Math.round(x)] ?? '')`
+            let i = js_round(x);
+            if i >= 0.0 && (i as usize) < cats.len() {
+                cats[i as usize].clone()
+            } else {
+                String::new()
+            }
+        } else {
             // formatLinear
+            let mut hide =
+                f.exponentformat != ExponentFormat::None && is_hidden(f.showexponent, first, last);
             if f.showexponent == ShowExponent::All && (x / self.dtick).abs() < 1e-6 {
                 hide = true;
             }

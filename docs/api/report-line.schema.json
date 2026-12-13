@@ -140,7 +140,9 @@
         "autotypenumbers",
         "separators",
         "no_visible_data",
-        "layout_component"
+        "layout_component",
+        "category_feature",
+        "tag_denied"
       ],
       "description": "Why the route was chosen (router codes), or which gate rule refused the figure (gate codes, docs/api/cli.json gate_reasons). With --route auto the gate runs on every figure, so a fallback figure still says whether it would have qualified: auto_native_off means it passed the gate. Null when the figure failed before routing. Week 2."
     },

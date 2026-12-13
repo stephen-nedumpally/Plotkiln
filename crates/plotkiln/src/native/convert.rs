@@ -9,9 +9,9 @@
 use serde_json::Value;
 
 use crate::native::autorange::FP_SAFE;
-use crate::native::coerce::{is_numeric, js_to_number};
+use crate::native::coerce::{is_js_space, is_numeric, js_to_number};
 use crate::native::geom::AxisGeom;
-use crate::native::jsnum::{js_round, math_max as js_max, math_min as js_min};
+use crate::native::jsnum::{js_round, js_string, math_max as js_max, math_min as js_min};
 use crate::native::model::{Axis, AxisType, Column, RangeMode};
 
 /// `DFLTRANGEX` (src/plots/cartesian/constants.ts).
@@ -27,19 +27,61 @@ fn d3_round(x: f64, n: i32) -> f64 {
 
 /// Port of `ax.d2c` for one value: `None` where plotly.js gives `BADNUM`.
 ///
-/// Linear: `cleanNumber` (numbers and numeric strings).
+/// Linear: `cleanNumber`. Category: the index of the value's category,
+/// which the defaults pass has already added (see
+/// [`Categories`](crate::native::model::Categories)); null has none.
 pub fn d2c(ax: &Axis, v: &Value) -> Option<f64> {
     match ax.kind {
         AxisType::Linear => clean_number(v),
-        AxisType::Date | AxisType::Category => unreachable!("gate admits linear axes only"),
+        AxisType::Category => category_key(v)
+            .and_then(|k| ax.categories.get(&k))
+            .map(|i| i as f64),
+        AxisType::Date => unreachable!("gate admits linear and category axes only"),
     }
 }
 
-/// Port of src/lib/index.js `cleanNumber` for a JSON value.
+/// The `_categoriesMap` key of a data value (`isValidCategory`: not null),
+/// for the strings and numbers the gate lets onto a category axis.
+pub fn category_key(v: &Value) -> Option<String> {
+    match v {
+        Value::String(s) => Some(s.clone()),
+        Value::Number(n) => Some(js_string(n.as_f64().unwrap_or(f64::NAN))),
+        _ => None,
+    }
+}
+
+/// Port of `getCategoryPosition` (`ax.d2l_noadd` of a category axis), used
+/// for `tickvals`: the index of an existing category, else the number.
+/// The property lookup keys `null` as `"null"`.
+pub fn category_position(ax: &Axis, v: &Value) -> Option<f64> {
+    let key = match v {
+        Value::Null => Some("null".to_string()),
+        v => category_key(v),
+    };
+    if let Some(i) = key.and_then(|k| ax.categories.get(&k)) {
+        return Some(i as f64);
+    }
+    is_numeric(v).then(|| js_to_number(v))
+}
+
+/// The string step of src/lib/clean_number.ts `cleanNumber`: drops the
+/// `JUNK` characters, `/^['"%,$#\s']+|[, ]|['"%,$#\s']+$/g`.
+pub(crate) fn clean_junk(s: &str) -> String {
+    let junk = |c: char| matches!(c, '\'' | '"' | '%' | ',' | '$' | '#') || is_js_space(c);
+    s.trim_matches(junk)
+        .chars()
+        .filter(|c| *c != ',' && *c != ' ')
+        .collect()
+}
+
+/// Port of src/lib/clean_number.ts `cleanNumber` for a JSON value.
 pub fn clean_number(v: &Value) -> Option<f64> {
     match v {
         Value::Number(n) => n.as_f64().filter(|x| x.is_finite()),
-        Value::String(_) if is_numeric(v) => Some(js_to_number(v)),
+        Value::String(s) => {
+            let c = Value::String(clean_junk(s));
+            is_numeric(&c).then(|| js_to_number(&c))
+        }
         _ => None,
     }
 }

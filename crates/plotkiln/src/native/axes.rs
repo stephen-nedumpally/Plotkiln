@@ -45,7 +45,7 @@ use crate::native::convert::l2p;
 use crate::native::draw::{num, Group, Node, Path, Style, Text};
 use crate::native::geom::{AxisGeom, Push, Size};
 use crate::native::jsnum::{js_round, math_max as js_max, math_min as js_min};
-use crate::native::model::{Axis, Font, FullFigure, TickSide};
+use crate::native::model::{Axis, AxisType, Font, FullFigure, TickSide};
 use crate::native::reason;
 use crate::native::rich::{self, Rich, TBox};
 use crate::native::tags::Tag;
@@ -783,19 +783,21 @@ impl LabelCtx<'_> {
         l.transform = transform;
         l.ops = ops;
         l.bbox = group_bbox(&l.rich, &self.ax.tickfont, m, l.x, l.y, l.anchor, &l.ops);
-        // _adjustTickLabelsOverflow, 'hide past div'
+        // _adjustTickLabelsOverflow: 'allow' hides nothing, 'hide past div'
+        // hides labels past the figure edge.
         let bb = &l.bbox;
-        l.hidden = if self.ax.letter == 'x' {
-            let (min, max) = (0.0, self.fig_w);
-            bb.right > max || bb.left < min
-        } else {
-            let (min, max) = (0.0, self.fig_h);
-            let tickangle_truthy = match self.ax.tickangle {
-                None => true, // 'auto'
-                Some(a) => truthy(a),
+        l.hidden = self.ax.ticklabeloverflow != "allow"
+            && if self.ax.letter == 'x' {
+                let (min, max) = (0.0, self.fig_w);
+                bb.right > max || bb.left < min
+            } else {
+                let (min, max) = (0.0, self.fig_h);
+                let tickangle_truthy = match self.ax.tickangle {
+                    None => true, // 'auto'
+                    Some(a) => truthy(a),
+                };
+                bb.bottom > max || bb.top + (if tickangle_truthy { 0.0 } else { fs / 4.0 }) < min
             };
-            bb.bottom > max || bb.top + (if tickangle_truthy { 0.0 } else { fs / 4.0 }) < min
-        };
     }
 }
 
@@ -812,6 +814,8 @@ fn tick_spec(ax: &Axis, geom: &AxisGeom) -> TickSpec {
         tickvals: ax.tickvals.clone(),
         ticktext: ax.ticktext.clone(),
         format: ax.format.clone(),
+        categories: (ax.kind == AxisType::Category).then(|| ax.categories.names.clone()),
+        tickfont_size: ax.showticklabels.then_some(ax.tickfont.size),
     }
 }
 
@@ -1411,7 +1415,9 @@ pub struct AxisNodes {
 /// scatter traces the gate lets through).
 fn should_show_zero_line(ax: &Axis, geom: &AxisGeom, counter: &Axis, size: &Size) -> bool {
     let rng = geom.range;
-    rng[0] * rng[1] <= 0.0
+    // `ax.type === 'linear' || ax.type === '-'`
+    ax.kind == AxisType::Linear
+        && rng[0] * rng[1] <= 0.0
         && ax.zeroline
         && (clip_end(geom, 0.0) || !any_counter_ax_line_at_zero(ax, geom, counter, size))
 }

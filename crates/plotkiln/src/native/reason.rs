@@ -60,6 +60,12 @@ pub const NO_VISIBLE_DATA: &str = "no_visible_data";
 /// images, sliders, updatemenus, colorbars, ...).
 pub const LAYOUT_COMPONENT: &str = "layout_component";
 
+/// A category-axis feature not drawn natively: `categoryorder` by value,
+/// `multicategory`, `tickson: 'boundaries'`, category values plotly.js
+/// stores oddly (booleans, objects, `Object.prototype` names), or `x0`/`dx`
+/// steps on a category axis.
+pub const CATEGORY_FEATURE: &str = "category_feature";
+
 /// A feature tag the figure needs is not allowed for this render
 /// (`PLOTKILN_NATIVE_DENY`, or a caller that restricted the tags). The
 /// detail names the tag and the path that needed it.
@@ -91,5 +97,6 @@ pub const ALL: &[&str] = &[
     SEPARATORS,
     NO_VISIBLE_DATA,
     LAYOUT_COMPONENT,
+    CATEGORY_FEATURE,
     TAG_DENIED,
 ];

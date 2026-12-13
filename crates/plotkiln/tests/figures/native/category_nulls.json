@@ -1,0 +1,1 @@
+{"data": [{"type": "scatter", "x": ["a", null, "b", null, "c"], "y": [1, 2, 3, 4, 5]}], "layout": {"xaxis": {"type": "category"}}}

@@ -915,7 +915,7 @@ pub fn js_to_number(v: &Value) -> f64 {
 
 /// JavaScript white space and line terminators (what `trim` removes and
 /// what `StringToNumber` skips).
-fn is_js_space(c: char) -> bool {
+pub(crate) fn is_js_space(c: char) -> bool {
     matches!(
         c,
         '\u{9}'..='\u{d}'

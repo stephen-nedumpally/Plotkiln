@@ -1,0 +1,1 @@
+{"data": [{"type": "scatter", "x": ["a", "b"], "y": [1, 2]}, {"type": "scatter", "x": ["z", "y"], "y": [2, 1], "visible": "legendonly"}]}

@@ -174,6 +174,47 @@ impl AxisType {
     }
 }
 
+/// `ax._categories` with `ax._categoriesMap` on a category axis: the
+/// category names in index order, and each name's index. The map is keyed
+/// by the JavaScript property key, so the number `1` and the string `"1"`
+/// are one category.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Categories {
+    /// `_categories`, as strings (`String(name)`).
+    pub names: Vec<String>,
+    /// `_categoriesMap`.
+    pub index: std::collections::HashMap<String, usize>,
+}
+
+impl Categories {
+    /// `setCategoryIndex` for a valid (non-null) category key: its index,
+    /// added at the end when new.
+    pub fn set(&mut self, key: &str) -> usize {
+        if let Some(&i) = self.index.get(key) {
+            return i;
+        }
+        let i = self.names.len();
+        self.names.push(key.to_string());
+        self.index.insert(key.to_string(), i);
+        i
+    }
+
+    /// `getCategoryIndex`.
+    pub fn get(&self, key: &str) -> Option<usize> {
+        self.index.get(key).copied()
+    }
+
+    /// The number of categories (`_categories.length`).
+    pub fn len(&self) -> usize {
+        self.names.len()
+    }
+
+    /// Whether there are no categories.
+    pub fn is_empty(&self) -> bool {
+        self.names.is_empty()
+    }
+}
+
 /// A cartesian axis (`layout.xaxis` or `layout.yaxis`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Axis {
@@ -181,6 +222,10 @@ pub struct Axis {
     pub letter: char,
     /// `type`.
     pub kind: AxisType,
+    /// Category axes: `_categories` as calc leaves them (the initial
+    /// categories of `categoryorder`, then the data of the drawn traces in
+    /// data order). Empty on other axes.
+    pub categories: Categories,
     /// `autorange`.
     pub autorange: AutoRange,
     /// `ax.range` after the defaults pass (`cleanRange` with `limitRange`),
@@ -205,7 +250,8 @@ pub struct Axis {
     pub tick0: f64,
     /// `dtick` (linear mode, after `cleanTicks.dtick`).
     pub dtick: f64,
-    /// `tickvals` (array mode).
+    /// `tickvals` (array mode), in linear values (category axes:
+    /// `d2l_noadd`, NaN where plotly.js gets `undefined`).
     pub tickvals: Vec<f64>,
     /// `ticktext` (array mode), as strings.
     pub ticktext: Vec<String>,

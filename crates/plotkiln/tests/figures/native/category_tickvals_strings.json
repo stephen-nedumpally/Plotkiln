@@ -1,0 +1,1 @@
+{"data": [{"type": "scatter", "x": ["a", "b", "c", "d"], "y": [1, 2, 3, 4]}], "layout": {"xaxis": {"tickmode": "array", "tickvals": ["b", "d", 0], "ticktext": ["Bee", "Dee", "Ay"]}}}

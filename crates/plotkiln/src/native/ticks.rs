@@ -1,11 +1,11 @@
-//! Major tick values and labels of linear axes.
+//! Major tick values and labels of linear and category axes.
 //!
 //! Contains code ported from plotly.js (MIT, Copyright (c) 2021 Plotly, Inc.)
 //! at commit 86000aab7b90ac1a6855ba09bbfe26551fc8c712 (v4.3.1), from
 //! `src/plots/cartesian/axes.js` (`expandRange`, `snapToGrid`, `prepTicks`,
 //! `calcTicks`, `arrayTicks`, `roundDTick`, `autoTicks`, `tickIncrement`,
-//! `tickFirst`) and `src/lib/search.js` (`roundUp`), `src/lib/index.js`
-//! (`constrain`).
+//! `tickFirst`, `autoTickRound`, `formatCategory`) and `src/lib/search.js`
+//! (`roundUp`), `src/lib/index.js` (`constrain`, `bigFont`).
 //!
 //! Only what a linear cartesian axis with major ticks uses is ported: no
 //! minor ticks, rangebreaks, `ticklabelstep`, `ticklabelindex`, period
@@ -125,6 +125,11 @@ pub struct TickSpec {
     pub ticktext: Vec<String>,
     /// Label settings.
     pub format: TickFormat,
+    /// Category axes: `ax._categories`. `None` on linear axes.
+    pub categories: Option<Vec<String>>,
+    /// `ax.tickfont.size`, `None` when tick labels are off (`tickfont` is
+    /// then not coerced); category axes space auto ticks by it.
+    pub tickfont_size: Option<f64>,
 }
 
 /// One major tick: an entry of plotly.js's `ax._vals`.
@@ -272,8 +277,19 @@ impl Ax<'_> {
                 0.0
             };
             if nt == 0.0 {
-                let min_px = if spec.axis_letter == 'y' { 40.0 } else { 80.0 };
-                nt = constrain(spec.length / min_px, 4.0, 9.0) + 1.0;
+                if spec.categories.is_some() {
+                    // `ax.tickfont ? Lib.bigFont(ax.tickfont.size || 12) : 15`
+                    let min_px = match spec.tickfont_size {
+                        Some(fs) => {
+                            js_round(1.2 * if fs != 0.0 && !fs.is_nan() { fs } else { 12.0 })
+                        }
+                        None => 15.0,
+                    };
+                    nt = spec.length / min_px;
+                } else {
+                    let min_px = if spec.axis_letter == 'y' { 40.0 } else { 80.0 };
+                    nt = constrain(spec.length / min_px, 4.0, 9.0) + 1.0;
+                }
             }
             // a couple of extra digits for filling in ticks when we have
             // explicit tickvals without tick text
@@ -281,13 +297,24 @@ impl Ax<'_> {
                 nt *= 100.0;
             }
             self.rough_dtick = (rng[1] - rng[0]).abs() / nt;
-            let (tick0, dtick) = auto_ticks(self.rough_dtick);
+            let (tick0, dtick) = if spec.categories.is_some() {
+                // autoTicks, category branch
+                (0.0, self.rough_dtick.max(1.0).ceil())
+            } else {
+                auto_ticks(self.rough_dtick)
+            };
             self.tick0 = tick0;
             self.dtick = dtick;
         }
         // check for missing tick0
         if self.tick0 == 0.0 || self.tick0.is_nan() {
             self.tick0 = 0.0;
+        }
+        if spec.categories.is_some() {
+            // autoTickRound: `ax._tickround = null`
+            self.tickround = f64::NAN;
+            self.tickexponent = 0.0;
+            return;
         }
         let tr = auto_tick_round(
             self.dtick,
@@ -309,6 +336,7 @@ impl Ax<'_> {
             tickexponent: self.tickexponent,
             tickvals: &self.spec.tickvals,
             ticktext: &self.spec.ticktext,
+            categories: self.spec.categories.as_deref(),
         }
     }
 
@@ -380,15 +408,26 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
 
     let ex = expand_range(rng);
     let start_tick = ex[0];
-    let end_tick = ex[1];
+    let mut end_tick = ex[1];
     let dtick = ax.dtick;
-    let x0 = tick_first(rng, ax.tick0, dtick);
+    let mut x0 = tick_first(rng, ax.tick0, dtick);
+    if let Some(cats) = &spec.categories {
+        // tickFirst: no ticks outside the category list
+        x0 = constrain(x0, 0.0, cats.len() as f64 - 1.0);
+    }
     let tmin = Some(x0);
 
     // (value, first)
     let mut vals: Vec<(f64, bool)> = Vec::new();
     // No visible ticks? Quit.
     if (x0 < start_tick) == axrev {
+        if let Some(cats) = &spec.categories {
+            end_tick = if axrev {
+                end_tick.max(-0.5)
+            } else {
+                end_tick.min(cats.len() as f64 - 0.5)
+            };
+        }
         let tick0l = ax.tick0;
         let mut prev_x: Option<f64> = None;
         let mut x = x0;
@@ -498,6 +537,8 @@ mod tests {
                     seps.get(1).copied().unwrap_or('\0'),
                 ],
             },
+            categories: None,
+            tickfont_size: Some(12.0),
         }
     }
 
@@ -611,6 +652,8 @@ mod tests {
             tickvals: vec![],
             ticktext: vec![],
             format: TickFormat::default(),
+            categories: None,
+            tickfont_size: Some(12.0),
         };
         let t = calc_ticks(&spec);
         assert_eq!(t.dtick, 0.5);

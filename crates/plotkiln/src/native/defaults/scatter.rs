@@ -15,7 +15,8 @@ use super::layout::Globals;
 use super::{fail, js_str, num, truthy, Co, Gate, Gated};
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
-use crate::native::model::{Column, MarkerSize, Mode, Scatter, Trace, Visible};
+use crate::native::convert::clean_junk;
+use crate::native::model::{AxisType, Column, MarkerSize, Mode, Scatter, Trace, Visible};
 use crate::native::reason;
 use crate::native::schema::Table;
 
@@ -36,7 +37,9 @@ pub(crate) struct TraceOut<'a> {
     pub input_showlegend_true: bool,
     /// `traceOut.legendgroup`.
     pub legendgroup: String,
-    /// `traceOut.x` (the coerced array) for axis autotype.
+    /// `traceOut.x` (the coerced array) for axis autotype and category
+    /// order. Set for every trace with `visible` truthy, also one whose
+    /// `_length` is 0 (plotly.js turns it invisible after coercing `x`).
     pub x: Option<&'a Vec<Value>>,
     /// `traceOut.y`.
     pub y: Option<&'a Vec<Value>>,
@@ -175,7 +178,11 @@ fn trace_defaults<'a>(
     let legendrank = num(&co.coerce(gate, "legendrank", None));
 
     // ---- scatter/defaults.js ----
-    let drawn = scatter_defaults(gate, co, &default_color)?;
+    let (xy, drawn) = scatter_defaults(gate, co, &default_color)?;
+    t.x = xy.x;
+    t.y = xy.y;
+    t.x0 = xy.x0;
+    t.y0 = xy.y0;
 
     let Some(sd) = drawn else {
         // `if(!len) traceOut.visible = false;` then return: nothing else is
@@ -195,10 +202,6 @@ fn trace_defaults<'a>(
     t.visible = true;
     t.showlegend = showlegend;
     t.legendgroup = legendgroup.clone();
-    t.x = sd.x_raw;
-    t.y = sd.y_raw;
-    t.x0 = sd.x0.clone();
-    t.y0 = sd.y0.clone();
     t.drawn = Some(Trace::Scatter(Scatter {
         index,
         visible,
@@ -227,12 +230,16 @@ fn trace_defaults<'a>(
     Ok(t)
 }
 
-/// What `scatter_defaults` fills in.
-struct ScatterDefaults<'a> {
-    x_raw: Option<&'a Vec<Value>>,
-    y_raw: Option<&'a Vec<Value>>,
+/// What xy_defaults.js leaves on the trace, also when `_length` is 0.
+struct XyIn<'a> {
+    x: Option<&'a Vec<Value>>,
+    y: Option<&'a Vec<Value>>,
     x0: Option<Value>,
     y0: Option<Value>,
+}
+
+/// What `scatter_defaults` fills in.
+struct ScatterDefaults {
     len: usize,
     x: Column,
     y: Column,
@@ -257,7 +264,7 @@ fn scatter_defaults<'a>(
     gate: &mut Gate,
     co: &Co<'a>,
     default_color: &str,
-) -> Gated<Option<ScatterDefaults<'a>>> {
+) -> Gated<(XyIn<'a>, Option<ScatterDefaults>)> {
     // ---- xy_defaults.js ----
     let x = co.coerce(gate, "x", None);
     let y = co.coerce(gate, "y", None);
@@ -311,8 +318,14 @@ fn scatter_defaults<'a>(
         }
         (None, None) => 0,
     };
+    let xy = XyIn {
+        x: x_raw,
+        y: y_raw,
+        x0: x0.clone(),
+        y0: y0.clone(),
+    };
     if len == 0 {
-        return Ok(None);
+        return Ok((xy, None));
     }
 
     // ---- period_defaults.js ----
@@ -364,10 +377,6 @@ fn scatter_defaults<'a>(
     }
 
     let mut s = ScatterDefaults {
-        x_raw,
-        y_raw,
-        x0: x0.clone(),
-        y0: y0.clone(),
         len: 0,
         x: Column::Values(Vec::new()),
         y: Column::Values(Vec::new()),
@@ -452,31 +461,24 @@ fn scatter_defaults<'a>(
     }
 
     // Data. The columns stay as the input gave them; calc converts them
-    // with the axis (`ax.makeCalcdata`). Until date and category axes are
-    // admitted, anything that is not a number makes this a gate reason,
-    // because plotly.js would consider a date or category axis.
+    // with the axis (`ax.makeCalcdata`). What each axis type accepts is
+    // checked once the axis types are known (`check_columns`).
     s.len = len;
     s.x = match x_raw {
-        Some(a) => {
-            check_numeric_column(&a[..len], co, "x")?;
-            Column::Values(a[..len].to_vec())
-        }
+        Some(a) => Column::Values(a[..len].to_vec()),
         None => Column::Steps {
             start: check_start_value(x0.as_ref(), co, "x0")?,
             step: dx_or(dx),
         },
     };
     s.y = match y_raw {
-        Some(a) => {
-            check_numeric_column(&a[..len], co, "y")?;
-            Column::Values(a[..len].to_vec())
-        }
+        Some(a) => Column::Values(a[..len].to_vec()),
         None => Column::Steps {
             start: check_start_value(y0.as_ref(), co, "y0")?,
             step: dx_or(dy),
         },
     };
-    Ok(Some(s))
+    Ok((xy, Some(s)))
 }
 
 /// `trace.dx ? Number(trace.dx) : 1` in `makeCalcdata`.
@@ -497,24 +499,98 @@ fn check_start_value(v: Option<&Value>, co: &Co, attr: &str) -> Gated<Value> {
     }
 }
 
-/// `Lib.minRowLength` for a 1D array; a 2D array (multicategory) is a gate
-/// reason.
+/// `Lib.minRowLength` for a 1D array; a 2D array is a multicategory column
+/// and refused with `category_feature`.
 fn min_row_length(a: &[Value], co: &Co, attr: &str) -> Gated<usize> {
     if a.first().is_some_and(Value::is_array) {
-        return fail(reason::AXIS_TYPE, co.path(attr));
+        return fail(reason::CATEGORY_FEATURE, co.path(attr));
     }
     Ok(a.len())
 }
 
-/// A data column that a linear axis reads as numbers (`cleanNumber`).
-/// Anything that is not a number or a numeric string would make plotly.js
-/// consider a date or category axis, so it is a gate reason.
-fn check_numeric_column(a: &[Value], co: &Co, attr: &str) -> Gated<()> {
-    for v in a {
-        match v {
-            Value::Null | Value::Number(_) => {}
-            Value::String(_) if is_numeric(v) => {}
-            _ => return fail(reason::AXIS_TYPE, co.path(attr)),
+/// The `Object.prototype` property names: `_categoriesMap[v]` finds an
+/// inherited function for them, so plotly.js mixes them up with real
+/// categories.
+const PROTO_KEYS: &[&str] = &[
+    "__proto__",
+    "__defineGetter__",
+    "__defineSetter__",
+    "__lookupGetter__",
+    "__lookupSetter__",
+    "constructor",
+    "hasOwnProperty",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "toLocaleString",
+    "toString",
+    "valueOf",
+];
+
+/// A value the native route keeps on a category axis: null, a number or a
+/// string that is not an `Object.prototype` name. Booleans (`true` and
+/// `"true"` are one category, named by the boolean), objects and arrays
+/// are refused.
+pub(crate) fn category_value_ok(v: &Value) -> bool {
+    match v {
+        Value::Null | Value::Number(_) => true,
+        Value::String(s) => !PROTO_KEYS.contains(&s.as_str()),
+        _ => false,
+    }
+}
+
+/// Checks the data of every trace against the axis types the layout
+/// defaults chose. A linear axis reads its columns as numbers
+/// (`cleanNumber`): anything but a number or a numeric string is refused,
+/// as are strings that only `cleanNumber`'s clean-up makes numeric. A
+/// category axis keeps strings and numbers ([`category_value_ok`]) and
+/// refuses `x0`/`dx` steps (`makeCalcdata` would add `x0` as a category).
+pub(crate) fn check_columns(traces: &[TraceOut], x: AxisType, y: AxisType) -> Gated<()> {
+    for t in traces {
+        for (letter, kind, raw, drawn_col) in [
+            (
+                'x',
+                x,
+                t.x,
+                t.drawn.as_ref().and_then(Trace::as_scatter).map(|s| &s.x),
+            ),
+            (
+                'y',
+                y,
+                t.y,
+                t.drawn.as_ref().and_then(Trace::as_scatter).map(|s| &s.y),
+            ),
+        ] {
+            let path = format!("data[{}].{letter}", t.index);
+            match kind {
+                AxisType::Linear => {
+                    let Some(Column::Values(a)) = drawn_col else {
+                        continue;
+                    };
+                    for v in a {
+                        match v {
+                            Value::Null | Value::Number(_) => {}
+                            Value::String(_) if is_numeric(v) => {}
+                            _ => return fail(reason::AXIS_TYPE, path),
+                        }
+                    }
+                }
+                AxisType::Category => {
+                    if let Some(Column::Steps { .. }) = drawn_col {
+                        return fail(
+                            reason::CATEGORY_FEATURE,
+                            format!("data[{}].{letter}0", t.index),
+                        );
+                    }
+                    // findCategories reads the whole array of every trace on
+                    // the axis, also one with no points.
+                    if let Some(a) = raw {
+                        if let Some(i) = a.iter().position(|v| !category_value_ok(v)) {
+                            return fail(reason::CATEGORY_FEATURE, format!("{path}[{i}]"));
+                        }
+                    }
+                }
+                AxisType::Date => unreachable!("date axes are refused by the axis defaults"),
+            }
         }
     }
     Ok(())
@@ -682,14 +758,4 @@ fn line_defaults(
         return fail(reason::TRACE_FEATURE, co.path("line.backoff"));
     }
     Ok(())
-}
-
-/// The string step of src/lib/clean_number.ts `cleanNumber`: drops the
-/// `JUNK` characters, `/^['"%,$#\s']+|[, ]|['"%,$#\s']+$/g`.
-fn clean_junk(s: &str) -> String {
-    let junk = |c: char| matches!(c, '\'' | '"' | '%' | ',' | '$' | '#') || c.is_whitespace();
-    s.trim_matches(junk)
-        .chars()
-        .filter(|c| *c != ',' && *c != ' ')
-        .collect()
 }

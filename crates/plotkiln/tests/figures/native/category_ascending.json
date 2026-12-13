@@ -1,0 +1,1 @@
+{"data": [{"type": "scatter", "x": ["0", "10", "9", "Z", "é", "a", "b", "q", "c"], "y": [1, 2, 3, 4, 5, 6, 7, 8, 9], "mode": "markers"}], "layout": {"xaxis": {"categoryorder": "category ascending", "type": "category"}}}

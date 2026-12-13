@@ -101,9 +101,13 @@ pub fn supply(
     let bases: Vec<String> = (0..data.len()).map(|i| format!("data[{i}]")).collect();
     let traces = scatter::data(&mut gate, data, tmpl_data, &bases, &globals)?;
 
-    let (xaxis, yaxis, plot_bgcolor) =
+    let (mut xaxis, mut yaxis, plot_bgcolor) =
         axis::axes(&mut gate, &layout_in, tmpl_layout, &globals, &traces)?;
     globals.plot_bgcolor = plot_bgcolor;
+    scatter::check_columns(&traces, xaxis.axis.kind, yaxis.axis.kind)?;
+    axis::finish_categories(&mut xaxis, &traces, "layout.xaxis")?;
+    axis::finish_categories(&mut yaxis, &traces, "layout.yaxis")?;
+    let (xaxis, yaxis) = (xaxis.axis, yaxis.axis);
 
     let legend = legend::legend(&mut gate, &layout_in, tmpl_layout, &globals, &traces)?;
     globals.showlegend = legend.is_some();
