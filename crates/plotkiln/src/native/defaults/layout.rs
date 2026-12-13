@@ -6,7 +6,7 @@
 
 use serde_json::Value;
 
-use super::{check_plain_text, enumerated, fail, js_str, num, truthy, Co, FontDflt, Gate, Gated};
+use super::{check_text, enumerated, fail, js_str, num, truthy, Co, FontDflt, Gate, Gated};
 use crate::native::jsnum::js_round;
 use crate::native::model::{Font, Margin, Title};
 use crate::native::reason;
@@ -84,7 +84,7 @@ pub(crate) fn globals(gate: &mut Gate, co: &Co, width: f64, height: f64) -> Gate
 
     let title_shown = !title_text.is_empty() && title_text != PLACEHOLDER_PLOT;
     if title_shown {
-        check_plain_text(&title_text, || co.path("title.text"))?;
+        check_text(gate, &title_text, || co.path("title.text"))?;
         if truthy(&automargin) {
             return fail(reason::AUTOMARGIN_WOULD_PUSH, co.path("title.automargin"));
         }

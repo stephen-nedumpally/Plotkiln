@@ -41,14 +41,15 @@
 
 use std::f64::consts::PI;
 
-use crate::fonts::TextMetrics;
 use crate::native::convert::l2p;
 use crate::native::draw::{num, Group, Node, Path, Style, Text};
 use crate::native::geom::{AxisGeom, Push, Size};
 use crate::native::jsnum::{js_round, math_max as js_max, math_min as js_min};
 use crate::native::model::{Axis, Font, FullFigure, TickSide};
 use crate::native::reason;
-use crate::native::text::{Measurer, CAP_SHIFT, MID_SHIFT};
+use crate::native::rich::{self, Rich, TBox};
+use crate::native::tags::Tag;
+use crate::native::text::{Measurer, CAP_SHIFT, LINE_SPACING, MID_SHIFT};
 use crate::native::ticks::{calc_ticks, TickSpec, Ticks};
 use crate::native::NotEligible;
 
@@ -309,24 +310,11 @@ impl RawBox {
     }
 }
 
-/// `layoutText` + `textBox` in js/src/dom.js for a one-line `<text>` with
-/// `x`, `y` and `text-anchor` attributes.
-fn text_box(tm: &TextMetrics, x: f64, y: f64, anchor: &str) -> RawBox {
-    let mut b = RawBox::empty();
-    // one run at pos.x = x, then the chunk is shifted by its anchor
-    let mut rx = x;
-    let w = (x + tm.width) - x;
-    let off = match anchor {
-        "middle" => -w / 2.0,
-        "end" => -w,
-        _ => 0.0,
-    };
-    if truthy(off) {
-        rx += off;
-    }
-    b.add_point(rx, y - tm.ascent);
-    b.add_point(rx + tm.width, y + tm.descent);
-    b
+/// `layoutText` + `textBox` in js/src/dom.js for a `<text>` with `x`, `y`
+/// and `text-anchor` attributes (`tspan.line` children at `x`, `y`).
+fn text_box(text: &Rich, font: &Font, m: &Measurer, x: f64, y: f64, anchor: &str) -> RawBox {
+    let TBox { x1, y1, x2, y2 } = text.text_box(m, font, x, y, 0.0, anchor);
+    RawBox { x1, y1, x2, y2 }
 }
 
 /// A box in figure px, as `Drawing.bBox` returns it.
@@ -379,10 +367,19 @@ fn bbox_intersect(a: &LabelBox, b: &LabelBox, pad: f64) -> bool {
 /// drawn at `x`, `y` with `anchor` and the transform `ops` (src/components/
 /// drawing/index.js `bBox`, the single-child path; through the shim's
 /// `getBoundingClientRect` when there is a transform).
-fn group_bbox(tm: &TextMetrics, x: f64, y: f64, anchor: &str, ops: &[Op]) -> LabelBox {
+#[allow(clippy::too_many_arguments)]
+fn group_bbox(
+    text: &Rich,
+    font: &Font,
+    m: &Measurer,
+    x: f64,
+    y: f64,
+    anchor: &str,
+    ops: &[Op],
+) -> LabelBox {
     if ops.is_empty() {
         // no transform: the text measured at (0, 0), then moved by x, y
-        let mut bb = text_box(tm, 0.0, 0.0, anchor).to_box();
+        let mut bb = text_box(text, font, m, 0.0, 0.0, anchor).to_box();
         if truthy(x) {
             bb.left += x;
             bb.right += x;
@@ -393,7 +390,7 @@ fn group_bbox(tm: &TextMetrics, x: f64, y: f64, anchor: &str, ops: &[Op]) -> Lab
         }
         return bb;
     }
-    let inner = text_box(tm, x, y, anchor);
+    let inner = text_box(text, font, m, x, y, anchor);
     let mut g = RawBox::empty();
     g.add_box(&inner, &transform_matrix(ops));
     // the <g> itself (transform removed in the tester) under identity
@@ -627,6 +624,10 @@ pub struct TickLabel {
     pub value: f64,
     /// The label text.
     pub text: String,
+    /// The label text as drawn (rich text parsed).
+    pub rich: Rich,
+    /// `svgTextUtils.lineCount` of the label.
+    pub lines: usize,
     /// The `<text>`'s `x` attribute (`labelFns.xFn`).
     pub x: f64,
     /// The `<text>`'s `y` attribute (`labelFns.yFn`).
@@ -680,6 +681,8 @@ pub struct AxisLayout {
 pub struct AxisTitle {
     /// The text (trimmed).
     pub text: String,
+    /// The text as drawn.
+    pub rich: Rich,
     /// `title.font`, size rounded with `d3.round(size, 2)`.
     pub font: Font,
     /// `x` attribute.
@@ -718,6 +721,28 @@ struct LabelCtx<'a> {
 }
 
 impl LabelCtx<'_> {
+    /// `labelFns.heightFn(d, a, h)` for outside labels.
+    fn height_fn(&self, a: f64, h: f64) -> f64 {
+        if self.ax.letter == 'x' {
+            if !(-60.0..=60.0).contains(&a) {
+                -0.5 * h
+            } else if side(self.ax) == "top" {
+                -h
+            } else {
+                0.0
+            }
+        } else {
+            let a = if side(self.ax) == "right" { -a } else { a };
+            if a < -30.0 {
+                -h
+            } else if a < 30.0 {
+                -0.5 * h
+            } else {
+                0.0
+            }
+        }
+    }
+
     /// `transFn(d)` (axes.js `makeTransTickLabelFn`): the translate. For
     /// outside labels `getTickLabelUV` is `[0, 0]`, and `ticklabelshift`
     /// and `ticklabelstandoff` are 0 on the native route.
@@ -747,11 +772,17 @@ impl LabelCtx<'_> {
             transform.push_str(&format!(" rotate({},{},{})", num(a), num(cx), num(cy)));
             ops.push(Op::Rotate(a, cx, cy));
         }
-        // heightFn is 0 for one-line labels: no extra translate.
+        // how much to shift a multi-line label to center it vertically
+        let line_height = LINE_SPACING * fs;
+        let a = angle.filter(|a| !a.is_nan()).unwrap_or(0.0);
+        let anchor_height = self.height_fn(a, (l.lines as f64 - 1.0) * line_height);
+        if anchor_height != 0.0 && !anchor_height.is_nan() {
+            transform.push_str(&str_translate(0.0, anchor_height));
+            ops.push(Op::Translate(0.0, anchor_height));
+        }
         l.transform = transform;
         l.ops = ops;
-        let tm = m.metrics(&l.text, &self.ax.tickfont);
-        l.bbox = group_bbox(&tm, l.x, l.y, l.anchor, &l.ops);
+        l.bbox = group_bbox(&l.rich, &self.ax.tickfont, m, l.x, l.y, l.anchor, &l.ops);
         // _adjustTickLabelsOverflow, 'hide past div'
         let bb = &l.bbox;
         l.hidden = if self.ax.letter == 'x' {
@@ -829,9 +860,13 @@ pub fn layout_redraw(
         .filter(|t| !t.text.is_empty())
         .map(|t| (t.value, t.text.as_str()))
         .collect();
+    // exponentformat 'power' writes 1×10<sup>6</sup>, and the gate tagged
+    // the figure rich_text for it. 'B' past 1e15 and 'SI' past 1e24 write
+    // the same markup, which the gate cannot foresee: those figures carry no
+    // rich_text tag, so they stay refused here.
+    let rich_ok = fig.features.contains(Tag::RichText);
     for (_, t) in &vals {
-        if t.contains('<') {
-            // exponentformat 'power' (or 'B' past 1e15 / 'SI' past 1e24)
+        if t.contains('<') && !(rich_ok && Rich::parse(t).is_ok()) {
             return Err(NotEligible::new(
                 reason::TICK_LABEL_STYLE,
                 format!("{}axis tick label {t:?} needs <sup>", axis.letter),
@@ -844,6 +879,8 @@ pub fn layout_redraw(
             .map(|&(value, text)| TickLabel {
                 value,
                 text: text.to_string(),
+                rich: rich::admitted(text),
+                lines: rich::admitted(text).line_count(),
                 x: fns.x(fs),
                 y: fns.y(fs),
                 anchor: "middle",
@@ -892,7 +929,7 @@ pub fn layout_redraw(
         if !vals.is_empty() && !autotickangles.is_empty() {
             autoangle = Some(autotickangles[0]);
             let mut max_font_size: f64 = 0.0;
-            let max_lines = 1.0;
+            let mut max_lines: f64 = 1.0;
             let mut lbb: Vec<LabelBox> = Vec::with_capacity(labels.len());
             for l in &labels {
                 max_font_size = js_max(max_font_size, fs);
@@ -901,8 +938,11 @@ pub fn layout_redraw(
                 let w = if l.hidden {
                     0.0
                 } else {
-                    m.metrics(&l.text, &axis.tickfont).width
+                    text_box(&l.rich, &axis.tickfont, m, 0.0, 0.0, l.anchor)
+                        .to_box()
+                        .width
                 };
+                max_lines = js_max(max_lines, l.lines as f64);
                 lbb.push(LabelBox {
                     top: 0.0,
                     bottom: 10.0,
@@ -1022,13 +1062,13 @@ fn draw_title(
 ) -> Option<AxisTitle> {
     let font_size = ax.title_font.size;
     let side = side(ax);
+    let extra_lines = rich::br_tag_count(&ax.title_text) as f64;
     let title_standoff = if let Some(standoff) = ax.title_standoff {
         let depth = depth.unwrap_or(f64::NAN);
         if side == "bottom" || side == "right" {
             depth + standoff + font_size * CAP_SHIFT
         } else {
-            // `(MID_SHIFT + (nLines - 1) * LINE_SPACING)`, one line
-            depth + standoff + font_size * MID_SHIFT
+            depth + standoff + font_size * (MID_SHIFT + (extra_lines * LINE_SPACING))
         }
     } else {
         let offset_base = 1.5 * font_size;
@@ -1089,8 +1129,8 @@ fn draw_title(
     };
 
     // scootTitle (avoid: the tick labels, side ax.side)
-    let tm = m.metrics(txt, &font);
-    let mut titlebb = group_bbox(&tm, x, y, "middle", &ops);
+    let text = rich::admitted(txt);
+    let mut titlebb = group_bbox(&text, &font, m, x, y, "middle", &ops);
     let backside = match side {
         "left" => "right",
         "right" => "left",
@@ -1154,6 +1194,7 @@ fn draw_title(
 
     Some(AxisTitle {
         text: txt.to_string(),
+        rich: text,
         font,
         x,
         y,
@@ -1168,12 +1209,14 @@ fn draw_title(
 // Automargin push
 // ---------------------------------------------------------------------------
 
-/// Port of axes.js `approxTitleDepth` for a one-line title.
+/// Port of axes.js `approxTitleDepth`.
 fn approx_title_depth(ax: &Axis) -> f64 {
     let font_size = ax.title_font.size;
+    let extra_lines = rich::br_tag_count(&ax.title_text) as f64;
     if ax.title_standoff.is_some() {
-        // `(CAP_SHIFT + (nLines - 1) * LINE_SPACING)`, one line
-        font_size * CAP_SHIFT
+        font_size * (CAP_SHIFT + (extra_lines * LINE_SPACING))
+    } else if extra_lines != 0.0 {
+        font_size * (extra_lines + 1.0) * LINE_SPACING
     } else {
         font_size
     }
@@ -1534,7 +1577,7 @@ pub fn draw(
                 transform: (!l.transform.is_empty()).then(|| l.transform.clone()),
                 font: axis.tickfont.clone(),
                 fill: axis.tickfont.color.clone(),
-                text: l.text.clone(),
+                text: l.rich.clone(),
             })]
         };
         out.ticks
@@ -1553,7 +1596,7 @@ pub fn draw(
             transform: t.transform.clone(),
             font: t.font.clone(),
             fill: t.font.color.clone(),
-            text: t.text.clone(),
+            text: t.rich.clone(),
         }));
     }
     out.title.push(Node::Group(g));
@@ -1732,7 +1775,9 @@ pub fn figure_title_layout(fig: &FullFigure, size: &Size) -> Option<FigureTitle>
 pub fn figure_title(fig: &FullFigure, size: &Size, m: &Measurer) -> Option<Node> {
     let _ = m;
     let t = figure_title_layout(fig, size)?;
-    let y = if t.dy_em != 0.0 {
+    let text = rich::admitted(&t.text);
+    // `tspan.line` children take the text's `y` and ignore its `dy`
+    let y = if t.dy_em != 0.0 && !text.has_lines() {
         t.y + t.dy_em * t.font.size
     } else {
         t.y
@@ -1747,7 +1792,7 @@ pub fn figure_title(fig: &FullFigure, size: &Size, m: &Measurer) -> Option<Node>
             transform: None,
             fill: t.font.color.clone(),
             font: t.font,
-            text: t.text,
+            text,
         })],
     )))
 }
@@ -2188,17 +2233,13 @@ mod tests {
         names
     }
 
-    /// The figures checked: the native set (but `exponent_power`, which the
-    /// gate turns away) and `tests/data/axes`. Fallback SVGs of the native
+    /// The figures checked: the native set and `tests/data/axes`. Fallback SVGs of the native
     /// set are read from `PLOTKILN_AXES_SVG_DIR` when it is set.
     fn cases() -> Vec<Case> {
         let mut out = Vec::new();
         let native = root().join("figures/native");
         let svg_dir = std::env::var_os("PLOTKILN_AXES_SVG_DIR").map(PathBuf::from);
         for name in json_names(&native, "\u{0}") {
-            if name == "exponent_power" {
-                continue;
-            }
             let svg = svg_dir
                 .as_ref()
                 .map(|d| d.join(format!("{name}.svg")))
@@ -2294,7 +2335,7 @@ mod tests {
                 "tick labels",
                 &format!("{ctx} label {i}"),
                 &[
-                    ("text", l.text.clone(), text(gl.get("text"))),
+                    ("text", l.rich.text_content(), text(gl.get("text"))),
                     ("anchor", l.anchor.to_string(), text(gl.get("anchor"))),
                     ("x", n(l.x), text(gl.get("x"))),
                     ("y", n(l.y), text(gl.get("y"))),
@@ -2305,7 +2346,7 @@ mod tests {
         let gt = g.get("title_drawn").filter(|v| !v.is_null());
         let fields = match (&al.title, gt) {
             (Some(t), Some(gt)) => vec![
-                ("text", t.text.clone(), text(gt.get("text"))),
+                ("text", t.rich.text_content(), text(gt.get("text"))),
                 ("x", n(t.x), text(gt.get("x"))),
                 ("y", n(t.y), text(gt.get("y"))),
                 (
@@ -2327,7 +2368,11 @@ mod tests {
         let ours = figure_title_layout(fig, size);
         let fields = match (&ours, gt) {
             (Some(t), Some(gt)) => vec![
-                ("text", t.text.clone(), text(gt.get("text"))),
+                (
+                    "text",
+                    rich::admitted(&t.text).text_content(),
+                    text(gt.get("text")),
+                ),
                 ("x", n(t.x), text(gt.get("x"))),
                 ("y", n(t.y), text(gt.get("y"))),
                 ("anchor", t.anchor.to_string(), text(gt.get("anchor"))),

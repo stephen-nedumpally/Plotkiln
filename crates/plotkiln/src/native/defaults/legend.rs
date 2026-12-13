@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use super::layout::Globals;
 use super::scatter::TraceOut;
-use super::{check_plain_text, fail, js_str, num, number, truthy, Co, FontDflt, Gate, Gated};
+use super::{check_text, fail, js_str, num, number, truthy, Co, FontDflt, Gate, Gated};
 use crate::native::jsnum::js_round;
 use crate::native::model::{Font, Legend};
 use crate::native::reason;
@@ -155,7 +155,7 @@ pub(crate) fn legend(
 
     let title_text = js_str(&co.coerce(gate, "title.text", None));
     let title_font = if !title_text.is_empty() {
-        check_plain_text(&title_text, || co.path("title.text"))?;
+        check_text(gate, &title_text, || co.path("title.text"))?;
         // vertical legend: side defaults to 'top'
         let side = js_str(&co.coerce(gate, "title.side", Some(Value::from("top"))));
         if side != "top" {
@@ -175,7 +175,7 @@ pub(crate) fn legend(
     // Shown entries: names are drawn as text.
     for t in traces.iter().filter(|t| t.visible && t.showlegend) {
         if let Some(s) = &t.drawn {
-            check_plain_text(s.name(), || format!("data[{}].name", t.index))?;
+            check_text(gate, s.name(), || format!("data[{}].name", t.index))?;
         }
     }
 

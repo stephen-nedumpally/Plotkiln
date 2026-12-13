@@ -1,0 +1,4 @@
+{"data":[{"type":"scatter","x":[1,2,3],"y":[1,2,3]}],
+ "layout":{"title":{"text":"<b>Bold</b> <i>it</i> <em>em</em> <span style=\"color:red;font-size:24px\">big red</span> &lt;tag&gt; 20&deg; &#945; &#x3b2; &times;"},
+  "xaxis":{"title":{"text":"E = mc<sup>2</sup>, H<sub>2</sub>O"}},
+  "yaxis":{"title":{"text":"<span style=\"font-weight:bold;color:#1f77b4\">styled</span> axis"}}}}

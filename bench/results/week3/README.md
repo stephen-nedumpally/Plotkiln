@@ -43,3 +43,34 @@ Chrome's (report only, never a failure).
 The slack at wrap and overlap decisions (flagged under 2 px) is measured
 once those decisions exist natively: the legend wrap with D9 and title
 wrapping with D3. Until then there is no native decision to measure.
+
+## Rich text (D3, measured 2026-12-13)
+
+The gate now admits the subset of plotly.js's pseudo-HTML that
+`svg_text_utils.js` turns into plain `<tspan>`s (`<br>`, `<b>`, `<i>`, `<em>`,
+`<sup>`, `<sub>`, `<span style>` with fill, font-size, font-weight,
+font-style and font-family, and the named and numeric entities), under the
+`rich_text` tag. Links, `<s>`, `<u>`, MathJax, templates and unknown tags
+stay refused with reason `rich_text`. `exponentformat: 'power'` is admitted
+under the same tag; `'B'` past 1e15 still writes `<sup>` labels the gate
+cannot foresee, so those figures stay refused after layout
+(`tick_label_style`).
+
+- Newly native: 12 figures, each identical to plotly.js at every anchor and
+  pixel-identical to the fallback at pixelmatch threshold 0. Four are from
+  the corpora (`tmpl_automargin-multiline-titles`,
+  `tmpl_legend_valign_middle`, `scatter_experiment_trendless_3`,
+  `scatter_tips_color_time`), eight are fixtures added for this deliverable
+  (`rich_*`, multi-line titles, axis titles with and without standoff,
+  legend names and title, styles and entities, multi-line tick labels at
+  0, ±45 and ±90 degrees) plus `exponent_power`.
+- All native figures, three sets: default 51/51, proxy 100/100 (49 from the
+  corpus), realistic 80/80 (29 from the corpus) identical at every anchor;
+  `native_diff_proxy_d3.md`, `native_diff_realistic_d3.md`.
+- Native text against Chrome (Kaleido): 1392 anchors on 29 realistic
+  figures, largest 0.485 px, none over 0.5 px.
+- No hash of an earlier native figure changed; 12 entries were added to
+  `tests/data/native_svg_hashes.json`.
+- The 20 realistic figures week 2 refused for `rich_text` mostly carry
+  other refusals too (category or date axes, subplots, bar traces); they
+  now stop at those, which D4 to D9 address.

@@ -13,13 +13,16 @@ use serde_json::Value;
 
 use super::layout::Globals;
 use super::scatter::TraceOut;
-use super::{check_plain_text, enumerated, fail, js_str, num, truthy, Co, FontDflt, Gate, Gated};
+use super::{
+    check_text, check_title_text, enumerated, fail, js_str, num, truthy, Co, FontDflt, Gate, Gated,
+};
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
 use crate::native::jsnum::js_round;
 use crate::native::model::{Axis, AxisType, RangeMode, TickSide};
 use crate::native::reason;
 use crate::native::schema::{Lit, Table};
+use crate::native::tags::Tag;
 use crate::native::ticks::{ExponentFormat, ShowExponent, TickFormat, TickMode};
 
 /// `layout._dfltTitle.x` and `.y`: placeholders drawn only in edit mode.
@@ -214,8 +217,10 @@ fn axis(
         co.skip(gate, "showticksuffix");
         ShowExponent::All
     };
-    check_plain_text(&tickprefix, || co.path("tickprefix"))?;
-    check_plain_text(&ticksuffix, || co.path("ticksuffix"))?;
+    // a label is drawn as prefix + number + suffix, parsed as one text
+    check_text(gate, &format!("{tickprefix}0{ticksuffix}"), || {
+        co.path("tickprefix")
+    })?;
 
     let placeholder = if letter == 'x' {
         PLACEHOLDER_X
@@ -229,7 +234,7 @@ fn axis(
     } else {
         title_text
     };
-    check_plain_text(&title_text, || co.path("title.text"))?;
+    check_title_text(gate, &title_text, || co.path("title.text"))?;
     let font_dflt = FontDflt::from_font(font);
     let title_font = co.font(
         gate,
@@ -314,8 +319,11 @@ fn axis(
             "e" => ExponentFormat::LowerE,
             "E" => ExponentFormat::UpperE,
             "power" => {
-                // Labels such as 1×10<sup>6</sup> need rich text.
-                return fail(reason::TICK_LABEL_STYLE, co.path("exponentformat"));
+                // Labels such as 1×10<sup>6</sup> are rich text. Tagged even
+                // when the range ends up needing no exponent: the labels are
+                // only known after calcTicks.
+                gate.feature(Tag::RichText, &co.path("exponentformat"))?;
+                ExponentFormat::Power
             }
             "SI" => ExponentFormat::SI,
             "SI extended" => ExponentFormat::SIExtended,
@@ -731,7 +739,7 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str) -> Gated<TickValues> {
                             .collect();
                     }
                     for t in &tv.ticktext {
-                        check_plain_text(t, || co.path("ticktext"))?;
+                        check_text(gate, t, || co.path("ticktext"))?;
                     }
                 } else {
                     skip(gate, &["ticktext"]);

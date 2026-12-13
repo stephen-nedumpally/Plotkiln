@@ -1099,8 +1099,8 @@ mod tests {
     use crate::native::supply_defaults as supply;
     use crate::native::svg;
 
-    /// Native figures the gate rejects.
-    const SKIP: &[&str] = &["exponent_power"];
+    /// Native figures the gate rejects (none since rich text landed).
+    const SKIP: &[&str] = &[];
 
     /// Extra figures whose axes have an explicit range (to put points
     /// outside it). The gate rejects explicit ranges, so the test drops them

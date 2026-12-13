@@ -132,7 +132,10 @@ fn node(s: &mut String, n: &Node) {
             style.push_str(" white-space: pre;");
             attr(s, "style", &style);
             s.push('>');
-            s.push_str(&escape(&t.text));
+            match t.text.as_plain() {
+                Some(plain) => s.push_str(&escape(plain)),
+                None => t.text.write_svg(s, &num(t.x), &num(t.y), escape),
+            }
             s.push_str("</text>");
         }
     }

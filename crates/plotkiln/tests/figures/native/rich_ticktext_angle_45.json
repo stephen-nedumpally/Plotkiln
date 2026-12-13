@@ -1,0 +1,3 @@
+{"data":[{"type":"scatter","x":[1,2,3,4],"y":[1,4,9,16]}],
+ "layout":{"xaxis":{"tickangle":45,"tickmode":"array","tickvals":[1,2,3,4],"ticktext":["alpha<br>one","beta<br>two","gamma<br>three","delta<br>four"]},
+  "yaxis":{"tickangle":-45,"tickmode":"array","tickvals":[4,9,16],"ticktext":["four<br>sq","nine<br>sq","sixteen<br>sq"]}}}

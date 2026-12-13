@@ -10,6 +10,17 @@ summary is written when the week closes.
 
 ### Changed
 
+- **`rich_text` narrowed** (D3): the gate admits `<br>`, `<b>`, `<i>`,
+  `<em>`, `<sup>`, `<sub>`, `<span style>` (fill or color, font-size in px,
+  % or em, font-weight, font-style, font-family) and entities in titles,
+  axis titles, tick labels (`ticktext`, prefix and suffix), legend names and
+  the legend title, under the new tag `rich_text`. Links, `<s>`, `<u>`,
+  MathJax, `%{}` templates, unknown tags, other style properties and
+  control characters are still refused with reason `rich_text`. An axis
+  title whose `<br>` count differs from the drawn line count (a `<br>`
+  inside an open tag's attribute) is refused too.
+- `exponentformat: 'power'` is native under `rich_text`; it was refused with
+  `tick_label_style`.
 - **`auto` now draws the week-2 base natively** (D1): a figure that passes
   the native gate with no feature tags goes native with reason
   `auto_native`. Every such figure was checked identical to plotly.js in
@@ -26,6 +37,18 @@ summary is written when the week closes.
 
 ### Added
 
+- Rich text (D3): `native/rich.rs`, a port of `svg_text_utils.js`
+  `buildSVGText` (SPLIT_TAGS, ONE_TAG, styles, entities, line breaks and
+  the sup/sub zero-width-space resetters) and of the fallback shim's
+  `layoutText` measurement, shared by the gate and every text the native
+  route draws. Multi-line text moves layout as in plotly.js: tick labels
+  (`positionLabels` anchor height, `fixLabelOverlaps` line count), axis
+  titles (`approxTitleDepth`, standoff), the figure title and legend items
+  and title (`computeTextDimensions`). `native::TAGS` is `[rich_text]`.
+- Eight `rich_*` fixtures with goldens, scatter paths and a legend SVG;
+  `exponent_power` is now checked like every other native fixture. All
+  goldens were regenerated and now carry the D10 dump keys (`calcdata`,
+  `layers`, `geometry`); `make_goldens.py --check` had gone stale at D10.
 - Report lines: `features` (array of tag names, `[]` for the base, null when
   the gate refused the figure). `info`: `native_tags`, `auto_native_tags`.
 - `PLOTKILN_NATIVE_DENY=<tag,...>`: refuses the listed tags on every route

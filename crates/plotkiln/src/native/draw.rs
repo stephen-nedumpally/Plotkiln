@@ -9,6 +9,7 @@
 use crate::native::color;
 use crate::native::jsnum::js_string;
 use crate::native::model::Font;
+use crate::native::rich::Rich;
 
 /// A node of the draw tree.
 #[derive(Clone, Debug, PartialEq)]
@@ -82,7 +83,7 @@ pub struct Rect {
     pub style: String,
 }
 
-/// `<text>` with one line of plain text.
+/// `<text>`: plain or rich text (`tspan`s from [`Rich`]).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Text {
     /// `class`.
@@ -100,8 +101,9 @@ pub struct Text {
     pub font: Font,
     /// Fill colour (CSS colour string); opacity comes from it.
     pub fill: String,
-    /// The text.
-    pub text: String,
+    /// The text. Rich text with `<br>` has `tspan.line` children at `x`,
+    /// `y`.
+    pub text: Rich,
 }
 
 /// One `<clipPath id><rect/></clipPath>`.

@@ -14,8 +14,8 @@ use plotkiln::{Format, RenderOptions, Renderer, RendererConfig, Route, RouteRequ
 
 /// Figures the gate is expected to refuse, with the reason.
 const EXPECTED_INELIGIBLE: &[(&str, &str)] = &[
-    ("exponent_power", "tick_label_style"),
-    // labels like 1×10<sup>15</sup> need rich text
+    // exponentformat 'B' past 1e15 writes 1×10<sup>15</sup>; the gate cannot
+    // foresee it, so the figure has no rich_text tag and layout refuses it
     ("huge_values", "tick_label_style"),
 ];
 

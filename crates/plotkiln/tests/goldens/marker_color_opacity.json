@@ -2,17 +2,24 @@
   "axes": {
     "x": {
       "_b": -77.62500000000001,
+      "_categories": [],
       "_depth": null,
       "_id": "x",
       "_length": 540,
       "_m": 115.875,
       "_offset": 80,
+      "_r": [
+        0.6699029126213593,
+        5.330097087378641
+      ],
       "_rl": [
         0.6699029126213593,
         5.330097087378641
       ],
       "_tickexponent": 0,
       "_tickround": 2,
+      "_tmax": 5,
+      "_tmin": 1,
       "anchor": "y",
       "automargin": false,
       "autorange": true,
@@ -21,6 +28,7 @@
         30,
         90
       ],
+      "autotypenumbers": "convert types",
       "color": "#444",
       "domain": [
         0,
@@ -56,6 +64,7 @@
         "variant": "normal",
         "weight": "normal"
       },
+      "tickformat": "",
       "ticklabelposition": "outside",
       "ticklabels": [
         {
@@ -152,20 +161,28 @@
     },
     "y": {
       "_b": 359.12499999999994,
+      "_categories": [],
       "_depth": null,
       "_id": "y",
       "_length": 320,
       "_m": -66.37499999999999,
       "_offset": 100,
+      "_r": [
+        0.5894538606403013,
+        5.410546139359699
+      ],
       "_rl": [
         0.5894538606403013,
         5.410546139359699
       ],
       "_tickexponent": 0,
       "_tickround": 2,
+      "_tmax": 5,
+      "_tmin": 1,
       "anchor": "x",
       "automargin": false,
       "autorange": true,
+      "autotypenumbers": "convert types",
       "color": "#444",
       "domain": [
         0,
@@ -201,6 +218,7 @@
         "variant": "normal",
         "weight": "normal"
       },
+      "tickformat": "",
       "ticklabelposition": "outside",
       "ticklabels": [
         {
@@ -296,8 +314,67 @@
       "zerolinewidth": 1
     }
   },
+  "calcdata": [
+    {
+      "n": 5,
+      "points": [
+        {
+          "mrc": 9,
+          "x": 1,
+          "y": 5
+        },
+        {
+          "mrc": 9,
+          "x": 2,
+          "y": 4
+        },
+        {
+          "mrc": 9,
+          "x": 3,
+          "y": 3
+        },
+        {
+          "mrc": 9,
+          "x": 4,
+          "y": 2
+        },
+        {
+          "mrc": 9,
+          "x": 5,
+          "y": 1
+        }
+      ],
+      "t": {}
+    }
+  ],
   "drawn_traces": [
     {
+      "geometry": {
+        "fills": [],
+        "lines": [],
+        "points": [
+          {
+            "d": "M9,0A9,9 0 1,1 0,-9A9,9 0 0,1 9,0Z",
+            "transform": "translate(38.25,27.25)"
+          },
+          {
+            "d": "M9,0A9,9 0 1,1 0,-9A9,9 0 0,1 9,0Z",
+            "transform": "translate(154.13,93.63)"
+          },
+          {
+            "d": "M9,0A9,9 0 1,1 0,-9A9,9 0 0,1 9,0Z",
+            "transform": "translate(270,160)"
+          },
+          {
+            "d": "M9,0A9,9 0 1,1 0,-9A9,9 0 0,1 9,0Z",
+            "transform": "translate(385.88,226.37)"
+          },
+          {
+            "d": "M9,0A9,9 0 1,1 0,-9A9,9 0 0,1 9,0Z",
+            "transform": "translate(501.75,292.75)"
+          }
+        ]
+      },
       "lines": 0,
       "points": 5,
       "type": "scatter"
@@ -337,6 +414,7 @@
       "weight": "normal"
     },
     "height": 500,
+    "hovermode": "closest",
     "margin": {
       "autoexpand": true,
       "b": 80,
@@ -379,6 +457,11 @@
     "title_drawn": null,
     "width": 700
   },
+  "layers": {
+    "xy": [
+      "scatterlayer mlayer"
+    ]
+  },
   "legend": null,
   "plotly_version": "4.3.1",
   "subplots": {
@@ -391,6 +474,48 @@
   },
   "traces": [
     {
+      "_extremes": {
+        "x": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 11.25,
+              "val": 5
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 11.25,
+              "val": 1
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "ppad": 11.25
+          }
+        },
+        "y": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 11.25,
+              "val": 5
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 11.25,
+              "val": 1
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "ppad": 11.25
+          }
+        }
+      },
       "_length": 5,
       "cliponaxis": true,
       "fill": "none",
@@ -412,6 +537,7 @@
       "name": "trace 0",
       "opacity": 1,
       "showlegend": true,
+      "stackgroup": "",
       "type": "scatter",
       "visible": true,
       "xaxis": "x",

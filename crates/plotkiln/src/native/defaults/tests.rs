@@ -18,10 +18,8 @@ use crate::native::supply_defaults as supply;
 use crate::native::ticks::{ExponentFormat, ShowExponent, TickMode};
 
 /// Figures of the native set the gate rejects today, with the reason code.
-const EXPECTED_INELIGIBLE: &[(&str, &str)] = &[
-    // `exponentformat: 'power'` labels need <sup>.
-    ("exponent_power", reason::TICK_LABEL_STYLE),
-];
+/// (none since rich text landed in week 3).
+const EXPECTED_INELIGIBLE: &[(&str, &str)] = &[];
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests")
@@ -469,7 +467,7 @@ fn gate_rejects_what_is_not_drawn() {
         Some(reason::AXIS_TYPE)
     );
     assert_eq!(
-        gate_reason(base(json!({"title": {"text": "<b>x</b>"}}))),
+        gate_reason(base(json!({"title": {"text": "<a href='x'>x</a>"}}))),
         Some(reason::RICH_TEXT)
     );
     assert_eq!(

@@ -1,0 +1,3 @@
+{"data":[{"type":"scatter","x":[1,2,3],"y":[5,3,8]}],
+ "layout":{"xaxis":{"tickangle":-90,"tickmode":"array","tickvals":[1,2,3],"ticktext":["first<br>label","second<br>label","third<br>label"]},
+  "yaxis":{"tickangle":90,"tickmode":"array","tickvals":[3,5,8],"ticktext":["a<br>b","c<br>d","e<br>f"]}}}

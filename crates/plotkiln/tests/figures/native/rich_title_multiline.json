@@ -1,0 +1,4 @@
+{"data":[{"type":"scatter","x":[1,2,3,4],"y":[3,1,4,2],"name":"a"}],
+ "layout":{"title":{"text":"Sales by region<br>second line<br><i>third, italic</i>"},
+  "xaxis":{"title":{"text":"Month<br><sub>calendar</sub>"}},
+  "yaxis":{"title":{"text":"Revenue<br>in units"}}}}

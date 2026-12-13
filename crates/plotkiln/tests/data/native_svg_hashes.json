@@ -35,6 +35,12 @@
     "hash": "8a8974c7cb720668",
     "tags": []
   },
+  "fixtures/exponent_power.json": {
+    "hash": "4c70ea30c7e525d4",
+    "tags": [
+      "rich_text"
+    ]
+  },
   "fixtures/figure_title.json": {
     "hash": "2487d0a5f9e27c0d",
     "tags": []
@@ -98,6 +104,48 @@
   "fixtures/negative_values.json": {
     "hash": "949c061792d7746a",
     "tags": []
+  },
+  "fixtures/rich_axis_title_standoff.json": {
+    "hash": "9840087eb70e0097",
+    "tags": [
+      "rich_text"
+    ]
+  },
+  "fixtures/rich_legend_multiline.json": {
+    "hash": "1b6c1b358ce2ccbb",
+    "tags": [
+      "rich_text"
+    ]
+  },
+  "fixtures/rich_styles.json": {
+    "hash": "9e55ae69ed6f31e7",
+    "tags": [
+      "rich_text"
+    ]
+  },
+  "fixtures/rich_ticktext_angle_45.json": {
+    "hash": "c64308c951d5da54",
+    "tags": [
+      "rich_text"
+    ]
+  },
+  "fixtures/rich_ticktext_angle_90.json": {
+    "hash": "c7161ebb6061b3ff",
+    "tags": [
+      "rich_text"
+    ]
+  },
+  "fixtures/rich_ticktext_multiline.json": {
+    "hash": "31664ccbda72d834",
+    "tags": [
+      "rich_text"
+    ]
+  },
+  "fixtures/rich_title_multiline.json": {
+    "hash": "b2820e1412146d56",
+    "tags": [
+      "rich_text"
+    ]
   },
   "fixtures/rotated_tick_labels.json": {
     "hash": "ff2558cbb197bf38",
@@ -295,6 +343,12 @@
     "hash": "a7f8888815f4fd61",
     "tags": []
   },
+  "proxy/tmpl_automargin-multiline-titles.json": {
+    "hash": "c0649116ab6d67db",
+    "tags": [
+      "rich_text"
+    ]
+  },
   "proxy/tmpl_axes-ticks.json": {
     "hash": "7f44b6ec8703114a",
     "tags": []
@@ -334,6 +388,12 @@
   "proxy/tmpl_legend_labels.json": {
     "hash": "bc5adf1070508440",
     "tags": []
+  },
+  "proxy/tmpl_legend_valign_middle.json": {
+    "hash": "f1d8fb5400ac0cb0",
+    "tags": [
+      "rich_text"
+    ]
   },
   "proxy/tmpl_line_scatter.json": {
     "hash": "11a5fa4ba6a59b0f",
@@ -407,6 +467,12 @@
     "hash": "2b5879981898d119",
     "tags": []
   },
+  "realistic/scatter_experiment_trendless_3.json": {
+    "hash": "6242e308da7d391b",
+    "tags": [
+      "rich_text"
+    ]
+  },
   "realistic/scatter_go_carshare.json": {
     "hash": "8c10ce21a8c6f9fd",
     "tags": []
@@ -454,6 +520,12 @@
   "realistic/scatter_tips_color_smoker.json": {
     "hash": "75ad94fb047eb0e5",
     "tags": []
+  },
+  "realistic/scatter_tips_color_time.json": {
+    "hash": "520f86462c40d93f",
+    "tags": [
+      "rich_text"
+    ]
   },
   "realistic/scatter_tips_size_by_size.json": {
     "hash": "7ed9b377b072b7a8",

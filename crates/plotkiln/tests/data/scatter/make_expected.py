@@ -2,7 +2,7 @@
 """Writes plotly.js ground truth for the scatter module's tests
 (crates/plotkiln/src/native/scatter.rs).
 
-For every figure in crates/plotkiln/tests/figures/native (except the ones the
+For every figure in crates/plotkiln/tests/figures/native (except any the
 gate rejects) and in crates/plotkiln/tests/data/scatter/figures this runs
 
     target/release/plotkiln render FIGURE -o OUT.svg --route fallback
@@ -30,7 +30,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 NATIVE = os.path.join(ROOT, "crates", "plotkiln", "tests", "figures", "native")
 EXTRA = os.path.join(HERE, "figures")
 BINARY = os.path.join(ROOT, "target", "release", "plotkiln")
-SKIP = {"exponent_power"}
+SKIP = set()  # every native fixture is eligible since week 3 (D3)
 
 
 def trace_groups(svg):

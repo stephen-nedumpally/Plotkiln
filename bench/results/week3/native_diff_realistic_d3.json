@@ -1,0 +1,3086 @@
+{
+  "candidate": "native",
+  "categories": {
+    "geometry": {
+      "anchors": 4182,
+      "anchors_ok": 4182,
+      "figures": 80,
+      "figures_ok": 80
+    },
+    "layers": {
+      "anchors": 80,
+      "anchors_ok": 80,
+      "figures": 80,
+      "figures_ok": 80
+    },
+    "legend": {
+      "anchors": 609,
+      "anchors_ok": 609,
+      "figures": 80,
+      "figures_ok": 80
+    },
+    "plot": {
+      "anchors": 320,
+      "anchors_ok": 320,
+      "figures": 80,
+      "figures_ok": 80
+    },
+    "ticks": {
+      "anchors": 5638,
+      "anchors_ok": 5638,
+      "figures": 80,
+      "figures_ok": 80
+    },
+    "titles": {
+      "anchors": 450,
+      "anchors_ok": 450,
+      "figures": 80,
+      "figures_ok": 80
+    },
+    "traces": {
+      "anchors": 485,
+      "anchors_ok": 485,
+      "figures": 80,
+      "figures_ok": 80
+    }
+  },
+  "error_kinds": {},
+  "figures": 252,
+  "gate_reasons": {
+    "axis_range_explicit": 7,
+    "axis_type": 25,
+    "legend_layout": 6,
+    "subplot": 10,
+    "tick_label_style": 1,
+    "trace_feature": 17,
+    "trace_type": 102
+  },
+  "geom_tol": 0.01,
+  "identical": 80,
+  "kaleido": {
+    "anchors": 1392,
+    "figures": 29,
+    "figures_over_2": 0,
+    "max_delta": 0.485,
+    "missing_refs": 51,
+    "over_0_5": 0,
+    "over_2": 0
+  },
+  "outcomes": {
+    "compared": 80,
+    "error": 0,
+    "fallback_error": 4,
+    "not_eligible": 168
+  },
+  "per_figure": [
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/axis_title_empty_automargin.svg'"
+      },
+      "name": "axis_title_empty_automargin",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/axis_title_empty_automargin.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/axis_titles.svg'"
+      },
+      "name": "axis_titles",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/axis_titles.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 48,
+        "layers": 1,
+        "legend": 77,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 37
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/colorway_cycling.svg'"
+      },
+      "name": "colorway_cycling",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/colorway_cycling.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 20,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/connectgaps.svg'"
+      },
+      "name": "connectgaps",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/connectgaps.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/constant_values.svg'"
+      },
+      "name": "constant_values",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/constant_values.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 28,
+        "layers": 1,
+        "legend": 29,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 13
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/custom_colorway.svg'"
+      },
+      "name": "custom_colorway",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/custom_colorway.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/default_mode_few_points.svg'"
+      },
+      "name": "default_mode_few_points",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/default_mode_few_points.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/default_mode_many_points.svg'"
+      },
+      "name": "default_mode_many_points",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/default_mode_many_points.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/exponent_e.svg'"
+      },
+      "name": "exponent_e",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/exponent_e.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/exponent_power.svg'"
+      },
+      "name": "exponent_power",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/exponent_power.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/figure_title.svg'"
+      },
+      "name": "figure_title",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/figure_title.json",
+      "route": "native"
+    },
+    {
+      "detail": "xaxis tick label \"1×10<sup>15</sup>\" needs <sup>",
+      "diffs": [],
+      "name": "huge_values",
+      "outcome": "not_eligible",
+      "path": "crates/plotkiln/tests/figures/native/huge_values.json",
+      "reason": "tick_label_style"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/large_values.svg'"
+      },
+      "name": "large_values",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/large_values.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/layout_showlegend_false.svg'"
+      },
+      "name": "layout_showlegend_false",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/layout_showlegend_false.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 11,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/layout_showlegend_true_single.svg'"
+      },
+      "name": "layout_showlegend_true_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/layout_showlegend_true_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 20,
+        "layers": 1,
+        "legend": 29,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 13
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/legendgroup.svg'"
+      },
+      "name": "legendgroup",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/legendgroup.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 11,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/legendgroup_hidden_member.svg'"
+      },
+      "name": "legendgroup_hidden_member",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/legendgroup_hidden_member.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 24,
+        "layers": 1,
+        "legend": 41,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 0,
+        "traces": 19
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/line_dash_variants.svg'"
+      },
+      "name": "line_dash_variants",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/line_dash_variants.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/line_dash_width_color.svg'"
+      },
+      "name": "line_dash_width_color",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/line_dash_width_color.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 13,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/line_nan_pixels.svg'"
+      },
+      "name": "line_nan_pixels",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/line_nan_pixels.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/lines_markers_single.svg'"
+      },
+      "name": "lines_markers_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/lines_markers_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/lines_single.svg'"
+      },
+      "name": "lines_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/lines_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/marker_color_opacity.svg'"
+      },
+      "name": "marker_color_opacity",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/marker_color_opacity.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/marker_size_array.svg'"
+      },
+      "name": "marker_size_array",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/marker_size_array.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/marker_size_scalar.svg'"
+      },
+      "name": "marker_size_scalar",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/marker_size_scalar.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/markers_single.svg'"
+      },
+      "name": "markers_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/markers_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/negative_values.svg'"
+      },
+      "name": "negative_values",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/negative_values.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/rich_axis_title_standoff.svg'"
+      },
+      "name": "rich_axis_title_standoff",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_axis_title_standoff.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 21,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 10
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/rich_legend_multiline.svg'"
+      },
+      "name": "rich_legend_multiline",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_legend_multiline.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/rich_styles.svg'"
+      },
+      "name": "rich_styles",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_styles.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/rich_ticktext_angle_45.svg'"
+      },
+      "name": "rich_ticktext_angle_45",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_ticktext_angle_45.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 38,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/rich_ticktext_angle_90.svg'"
+      },
+      "name": "rich_ticktext_angle_90",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_ticktext_angle_90.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/rich_ticktext_multiline.svg'"
+      },
+      "name": "rich_ticktext_multiline",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_ticktext_multiline.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/rich_title_multiline.svg'"
+      },
+      "name": "rich_title_multiline",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rich_title_multiline.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 10,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 98,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/rotated_tick_labels.svg'"
+      },
+      "name": "rotated_tick_labels",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rotated_tick_labels.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 12,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/rotated_tick_labels_30.svg'"
+      },
+      "name": "rotated_tick_labels_30",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/rotated_tick_labels_30.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 21,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 10
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/showlegend_false_trace.svg'"
+      },
+      "name": "showlegend_false_trace",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/showlegend_false_trace.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/size_1000x300.svg'"
+      },
+      "name": "size_1000x300",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/size_1000x300.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 18,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/size_1200x800.svg'"
+      },
+      "name": "size_1200x800",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/size_1200x800.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 50,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/size_300x300.svg'"
+      },
+      "name": "size_300x300",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/size_300x300.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/size_500x1000.svg'"
+      },
+      "name": "size_500x1000",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/size_500x1000.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 10
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/template_legend.svg'"
+      },
+      "name": "template_legend",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/template_legend.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 14,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/template_showlegend_false.svg'"
+      },
+      "name": "template_showlegend_false",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/template_showlegend_false.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/template_single.svg'"
+      },
+      "name": "template_single",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/template_single.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 44,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/template_titles.svg'"
+      },
+      "name": "template_titles",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/template_titles.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 21,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 10
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/three_traces_legend.svg'"
+      },
+      "name": "three_traces_legend",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/three_traces_legend.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 6,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 56,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/ticktext_null.svg'"
+      },
+      "name": "ticktext_null",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/ticktext_null.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 9,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/tiny_range.svg'"
+      },
+      "name": "tiny_range",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/tiny_range.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/tiny_values.svg'"
+      },
+      "name": "tiny_values",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/tiny_values.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 18,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 18,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/titles_and_legend.svg'"
+      },
+      "name": "titles_and_legend",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/titles_and_legend.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/trace_opacity.svg'"
+      },
+      "name": "trace_opacity",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/trace_opacity.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 7,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 62,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "error": "[Errno 2] No such file or directory: 'bench/corpus/realistic_refs/visible_legendonly.svg'"
+      },
+      "name": "visible_legendonly",
+      "outcome": "compared",
+      "path": "crates/plotkiln/tests/figures/native/visible_legendonly.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.yaxis.range",
+      "diffs": [],
+      "name": "scatter_iris_sepal_width_sepal_length",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length.json",
+      "reason": "axis_range_explicit"
+    },
+    {
+      "detail": "layout.yaxis.range",
+      "diffs": [],
+      "name": "scatter_iris_sepal_width_sepal_length_species",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length_species.json",
+      "reason": "axis_range_explicit"
+    },
+    {
+      "anchors": {
+        "geometry": 153,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 45,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_iris_petal_width_petal_length",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_iris_petal_width_petal_length.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 159,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 10
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 58,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_iris_petal_width_petal_length_species",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_iris_petal_width_petal_length_species.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 153,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 42,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_iris_sepal_length_petal_length",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_iris_sepal_length_petal_length.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 159,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 18,
+        "traces": 10
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 55,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_iris_sepal_length_petal_length_species",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_iris_sepal_length_petal_length_species.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 153,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 42,
+        "max_delta": 0.0,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_iris_sepal_width_petal_width",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_iris_sepal_width_petal_width.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "scatter_iris_sepal_width_petal_width_species",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_iris_sepal_width_petal_width_species.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "data[1].marker.symbol",
+      "diffs": [],
+      "name": "scatter_iris_symbol",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_iris_symbol.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 159,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 12,
+        "traces": 10
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 61,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_iris_size",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_iris_size.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "scatter_iris_continuous",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_iris_continuous.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].xaxis",
+      "diffs": [],
+      "name": "scatter_iris_facet_row",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_iris_facet_row.json",
+      "reason": "subplot"
+    },
+    {
+      "detail": "data[1].xaxis",
+      "diffs": [],
+      "name": "scatter_iris_facet_col",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_iris_facet_col.json",
+      "reason": "subplot"
+    },
+    {
+      "detail": "data[1].type",
+      "diffs": [],
+      "name": "scatter_iris_marginal",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_iris_marginal.json",
+      "reason": "trace_type"
+    },
+    {
+      "anchors": {
+        "geometry": 247,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 39,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_tips_total_bill_tip",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_tips_total_bill_tip.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 247,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 39,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_tips_size_tip",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_tips_size_tip.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 250,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 12,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 49,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_tips_color_sex",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_tips_color_sex.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 250,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 12,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 49,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_tips_color_smoker",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_tips_color_smoker.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.yaxis.range",
+      "diffs": [],
+      "name": "scatter_tips_color_day",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_tips_color_day.json",
+      "reason": "axis_range_explicit"
+    },
+    {
+      "anchors": {
+        "geometry": 250,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 18,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 52,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_tips_color_time",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_tips_color_time.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[1].xaxis",
+      "diffs": [],
+      "name": "scatter_tips_facet_col_time",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_tips_facet_col_time.json",
+      "reason": "subplot"
+    },
+    {
+      "detail": "data[0].xaxis",
+      "diffs": [],
+      "name": "scatter_tips_facet_row_smoker",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_tips_facet_row_smoker.json",
+      "reason": "subplot"
+    },
+    {
+      "detail": "data[0].xaxis",
+      "diffs": [],
+      "name": "scatter_tips_facet_grid",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_tips_facet_grid.json",
+      "reason": "subplot"
+    },
+    {
+      "detail": "data[0].xaxis",
+      "diffs": [],
+      "name": "scatter_tips_facet_day_wrap",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_tips_facet_day_wrap.json",
+      "reason": "subplot"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "scatter_gap_1952",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_gap_1952.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.xaxis.type",
+      "diffs": [],
+      "name": "scatter_gap_1952_log",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_gap_1952_log.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "layout.yaxis.range",
+      "diffs": [],
+      "name": "scatter_gap_1977",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_gap_1977.json",
+      "reason": "axis_range_explicit"
+    },
+    {
+      "detail": "layout.xaxis.type",
+      "diffs": [],
+      "name": "scatter_gap_1977_log",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_gap_1977_log.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "scatter_gap_2007",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_gap_2007.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.xaxis.type",
+      "diffs": [],
+      "name": "scatter_gap_2007_log",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_gap_2007_log.json",
+      "reason": "axis_type"
+    },
+    {
+      "diffs": [],
+      "error": "plotkiln: unsupported trace type(s): scattergl",
+      "name": "scatter_gap_all_gl",
+      "outcome": "fallback_error",
+      "path": "bench/corpus/realistic/scatter_gap_all_gl.json"
+    },
+    {
+      "diffs": [],
+      "error": "plotkiln: unsupported trace type(s): scattergl",
+      "name": "scatter_gap_all_gl_color",
+      "outcome": "fallback_error",
+      "path": "bench/corpus/realistic/scatter_gap_all_gl_color.json"
+    },
+    {
+      "detail": "data[0].mode",
+      "diffs": [],
+      "name": "scatter_gap_europe_2007",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_gap_europe_2007.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "scatter_carshare_centroids",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_carshare_centroids.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "scatter_carshare_peak",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_carshare_peak.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 103,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 45,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_experiment_1_2",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_experiment_1_2.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[1].xaxis",
+      "diffs": [],
+      "name": "scatter_experiment_gender_facet",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_experiment_gender_facet.json",
+      "reason": "subplot"
+    },
+    {
+      "detail": "data[1].marker.symbol",
+      "diffs": [],
+      "name": "scatter_experiment_group_symbol",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_experiment_group_symbol.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 61,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 51,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_election_coderre_bergeron",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_election_coderre_bergeron.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 67,
+        "layers": 1,
+        "legend": 23,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 12,
+        "traces": 10
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 61,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_election_winner",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_election_winner.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 256,
+        "layers": 1,
+        "legend": 29,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 18,
+        "traces": 13
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 58,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_tips_size_by_size",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_tips_size_by_size.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 106,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 18,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 61,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_experiment_trendless_3",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_experiment_trendless_3.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "scatter_wind_strength_frequency",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_wind_strength_frequency.json",
+      "reason": "axis_type"
+    },
+    {
+      "anchors": {
+        "geometry": 153,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 42,
+        "max_delta": 0.0,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_go_iris_markers",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_go_iris_markers.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.legend.orientation",
+      "diffs": [],
+      "name": "scatter_go_iris_by_species",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_go_iris_by_species.json",
+      "reason": "legend_layout"
+    },
+    {
+      "anchors": {
+        "geometry": 247,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 33,
+        "max_delta": 0.0,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_go_tips_styled",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_go_tips_styled.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].marker.color",
+      "diffs": [],
+      "name": "scatter_go_experiment_colorscale",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_go_experiment_colorscale.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[1].xaxis",
+      "diffs": [],
+      "name": "scatter_subplots_iris_two",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/scatter_subplots_iris_two.json",
+      "reason": "subplot"
+    },
+    {
+      "anchors": {
+        "geometry": 61,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 92,
+        "titles": 0,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 45,
+        "max_delta": 0.0,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_go_election",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_go_election.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 252,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 39,
+        "max_delta": 0.0,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "scatter_go_carshare",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/scatter_go_carshare.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_stocks_goog_105",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_goog_105.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_stocks_goog_52",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_goog_52.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_stocks_goog_20",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_goog_20.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_stocks_goog_10",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_goog_10.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_stocks_wide",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_wide.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_stocks_all_wide",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_all_wide.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_stocks_long_color",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_long_color.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_stocks_markers",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_markers.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_stocks_long_dash",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_long_dash.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].xaxis",
+      "diffs": [],
+      "name": "line_stocks_facet",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_facet.json",
+      "reason": "subplot"
+    },
+    {
+      "detail": "data[0].line.shape",
+      "diffs": [],
+      "name": "line_stocks_spline",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_spline.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].line.shape",
+      "diffs": [],
+      "name": "line_stocks_hv",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_stocks_hv.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_hourly_load",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_hourly_load.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_hourly_load_markers",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_hourly_load_markers.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_daily_visits",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_daily_visits.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_daily_visits_one",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_daily_visits_one.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_monthly_revenue",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_monthly_revenue.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_monthly_revenue_last2y",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_monthly_revenue_last2y.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_go_stocks_aapl",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_go_stocks_aapl.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_go_stocks_two",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_go_stocks_two.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_go_monthly",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_go_monthly.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_go_hourly",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_go_hourly.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].x",
+      "diffs": [],
+      "name": "line_subplots_stocks_stacked",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_subplots_stocks_stacked.json",
+      "reason": "axis_type"
+    },
+    {
+      "detail": "data[0].fill",
+      "diffs": [],
+      "name": "line_go_daily_fill",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_go_daily_fill.json",
+      "reason": "trace_feature"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 68,
+        "titles": 12,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 49,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "line_gap_lifeexp_oceania",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/line_gap_lifeexp_oceania.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.legend (taller than the plot)",
+      "diffs": [],
+      "name": "line_gap_lifeexp_americas",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_gap_lifeexp_americas.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "layout.yaxis.range",
+      "diffs": [],
+      "name": "line_gap_pop_canada",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_gap_pop_canada.json",
+      "reason": "axis_range_explicit"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 48,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "line_gap_gdp_canada_markers",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/line_gap_gdp_canada_markers.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 45,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "line_gap_pop_india",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/line_gap_pop_india.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 45,
+        "max_delta": 0.485,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "line_gap_gdp_india_markers",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/line_gap_gdp_india_markers.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.yaxis.range",
+      "diffs": [],
+      "name": "line_gap_pop_japan",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_gap_pop_japan.json",
+      "reason": "axis_range_explicit"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 80,
+        "titles": 18,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 48,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "line_gap_gdp_japan_markers",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/line_gap_gdp_japan_markers.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.legend (taller than the plot)",
+      "diffs": [],
+      "name": "line_gap_europe_lifeexp",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_gap_europe_lifeexp.json",
+      "reason": "legend_layout"
+    },
+    {
+      "detail": "data[33].xaxis",
+      "diffs": [],
+      "name": "line_gap_group_facet",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_gap_group_facet.json",
+      "reason": "subplot"
+    },
+    {
+      "detail": "layout.yaxis.range",
+      "diffs": [],
+      "name": "line_gap_continent_means",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_gap_continent_means.json",
+      "reason": "axis_range_explicit"
+    },
+    {
+      "anchors": {
+        "geometry": 4,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 12,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 48,
+        "max_delta": 0.485,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "line_wind_by_strength",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/line_wind_by_strength.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 0,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 46,
+        "max_delta": 0.0,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "line_go_sin_cos",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/line_go_sin_cos.json",
+      "route": "native"
+    },
+    {
+      "detail": "layout.yaxis.type",
+      "diffs": [],
+      "name": "line_gap_china_us_gdp",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/line_gap_china_us_gdp.json",
+      "reason": "axis_type"
+    },
+    {
+      "anchors": {
+        "geometry": 8,
+        "layers": 1,
+        "legend": 17,
+        "plot": 4,
+        "ticks": 74,
+        "titles": 12,
+        "traces": 7
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 52,
+        "max_delta": 0.484,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "line_experiment_index",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/line_experiment_index.json",
+      "route": "native"
+    },
+    {
+      "anchors": {
+        "geometry": 16,
+        "layers": 1,
+        "legend": 0,
+        "plot": 4,
+        "ticks": 86,
+        "titles": 6,
+        "traces": 4
+      },
+      "diffs": [],
+      "kaleido": {
+        "anchors": 45,
+        "max_delta": 0.0,
+        "over_0_5": 0,
+        "over_2": 0,
+        "text_differs": 0
+      },
+      "name": "line_go_canada_dash",
+      "outcome": "compared",
+      "path": "bench/corpus/realistic/line_go_canada_dash.json",
+      "route": "native"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_day_total",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_day_total.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_day_sex",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_day_sex.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_day_sex_group",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_day_sex_group.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_h",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_h.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_h_color",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_h_color.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_facet",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_facet.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_day_sum",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_day_sum.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_day_sum_text",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_day_sum_text.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_mean_group",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_mean_group.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_facet_time",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_facet_time.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_mean_h_group",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_mean_h_group.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_medals_long",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_medals_long.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_medals_long_group",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_medals_long_group.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_medals_long_text",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_medals_long_text.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_medals_wide",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_medals_wide.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_medals_wide_h",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_medals_wide_h.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_medals_long_h_facet",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_medals_long_h_facet.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_gap_pop_canada",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_gap_pop_canada.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_gap_pop_india",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_gap_pop_india.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_gap_pop_brazil",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_gap_pop_brazil.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_gap_pop_germany",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_gap_pop_germany.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_gap_lifeexp_japan_color",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_gap_lifeexp_japan_color.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_gap_oceania_2007",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_gap_oceania_2007.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_gap_europe_2007_sorted",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_gap_europe_2007_sorted.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_gap_europe_2007_h",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_gap_europe_2007_h.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_gap_continent_pop_years",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_gap_continent_pop_years.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_gap_americas_pop_stack",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_gap_americas_pop_stack.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_election_total",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_election_total.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_election_winner",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_election_winner.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_election_wide",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_election_wide.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_iris_species_mean",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_iris_species_mean.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_wind_direction",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_wind_direction.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_experiment_means",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_experiment_means.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_stocks_dates_goog",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_stocks_dates_goog.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_monthly_revenue_bars",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_monthly_revenue_bars.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_tips_size_count",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_tips_size_count.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_tips_sum",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_tips_sum.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_medals_group",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_medals_group.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_medals_stack",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_medals_stack.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_tips_h",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_tips_h.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_tips_colored",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_tips_colored.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_tips_text_outside",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_tips_text_outside.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_categories_colors",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_categories_colors.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_quarters_group",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_quarters_group.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_negative",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_negative.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_numeric_x",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_numeric_x.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_subplots_tips_two",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_subplots_tips_two.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_bar_and_line",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_bar_and_line.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_stocks_dates",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_stocks_dates.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "bar_go_narrow",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/bar_go_narrow.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_total_bill",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_total_bill.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_total_bill_20",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_total_bill_20.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_total_bill_sex",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_total_bill_sex.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_overlay",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_overlay.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_percent",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_percent.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_day",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_day.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_day_sum",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_day_sum.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_marginal",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_marginal.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_facet",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_facet.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_cumulative",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_cumulative.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_tips_h_facet",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_tips_h_facet.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_iris_sepal",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_iris_sepal.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_iris_species_facet",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_iris_species_facet.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_iris_text",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_iris_text.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_gap_lifeexp_2007",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_gap_lifeexp_2007.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_experiment_1",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_experiment_1.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_go_tips_tip",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_go_tips_tip.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_go_iris_overlay",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_go_iris_overlay.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_go_tips_bins",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_go_tips_bins.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "histogram_go_stocks_probability",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/histogram_go_stocks_probability.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "box_tips_box_day",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/box_tips_box_day.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "box_tips_box_color_facet",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/box_tips_box_color_facet.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "box_tips_box_points",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/box_tips_box_points.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "box_tips_violin",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/box_tips_violin.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "box_tips_violin_color",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/box_tips_violin_color.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "box_tips_strip",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/box_tips_strip.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "box_tips_strip_color",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/box_tips_strip_color.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "box_iris_box",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/box_iris_box.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "box_go_box_two",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/box_go_box_two.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "box_go_violin",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/box_go_violin.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "pie_tips_day",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/pie_tips_day.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "pie_tips_time_hole",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/pie_tips_time_hole.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "pie_medals_nation",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/pie_medals_nation.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "pie_gap_europe_pop",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/pie_gap_europe_pop.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "pie_tips_smoker",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/pie_tips_smoker.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "pie_go_simple",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/pie_go_simple.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "pie_go_donut_text",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/pie_go_donut_text.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "pie_subplots_two_pies",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/pie_subplots_two_pies.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].stackgroup",
+      "diffs": [],
+      "name": "area_gap_continent_pop",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/area_gap_continent_pop.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].stackgroup",
+      "diffs": [],
+      "name": "area_gap_oceania",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/area_gap_oceania.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].stackgroup",
+      "diffs": [],
+      "name": "area_stocks_wide",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/area_stocks_wide.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].stackgroup",
+      "diffs": [],
+      "name": "area_monthly",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/area_monthly.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].fill",
+      "diffs": [],
+      "name": "area_go_tonexty",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/area_go_tonexty.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].stackgroup",
+      "diffs": [],
+      "name": "area_go_stackgroup",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/area_go_stackgroup.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "heatmap_iris_corr_imshow",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/heatmap_iris_corr_imshow.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "heatmap_imshow_matrix",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/heatmap_imshow_matrix.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "heatmap_tips_density",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/heatmap_tips_density.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "heatmap_tips_density_text",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/heatmap_tips_density_text.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "heatmap_go_heatmap",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/heatmap_go_heatmap.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "heatmap_go_heatmap_days",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/heatmap_go_heatmap_days.json",
+      "reason": "trace_type"
+    },
+    {
+      "diffs": [],
+      "error": "plotkiln: unsupported trace type(s): splom",
+      "name": "other_iris_scatter_matrix",
+      "outcome": "fallback_error",
+      "path": "bench/corpus/realistic/other_iris_scatter_matrix.json"
+    },
+    {
+      "detail": "data[0].line.shape",
+      "diffs": [],
+      "name": "other_tips_ecdf",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/other_tips_ecdf.json",
+      "reason": "trace_feature"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "other_wind_bar_polar",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/other_wind_bar_polar.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "other_wind_line_polar",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/other_wind_line_polar.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "other_tips_sunburst",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/other_tips_sunburst.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "other_tips_treemap",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/other_tips_treemap.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "other_funnel",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/other_funnel.json",
+      "reason": "trace_type"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "other_timeline",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/other_timeline.json",
+      "reason": "trace_type"
+    },
+    {
+      "diffs": [],
+      "error": "plotkiln: unsupported trace type(s): parcoords",
+      "name": "other_iris_parallel",
+      "outcome": "fallback_error",
+      "path": "bench/corpus/realistic/other_iris_parallel.json"
+    },
+    {
+      "detail": "data[0].type",
+      "diffs": [],
+      "name": "other_go_table",
+      "outcome": "not_eligible",
+      "path": "bench/corpus/realistic/other_go_table.json",
+      "reason": "trace_type"
+    }
+  ],
+  "tol": 0.5
+}

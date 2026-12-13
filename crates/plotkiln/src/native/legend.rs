@@ -26,6 +26,7 @@ use crate::native::geom::{Push, Size};
 use crate::native::jsnum::{js_round, js_string};
 use crate::native::model::{Font, FullFigure, Legend, MarkerSize, Scatter, Trace, Visible};
 use crate::native::reason;
+use crate::native::rich::{self, Rich};
 use crate::native::text::{Measurer, LINE_SPACING};
 use crate::native::NotEligible;
 
@@ -287,14 +288,25 @@ pub fn legend_data(legend: &Legend, fig: &FullFigure) -> Vec<Vec<usize>> {
 // ---------------------------------------------------------------------------
 // measure
 
+/// `Drawing.bBox(textNode).width` of a legend text (measured at 0, 0).
+fn text_width(text: &Rich, font: &Font, m: &Measurer) -> f64 {
+    let b = text.text_box(m, font, 0.0, 0.0, 0.0, "start");
+    if b.is_empty() {
+        0.0
+    } else {
+        b.x2 - b.x1
+    }
+}
+
 /// Port of `computeTextDimensions` (src/components/legend/draw.js) for a
-/// one-line plain-text legend item: `(width, lineHeight, height, text y)`.
-/// The text `x` is `itemGap * 2 + indentation + itemwidth`.
+/// legend item: `(width, lineHeight, height, text y)`. The text `x` is
+/// `itemGap * 2 + indentation + itemwidth`.
 fn item_text_dimensions(name: &str, font: &Font, m: &Measurer) -> (f64, f64, f64, f64) {
     let line_height = font.size * LINE_SPACING;
-    let text_lines = 1.0; // svgTextUtils.lineCount: the gate allows no <br>
+    let text = rich::admitted(name);
+    let text_lines = text.line_count() as f64;
     let height = line_height * text_lines;
-    let width = m.bbox(name, font, 0.0, 0.0, "start").width;
+    let width = text_width(&text, font, m);
     // positionText(textEl, x, -lineHeight * ((textLines - 1) / 2 - 0.3))
     let text_y = -line_height * ((text_lines - 1.0) / 2.0 - 0.3);
     let fill_item_height = ITEM_MIN_HEIGHT + ITEM_HEIGHT - DFLT_FILL_HEIGHT;
@@ -341,8 +353,9 @@ pub fn measure(
     if !legend.title_text.is_empty() {
         let font = &legend.title_font;
         let line_height = font.size * LINE_SPACING;
-        ll.title_height = line_height; // lineHeight * textLines
-        ll.title_width = m.bbox(&legend.title_text, font, 0.0, 0.0, "start").width;
+        let text = rich::admitted(&legend.title_text);
+        ll.title_height = line_height * text.line_count() as f64;
+        ll.title_width = text_width(&text, font, m);
         // svgTextUtils.positionText(textEl, bw + titlePad, bw + lineHeight)
         ll.title_x = bw + TITLE_PAD;
         ll.title_y = bw + line_height;
@@ -728,7 +741,7 @@ pub fn draw(
             transform: None,
             font: legend.title_font.clone(),
             fill: legend.title_font.color.clone(),
-            text: legend.title_text.clone(),
+            text: rich::admitted(&legend.title_text),
         });
         if any_visible {
             scrollbox.children.push(text);
@@ -764,7 +777,7 @@ pub fn draw(
                 transform: None,
                 font: legend.font.clone(),
                 fill: legend.font.color.clone(),
-                text: item.name.clone(),
+                text: rich::admitted(&item.name),
             }));
             g.children.push(match trace {
                 Trace::Scatter(s) => swatch(s, legend, item),
@@ -845,10 +858,6 @@ mod tests {
         let mut out = Vec::new();
         let native = t.join("figures/native");
         for n in names_in(&native) {
-            // `exponentformat: 'power'` is not eligible (tick labels).
-            if n == "exponent_power" {
-                continue;
-            }
             out.push((
                 n.clone(),
                 native.join(format!("{n}.json")),
@@ -1406,7 +1415,7 @@ mod tests {
                     ("x", Value::from(t.x)),
                     ("y", Value::from(t.y)),
                     ("anchor", Value::from(t.anchor)),
-                    ("text", Value::from(t.text.clone())),
+                    ("text", Value::from(t.text.text_content())),
                     ("dy", Value::Null),
                     ("transform", Value::Null),
                 ] {

@@ -56,6 +56,8 @@ pub mod numfmt;
 #[doc(hidden)]
 pub mod plot;
 pub mod reason;
+/// Rich text: the pseudo-HTML parser and text layout (week 3, D3).
+pub mod rich;
 #[doc(hidden)]
 pub mod scatter;
 #[doc(hidden)]

@@ -33,6 +33,7 @@ use serde_json::{Map, Value};
 use super::coerce::{coerce_leaf, js_number_to_string, validate};
 use super::model::{Font, FullFigure, Trace};
 use super::reason;
+use super::rich::{br_tag_count, Rich};
 use super::schema::{self, Attr, Dimensions, Items, Lit, Table, ValType};
 use super::tags::{Tag, TagSet};
 use super::NotEligible;
@@ -238,7 +239,6 @@ impl Gate {
     /// through here: it refuses with [`reason::TAG_DENIED`] when `tag` is
     /// not allowed, and otherwise records the tag on the figure. `path` is
     /// the user attribute that needed it (for the refusal's detail).
-    #[allow(dead_code)] // the first callers land with the tags (D3 onwards)
     pub(crate) fn feature(&mut self, tag: Tag, path: &str) -> Gated<()> {
         debug_assert!(tag.landed(), "tag {tag} recorded before it landed");
         if !self.allowed.contains(tag) {
@@ -823,10 +823,10 @@ pub(crate) fn number(path: &'static str, min: f64, max: f64) -> Attr {
     }
 }
 
-/// Shown text the native renderer can draw: plain text only. plotly.js
-/// treats `<` (tags), `&` (entities), a leading/trailing `$` (MathJax) and
-/// `%{` (templates) specially.
-pub(crate) fn check_plain_text(text: &str, path: impl FnOnce() -> String) -> Gated<()> {
+/// Shown text the native renderer can draw: plain text, or the rich text
+/// [`Rich::parse`] admits (week 3, D3), which records the `rich_text` tag
+/// when the markup changes what is drawn (tags, entities, newlines).
+pub(crate) fn check_text(gate: &mut Gate, text: &str, path: impl Fn() -> String) -> Gated<()> {
     // Characters XML 1.0 does not allow: the fallback's serialiser drops
     // them after plotly.js has measured the text with them, which the
     // native route does not reproduce (review, week 2).
@@ -840,11 +840,26 @@ pub(crate) fn check_plain_text(text: &str, path: impl FnOnce() -> String) -> Gat
     if text.chars().count() > MAX_TEXT_CHARS {
         return fail(reason::UNSUPPORTED_VALUE, path());
     }
-    if text.contains('<') || text.contains('&') || text.contains('$') || text.contains("%{") {
-        return fail(reason::RICH_TEXT, path());
+    match Rich::parse(text) {
+        Err(why) => fail(reason::RICH_TEXT, format!("{} ({why})", path())),
+        Ok(r) if r.as_plain() == Some(text) => Ok(()),
+        Ok(_) => gate.feature(Tag::RichText, &path()),
     }
-    if text.contains('\n') || text.contains('\r') {
-        return fail(reason::RICH_TEXT, path());
+}
+
+/// [`check_text`] for an axis title: axes.js counts a title's extra lines
+/// with `BR_TAG_ALL` on the raw text, which differs from the drawn lines
+/// for odd `<br ...>` forms; those are refused.
+pub(crate) fn check_title_text(
+    gate: &mut Gate,
+    text: &str,
+    path: impl Fn() -> String,
+) -> Gated<()> {
+    check_text(gate, text, &path)?;
+    if let Ok(r) = Rich::parse(text) {
+        if br_tag_count(text) + 1 != r.line_count() {
+            return fail(reason::RICH_TEXT, format!("{} (br_count)", path()));
+        }
     }
     Ok(())
 }
