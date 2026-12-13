@@ -2617,7 +2617,10 @@ return Plotly;
         'separatethousands', 'showgrid', 'gridcolor', 'gridwidth', 'zeroline',
         'zerolinecolor', 'zerolinewidth', 'showline', 'linecolor', 'linewidth',
         'mirror', 'automargin', 'side', 'anchor', 'domain', 'overlaying',
-        'position', 'color', '_depth'
+        'position', 'color', '_depth',
+        // week 3 (D10): categories, dates, explicit ranges
+        '_categories', '_tmin', '_tmax', 'categoryorder', 'categoryarray',
+        'calendar', 'tickformat', 'ticklabelmode', 'autotypenumbers', '_r'
     ];
 
     function inspectAxis(ax, svgNode) {
@@ -2678,8 +2681,31 @@ return Plotly;
     var TRACE_KEYS = [
         'index', 'type', 'visible', 'mode', 'name', 'showlegend',
         'legendgroup', 'legendrank', 'opacity', 'connectgaps', 'xaxis',
-        'yaxis', 'fill', 'cliponaxis', '_length'
+        'yaxis', 'fill', 'cliponaxis', '_length',
+        // week 3 (D10): extremes, bars, stacking
+        '_extremes', 'orientation', 'offset', 'width', 'base', 'offsetgroup',
+        'alignmentgroup', 'stackgroup', 'stackgaps', 'groupnorm', 'fillcolor'
     ];
+
+    // At most this many calcdata points and drawn paths per trace, so a
+    // 100,000-point figure still gives a small dump.
+    var MAX_POINTS = 2000;
+
+    var BAR_CD_KEYS = ['p', 's', 'b', 'p0', 'p1', 's0', 's1', 'w', 'isBlank'];
+    var SCATTER_CD_KEYS = ['x', 'y', 'mrc', 'mx', 'mcc', 'mlw', 'mlcc', 'mo', 'gap'];
+    var CD_T_KEYS = ['barwidth', 'poffset', 'bardelta', 'barlength', 'poffsetIsArray',
+        'barwidthIsArray'];
+
+    // gd.calcdata[i]: the per-point values the drawing step reads, unrounded.
+    function inspectCalcdata(cd, type) {
+        if (!cd || !cd.length) return null;
+        var keys = (type === 'bar' || type === 'histogram') ? BAR_CD_KEYS : SCATTER_CD_KEYS;
+        return {
+            n: cd.length,
+            points: cd.slice(0, MAX_POINTS).map(function (d) { return pick(d, keys); }),
+            t: cd[0] && cd[0].t ? pick(cd[0].t, CD_T_KEYS) : null
+        };
+    }
 
     function inspectTrace(tr) {
         var out = pick(tr, TRACE_KEYS);
@@ -2697,7 +2723,8 @@ return Plotly;
     function inspect(gd, svgNode) {
         var fl = gd._fullLayout;
         var fig = pick(fl, ['width', 'height', '_size', 'margin', 'paper_bgcolor',
-            'plot_bgcolor', 'font', 'colorway', 'separators', 'showlegend']);
+            'plot_bgcolor', 'font', 'colorway', 'separators', 'showlegend',
+            'barmode', 'bargap', 'bargroupgap', 'barnorm', 'hovermode']);
         fig.title = fl.title ? pick(fl.title, ['text', 'x', 'y', 'xref', 'yref',
             'xanchor', 'yanchor', 'pad', 'font', 'automargin']) : null;
         var gt = findAll(svgNode, 'text', 'gtitle')[0];
@@ -2723,19 +2750,65 @@ return Plotly;
         if (cart.length) plot = plots;
 
         // trace groups as drawn, in document order: <g class="trace scatter
-        // traceUID"> with its marker paths and line paths
+        // traceUID"> with its marker paths and line paths, and (week 3, D10)
+        // the drawn geometry: d and transform of points (markers and bars),
+        // lines and fills, at most MAX_POINTS of each
+        function geom(p) {
+            return { d: strAttr(p, 'd'), transform: strAttr(p, 'transform') };
+        }
+        function paths(gEl, cls) {
+            return findAll(gEl, 'path', cls).slice(0, MAX_POINTS).map(geom);
+        }
+        // markers are <path class="point">; bars are <g class="point"><path>
+        function points(gEl) {
+            var out = [];
+            findAll(gEl, null, 'point').forEach(function (el) {
+                if (out.length >= MAX_POINTS) return;
+                if (el.localName === 'path') out.push(geom(el));
+                else findAll(el, 'path').forEach(function (p) { out.push(geom(p)); });
+            });
+            return out.slice(0, MAX_POINTS);
+        }
         var drawnTraces = findAll(svgNode, 'g', 'trace').map(function (gEl) {
             var cls = (gEl.getAttribute('class') || '').split(/\s+/);
             return {
+                geometry: {
+                    fills: paths(gEl, 'js-fill'),
+                    lines: paths(gEl, 'js-line'),
+                    points: points(gEl)
+                },
                 lines: findAll(gEl, 'path', 'js-line').length,
                 points: findAll(gEl, 'path', 'point').length,
                 type: cls[1] || null
             };
         });
 
+        // trace layers of each subplot in drawing order: the children of
+        // <g class="overplot"><g class="xy"> ("barlayer mlayer",
+        // "scatterlayer mlayer", ...), keyed by subplot id
+        function kidsOf(el) {
+            var out = [];
+            var kids = el.childNodes || [];
+            for (var i = 0; i < kids.length; i++) if (kids[i].nodeType === 1) out.push(kids[i]);
+            return out;
+        }
+        var layers = {};
+        findAll(svgNode, 'g', 'overplot').forEach(function (op) {
+            kidsOf(op).forEach(function (sp) {
+                layers[strAttr(sp, 'class')] = kidsOf(sp).map(function (l) { return strAttr(l, 'class'); });
+            });
+        });
+
+        var calcdata = (gd.calcdata || []).map(function (cd, i) {
+            var tr = gd._fullData && gd._fullData[i];
+            return inspectCalcdata(cd, tr && tr.type);
+        });
+
         return sortKeys({
             axes: axes,
+            calcdata: calcdata,
             drawn_traces: drawnTraces,
+            layers: layers,
             figure: fig,
             legend: inspectLegend(fl, svgNode),
             plotly_version: g.Plotly.version,

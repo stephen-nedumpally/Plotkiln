@@ -38,6 +38,21 @@ summary is written when the week closes.
   the gate accepts exactly the 92 week-2 gate figures
   (`tests/data/native_base_set.json`); disallowing a landed tag refuses
   every figure carrying it.
+- Realistic corpus (D2): 200 plotly.py figures in `bench/corpus/realistic/`
+  built by `bench/corpus/make_realistic.py` (px, go and make_subplots, with a
+  frozen mix of kinds, templates, titles, legends and ranges), Kaleido
+  references through `bench/kaleido_worker.py refs` with plotly.js's random
+  ids renamed (`bench/corpus/realistic_refs.json`), and the 27 figures the
+  base already draws natively pinned in the hash test.
+- Ground truth for the new parts (D10): `plotkiln inspect` dumps `calcdata`
+  (bar and scatter point fields, capped at 2000 points), the trace layers of
+  each subplot and every drawn fill, line and point path; fallback SVG
+  output is unchanged. `bench/native_diff.py` compares `layers` and
+  `geometry` (path commands exactly, numbers within `--geom-tol`, default
+  0.01 px), skips polar tick labels the dump does not cover, and with
+  `--kaleido DIR` reports native text anchors against Chrome's (report
+  only). Its `--strict` self-check no longer fails on WebGL trace types the
+  fallback bundle leaves out.
 
 ### Deprecated
 

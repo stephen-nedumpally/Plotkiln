@@ -23,8 +23,21 @@ and compares the anchors (week-2 plan, decision 3):
            position inside the legend
   traces   trace groups in document order: type, number of marker paths
            and line paths
+  layers   (week 3) trace layers of each subplot in drawing order
+           ("barlayer mlayer", "scatterlayer mlayer", ...)
+  geometry (week 3) per trace group, every fill, line and point path (a
+           marker or a bar): the transform and d, compared as path
+           strings whose commands must match exactly and whose numbers
+           must agree within --geom-tol px (default 0.01)
 
-Strings must match exactly; numbers within --tol px (default 0.5).
+Strings must match exactly; numbers within --tol px (default 0.5);
+geometry within --geom-tol px.
+
+With --kaleido DIR (week 3, D10), the text anchors of each native SVG are
+also read against Kaleido's SVG of the same figure (DIR/<name>.svg, as
+written by `bench/kaleido_worker.py refs`): Chrome measures text with its
+own font stack, so this is reported (largest delta, anchors over 0.5 px and
+over 2 px) and never fails a figure.
 
     cargo build --release
     python3 bench/native_diff.py                            # the D9 test set, native
@@ -57,7 +70,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_FIGURES = os.path.join(ROOT, "crates", "plotkiln", "tests", "figures", "native")
 BINARY = os.path.join(ROOT, "target", "release", "plotkiln")
 SVG_NS = "{http://www.w3.org/2000/svg}"
-CATEGORIES = ["plot", "ticks", "titles", "legend", "traces"]
+CATEGORIES = ["plot", "ticks", "titles", "legend", "traces", "layers", "geometry"]
+# per trace, at most this many paths of each kind are compared (the inspect
+# dump keeps the same number, MAX_POINTS in js/src/entry.js)
+MAX_PATHS = 2000
+GEOMETRY_KINDS = ("fills", "lines", "points")
 
 
 # ---- transforms ---------------------------------------------------------
@@ -145,6 +162,38 @@ def put_list(out, prefix, items):
             out["%s/%d/%s" % (prefix, i, k)] = v
 
 
+# ---- path geometry -------------------------------------------------------
+
+NUMBER_RE = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+
+
+def geometry(transform, d):
+    """A path as one value: {"path": "<transform>|<d>"}; compared by
+    path_close."""
+    return {"path": "%s|%s" % (transform or "", d or "")}
+
+
+def path_close(e, g, tol):
+    """Whether two geometry values have the same commands and numbers
+    within tol. Returns (ok, largest number difference)."""
+    a, b = e["path"], g["path"]
+    if a == b:
+        return True, 0.0
+    if NUMBER_RE.sub("#", a) != NUMBER_RE.sub("#", b):
+        return False, None
+    na = [float(x) for x in NUMBER_RE.findall(a)]
+    nb = [float(x) for x in NUMBER_RE.findall(b)]
+    worst = max((abs(x - y) for x, y in zip(na, nb)), default=0.0)
+    return worst <= tol, worst
+
+
+def put_geometry(out, i, kind, items):
+    items = items[:MAX_PATHS]
+    out["geometry/%d/%s/count" % (i, kind)] = len(items)
+    for j, it in enumerate(items):
+        out["geometry/%d/%s/%d" % (i, kind, j)] = geometry(it.get("transform"), it.get("d"))
+
+
 # ---- expected anchors from plotkiln inspect -----------------------------
 
 def anchors_from_inspect(d):
@@ -180,6 +229,14 @@ def anchors_from_inspect(d):
         {"type": t.get("type"), "points": t.get("points"), "lines": t.get("lines")}
         for t in d.get("drawn_traces") or []
     ])
+    for sp, layers in sorted((d.get("layers") or {}).items()):
+        out["layers/%s" % sp] = " ; ".join(layers)
+    for i, t in enumerate(d.get("drawn_traces") or []):
+        g = t.get("geometry")
+        if g is None:  # a dump from before week 3
+            continue
+        for kind in GEOMETRY_KINDS:
+            put_geometry(out, i, kind, g.get(kind) or [])
     return out
 
 
@@ -240,10 +297,15 @@ def anchors_from_svg(svg):
             out["plot/%s/w" % sp] = num(rect.get("width"))
             out["plot/%s/h" % sp] = num(rect.get("height"))
 
-    # tick labels: <g class="xtick"><text .../></g>
+    # tick labels: <g class="xtick"><text .../></g>, cartesian only (a polar
+    # radial axis also draws <g class="xtick">, inside <g class="polarlayer">,
+    # and the inspect dump has no polar axes)
+    polar = set()
+    for e, _ in find(root, "g", "polarlayer"):
+        polar.update(id(x) for x, _ in walk(e))
     ticks = {}
     for e, _ in walk(root):
-        if tag(e) != "g":
+        if tag(e) != "g" or id(e) in polar:
             continue
         for c in classes(e):
             m = re.match(r"^([xy]\d*)tick$", c)
@@ -296,12 +358,35 @@ def anchors_from_svg(svg):
         lines = sum(1 for x, _ in walk(e) if tag(x) == "path" and "js-line" in classes(x))
         traces.append({"type": cl[1] if len(cl) > 1 else None, "points": pts, "lines": lines})
     put_list(out, "traces", traces)
+
+    # trace layers and drawn geometry
+    for over, _ in find(root, "g", "overplot"):
+        for sp in over:
+            if tag(sp) == "g" and classes(sp):
+                out["layers/%s" % sp.get("class")] = " ; ".join(
+                    l.get("class") or "" for l in sp if tag(l) == "g")
+    for i, (e, _) in enumerate(find(root, "g", "trace")):
+        def paths(cls):
+            return [{"d": x.get("d"), "transform": x.get("transform")}
+                    for x, _ in walk(e) if tag(x) == "path" and cls in classes(x)]
+        pts = []
+        for x, _ in walk(e):
+            if "point" not in classes(x):
+                continue
+            if tag(x) == "path":
+                pts.append({"d": x.get("d"), "transform": x.get("transform")})
+            elif tag(x) == "g":
+                pts += [{"d": y.get("d"), "transform": y.get("transform")}
+                        for y, _ in walk(x) if tag(y) == "path"]
+        put_geometry(out, i, "fills", paths("js-fill"))
+        put_geometry(out, i, "lines", paths("js-line"))
+        put_geometry(out, i, "points", pts)
     return out
 
 
 # ---- comparison ---------------------------------------------------------
 
-def compare(expected, got, tol):
+def compare(expected, got, tol, geom_tol=0.01):
     # an axis drawn with no tick labels leaves no <g class="xtick"> in the
     # SVG, so the SVG side has no count for it: that is a count of 0
     got = dict(got)
@@ -317,6 +402,12 @@ def compare(expected, got, tol):
             diffs.append({"anchor": k, "expected": None, "got": got[k], "why": "extra"})
             continue
         e, g = expected[k], got[k]
+        if isinstance(e, dict) and isinstance(g, dict) and "path" in e:
+            ok, worst = path_close(e, g, geom_tol)
+            if not ok:
+                why = "path commands differ" if worst is None else "path off by %.4g" % worst
+                diffs.append({"anchor": k, "expected": e["path"][:200], "got": g["path"][:200], "why": why})
+            continue
         if isinstance(e, (int, float)) and isinstance(g, (int, float)) \
                 and not isinstance(e, bool) and not isinstance(g, bool):
             if not abs(e - g) <= tol:
@@ -328,6 +419,41 @@ def compare(expected, got, tol):
 
 def category(anchor):
     return anchor.split("/", 1)[0]
+
+
+# ---- text anchors against Kaleido (Chrome) ---------------------------------
+
+TEXT_CATEGORIES = ("ticks", "titles", "legend")
+
+
+def kaleido_deltas(ref_dir, name, got):
+    """Text anchors of the candidate against Kaleido's SVG: the largest
+    numeric delta and how many anchors differ by more than 0.5 and 2 px.
+    Text that differs is counted, not compared. Never a failure."""
+    path = os.path.join(ref_dir, name + ".svg")
+    try:
+        with open(path, encoding="utf-8") as f:
+            ref = anchors_from_svg(f.read())
+    except (OSError, ET.ParseError) as e:
+        return {"error": str(e)}
+    worst, over_half, over_two, text_diff, n = 0.0, 0, 0, 0, 0
+    for k, e in ref.items():
+        if category(k) not in TEXT_CATEGORIES or k not in got:
+            continue
+        g = got[k]
+        if isinstance(e, (int, float)) and isinstance(g, (int, float)) \
+                and not isinstance(e, bool) and not isinstance(g, bool):
+            if k.endswith("/count"):
+                continue
+            n += 1
+            dlt = abs(e - g)
+            worst = max(worst, dlt)
+            over_half += dlt > 0.5
+            over_two += dlt > 2
+        elif e != g:
+            text_diff += 1
+    return {"anchors": n, "max_delta": round(worst, 3), "over_0_5": over_half,
+            "over_2": over_two, "text_differs": text_diff}
 
 
 # ---- running plotkiln ---------------------------------------------------
@@ -395,12 +521,12 @@ def markdown(summary):
         "## native_diff: %s against plotly.js internals" % s["candidate"],
         "",
         "Figures: %d. Compared: %s; identical at every anchor: %s; not eligible: %s; "
-        "candidate error: %s; fallback error: %s. Tolerance %g px."
+        "candidate error: %s; fallback error: %s. Tolerance %g px (geometry %g px)."
         % (s["figures"], kn(s["outcomes"]["compared"], s["figures"]),
            kn(s["identical"], s["outcomes"]["compared"]),
            kn(s["outcomes"]["not_eligible"], s["figures"]),
            kn(s["outcomes"]["error"], s["figures"]),
-           kn(s["outcomes"]["fallback_error"], s["figures"]), s["tol"]),
+           kn(s["outcomes"]["fallback_error"], s["figures"]), s["tol"], s["geom_tol"]),
         "",
         "| Anchor | Figures matching | Anchors matching |",
         "|---|---|---|",
@@ -409,6 +535,12 @@ def markdown(summary):
         st = s["categories"][c]
         lines.append("| %s | %s | %s |" % (c, kn(st["figures_ok"], st["figures"]),
                                              kn(st["anchors_ok"], st["anchors"])))
+    if s.get("kaleido"):
+        k = s["kaleido"]
+        lines += ["", "Text anchors against Kaleido (Chrome), report only: %d anchors on %d figures; "
+                  "over 0.5 px: %d; over 2 px: %d (on %d figures); largest %.3g px; missing references: %d."
+                  % (k["anchors"], k["figures"], k["over_0_5"], k["over_2"], k["figures_over_2"],
+                     k["max_delta"], k["missing_refs"])]
     if s["gate_reasons"]:
         lines += ["", "| Gate reason | Figures |", "|---|---|"]
         for r, n in sorted(s["gate_reasons"].items(), key=lambda x: (-x[1], x[0])):
@@ -436,12 +568,17 @@ def main():
                     help="route whose SVG is compared (fallback: self-check of this script)")
     ap.add_argument("--binary", default=BINARY)
     ap.add_argument("--tol", type=float, default=0.5, help="tolerance for numbers, px")
+    ap.add_argument("--geom-tol", type=float, default=0.01, help="tolerance for path numbers, px")
+    ap.add_argument("--kaleido", help="directory of Kaleido SVG references (<name>.svg); "
+                    "reports text-anchor deltas of the candidate against Chrome")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--font-dir", action="append", default=[], help="passed on to plotkiln")
     ap.add_argument("--json", help="write the JSON summary here (default: stdout after the table)")
     ap.add_argument("--md", help="write the markdown table here (default: stdout)")
     ap.add_argument("--strict", action="store_true",
-                    help="exit 1 when a compared figure differs or a figure fails")
+                    help="exit 1 when a compared figure differs or a figure fails; a "
+                    "figure whose trace types the fallback bundle does not carry "
+                    "(WebGL types such as scattergl, splom, parcoords) is not a failure")
     args = ap.parse_args()
 
     if not os.path.isfile(args.binary):
@@ -484,7 +621,9 @@ def main():
                     expected = anchors_from_inspect(dump)
                     rec.update(outcome="compared", route=line.get("route"),
                                anchors={c: sum(1 for k in expected if category(k) == c) for c in CATEGORIES},
-                               diffs=compare(expected, got, args.tol))
+                               diffs=compare(expected, got, args.tol, args.geom_tol))
+                    if args.kaleido:
+                        rec["kaleido"] = kaleido_deltas(args.kaleido, rec["name"], got)
             per_figure.append(rec)
 
     outcomes = {k: 0 for k in ("compared", "not_eligible", "error", "fallback_error")}
@@ -511,13 +650,27 @@ def main():
             st["figures_ok"] += 0 if (bad or extra) else 1
             st["anchors"] += f["anchors"][c]
             st["anchors_ok"] += f["anchors"][c] - len(bad)
+    kal = [f["kaleido"] for f in per_figure if f.get("kaleido") and "error" not in f["kaleido"]]
+    summary_kaleido = None
+    if args.kaleido:
+        summary_kaleido = {
+            "figures": len(kal),
+            "anchors": sum(k["anchors"] for k in kal),
+            "over_0_5": sum(k["over_0_5"] for k in kal),
+            "over_2": sum(k["over_2"] for k in kal),
+            "figures_over_2": sum(1 for k in kal if k["over_2"]),
+            "max_delta": max((k["max_delta"] for k in kal), default=0.0),
+            "missing_refs": sum(1 for f in per_figure if f.get("kaleido") and "error" in f["kaleido"]),
+        }
     summary = {
+        "kaleido": summary_kaleido,
         "candidate": args.candidate,
         "tol": args.tol,
         "figures": len(per_figure),
         "outcomes": outcomes,
         "identical": identical,
         "categories": cats,
+        "geom_tol": args.geom_tol,
         "gate_reasons": gate,
         "error_kinds": kinds,
         "per_figure": per_figure,
@@ -536,7 +689,10 @@ def main():
     elif args.md:
         sys.stdout.write(text)
 
-    if args.strict and (identical != outcomes["compared"] or outcomes["compared"] != len(per_figure)):
+    unsupported = sum(1 for f in per_figure if f.get("outcome") == "fallback_error"
+                      and "unsupported trace type" in str(f.get("error") or ""))
+    if args.strict and (identical != outcomes["compared"]
+                        or outcomes["compared"] + unsupported != len(per_figure)):
         sys.exit(1)
 
 
