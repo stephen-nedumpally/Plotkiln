@@ -18,8 +18,9 @@ use super::{
 };
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
+use crate::native::convert::{clean_range, default_range, limit_range};
 use crate::native::jsnum::js_round;
-use crate::native::model::{Axis, AxisType, RangeMode, TickSide};
+use crate::native::model::{AutoRange, AutoRangeOptions, Axis, AxisType, RangeMode, TickSide};
 use crate::native::reason;
 use crate::native::schema::{Lit, Table};
 use crate::native::tags::Tag;
@@ -151,44 +152,8 @@ fn axis(
     }
 
     // ---- range_defaults.js ----
-    for a in ["minallowed", "maxallowed"] {
-        if !co.coerce(gate, a, None).is_null() {
-            return fail(reason::AXIS_RANGE_EXPLICIT, co.path(a));
-        }
-    }
-    let range = co.coerce(gate, "range", None);
-    if truthy(&range) {
-        return fail(reason::AXIS_RANGE_EXPLICIT, co.path("range"));
-    }
-    let insiderange = co.coerce(gate, "insiderange", None);
-    if truthy(&insiderange) {
-        return fail(reason::AXIS_RANGE_EXPLICIT, co.path("insiderange"));
-    }
-    // getAutorangeDflt(undefined) is true (reverseDflt is false for scatter).
-    let autorange = co.coerce(gate, "autorange", Some(Value::Bool(true)));
-    let reversed = match &autorange {
-        Value::Bool(true) => false,
-        Value::String(s) if s == "reversed" => true,
-        Value::Bool(false) => return fail(reason::AXIS_RANGE_EXPLICIT, co.path("autorange")),
-        _ => return fail(reason::AXIS_AUTORANGE_MODE, co.path("autorange")),
-    };
-    // autorange_options_defaults.js with no range.
-    for a in [
-        "autorangeoptions.minallowed",
-        "autorangeoptions.maxallowed",
-        "autorangeoptions.clipmin",
-        "autorangeoptions.clipmax",
-        "autorangeoptions.include",
-    ] {
-        if !co.coerce(gate, a, None).is_null() {
-            return fail(reason::AXIS_AUTORANGE_MODE, co.path(a));
-        }
-    }
-    let rangemode = match js_str(&co.coerce(gate, "rangemode", None)).as_str() {
-        "tozero" => RangeMode::ToZero,
-        "nonnegative" => RangeMode::NonNegative,
-        _ => RangeMode::Normal,
-    };
+    let rd = range_defaults(gate, co, letter)?;
+    let (autorange, range, rangemode) = (rd.autorange, rd.range, rd.rangemode);
 
     // category_order_defaults.js: category axes only.
     co.skip(gate, "categoryorder");
@@ -549,7 +514,11 @@ fn axis(
     Ok(Axis {
         letter,
         kind: AxisType::Linear,
-        reversed,
+        autorange,
+        range,
+        minallowed: rd.minallowed,
+        maxallowed: rd.maxallowed,
+        autorangeoptions: rd.options,
         rangemode,
         tickmode,
         nticks: num(&tv.nticks).max(0.0) as u32,
@@ -842,4 +811,227 @@ fn category(a: &[Value], convert_numeric: bool) -> bool {
         }
     }
     cats > nums * 2
+}
+
+/// What range_defaults.js leaves on a linear axis.
+struct RangeDefaults {
+    autorange: AutoRange,
+    /// `ax.range` after `cleanRange` (with `limitRange`).
+    range: [f64; 2],
+    minallowed: Option<f64>,
+    maxallowed: Option<f64>,
+    options: AutoRangeOptions,
+    /// `rangemode`; only coerced when autorange is on (`undefined`, read as
+    /// `normal`, otherwise).
+    rangemode: RangeMode,
+}
+
+/// A range-like value the native route takes: a finite JSON number. `null`
+/// and missing are `Ok(None)`; anything else (strings, which plotly.js
+/// compares as strings in places, booleans, objects) is refused.
+fn range_number(
+    gate_path: impl Fn() -> String,
+    v: &Value,
+    code: &'static str,
+) -> Gated<Option<f64>> {
+    match v {
+        Value::Null => Ok(None),
+        Value::Number(n) => match n.as_f64().filter(|x| x.is_finite()) {
+            Some(x) => Ok(Some(x)),
+            None => fail(code, gate_path()),
+        },
+        _ => fail(code, format!("{} (not a number)", gate_path())),
+    }
+}
+
+/// Port of src/plots/cartesian/range_defaults.js (with
+/// autorange_options_defaults.js, `getAutorangeDflt` and `cleanRange` from
+/// set_convert.js) for a linear axis. `reverseDflt` is false: no trace the
+/// native route draws asks for a reversed y axis.
+///
+/// Everything beyond the week-2 base (`autorange` `true` or `'reversed'`,
+/// no `range`) is admitted under the `axis_range` tag. Refused:
+/// `insiderange` (it needs inside tick labels), ranges that are not two
+/// items, and range values that are not numbers.
+fn range_defaults(gate: &mut Gate, co: &Co, letter: char) -> Gated<RangeDefaults> {
+    let mut tagged = false;
+    let mut tag = |gate: &mut Gate, attr: &str| -> Gated<()> {
+        if !tagged {
+            tagged = true;
+            gate.feature(Tag::AxisRange, &co.path(attr))?;
+        }
+        Ok(())
+    };
+
+    let mut allowed = [None, None];
+    for (i, a) in ["minallowed", "maxallowed"].into_iter().enumerate() {
+        let v = co.coerce(gate, a, None);
+        allowed[i] = range_number(|| co.path(a), &v, reason::AXIS_RANGE_EXPLICIT)?;
+        if allowed[i].is_some() {
+            tag(gate, a)?;
+        }
+    }
+    let [minallowed, maxallowed] = allowed;
+
+    // `coerce('range')`: an info_array of two `any` items, or undefined.
+    let range_v = co.coerce(gate, "range", None);
+    let range: Option<[Option<f64>; 2]> = match &range_v {
+        Value::Array(a) => {
+            tag(gate, "range")?;
+            if a.len() != 2 {
+                return fail(
+                    reason::AXIS_RANGE_EXPLICIT,
+                    format!("{} ({} items)", co.path("range"), a.len()),
+                );
+            }
+            Some([
+                range_number(|| co.path("range[0]"), &a[0], reason::AXIS_RANGE_EXPLICIT)?,
+                range_number(|| co.path("range[1]"), &a[1], reason::AXIS_RANGE_EXPLICIT)?,
+            ])
+        }
+        _ => None,
+    };
+    if range.is_none() {
+        let insiderange = co.coerce(gate, "insiderange", None);
+        if truthy(&insiderange) {
+            return fail(reason::AXIS_RANGE_EXPLICIT, co.path("insiderange"));
+        }
+    } else {
+        co.skip(gate, "insiderange");
+    }
+
+    // getAutorangeDflt: every item is null or a number here, so the range
+    // is valid ('nullOk') whenever it is given.
+    let autorange_dflt = |r: &Option<[Option<f64>; 2]>| -> Value {
+        match r {
+            None => Value::Bool(true),
+            Some([None, None]) => Value::Bool(true),
+            Some([None, Some(_)]) => Value::from("min"),
+            Some([Some(_), None]) => Value::from("max"),
+            Some([Some(_), Some(_)]) => Value::Bool(false),
+        }
+    };
+    let parse = |v: &Value| -> AutoRange {
+        match v {
+            Value::Bool(false) => AutoRange::Off,
+            Value::String(s) => match s.as_str() {
+                "reversed" => AutoRange::Reversed,
+                "min" => AutoRange::Min,
+                "max" => AutoRange::Max,
+                "min reversed" => AutoRange::MinReversed,
+                "max reversed" => AutoRange::MaxReversed,
+                _ => AutoRange::On,
+            },
+            _ => AutoRange::On,
+        }
+    };
+    let mut range = range;
+    let mut autorange = parse(&co.coerce(gate, "autorange", Some(autorange_dflt(&range))));
+
+    // validate range and set autorange true for invalid partial ranges
+    if let Some([r0, r1]) = range {
+        let reset = (r0.is_none() && r1.is_none())
+            || ((r0.is_none() || r1.is_none())
+                && matches!(autorange, AutoRange::Reversed | AutoRange::On))
+            || (r0.is_some() && matches!(autorange, AutoRange::Min | AutoRange::MaxReversed))
+            || (r1.is_some() && matches!(autorange, AutoRange::Max | AutoRange::MinReversed));
+        if reset {
+            range = None;
+            autorange = AutoRange::On;
+        } else {
+            // the second coerce reads the same input with the same default
+            autorange = parse(&co.coerce(gate, "autorange", Some(autorange_dflt(&range))));
+        }
+    }
+    if !matches!(autorange, AutoRange::On | AutoRange::Reversed) {
+        tag(gate, "autorange")?;
+    }
+
+    let mut options = AutoRangeOptions::default();
+    let rangemode = if autorange != AutoRange::Off {
+        // ---- autorange_options_defaults.js ----
+        let (min_range, max_range) = match range {
+            Some([a, b]) if autorange.is_reversed() => (Some(b), Some(a)),
+            Some([a, b]) => (Some(a), Some(b)),
+            None => (None, None),
+        };
+        // `maxRange === null ? minRange : undefined`: null is an item
+        // given as null, not a missing range.
+        let as_json = |x: Option<f64>| x.map_or(Value::Null, Value::from);
+        let min_dflt = (max_range == Some(None)).then(|| as_json(min_range.flatten()));
+        let max_dflt = (min_range == Some(None)).then(|| as_json(max_range.flatten()));
+        let mut opt = |gate: &mut Gate, attr: &str, dflt: Option<Value>| -> Gated<Option<f64>> {
+            let path = format!("autorangeoptions.{attr}");
+            if co.peek(&path).is_some_and(Value::is_null) {
+                return fail(reason::AXIS_AUTORANGE_MODE, co.path(&path));
+            }
+            let given = co.peek(&path).is_some() || co.peek_template(&path).is_some();
+            let v = co.coerce(gate, &path, dflt);
+            let x = range_number(|| co.path(&path), &v, reason::AXIS_AUTORANGE_MODE)?;
+            if given {
+                tag(gate, &path)?;
+            }
+            Ok(x)
+        };
+        options.minallowed = opt(gate, "minallowed", min_dflt)?;
+        options.maxallowed = opt(gate, "maxallowed", max_dflt)?;
+        if options.minallowed.is_none() {
+            options.clipmin = opt(gate, "clipmin", None)?;
+        } else {
+            co.skip(gate, "autorangeoptions.clipmin");
+        }
+        if options.maxallowed.is_none() {
+            options.clipmax = opt(gate, "clipmax", None)?;
+        } else {
+            co.skip(gate, "autorangeoptions.clipmax");
+        }
+        let path = "autorangeoptions.include";
+        let include = co.coerce(gate, path, None);
+        options.include = match &include {
+            Value::Null => Vec::new(),
+            Value::Array(a) => a
+                .iter()
+                .enumerate()
+                .map(|(i, v)| {
+                    range_number(
+                        || format!("{}[{i}]", co.path(path)),
+                        v,
+                        reason::AXIS_AUTORANGE_MODE,
+                    )?
+                    .map_or_else(|| fail(reason::AXIS_AUTORANGE_MODE, co.path(path)), Ok)
+                })
+                .collect::<Gated<Vec<f64>>>()?,
+            v => vec![
+                range_number(|| co.path(path), v, reason::AXIS_AUTORANGE_MODE)?
+                    .map_or_else(|| fail(reason::AXIS_AUTORANGE_MODE, co.path(path)), Ok)?,
+            ],
+        };
+        if !options.include.is_empty() {
+            tag(gate, path)?;
+        }
+        match js_str(&co.coerce(gate, "rangemode", None)).as_str() {
+            "tozero" => RangeMode::ToZero,
+            "nonnegative" => RangeMode::NonNegative,
+            _ => RangeMode::Normal,
+        }
+    } else {
+        co.skip(gate, "autorangeoptions");
+        co.skip(gate, "rangemode");
+        RangeMode::Normal
+    };
+
+    // containerOut.cleanRange(): a range with a missing end takes the
+    // default range (autorange fills it in later).
+    let cleaned = match range {
+        Some([Some(a), Some(b)]) => clean_range([a, b]),
+        _ => default_range(letter, rangemode),
+    };
+    Ok(RangeDefaults {
+        autorange,
+        range: limit_range(cleaned, minallowed, maxallowed),
+        minallowed,
+        maxallowed,
+        options,
+        rangemode,
+    })
 }

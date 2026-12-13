@@ -1095,6 +1095,7 @@ mod tests {
     use super::*;
     use crate::native::draw::Document;
     use crate::native::geom::Size;
+    use crate::native::model::{AutoRange, AutoRangeOptions};
     use crate::native::model::{FullFigure, RangeMode, Trace};
     use crate::native::supply_defaults as supply;
     use crate::native::svg;
@@ -1405,7 +1406,19 @@ mod tests {
             .map(|(_, c)| if letter == "x" { &c.x } else { &c.y })
             .collect();
         let len = f.golden["axes"][letter]["_length"].as_f64().unwrap();
-        get_auto_range(&ext, len, ax.rangemode, ax.reversed, dflt)
+        // This test's own port covers the week-2 axes; an explicit range,
+        // `min`/`max` modes, allowed bounds or autorange options go
+        // through the renderer's autorange.rs, which ports the rest.
+        let plain = matches!(ax.autorange, AutoRange::On | AutoRange::Reversed)
+            && ax.autorangeoptions == AutoRangeOptions::default()
+            && ax.minallowed.is_none()
+            && ax.maxallowed.is_none()
+            && ax.range[0] <= ax.range[1];
+        if plain {
+            get_auto_range(&ext, len, ax.rangemode, ax.autorange.is_reversed(), dflt)
+        } else {
+            crate::native::autorange::autorange_from(ax, &ext, len, ax.range)
+        }
     }
 
     #[test]

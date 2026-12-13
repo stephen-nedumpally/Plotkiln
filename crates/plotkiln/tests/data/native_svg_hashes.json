@@ -105,6 +105,126 @@
     "hash": "949c061792d7746a",
     "tags": []
   },
+  "fixtures/range_autorange_false_no_range.json": {
+    "hash": "c22723709f20acd0",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_autorange_reversed_with_range.json": {
+    "hash": "6c24b1eb4b9fbbf0",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_autorange_true_reversed_range.json": {
+    "hash": "3a6e1c4247e47266",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_autorangeoptions.json": {
+    "hash": "a7321883ce8fc3ae",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_autorangeoptions_allowed.json": {
+    "hash": "4557c87a71865e3f",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_both_ends.json": {
+    "hash": "b0b53ea42dbf5999",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_equal_ends.json": {
+    "hash": "2105ebb0b6e61042",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_max_null.json": {
+    "hash": "304f6add75d0eceb",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_min_max_reversed.json": {
+    "hash": "af961810dbcaa0b2",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_min_null.json": {
+    "hash": "ed01664acc4a39c4",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_minallowed_collapse.json": {
+    "hash": "a7820d0bb3f09f91",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_minallowed_maxallowed.json": {
+    "hash": "aa1a9895c4c05acf",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_partial_mode_reset.json": {
+    "hash": "08453f9d25da84c8",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_points_outside.json": {
+    "hash": "e2981f41ec66641a",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_rangemode_with_range.json": {
+    "hash": "5ef0cb11ee3a25f1",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_reversed.json": {
+    "hash": "987d2459759e96aa",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_reversed_mode_reset.json": {
+    "hash": "08453f9d25da84c8",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_tick_at_ends.json": {
+    "hash": "58941ec387f28d72",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_tiny_span.json": {
+    "hash": "ae04ffc67c4203da",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "fixtures/range_zeroline_in_and_out.json": {
+    "hash": "48c69905d6103c30",
+    "tags": [
+      "axis_range"
+    ]
+  },
   "fixtures/rich_axis_title_standoff.json": {
     "hash": "9840087eb70e0097",
     "tags": [
@@ -343,6 +463,18 @@
     "hash": "a7f8888815f4fd61",
     "tags": []
   },
+  "proxy/tmpl_30.json": {
+    "hash": "f56ad51944241453",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "proxy/tmpl_animation.json": {
+    "hash": "d4310586cc55ba88",
+    "tags": [
+      "axis_range"
+    ]
+  },
   "proxy/tmpl_automargin-multiline-titles.json": {
     "hash": "c0649116ab6d67db",
     "tags": [
@@ -361,6 +493,12 @@
     "hash": "7a911ed271e22c1e",
     "tags": []
   },
+  "proxy/tmpl_axes_range_manual.json": {
+    "hash": "f2fa5da82d58db48",
+    "tags": [
+      "axis_range"
+    ]
+  },
   "proxy/tmpl_axes_range_mode.json": {
     "hash": "dde96f81d0f8e8da",
     "tags": []
@@ -377,9 +515,21 @@
     "hash": "421a56782735f8fe",
     "tags": []
   },
+  "proxy/tmpl_bubble_markersize0.json": {
+    "hash": "70372b033990db9c",
+    "tags": [
+      "axis_range"
+    ]
+  },
   "proxy/tmpl_bubble_nonnumeric-sizes.json": {
     "hash": "ae17177eaaa18059",
     "tags": []
+  },
+  "proxy/tmpl_gl2d_ultra_zoom.json": {
+    "hash": "e08b57c4cc112d48",
+    "tags": [
+      "axis_range"
+    ]
   },
   "proxy/tmpl_global_font.json": {
     "hash": "d0443fdcf20bceca",
@@ -393,6 +543,18 @@
     "hash": "f1d8fb5400ac0cb0",
     "tags": [
       "rich_text"
+    ]
+  },
+  "proxy/tmpl_line_grid_color.json": {
+    "hash": "74970d9ee31f2860",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "proxy/tmpl_line_grid_width.json": {
+    "hash": "8a9a16b38ec2e17c",
+    "tags": [
+      "axis_range"
     ]
   },
   "proxy/tmpl_line_scatter.json": {
@@ -414,6 +576,12 @@
   "proxy/tmpl_styling_names.json": {
     "hash": "08b79575196a0a3d",
     "tags": []
+  },
+  "proxy/tmpl_tick_attributes.json": {
+    "hash": "ffeccebe1956cf60",
+    "tags": [
+      "axis_range"
+    ]
   },
   "proxy/tmpl_tick_prefix_suffix_exponent.json": {
     "hash": "016243a8dec6bd50",
@@ -439,9 +607,21 @@
     "hash": "a9bb74f058f8e7ba",
     "tags": []
   },
+  "realistic/line_gap_pop_canada.json": {
+    "hash": "2d7439a05e2dbd2f",
+    "tags": [
+      "axis_range"
+    ]
+  },
   "realistic/line_gap_pop_india.json": {
     "hash": "386136d74821ae65",
     "tags": []
+  },
+  "realistic/line_gap_pop_japan.json": {
+    "hash": "3aa9a887cd4db564",
+    "tags": [
+      "axis_range"
+    ]
   },
   "realistic/line_go_canada_dash.json": {
     "hash": "2c82d931e2066a81",
@@ -471,6 +651,12 @@
     "hash": "6242e308da7d391b",
     "tags": [
       "rich_text"
+    ]
+  },
+  "realistic/scatter_gap_1977.json": {
+    "hash": "0b546ab9458a69f4",
+    "tags": [
+      "axis_range"
     ]
   },
   "realistic/scatter_go_carshare.json": {
@@ -509,9 +695,27 @@
     "hash": "016314f136640ab6",
     "tags": []
   },
+  "realistic/scatter_iris_sepal_width_sepal_length.json": {
+    "hash": "4ce4f5cb89f127c3",
+    "tags": [
+      "axis_range"
+    ]
+  },
+  "realistic/scatter_iris_sepal_width_sepal_length_species.json": {
+    "hash": "d27e19e6ee628b35",
+    "tags": [
+      "axis_range"
+    ]
+  },
   "realistic/scatter_iris_size.json": {
     "hash": "a634f6856f3a8408",
     "tags": []
+  },
+  "realistic/scatter_tips_color_day.json": {
+    "hash": "29192bfe89b8f43b",
+    "tags": [
+      "axis_range"
+    ]
   },
   "realistic/scatter_tips_color_sex.json": {
     "hash": "1ed902bca8758e29",

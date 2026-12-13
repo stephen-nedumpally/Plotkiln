@@ -2713,7 +2713,10 @@ mod tests {
         let mut y = fig.yaxis.clone();
         assert_eq!(autorange(&x, &[], 540.0), [-1.0, 6.0]);
         assert_eq!(autorange(&y, &[], 320.0), [-1.0, 4.0]);
+        // with no extremes getAutoRange keeps the range defaults cleaned,
+        // which starts at 0 under rangemode tozero
         y.rangemode = RangeMode::ToZero;
+        y.range = crate::native::convert::default_range('y', RangeMode::ToZero);
         assert_eq!(autorange(&y, &[], 320.0), [0.0, 4.0]);
         let one = Extremes {
             min: vec![Bound {
@@ -2732,7 +2735,7 @@ mod tests {
         assert_eq!(autorange(&x, &[&one], 540.0), [1.0, 3.0]);
         x.rangemode = RangeMode::ToZero;
         assert_eq!(autorange(&x, &[&one], 540.0), [0.0, 2.0]);
-        x.reversed = true;
+        x.autorange = crate::native::model::AutoRange::Reversed;
         assert_eq!(autorange(&x, &[&one], 540.0), [2.0, 0.0]);
     }
 

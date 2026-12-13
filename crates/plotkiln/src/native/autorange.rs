@@ -1,14 +1,14 @@
 //! Autorange on the native route: ports of src/plots/cartesian/autorange.js
-//! `getAutoRange`, `makePadFn`, `concatExtremes` and `collapseArray`
-//! (with `collapseMinArray` / `collapseMaxArray`).
+//! `getAutoRange`, `applyAutorangeOptions`, `makePadFn`, `concatExtremes`
+//! and `collapseArray` (with `collapseMinArray` / `collapseMaxArray`).
 //!
 //! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
 //! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
 
-use crate::native::convert::default_range;
+use crate::native::convert::set_scale_range;
 use crate::native::geom::{Bound, Extremes};
 use crate::native::jsnum::{math_max as js_max, math_min as js_min};
-use crate::native::model::{Axis, RangeMode};
+use crate::native::model::{AutoRange, AutoRangeOptions, Axis, RangeMode};
 
 /// `FP_SAFE` (src/constants/numerical.ts): `Number.MAX_VALUE * 1e-4`.
 pub const FP_SAFE: f64 = f64::MAX * 1e-4;
@@ -104,14 +104,35 @@ impl Pt {
 /// `makePadFn` reduces to `pt.pad + (pt.extrapad ? 5% of length : 0)` on
 /// the native route (no inside tick labels, no `constrain`).
 pub fn autorange(axis: &Axis, extremes: &[&Extremes], length: f64) -> [f64; 2] {
+    autorange_from(axis, extremes, length, axis.range)
+}
+
+/// [`autorange`] on a later pass of `_doPlot`: `prev` is `ax.range` as
+/// the previous pass left it (it decides `axReverse` when `autorange` is
+/// not a reversed mode, and is kept when no trace has extremes). The
+/// result is the range `setScale` draws with (`cleanRange` and
+/// `limitRange` applied). An axis with `autorange: false` keeps its range.
+pub fn autorange_from(
+    axis: &Axis,
+    extremes: &[&Extremes],
+    length: f64,
+    prev: [f64; 2],
+) -> [f64; 2] {
+    if axis.autorange == AutoRange::Off {
+        return set_scale_range(axis, axis.range);
+    }
+    set_scale_range(axis, get_auto_range(axis, extremes, length, prev))
+}
+
+/// Port of `getAutoRange` proper.
+fn get_auto_range(axis: &Axis, extremes: &[&Extremes], length: f64, prev: [f64; 2]) -> [f64; 2] {
     let ext = concat_extremes(extremes);
     let min_array: Vec<Pt> = ext.min.iter().map(|&b| b.into()).collect();
     let max_array: Vec<Pt> = ext.max.iter().map(|&b| b.into()).collect();
 
     if min_array.is_empty() || max_array.is_empty() {
-        // `Lib.simpleMap(ax.range, ax.r2l)`: the default range, or the
-        // previous pass's (which is the same, as nothing changed it).
-        return default_range(axis);
+        // `Lib.simpleMap(ax.range, ax.r2l)`
+        return prev;
     }
 
     // makePadFn
@@ -139,10 +160,9 @@ pub fn autorange(axis: &Axis, extremes: &[&Extremes], length: f64) -> [f64; 2] {
         maxmax = js_max(maxmax, p.val);
     }
 
-    // `ax.range` before this call is never reversed unless the axis is
-    // (autorange 'reversed' turns into true after the first call, and the
-    // range it left is reversed), so this is `isReversed()`.
-    let ax_reverse = axis.reversed;
+    // `autorange: 'reversed'` turns into `true` after the first call; the
+    // range it left is reversed, which keeps the axis reversed.
+    let ax_reverse = axis.autorange.is_reversed() || prev[1] < prev[0];
 
     let to_zero = axis.rangemode == RangeMode::ToZero;
     let non_negative = axis.rangemode == RangeMode::NonNegative;
@@ -176,7 +196,7 @@ pub fn autorange(axis: &Axis, extremes: &[&Extremes], length: f64) -> [f64; 2] {
         }
     }
 
-    let mut new_range = if minmin == maxmax {
+    let new_range = if minmin == maxmax {
         let lower = minmin - 1.0;
         let upper = minmin + 1.0;
         if to_zero {
@@ -201,7 +221,7 @@ pub fn autorange(axis: &Axis, extremes: &[&Extremes], length: f64) -> [f64; 2] {
         let (Some(mut minb), Some(mut maxb)) = (minbest, maxbest) else {
             // plotly.js would throw here; it cannot happen with finite
             // extremes (the global min and max are always kept).
-            return default_range(axis);
+            return prev;
         };
         if to_zero {
             if minb.val >= 0.0 {
@@ -226,9 +246,57 @@ pub fn autorange(axis: &Axis, extremes: &[&Extremes], length: f64) -> [f64; 2] {
         ]
     };
 
+    let mut new_range = apply_autorange_options(new_range, &axis.autorangeoptions);
+
+    // (`ax.limitRange()` here clamps the previous range, which is replaced;
+    // `setScale` clamps the new one.)
+
     // maintain reversal
     if ax_reverse {
         new_range.reverse();
     }
     new_range
+}
+
+/// Port of autorange.js `hasValidMinAndMax`.
+fn has_valid_min_and_max(min: Option<f64>, max: Option<f64>) -> bool {
+    match (min, max) {
+        (Some(a), Some(b)) => a < b,
+        _ => true,
+    }
+}
+
+/// Port of autorange.js `applyAutorangeOptions` (with
+/// `applyAutorangeMinOptions` / `applyAutorangeMaxOptions`), before the
+/// range is reversed.
+fn apply_autorange_options(range: [f64; 2], o: &AutoRangeOptions) -> [f64; 2] {
+    let [mut min, mut max] = range;
+    if !o.include.is_empty() {
+        let (mut l_min, mut l_max) = (min, max);
+        for &v in &o.include {
+            if l_min >= v {
+                l_min = v;
+                min = v;
+            }
+            if l_max <= v {
+                l_max = v;
+                max = v;
+            }
+        }
+    }
+    let min = match o.minallowed {
+        Some(m) if has_valid_min_and_max(o.minallowed, o.maxallowed) => m,
+        _ => match o.clipmin {
+            Some(c) if has_valid_min_and_max(o.clipmin, o.clipmax) => js_max(min, c),
+            _ => min,
+        },
+    };
+    let max = match o.maxallowed {
+        Some(m) if has_valid_min_and_max(o.minallowed, o.maxallowed) => m,
+        _ => match o.clipmax {
+            Some(c) if has_valid_min_and_max(o.clipmin, o.clipmax) => js_min(max, c),
+            _ => max,
+        },
+    };
+    [min, max]
 }

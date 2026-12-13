@@ -10,6 +10,22 @@ summary is written when the week closes.
 
 ### Changed
 
+- **Explicit axis ranges are native** (D4) under the new tag `axis_range`:
+  `range` with both ends, either end `null` (autorange `min`/`max`), a
+  reversed range, the reversed modes `min reversed`/`max reversed`,
+  `autorange: false`, `minallowed`/`maxallowed` and
+  `autorangeoptions` (`include`, `clipmin`, `clipmax`, `minallowed`,
+  `maxallowed`). `autorange: true` or `'reversed'` alone stays in the base
+  (no tag). Still refused with `axis_range_explicit`: a range with fewer
+  than two items, a non-number end (strings included), and `insiderange`.
+  `fixedrange` was already read and ignored. 14 corpus figures and 20 new
+  fixtures now draw natively, each identical to plotly.js.
+- `Axis.reversed` is gone; axes carry `autorange` (`native::model::AutoRange`,
+  all seven modes), the cleaned `range`, the allowed bounds and
+  `autorangeoptions`.
+- The `info_array` coerce keeps an explicit `null` given for an `any` item
+  (`range: [2, null]` keeps both items, as plotly.js does); only missing
+  trailing items are dropped.
 - **`rich_text` narrowed** (D3): the gate admits `<br>`, `<b>`, `<i>`,
   `<em>`, `<sup>`, `<sub>`, `<span style>` (fill or color, font-size in px,
   % or em, font-weight, font-style, font-family) and entities in titles,
@@ -37,6 +53,17 @@ summary is written when the week closes.
 
 ### Added
 
+- Explicit ranges (D4): ports of `range_defaults.js`,
+  `autorange_options_defaults.js`, `getAutorangeDflt`, `_cleanRange`,
+  `limitRange` (set_convert.js) and `applyAutorangeOptions` (autorange.js);
+  `getAutoRange` now starts from the previous pass's range, keeps it when
+  no trace has extremes and reverses when that range is reversed, as
+  plotly.js does. `native::TAGS` is `[rich_text, axis_range]`.
+- Twenty `range_*` fixtures with goldens and scatter paths: both ends,
+  reversed, one end null, the min/max reversed modes, partial-mode resets,
+  `autorange: false` without a range, allowed bounds (with a collapsed
+  range), autorange options, points outside the range, ticks at the ends,
+  zero lines, rangemode with a range, equal ends and a tiny span.
 - Rich text (D3): `native/rich.rs`, a port of `svg_text_utils.js`
   `buildSVGText` (SPLIT_TAGS, ONE_TAG, styles, entities, line breaks and
   the sup/sub zero-width-space resetters) and of the fallback shim's

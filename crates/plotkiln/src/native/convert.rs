@@ -8,9 +8,10 @@
 
 use serde_json::Value;
 
+use crate::native::autorange::FP_SAFE;
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::geom::AxisGeom;
-use crate::native::jsnum::js_round;
+use crate::native::jsnum::{js_round, math_max as js_max, math_min as js_min};
 use crate::native::model::{Axis, AxisType, Column, RangeMode};
 
 /// `DFLTRANGEX` (src/plots/cartesian/constants.ts).
@@ -60,18 +61,87 @@ pub fn make_calcdata(ax: &Axis, col: &Column, len: usize) -> Vec<Option<f64>> {
     }
 }
 
-/// Port of `_cleanRange` (src/plots/cartesian/set_convert.js) for a linear
-/// axis without a range: the default range.
-pub fn default_range(axis: &Axis) -> [f64; 2] {
-    let mut d = if axis.letter == 'y' {
+/// The default range `_cleanRange` (src/plots/cartesian/set_convert.js)
+/// falls back to on a linear axis: `DFLTRANGEX` or `DFLTRANGEY`, from 0
+/// with `rangemode` `tozero` or `nonnegative`.
+pub fn default_range(letter: char, rangemode: RangeMode) -> [f64; 2] {
+    let mut d = if letter == 'y' {
         DFLTRANGEY
     } else {
         DFLTRANGEX
     };
-    if axis.rangemode != RangeMode::Normal {
+    if rangemode != RangeMode::Normal {
         d[0] = 0.0;
     }
     d
+}
+
+/// Port of `_cleanRange` for a linear range of two numbers: each end kept
+/// within `FP_SAFE`, and equal ends split by 1 or 1 ppm, whichever is
+/// bigger. (Ranges with a missing or non-numeric end take the default
+/// range; the defaults pass does that with [`default_range`].)
+pub fn clean_range(mut r: [f64; 2]) -> [f64; 2] {
+    for i in 0..2 {
+        // NaN stays NaN, as in the if-chain of set_convert.js
+        r[i] = r[i].clamp(-FP_SAFE, FP_SAFE);
+        if r[0] == r[1] {
+            // somewhat arbitrary: split by 1 or 1ppm, whichever is bigger
+            let inc = js_max(1.0, (r[0] * 1e-6).abs());
+            r[0] -= inc;
+            r[1] += inc;
+        }
+    }
+    r
+}
+
+/// Port of `ax.limitRange` (set_convert.js) on a linear axis: clamps a
+/// range to `minallowed` / `maxallowed`, keeping its direction.
+pub fn limit_range(
+    mut range: [f64; 2],
+    minallowed: Option<f64>,
+    maxallowed: Option<f64>,
+) -> [f64; 2] {
+    if minallowed.is_none() && maxallowed.is_none() {
+        return range;
+    }
+    let mut rng = range;
+    let axrev = rng[1] < rng[0];
+    if axrev {
+        rng.reverse();
+    }
+    let (lo, hi) = (usize::from(axrev), usize::from(!axrev));
+    if let Some(min) = minallowed {
+        if rng[0] < min {
+            range[lo] = min;
+            rng[0] = min;
+        }
+    }
+    if let Some(max) = maxallowed {
+        if rng[1] > max {
+            range[hi] = max;
+            rng[1] = max;
+        }
+    }
+    // If clamping collapsed or inverted the range, extend the opposite end
+    // so we preserve the original orientation.
+    if rng[0] >= rng[1] {
+        if let Some(min) = minallowed {
+            let mut top = min + 1.0;
+            if let Some(max) = maxallowed {
+                top = js_min(top, max);
+            }
+            range[hi] = top;
+        } else if let Some(max) = maxallowed {
+            range[lo] = max - 1.0;
+        }
+    }
+    range
+}
+
+/// What `setScale` does to `ax.range` before using it: `cleanRange`
+/// (`_cleanRange`, then `limitRange`).
+pub fn set_scale_range(axis: &Axis, range: [f64; 2]) -> [f64; 2] {
+    limit_range(clean_range(range), axis.minallowed, axis.maxallowed)
 }
 
 /// Port of `l2p` (src/plots/cartesian/set_convert.js): px inside the plot

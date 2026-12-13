@@ -93,6 +93,65 @@ pub enum RangeMode {
     NonNegative,
 }
 
+/// `ax.autorange` after range_defaults.js.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AutoRange {
+    /// `false`: the axis keeps its `range`.
+    Off,
+    /// `true`.
+    On,
+    /// `'reversed'`.
+    Reversed,
+    /// `'min'`: only the minimum is computed.
+    Min,
+    /// `'max'`.
+    Max,
+    /// `'min reversed'`.
+    MinReversed,
+    /// `'max reversed'`.
+    MaxReversed,
+}
+
+impl AutoRange {
+    /// The value plotly.js stores, as JSON.
+    pub fn to_json(self) -> serde_json::Value {
+        use serde_json::Value;
+        match self {
+            AutoRange::Off => Value::Bool(false),
+            AutoRange::On => Value::Bool(true),
+            AutoRange::Reversed => Value::from("reversed"),
+            AutoRange::Min => Value::from("min"),
+            AutoRange::Max => Value::from("max"),
+            AutoRange::MinReversed => Value::from("min reversed"),
+            AutoRange::MaxReversed => Value::from("max reversed"),
+        }
+    }
+
+    /// `ax.isReversed()`.
+    pub fn is_reversed(self) -> bool {
+        matches!(
+            self,
+            AutoRange::Reversed | AutoRange::MinReversed | AutoRange::MaxReversed
+        )
+    }
+}
+
+/// `ax.autorangeoptions` after autorange_options_defaults.js, as linear
+/// values (`d2l` applied; the gate admits numbers only).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct AutoRangeOptions {
+    /// `minallowed`.
+    pub minallowed: Option<f64>,
+    /// `maxallowed`.
+    pub maxallowed: Option<f64>,
+    /// `clipmin`.
+    pub clipmin: Option<f64>,
+    /// `clipmax`.
+    pub clipmax: Option<f64>,
+    /// `include` (a single value becomes a list of one).
+    pub include: Vec<f64>,
+}
+
 /// `ax.type` after `handleTypeDefaults` (autotype included).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AxisType {
@@ -122,8 +181,19 @@ pub struct Axis {
     pub letter: char,
     /// `type`.
     pub kind: AxisType,
-    /// `autorange: 'reversed'`.
-    pub reversed: bool,
+    /// `autorange`.
+    pub autorange: AutoRange,
+    /// `ax.range` after the defaults pass (`cleanRange` with `limitRange`),
+    /// in linear values: the range itself when `autorange` is off, and the
+    /// range autorange starts from (and keeps when no trace has extremes)
+    /// otherwise.
+    pub range: [f64; 2],
+    /// `minallowed` (`limitRange`).
+    pub minallowed: Option<f64>,
+    /// `maxallowed`.
+    pub maxallowed: Option<f64>,
+    /// `autorangeoptions`, when autorange is on.
+    pub autorangeoptions: AutoRangeOptions,
     /// `rangemode`.
     pub rangemode: RangeMode,
     /// `tickmode` (`sync` is turned into `auto` as `position_defaults`

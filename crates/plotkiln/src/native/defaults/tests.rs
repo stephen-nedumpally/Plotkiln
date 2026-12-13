@@ -157,18 +157,24 @@ fn compare(name: &str, f: &FullFigure, g: &Value, out: &mut Vec<String>) {
 fn axis(d: &mut Diff, p: &str, a: &Axis, g: &Value) {
     let ax = |k: &str| format!("{p}.{k}");
     d.eq(&ax("type"), json!("linear"), g.get("type"));
-    let autorange = if a.reversed {
-        json!("reversed")
-    } else {
-        json!(true)
+    // getAutoRange turns 'reversed' into `true` the first time it runs
+    // ("one-time setting to easily reverse the axis"); the reversed
+    // range carries the direction from then on, and the golden is
+    // dumped after it ran
+    let autorange = match (a.autorange, g.get("autorange")) {
+        (crate::native::model::AutoRange::Reversed, Some(Value::Bool(true))) => json!(true),
+        (ar, _) => ar.to_json(),
     };
     d.eq(&ax("autorange"), autorange, g.get("autorange"));
-    let rangemode = match a.rangemode {
-        crate::native::model::RangeMode::Normal => "normal",
-        crate::native::model::RangeMode::ToZero => "tozero",
-        crate::native::model::RangeMode::NonNegative => "nonnegative",
-    };
-    d.eq(&ax("rangemode"), json!(rangemode), g.get("rangemode"));
+    // plotly.js coerces rangemode only for an autoranged axis
+    if a.autorange != crate::native::model::AutoRange::Off {
+        let rangemode = match a.rangemode {
+            crate::native::model::RangeMode::Normal => "normal",
+            crate::native::model::RangeMode::ToZero => "tozero",
+            crate::native::model::RangeMode::NonNegative => "nonnegative",
+        };
+        d.eq(&ax("rangemode"), json!(rangemode), g.get("rangemode"));
+    }
     let tickmode = match a.tickmode {
         TickMode::Auto => "auto",
         TickMode::Linear => "linear",
@@ -458,8 +464,32 @@ fn gate_rejects_what_is_not_drawn() {
         gate_reason(base(json!({"xaxis2": {}}))),
         Some(reason::SUBPLOT)
     );
+    // an explicit range is drawn under the axis_range tag, and refused
+    // without it; the forms range_defaults.js would not read stay refused
+    assert_eq!(gate_reason(base(json!({"xaxis": {"range": [0, 1]}}))), None);
     assert_eq!(
-        gate_reason(base(json!({"xaxis": {"range": [0, 1]}}))),
+        crate::native::supply_defaults_with(
+            &base(json!({"xaxis": {"range": [0, 1]}})),
+            700.0,
+            500.0,
+            crate::native::tags::TagSet::empty()
+        )
+        .err()
+        .map(|e| e.reason),
+        Some(reason::TAG_DENIED)
+    );
+    // the info_array coerce keeps the first two items of a longer range;
+    // a shorter one would hold `undefined`, which is refused
+    assert_eq!(
+        gate_reason(base(json!({"xaxis": {"range": [0, 1, 2]}}))),
+        None
+    );
+    assert_eq!(
+        gate_reason(base(json!({"xaxis": {"range": [0]}}))),
+        Some(reason::AXIS_RANGE_EXPLICIT)
+    );
+    assert_eq!(
+        gate_reason(base(json!({"xaxis": {"range": ["a", 1]}}))),
         Some(reason::AXIS_RANGE_EXPLICIT)
     );
     assert_eq!(

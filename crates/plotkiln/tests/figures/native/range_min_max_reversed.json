@@ -1,0 +1,1 @@
+{"data":[{"type":"scatter","x":[0,1,2,3,4,5],"y":[2,5,1,7,3,6],"mode":"lines+markers"}],"layout":{"xaxis":{"autorange":"min reversed","range":[3,null]},"yaxis":{"autorange":"max reversed","range":[null,1]}}}

@@ -1,0 +1,1 @@
+{"data":[{"type":"scatter","x":[0,1,2,3,4,5],"y":[2,5,1,7,3,6],"mode":"lines+markers"}],"layout":{"xaxis":{"autorangeoptions":{"minallowed":-1,"maxallowed":3}},"yaxis":{"autorangeoptions":{"include":0,"minallowed":1}}}}

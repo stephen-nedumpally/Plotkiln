@@ -74,3 +74,38 @@ cannot foresee, so those figures stay refused after layout
 - The 20 realistic figures week 2 refused for `rich_text` mostly carry
   other refusals too (category or date axes, subplots, bar traces); they
   now stop at those, which D4 to D9 address.
+
+## D4: explicit axis ranges
+
+`range` (both ends, one end `null`, reversed), every `autorange` mode,
+`minallowed`/`maxallowed` and `autorangeoptions` are native under the tag
+`axis_range`. A range with fewer than two items, a non-number end and
+`insiderange` stay refused with `axis_range_explicit`.
+
+- Newly native: 34 figures, each identical to plotly.js at every anchor and
+  pixel-identical to the fallback at pixelmatch threshold 0. Fourteen are
+  from the corpora: eight proxy (`tmpl_30`, `tmpl_animation`,
+  `tmpl_axes_range_manual`, `tmpl_bubble_markersize0`,
+  `tmpl_gl2d_ultra_zoom`, `tmpl_line_grid_color`, `tmpl_line_grid_width`,
+  `tmpl_tick_attributes`) and six realistic (`line_gap_pop_canada`,
+  `line_gap_pop_japan`, `scatter_gap_1977`, the two
+  `scatter_iris_sepal_width_sepal_length` figures,
+  `scatter_tips_color_day`). Twenty are `range_*` fixtures added for this
+  deliverable.
+- All native figures: default 71/71, proxy 128/128 (57 from the corpus),
+  realistic 106/106 (35 from the corpus) identical at every anchor;
+  `native_diff_proxy_d4.md`, `native_diff_realistic_d4.md`. Pixels at
+  threshold 0: proxy corpus 57/57, realistic corpus 35/35, fixtures 71/71.
+- `axis_range_explicit` no longer refuses any corpus figure (18 proxy and
+  7 realistic before). The other 11 of those 25 now stop at a later
+  reason (layout components, legend layout, tick label style and others).
+- Native text against Chrome (Kaleido): 1722 anchors on 35 realistic
+  figures, largest 0.485 px, none over 0.5 px.
+- Fallback self-check (`--candidate fallback --strict`): default 72/72,
+  realistic 268/268 (the four WebGL and splom figures fail in the fallback
+  as before).
+- No hash of an earlier native figure changed; 34 entries were added to
+  `tests/data/native_svg_hashes.json`.
+- Found on the way: the `info_array` coerce dropped a trailing `null`
+  item, so `range: [-3, null]` read as one item. plotly.js keeps an
+  explicit `null` for an `any` item; the port now does too.

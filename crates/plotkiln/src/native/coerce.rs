@@ -304,16 +304,27 @@ fn coerce_info_array(attr: &Attr, v: &Value, dflt: &Value) -> Coerced {
         out
     };
     let mut v_out: Vec<Value> = Vec::new();
+    // An `any` item given as `null` is set to `null` (its coerceFunction
+    // only replaces `undefined`), so it is an element, not a hole: a
+    // `range` of `[2, null]` keeps its length of 2.
+    let mut kept = 0;
+    let mut keep_null = |i: usize, item: &Attr, present: bool| {
+        if item.val_type == ValType::Any && present {
+            kept = kept.max(i + 1);
+        }
+    };
     match attr.items {
         Items::None => return Ok(Value::Array(Vec::new())),
         Items::Each(items) if !two_d => {
             for (i, item) in items.iter().enumerate() {
                 let x = v.get(i).unwrap_or(&Value::Null);
+                keep_null(i, item, i < v.len());
                 v_out.push(part(item, x, dflt_arr.get(i)));
             }
         }
         Items::One(item) if !two_d => {
             for (i, x) in v.iter().enumerate() {
+                keep_null(i, item, true);
                 v_out.push(part(item, x, dflt_arr.get(i)));
             }
         }
@@ -342,7 +353,11 @@ fn coerce_info_array(attr: &Attr, v: &Value, dflt: &Value) -> Coerced {
             }
         }
     }
-    Ok(Value::Array(finish(v_out)))
+    let mut out = finish(v_out.clone());
+    if out.len() < kept {
+        out = v_out[..kept].to_vec();
+    }
+    Ok(Value::Array(out))
 }
 
 /// Port of `src/lib/coerce.js` `valObjectMeta.info_array.validateFunction`.

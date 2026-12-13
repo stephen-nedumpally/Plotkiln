@@ -169,6 +169,8 @@ fn run(fig: &FullFigure, calcs: &[Calc], m: &Measurer) -> Result<Pass, NotEligib
     let mut am = AutoMargin::new();
     let mut size = margins::init(fig);
     let mut prev_angles: (Option<f64>, Option<f64>) = (None, None);
+    // `ax.range` as each pass leaves it (doAutoRange writes it back).
+    let mut ranges = (fig.xaxis.range, fig.yaxis.range);
     loop {
         let old = size;
         // 1, 2: marginPushers, marginPushersAgain
@@ -177,8 +179,9 @@ fn run(fig: &FullFigure, calcs: &[Calc], m: &Measurer) -> Result<Pass, NotEligib
             legend = margin_pushers(fig, &mut am, &mut size, m)?;
         }
         // 3: positionAndAutorange
-        let xr = autorange::autorange(&fig.xaxis, &xext, size.w);
-        let yr = autorange::autorange(&fig.yaxis, &yext, size.h);
+        let xr = autorange::autorange_from(&fig.xaxis, &xext, size.w, ranges.0);
+        let yr = autorange::autorange_from(&fig.yaxis, &yext, size.h, ranges.1);
+        ranges = (xr, yr);
         // 4: layoutStyles
         size = am.solve(fig);
         let title = axes::figure_title(fig, &size, m);
