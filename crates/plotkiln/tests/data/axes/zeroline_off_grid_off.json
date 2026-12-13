@@ -1,0 +1,26 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    -5,
+    5
+   ],
+   "y": [
+    -5,
+    5
+   ]
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "zeroline": false,
+   "showgrid": false,
+   "ticks": "outside"
+  },
+  "yaxis": {
+   "zerolinewidth": 4,
+   "gridwidth": 0.5
+  }
+ }
+}

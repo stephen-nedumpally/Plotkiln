@@ -1,0 +1,41 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "mode": "markers",
+   "x": [
+    0,
+    10,
+    20,
+    30
+   ],
+   "y": [
+    5,
+    15,
+    10,
+    20
+   ],
+   "marker": {
+    "size": [
+     10,
+     20,
+     30,
+     40
+    ]
+   }
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "ticks": "inside",
+   "ticklen": 6,
+   "showline": true
+  },
+  "yaxis": {
+   "ticks": "inside",
+   "showline": true,
+   "linewidth": 3,
+   "rangemode": "tozero"
+  }
+ }
+}

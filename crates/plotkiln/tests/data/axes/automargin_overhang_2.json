@@ -1,0 +1,53 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "mode": "lines",
+   "x": [
+    0,
+    10
+   ],
+   "y": [
+    0,
+    10
+   ]
+  }
+ ],
+ "layout": {
+  "width": 400,
+  "height": 300,
+  "margin": {
+   "l": 20,
+   "r": 20,
+   "t": 20,
+   "b": 20
+  },
+  "xaxis": {
+   "automargin": "right",
+   "tickmode": "array",
+   "tickvals": [
+    0,
+    10
+   ],
+   "ticktext": [
+    "x start",
+    "x end"
+   ]
+  },
+  "yaxis": {
+   "automargin": "top+left",
+   "tickmode": "array",
+   "tickvals": [
+    0,
+    10
+   ],
+   "ticktext": [
+    "bottom",
+    "top"
+   ],
+   "tickfont": {
+    "size": 40
+   }
+  }
+ }
+}

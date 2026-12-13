@@ -1,0 +1,45 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "name": "in",
+   "y": [
+    1,
+    3,
+    2
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "out",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "showlegend": false
+  },
+  {
+   "type": "scatter",
+   "name": "in too",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "legendgroup": "g"
+  },
+  {
+   "type": "scatter",
+   "name": "out too",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "legendgroup": "g",
+   "showlegend": false
+  }
+ ],
+ "layout": {}
+}

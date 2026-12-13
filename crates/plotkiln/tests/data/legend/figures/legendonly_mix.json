@@ -1,0 +1,52 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "name": "shown",
+   "y": [
+    1,
+    3,
+    2
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "hidden a",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "visible": "legendonly"
+  },
+  {
+   "type": "scatter",
+   "name": "hidden b",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "visible": "legendonly",
+   "mode": "markers"
+  },
+  {
+   "type": "scatter",
+   "name": "half",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "opacity": 0.5,
+   "mode": "lines+markers"
+  }
+ ],
+ "layout": {
+  "legend": {
+   "title": {
+    "text": "Mixed"
+   }
+  }
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "name": "trace number 0",
+   "y": [
+    0,
+    1
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 1",
+   "y": [
+    1,
+    2
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 2",
+   "y": [
+    2,
+    3
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 3",
+   "y": [
+    3,
+    4
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 4",
+   "y": [
+    4,
+    5
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 5",
+   "y": [
+    5,
+    6
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 6",
+   "y": [
+    6,
+    7
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 7",
+   "y": [
+    7,
+    8
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 8",
+   "y": [
+    8,
+    9
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 9",
+   "y": [
+    9,
+    10
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 10",
+   "y": [
+    10,
+    11
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 11",
+   "y": [
+    11,
+    12
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 12",
+   "y": [
+    12,
+    13
+   ]
+  },
+  {
+   "type": "scatter",
+   "name": "trace number 13",
+   "y": [
+    13,
+    14
+   ]
+  }
+ ],
+ "layout": {}
+}

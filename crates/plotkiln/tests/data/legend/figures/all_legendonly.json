@@ -1,0 +1,31 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "name": "a",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "visible": "legendonly"
+  },
+  {
+   "type": "scatter",
+   "name": "b",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "visible": "legendonly"
+  }
+ ],
+ "layout": {
+  "legend": {
+   "title": {
+    "text": "Hidden"
+   }
+  }
+ }
+}

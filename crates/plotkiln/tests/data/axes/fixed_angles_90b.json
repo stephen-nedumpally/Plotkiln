@@ -1,0 +1,31 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "y": [
+    10,
+    20,
+    15,
+    25,
+    30
+   ]
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "tickangle": 90,
+   "showline": true
+  },
+  "yaxis": {
+   "tickangle": -90,
+   "showline": true
+  }
+ }
+}

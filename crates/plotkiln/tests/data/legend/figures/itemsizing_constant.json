@@ -1,0 +1,67 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "name": "bubble",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "mode": "markers",
+   "marker": {
+    "size": [
+     10,
+     40,
+     25
+    ]
+   }
+  },
+  {
+   "type": "scatter",
+   "name": "thick",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "line": {
+    "width": 8
+   }
+  },
+  {
+   "type": "scatter",
+   "name": "tiny",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "mode": "markers",
+   "marker": {
+    "size": 3,
+    "line": {
+     "width": 1
+    }
+   }
+  },
+  {
+   "type": "scatter",
+   "name": "dashed",
+   "y": [
+    1,
+    3,
+    2
+   ],
+   "line": {
+    "dash": "dash",
+    "width": 1
+   }
+  }
+ ],
+ "layout": {
+  "legend": {
+   "itemsizing": "constant"
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "y": [
+    10,
+    20,
+    15,
+    25,
+    30
+   ]
+  }
+ ],
+ "layout": {
+  "xaxis": {
+   "tickangle": 45,
+   "ticks": "outside",
+   "title": {
+    "text": "angle 45"
+   }
+  },
+  "yaxis": {
+   "tickangle": -30,
+   "title": {
+    "text": "angle -30"
+   }
+  }
+ }
+}

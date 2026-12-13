@@ -1,0 +1,44 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "y": [
+    10,
+    1000,
+    100000,
+    5
+   ]
+  }
+ ],
+ "layout": {
+  "margin": {
+   "l": 10,
+   "r": 10,
+   "t": 10,
+   "b": 10
+  },
+  "xaxis": {
+   "automargin": true,
+   "ticks": "outside",
+   "title": {
+    "text": "x with standoff",
+    "standoff": 15
+   }
+  },
+  "yaxis": {
+   "automargin": true,
+   "ticks": "outside",
+   "ticklen": 10,
+   "title": {
+    "text": "y with standoff",
+    "standoff": 25
+   }
+  }
+ }
+}

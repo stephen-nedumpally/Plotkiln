@@ -1,0 +1,40 @@
+{
+ "data": [
+  {
+   "type": "scatter",
+   "x": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "y": [
+    123456789,
+    223456789,
+    323456789,
+    423456789
+   ]
+  }
+ ],
+ "layout": {
+  "margin": {
+   "l": 20,
+   "r": 20,
+   "t": 20,
+   "b": 20
+  },
+  "xaxis": {
+   "automargin": true,
+   "title": {
+    "text": "Automargin x title"
+   }
+  },
+  "yaxis": {
+   "automargin": true,
+   "separatethousands": true,
+   "title": {
+    "text": "Automargin y title"
+   }
+  }
+ }
+}
