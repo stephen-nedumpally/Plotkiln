@@ -55,7 +55,7 @@
       "items": {
         "type": "string"
       },
-      "description": "Trace types the native renderer draws in some configurations (phase 2: scatter). Phase 2."
+      "description": "Trace types the native renderer draws in some configurations (phase 2: scatter; phase 3: bar, scatter). Phase 2."
     },
     "native_tags": {
       "type": "array",

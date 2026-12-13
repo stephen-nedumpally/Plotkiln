@@ -106,8 +106,8 @@ pub fn supply(
         axis::axes(&mut gate, &layout_in, tmpl_layout, &globals, &traces)?;
     globals.plot_bgcolor = plot_bgcolor;
     scatter::check_columns(&traces, xaxis.axis.kind, yaxis.axis.kind)?;
-    axis::finish_categories(&mut xaxis, &traces, "layout.xaxis")?;
-    axis::finish_categories(&mut yaxis, &traces, "layout.yaxis")?;
+    axis::finish_categories(&mut gate, &mut xaxis, &traces, "layout.xaxis")?;
+    axis::finish_categories(&mut gate, &mut yaxis, &traces, "layout.yaxis")?;
     let (xaxis, yaxis) = (xaxis.axis, yaxis.axis);
 
     // supplyLayoutModuleDefaults: the bar module's layout defaults, then
@@ -137,6 +137,31 @@ pub fn supply(
         return fail(
             reason::TRACE_FEATURE,
             format!("data: {points} points (most {MAX_POINTS})"),
+        );
+    }
+    // Stack groups (positions merged by insertion) and marker sizes given
+    // per point (one autorange bound per point when the pads grow with
+    // the values) are quadratic in plotly.js, and the ports follow it. The
+    // native route has no time limit, so it draws them up to a smaller
+    // count; the fallback, which has one, draws the rest.
+    let quadratic: usize = traces
+        .iter()
+        .filter_map(|t| match t {
+            Trace::Scatter(s)
+                if s.stack.is_some()
+                    || matches!(s.marker_size, super::model::MarkerSize::Array(_)) =>
+            {
+                Some(s.len)
+            }
+            _ => None,
+        })
+        .sum();
+    if quadratic > MAX_QUADRATIC_POINTS {
+        return fail(
+            reason::TRACE_FEATURE,
+            format!(
+                "data: {quadratic} points in stack groups or with per-point marker sizes (most {MAX_QUADRATIC_POINTS})"
+            ),
         );
     }
     if !traces
@@ -893,6 +918,12 @@ pub(crate) const MAX_TEXT_CHARS: usize = 1000;
 /// parse grow with the point count (20k markers take about 150 ms warm), and
 /// usvg stops at a fixed node limit near a million.
 pub(crate) const MAX_POINTS: usize = 100_000;
+
+/// Most points in stack groups and in traces with per-point marker sizes,
+/// whose autorange and stacking passes are quadratic (review, phase 3:
+/// 100k sized markers took 14 s, two 50k stacks 5 s). At this count the
+/// worst case measured is under 1 s.
+pub(crate) const MAX_QUADRATIC_POINTS: usize = 20_000;
 
 /// plotly.js `plot_template.js` `arrayTemplater` adds every item with a
 /// non-empty string `name` in a template's layout array (annotations,

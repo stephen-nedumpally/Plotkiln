@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "x": [1, 2, 3], "y": [1, 2, 3], "visible": false}, {"type": "scatter", "x": [1, 2, 3], "y": [2, 3, 1]}], "layout": {"width": 500, "height": 400}}

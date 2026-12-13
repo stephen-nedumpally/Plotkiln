@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "y": [1, 2, 3], "x": ["p", "q", "r"], "orientation": "h"}], "layout": {"width": 500, "height": 400}}

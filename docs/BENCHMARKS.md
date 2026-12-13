@@ -1,9 +1,53 @@
 # Benchmarks
 
-Two sets of numbers live here. The native route (phase 2) is measured on the
-figures its gate accepts; the fallback route (phase 1) on the whole corpus.
-Raw files: `bench/results/phase2/` and `bench/results/phase1-rerun/`; each
-directory has a `provenance.json` (commit, binary hash, commands).
+Three sets of numbers live here. Phase 3 measures `auto` and the native
+route on the realistic corpus, per feature tag; phase 2 measured the native
+route on the figures its gate accepted; phase 1 the fallback route on the
+whole corpus. Raw files: `bench/results/phase3/`, `bench/results/phase2/`
+and `bench/results/phase1-rerun/`.
+
+## Native route and `auto` (phase 3)
+
+Run 2026-12-13 after the phase-3 review, same 4-core machine, release
+build, PNG at `balanced`. Source: `bench/results/phase3/tag_bench.md` and
+`approvals.md`; details in `bench/results/phase3/README.md`.
+
+### `auto` on the realistic corpus (200 figures, one batch process)
+
+Each row run three times; median with the range.
+
+| Route | Workers | Figures/s | Peak PSS |
+|---|---|---|---|
+| `auto` (108 drawn natively) | 1 | 22.3 (22.2 to 22.4) | 38.1 MB |
+| fallback only | 1 | 12.6 | 41.9 MB |
+| `auto` | 4 | 79.9 (79.6 to 80.9) | 120.0 MB |
+| fallback only | 4 | 46.6 | 119.7 MB |
+
+### Warm native render, realistic corpus (700x500, scale 1)
+
+| Tag | Figures | Median ms | p90 ms | Median under 10 ms |
+|---|---|---|---|---|
+| all native figures | 113 | 9.58 | 13.26 | yes (69/113 figures under 10 ms) |
+| no tags | 27 | 9.70 | 13.73 | yes |
+| `bar` | 41 | 8.25 | 12.88 | yes |
+| `category_axis` | 33 | 8.25 | 13.47 | yes |
+| `date_axis` | 28 | 9.61 | 14.81 | yes |
+| `axis_range` | 19 | 9.80 | 13.26 | yes |
+| `rich_text` | 10 | 10.37 | 12.47 | no |
+| `legend_position` | 8 | 10.14 | 12.26 | no |
+| `fill` | 7 | 9.96 | 35.50 (max) | yes |
+
+Rasterising and PNG encoding take about 7.6 of the 9.6 ms median;
+`--png-compression fast` brings the median to 5.8 ms for PNGs 67% larger.
+
+### Accuracy
+
+Every figure the native route draws in the fixtures (249), mocks (79),
+proxy (349) and realistic (362) sets matches plotly.js's internal numbers
+at every anchor, including grid and axis lines, and its PNG is identical
+to the fallback's (mocks 79/79, proxy 100/100, realistic 113/113). Against
+Chrome (Kaleido SVG) text differs by at most 1.00 px. Seven tags are
+approved for `auto`; see `bench/results/phase3/approvals.md`.
 
 ## Native route (phase 2)
 
@@ -221,6 +265,14 @@ unless the network blocks it.
 
 ## Rerun it
 
+Phase 3, after `cargo build --release`:
+
+```sh
+PLOTLY_JS=/path/to/plotly.js bench/collect_approvals.sh /tmp/approvals
+python3 bench/tag_bench.py --md bench/results/phase3/tag_bench.md \
+    --json bench/results/phase3/tag_bench.json --baseline bench/results/phase3/synthetic_baseline.json
+```
+
 Native route (phase 2), after `cargo build --release -p plotkiln-cli`:
 
 ```sh
@@ -255,6 +307,7 @@ machine above.
 
 | Run | Date | Notes |
 |---|---|---|
+| `phase3` | 2026-12-13 | `auto` and native per tag on the realistic corpus; approvals. Measured again after the phase-3 review (B1 to B11 in `docs/reviews/phase-03.md`): three runs per batch row, stricter approval tool, axis-line anchors. |
 | `phase2` | 2026-12-13 | Native route: speed, accuracy, compression, memory; fallback memory budget. Reworked after the phase-2 review (B1 to B12 in `docs/reviews/phase-02.md`): targets judged on the proxy corpus, not on the test figures. |
 | `phase1-rerun` | 2026-12-13 | First valid comparison. Same plotly.js for both, PSS memory, separate timing and memory passes. |
 | `phase1` | 2026-12-13 | **Withdrawn in part.** Kaleido loaded a different plotly.js than Plotkiln (so its accuracy is not comparable), and memory was RSS measured during the timing passes (Chrome's shared memory counted once per process). Plotkiln's own accuracy numbers from it were close to the rerun's. Review findings B1 to B16 in `docs/reviews/phase-01.md`. |

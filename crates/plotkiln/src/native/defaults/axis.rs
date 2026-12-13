@@ -1221,7 +1221,12 @@ fn js_string_cmp(a: &str, b: &str) -> std::cmp::Ordering {
 /// nothing there, but their values count for the sorted orders, as do
 /// those of traces with no points (`findCategories` reads every trace on
 /// the axis).
-pub(crate) fn finish_categories(out: &mut AxisOut, traces: &[TraceOut], path: &str) -> Gated<()> {
+pub(crate) fn finish_categories(
+    gate: &mut Gate,
+    out: &mut AxisOut,
+    traces: &[TraceOut],
+    path: &str,
+) -> Gated<()> {
     let ax = &mut out.axis;
     if ax.kind != AxisType::Category {
         return Ok(());
@@ -1276,6 +1281,12 @@ pub(crate) fn finish_categories(out: &mut AxisOut, traces: &[TraceOut], path: &s
                 }
             }
         }
+    }
+    // Category names become tick labels, which plotly.js draws as rich
+    // text: the same checks as any other shown text (length, characters,
+    // markup), and the `rich_text` tag when a name has markup or entities.
+    for (i, name) in cats.names.iter().enumerate() {
+        check_text(gate, name, || format!("{path} category {i}"))?;
     }
     ax.categories = cats;
     if ax.tickmode == TickMode::Array {
@@ -1333,6 +1344,9 @@ fn range_number(
 /// items, and range values that are not numbers. On a date axis the range
 /// items are date strings (kept in ms); `minallowed`, `maxallowed`,
 /// `autorangeoptions` and the partial autorange modes are refused there.
+/// On a category axis `minallowed`, `maxallowed` and `autorangeoptions` are
+/// refused: plotly.js reads them through `ax.d2l`, which there adds the
+/// values as new categories.
 fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gated<RangeDefaults> {
     let mut tagged = false;
     let mut tag = |gate: &mut Gate, attr: &str| -> Gated<()> {
@@ -1344,6 +1358,7 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
     };
 
     let is_date = kind == AxisType::Date;
+    let is_cat = kind == AxisType::Category;
     // A range item: a number, or on a date axis a date string (in ms).
     let item = |path: &dyn Fn() -> String, v: &Value, code: &'static str| -> Gated<Option<f64>> {
         if !is_date {
@@ -1365,6 +1380,9 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
         let v = co.coerce(gate, a, None);
         if is_date && !v.is_null() {
             return fail(reason::DATE_FEATURE, co.path(a));
+        }
+        if is_cat && !v.is_null() {
+            return fail(reason::CATEGORY_FEATURE, co.path(a));
         }
         allowed[i] = range_number(|| co.path(a), &v, reason::AXIS_RANGE_EXPLICIT)?;
         if allowed[i].is_some() {
@@ -1472,6 +1490,9 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
             if is_date && given {
                 return fail(reason::DATE_FEATURE, co.path(&path));
             }
+            if is_cat && given {
+                return fail(reason::CATEGORY_FEATURE, co.path(&path));
+            }
             let v = co.coerce(gate, &path, dflt);
             let x = range_number(|| co.path(&path), &v, reason::AXIS_AUTORANGE_MODE)?;
             if given {
@@ -1515,6 +1536,9 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
         if !options.include.is_empty() {
             if is_date {
                 return fail(reason::DATE_FEATURE, co.path(path));
+            }
+            if is_cat {
+                return fail(reason::CATEGORY_FEATURE, co.path(path));
             }
             tag(gate, path)?;
         }

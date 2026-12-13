@@ -877,10 +877,15 @@ pub fn layout_redraw(
     let rich_ok = fig.features.contains(Tag::RichText);
     for (_, t) in &vals {
         let date_head = axis.kind == AxisType::Date && !t.replace("<br>", "").contains('<');
-        if t.contains('<') && !((rich_ok || date_head) && Rich::parse(t).is_ok()) {
+        // A `<` that starts no tag ("a < b") is plain text to plotly.js too.
+        let plain = || matches!(Rich::parse(t), Ok(r) if r.as_plain() == Some(*t));
+        if t.contains('<') && !plain() && !((rich_ok || date_head) && Rich::parse(t).is_ok()) {
             return Err(NotEligible::new(
                 reason::TICK_LABEL_STYLE,
-                format!("{}axis tick label {t:?} needs <sup>", axis.letter),
+                format!(
+                    "{}axis tick label {t:?} has markup the gate did not admit",
+                    axis.letter
+                ),
             ));
         }
     }
@@ -1590,6 +1595,7 @@ pub fn draw(
                 x: l.x,
                 y: l.y,
                 anchor: l.anchor,
+                dy: None,
                 transform: (!l.transform.is_empty()).then(|| l.transform.clone()),
                 font: axis.tickfont.clone(),
                 fill: axis.tickfont.color.clone(),
@@ -1609,6 +1615,7 @@ pub fn draw(
             x: t.x,
             y: t.y,
             anchor: "middle",
+            dy: None,
             transform: t.transform.clone(),
             font: t.font.clone(),
             fill: t.font.color.clone(),
@@ -1787,25 +1794,20 @@ pub fn figure_title_layout(fig: &FullFigure, size: &Size) -> Option<FigureTitle>
 /// The figure title (`Titles.draw` for `gtitle`), or `None` without one:
 /// `<g class="g-gtitle"><text class="gtitle">`.
 ///
-/// [`Text`] has no `dy`, so the `dy` plotly.js writes (`0em` for
-/// `y: 'auto'`) is added to `y` (`dy_em * font.size`), which draws the same.
+/// The text carries the `dy` plotly.js writes (`0em` for `y: 'auto'`), as
+/// plotly.js writes it (phase-3 review: it used to be folded into `y`).
 pub fn figure_title(fig: &FullFigure, size: &Size, m: &Measurer) -> Option<Node> {
     let _ = m;
     let t = figure_title_layout(fig, size)?;
     let text = rich::admitted(&t.text);
-    // `tspan.line` children take the text's `y` and ignore its `dy`
-    let y = if t.dy_em != 0.0 && !text.has_lines() {
-        t.y + t.dy_em * t.font.size
-    } else {
-        t.y
-    };
     Some(Node::Group(Group::new(
         "g-gtitle",
         vec![Node::Text(Text {
             class: "gtitle".into(),
             x: t.x,
-            y,
+            y: t.y,
             anchor: t.anchor,
+            dy: Some(t.dy),
             transform: None,
             fill: t.font.color.clone(),
             font: t.font,
@@ -2597,27 +2599,14 @@ mod tests {
                 );
             }
         }
-        // the figure title: plotly.js writes dy, the native text moves y
+        // the figure title, dy included
         let ours_t = ours.iter().find(|e| has_class(e, "gtitle"));
         let theirs_t = theirs.iter().find(|e| has_class(e, "gtitle"));
-        let show = |e: Option<&Elem>, fold_dy: bool| -> String {
-            let Some(e) = e else { return "none".into() };
-            let mut e = e.clone();
-            if fold_dy {
-                let dy = e.attrs.remove("dy").unwrap_or_default();
-                let em: f64 = dy.trim_end_matches("em").parse().unwrap_or(0.0);
-                if em != 0.0 {
-                    let y: f64 = e.attrs["y"].parse().unwrap();
-                    let fs = fig.title.font.size;
-                    e.attrs.insert("y".into(), n(y + em * d3_round(fs, 2)));
-                }
-            }
-            attrs_of(&e)
-        };
+        let show = |e: Option<&Elem>| -> String { e.map_or_else(|| "none".into(), attrs_of) };
         r.check(
             "figure title element",
             ctx,
-            &[("gtitle", show(ours_t, false), show(theirs_t, true))],
+            &[("gtitle", show(ours_t), show(theirs_t))],
         );
     }
 

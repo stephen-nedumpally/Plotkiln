@@ -199,7 +199,17 @@ pub(crate) fn calc(trace: &Scatter, xa: &Axis, ya: &Axis, ctx: CalcCtx) -> Trace
     }
 
     let ppad = calc_marker_size(trace, serieslen);
-    let (xe, ye) = calc_axis_expansion(trace, x, y, ppad, ctx.first_scatter, None, serieslen);
+    let linear = [xa.kind == AxisType::Linear, ya.kind == AxisType::Linear];
+    let (xe, ye) = calc_axis_expansion(
+        trace,
+        x,
+        y,
+        ppad,
+        ctx.first_scatter,
+        None,
+        serieslen,
+        linear,
+    );
 
     let points = (0..serieslen)
         .map(|i| match (x[i], y[i]) {
@@ -320,6 +330,7 @@ pub(crate) fn cross_trace_calc(
     calcs: &mut [Option<TraceCalc>],
     stacked: &[(usize, &StackOpts)],
     first: &[bool],
+    linear: [bool; 2],
 ) {
     // `for(var stackGroup in subplotStackOpts)`: groups are independent.
     let mut names: Vec<&str> = Vec::new();
@@ -335,7 +346,7 @@ pub(crate) fn cross_trace_calc(
             .map(|(i, st)| (*i, *st))
             .collect();
         let opts = members[0].1;
-        stack_group(traces, calcs, &members, opts, first);
+        stack_group(traces, calcs, &members, opts, first, linear);
     }
 }
 
@@ -346,6 +357,7 @@ fn stack_group(
     members: &[(usize, &StackOpts)],
     opts: &StackOpts,
     first: &[bool],
+    linear: [bool; 2],
 ) {
     let interpolate = opts.interpolate;
     let is_v = opts.orientation == Orientation::V;
@@ -434,8 +446,16 @@ fn stack_group(
         // `trace._length`: the stack's length, except on the group's first
         // trace, whose `_length` cross-trace calc never changes.
         let len = if m == 0 { trace.len } else { serieslen };
-        let (xe, ye) =
-            calc_axis_expansion(trace, &x, &y, ppad, first[idx], Some(opts.orientation), len);
+        let (xe, ye) = calc_axis_expansion(
+            trace,
+            &x,
+            &y,
+            ppad,
+            first[idx],
+            Some(opts.orientation),
+            len,
+            linear,
+        );
         let c = calcs[idx].as_mut().expect("a stacked trace has a calc");
         c.x = xe;
         c.y = ye;
@@ -552,7 +572,10 @@ pub(crate) struct ExtremeOpts {
 /// Port of src/traces/scatter/calc.js `calcAxisExpansion` for a trace with
 /// no text and no error bars. `serieslen` is `trace._length`, which only
 /// decides whether the trace is open-ended (`x` and `y` may be longer or
-/// shorter on the first trace of a stack).
+/// shorter on the first trace of a stack). `linear` says whether the x and
+/// y axes are linear: plotly.js's `findExtremes` honours `tozero` only there
+/// (autorange.js: `opts.tozero && (ax.type === 'linear' || ax.type === '-')`).
+#[allow(clippy::too_many_arguments)]
 fn calc_axis_expansion(
     trace: &Scatter,
     x: &[Option<f64>],
@@ -561,6 +584,7 @@ fn calc_axis_expansion(
     first_scatter: bool,
     stack_orientation: Option<Orientation>,
     serieslen: usize,
+    linear: [bool; 2],
 ) -> (Extremes, Extremes) {
     // `if(ppad) xOptions.ppad = yOptions.ppad = ppad;`
     let ppad = match ppad {
@@ -610,6 +634,8 @@ fn calc_axis_expansion(
         // tight y: any x fill
         y_opts.padded = false;
     }
+    x_opts.tozero &= linear[0];
+    y_opts.tozero &= linear[1];
     (find_extremes(x, &x_opts), find_extremes(y, &y_opts))
 }
 
@@ -827,7 +853,9 @@ pub fn draw_layer(items: &[LayerTrace<'_>], xa: &AxisGeom, ya: &AxisGeom) -> Vec
             .and_then(|p| prev_revpath[p].clone())
             .unwrap_or_default();
         let tonext = prev[k].is_some();
-        let own_dir = if own[k] { trace.fill.dir() } else { None };
+        // `ownFillDir`: the last letter of `trace.fill`, for every fill,
+        // `tonext*` included; it decides how gaps join below.
+        let own_dir = trace.fill.dir();
         // `singleFillStyle` on a drawn fill, then the style.js pass over
         // every js-fill: `stroke-width: 0`, then the fill (already set)
         // when the path's datum is calcdata.

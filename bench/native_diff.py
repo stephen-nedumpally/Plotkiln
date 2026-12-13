@@ -29,6 +29,12 @@ and compares the anchors (phase-2 plan, decision 3):
            marker or a bar): the transform and d, compared as path
            strings whose commands must match exactly and whose numbers
            must agree within --geom-tol px (default 0.01)
+  axes     (phase 3 review) grid lines, zero lines and axis lines: per
+           class (xgrid, yzl, xlines-above, ...) their count and every
+           path, against the fallback's own SVG of the figure (a second
+           batch run), as geometry; the inspect dump does not hold them.
+           Not compared with --candidate fallback, where the reference
+           would be the candidate itself
 
 Strings must match exactly; numbers within --tol px (default 0.5);
 geometry within --geom-tol px.
@@ -70,7 +76,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_FIGURES = os.path.join(ROOT, "crates", "plotkiln", "tests", "figures", "native")
 BINARY = os.path.join(ROOT, "target", "release", "plotkiln")
 SVG_NS = "{http://www.w3.org/2000/svg}"
-CATEGORIES = ["plot", "ticks", "titles", "legend", "traces", "layers", "geometry"]
+CATEGORIES = ["plot", "ticks", "titles", "legend", "traces", "layers", "geometry", "axes"]
 # per trace, at most this many paths of each kind are compared (the inspect
 # dump keeps the same number, MAX_POINTS in js/src/entry.js)
 MAX_PATHS = 2000
@@ -384,6 +390,29 @@ def anchors_from_svg(svg):
     return out
 
 
+AXIS_PATH_RE = re.compile(r"^[xy]\d*(grid|zl|lines-above|lines-below)$")
+
+
+def axis_lines_from_svg(svg):
+    """Grid, zero-line and axis-line paths by class, in document order."""
+    root = ET.fromstring(svg)
+    by_class = {}
+    for e, _ in walk(root):
+        if tag(e) != "path":
+            continue
+        cls = next((c for c in classes(e) if AXIS_PATH_RE.match(c)), None)
+        # plotly.js keeps an empty <path class="xlines-below"> for axis
+        # lines it does not draw; a path with no d draws nothing
+        if cls and (e.get("d") or "").strip():
+            by_class.setdefault(cls, []).append(geometry(e.get("transform"), e.get("d")))
+    out = {}
+    for cls, items in sorted(by_class.items()):
+        out["axes/%s/count" % cls] = len(items)
+        for j, g in enumerate(items[:MAX_PATHS]):
+            out["axes/%s/%d" % (cls, j)] = g
+    return out
+
+
 # ---- comparison ---------------------------------------------------------
 
 def compare(expected, got, tol, geom_tol=0.01):
@@ -595,6 +624,11 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
             inspected = list(pool.map(lambda p: run_inspect(args.binary, p, extra), paths))
         report = run_batch(args.binary, paths, args.candidate, tmp, max(1, args.jobs), extra)
+        reference = {}
+        if args.candidate != "fallback":
+            ref_dir = os.path.join(tmp, "fallback")
+            os.makedirs(ref_dir)
+            reference = run_batch(args.binary, paths, "fallback", ref_dir, max(1, args.jobs), extra)
 
         per_figure = []
         for path, (dump, ierr) in zip(paths, inspected):
@@ -619,6 +653,11 @@ def main():
                     rec.update(outcome="error", error_kind="svg_parse", error=str(e))
                 else:
                     expected = anchors_from_inspect(dump)
+                    ref = reference.get(path)
+                    if ref is not None and ref.get("ok"):
+                        with open(ref["output"], encoding="utf-8") as f:
+                            expected.update(axis_lines_from_svg(f.read()))
+                        got.update(axis_lines_from_svg(open(line["output"], encoding="utf-8").read()))
                     rec.update(outcome="compared", route=line.get("route"),
                                anchors={c: sum(1 for k in expected if category(k) == c) for c in CATEGORIES},
                                diffs=compare(expected, got, args.tol, args.geom_tol))

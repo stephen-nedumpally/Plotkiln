@@ -390,7 +390,10 @@ Approvals: `approvals.md` and `approvals.json`, written by
   fallback's for every tag.
 - Not yet: `marker_style` and `line_shape`, with 5 evidence figures each
   (the rule asks for 10 from 2 corpora). Their 17 and 13 carriers all
-  match plotly.js; what is missing is reference pictures.
+  match plotly.js, but most are test fixtures, which never count: outside
+  the fixtures there are 11 and 7, and the proxy corpus has no reference
+  pictures, so its figures cannot be evidence either (corrected in the
+  phase-3 review; this line had said only that pictures were missing).
 - Text against Chrome (Kaleido SVG): `rich_text` 508 anchors, 15 over
   0.5 px, largest 1.00 px; `legend_position` 476 anchors, 6 over 0.5 px.
 - `auto` draws 108/200 realistic figures natively (54%), 92/224 proxy and
@@ -408,7 +411,8 @@ Approvals: `approvals.md` and `approvals.json`, written by
   (path building and PNG size); per-point sizes 39 ms (rasterising);
   a 1,000-point spline 28 ms.
 
-Inputs (not committed, 3.3 MB; rebuilt with the commands below): batch
+Inputs (not committed, 3.3 MB; since the phase-3 review
+`bench/collect_approvals.sh` rebuilds them and runs `approve.py`): batch
 reports with `--route native` and `--route auto` over the mocks, fixtures,
 proxy and realistic corpora; `bench/native_diff.py` over mocks, proxy and
 realistic; `bench/native_pixels.py` over mocks (plotly.js baselines),
@@ -421,3 +425,43 @@ proxy and realistic (Kaleido PNGs).
     python3 bench/tag_bench.py --md bench/results/phase3/tag_bench.md \
         --json bench/results/phase3/tag_bench.json \
         --write-baseline bench/results/phase3/synthetic_baseline.json
+
+## Phase-3 review (measured 2026-12-13, after the review fixes)
+
+The review (`docs/reviews/phase-03.md`) changed the measuring tools, so
+every number above that came from them was measured again. Inputs:
+`bench/collect_approvals.sh /tmp/approvals` with the release build.
+
+- Approvals unchanged: the same seven tags. `approve.py` now also fails a
+  tag when a carrier figure was not compared, counts native errors that
+  carry no feature tags against every tag, and lists evidence figures with
+  no reference picture separately (none of the seven needed one).
+  Carriers: `axis_range` 79, `bar` 99, `category_axis` 116, `date_axis`
+  75, `fill` 51, `legend_position` 80, `rich_text` 31, all compared, 0
+  mismatched. `line_shape` (13) and `marker_style` (17) still have 5
+  evidence figures each.
+- New anchors: `native_diff` now compares the grid, zero-line and axis
+  line paths of the native SVG with the fallback's SVG for the same
+  figure. Fixtures 249/249 identical (4,061 axis anchors), mocks 79/79,
+  proxy 349/349, realistic 362/362. Before the fix for review item P3,
+  `bar_visible_false_grid` fails here on `axes/xgrid/0`, so the check
+  catches that bug.
+- Pixels: mocks 79/79, proxy 100/100 and realistic 113/113 identical to
+  the fallback's PNG.
+- `auto` routing unchanged: 108/200 realistic, 92/224 proxy, 74/1311
+  mocks drawn natively.
+- Whole realistic corpus, one batch process, each row run three times
+  (median, with the range): `auto` 22.34 figures/s with one worker
+  (22.21 to 22.44) and 79.87 with four (79.63 to 80.89); fallback 12.60
+  and 46.63. The earlier 80.3 was a single run. Peak PSS 38.1 against
+  41.9 MB with one worker, 120.0 against 119.7 MB with four.
+- Warm native time on the realistic corpus: median 9.58 ms, p90 13.26 ms,
+  69/113 under 10 ms (73 before; the review added a load column, and the
+  per-tag medians move by up to 0.4 ms between runs). The 10 ms median
+  target is met for all figures, the base set, `axis_range`, `bar` (8.25
+  ms), `category_axis`, `date_axis` and `fill`, and missed by
+  `legend_position` (10.14 ms), `rich_text` (10.37 ms), and `line_shape`
+  and `marker_style` (3 and 2 figures, shown with their maximum).
+- `--png-compression fast`: median 5.79 ms, PNGs 67% larger.
+- Synthetic rows: 0 of 17 more than 15% slower than the stored baseline,
+  which was then rewritten with its machine, arguments, commit and date.

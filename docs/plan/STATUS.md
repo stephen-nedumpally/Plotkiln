@@ -10,7 +10,7 @@ is in `docs/reviews/`. Update this file when a phase closes.
 |---|---|---|
 | 1 | Benchmark harness and fallback renderer (plotly.js in QuickJS) | done 2026-12-13 |
 | 2 | Native lane, first slice: scatter on linear axes, shared machinery | done 2026-12-13 |
-| 3 | Native coverage on real figures: structure, tags and `auto`, realistic corpus, dates, categories, bar, scatter styles | building (plan reviewed 2026-12-13) |
+| 3 | Native coverage on real figures: structure, tags and `auto`, realistic corpus, dates, categories, bar, scatter styles | done 2026-12-13 |
 | 4 to 12 | More native trace types, Python package, agent interfaces, release | not started |
 
 The outline for phases 3 to 12 is in the renderer design document and is
@@ -143,7 +143,7 @@ Build review: [phase-02 review](../reviews/phase-02.md). Numbers:
    about 6 of the 7.4 ms; at many markers, SVG parsing joins them. A
    direct drawing backend would help large figures, not typical ones.
 
-## Phase 3 (in progress)
+## Phase 3 (2026-12-13)
 
 Plan: [phase-03.md](phase-03.md), reviewed v2. Plan review:
 [phase-03 plan review](../reviews/phase-03-plan.md) (46 findings).
@@ -154,3 +154,64 @@ review), and neither was built; scatter is wired directly into the model,
 `plot.rs` and the legend. Phase 2's section above says "built as planned";
 that is corrected here, and phase 3's D0 builds the structure before any
 new feature.
+
+Build review: [phase-03 review](../reviews/phase-03.md) (28 findings).
+Numbers: [phase-3 results](../../bench/results/phase3/README.md) and
+[Benchmarks](../BENCHMARKS.md#native-route-phase-3).
+
+### Deliverables
+
+| # | Planned | Built | Notes |
+|---|---|---|---|
+| D0 | Trace and axis structure | yes | `model::Trace` with scatter and bar, `AxisType` on the model axis, calc as its own stage, `convert.rs`, `dates.rs`, `ticks.rs` and `autorange.rs` split out. SVG byte-identical on the 90 phase-2 figures, kept as the hash test `tests/data/native_svg_hashes.json`; tick goldens unchanged. This closes the gap found in phase 2's record |
+| D1 | Feature tags and `auto` | yes | Nine tags in `native::TAGS`, report field `features`, `router::AUTO_NATIVE_TAGS`, reason `auto_native_off`, `PLOTKILN_NATIVE_DENY` |
+| D2 | Realistic corpus | yes | 200 figures from plotly express datasets, frozen before any feature landed, with Kaleido PNG and SVG references. The phase-2 gate took 28 of them |
+| D3 | Rich text | yes | Port of `svg_text_utils.js` parsing and the shim's text layout, for every text source. `<a>`, `<s>`, `<u>` and MathJax stay gated |
+| D4 | Explicit ranges | yes | Both ends, one null end, reversed, `autorange` min/max and allowed bounds, per axis type |
+| D5 | Category axes | yes | All planned orders and traps; by-value orders and `multicategory` gated (`category_feature`) |
+| D6 | Date axes | yes | `lib/dates.js` ports, date ticks and labels, the d3-time-format subset, dates up to ±8.64e15 ms |
+| D7 | Bar | yes | Group, overlay, stack and relative, alignment and offset groups, on linear, category and date axes |
+| D8 | Scatter styles | yes | Every marker symbol, per-point arrays, fills and stack groups, all line shapes. Drawn identically to plotly.js; `marker_style` and `line_shape` not yet approved for `auto` (5 evidence figures each, 10 needed) |
+| D9 | Legend placement | yes | Horizontal legends with wrapping inside the margin loop, paper positions and the box styles |
+| D10 | Ground truth | yes | Layers, calcdata and drawn paths in `plotkiln inspect`; geometry, layer and Kaleido text checks in `native_diff.py`. The review added grid, zero-line and axis-line paths |
+| D11 | Benchmark and parity | yes, reworked after review | `bench/approve.py`, `bench/tag_bench.py` and `bench/collect_approvals.sh`. The review found the approval and speed tools too lenient (B1 to B11); every number was measured again |
+| D12 | SVG writer savings | yes | Shared styles on marker and bar groups; pixel-identical, anchors unchanged |
+| D13 | Docs | yes | Review log, Architecture (structure, tags), CLI spec and schemas, Known issues, Benchmarks, this page, Changelog, site |
+
+### Exit criteria
+
+| Criterion | Result |
+|---|---|
+| `--route native` renders every gate-eligible figure in the mocks, proxy and realistic corpora without error | met: no native error on any corpus |
+| Anchors and geometry match plotly.js on every native figure [target: none mismatched] | met: fixtures 249/249, mocks 79/79, proxy 349/349, realistic 362/362 compared figures identical; pixels identical to the fallback on mocks 79/79, proxy 100/100, realistic 113/113 |
+| The 90 phase-2 figures render byte-identically after D0 | met (hash test) |
+| Proxy eligible share [target: 40%]; realistic auto-routed share [target: 35%] | met: proxy 100 of 224 eligible (44.6%, phase 2: 21.0%); realistic 108 of 200 drawn natively by `auto` (54%, phase-2 gate: 13.5%) |
+| `auto` sends only figures whose tags are all approved | met on all three corpora |
+| Native warm median on the realistic corpus [target: under 10 ms] | met for the corpus (9.58 ms, p90 13.26 ms) and for six of nine tags; missed by `legend_position` (10.14 ms), `rich_text` (10.37 ms) and the two small unapproved tags. Synthetic baseline stored |
+| fmt, clippy and tests pass; review findings fixed or recorded | met: 116 tests pass; 28 findings, each fixed or documented |
+
+### Not planned, but built
+
+- `bench/collect_approvals.sh`: one command that rebuilds every approval
+  input and runs `approve.py`.
+- JSON numbers read with serde_json's `float_roundtrip` (an existing
+  dependency), so numbers match `JSON.parse` to the last digit.
+- A gate cap of 20,000 points for the figures whose layout cost grows with
+  the square of the point count (review R5).
+
+### What phase 3 taught us (carried into phase 4)
+
+1. **Checks need their own tests.** The review found that the approval
+   tool would pass a tag whose figures were never compared, and that the
+   anchors skipped grid lines. Each check now has a case that fails when
+   the bug it guards against comes back.
+2. **Reference pictures limit approval, not drawing.** `marker_style` and
+   `line_shape` match plotly.js on every figure but lack reference
+   pictures outside the fixtures. More Kaleido references, or plotly-print
+   if the owner agrees to install it, would approve them.
+3. **Raster and PNG encoding are still most of the time.** About 7.6 of
+   the 9.6 ms median; `fast` compression takes the median to 5.8 ms.
+4. **Linear-only rules hide in plotly.js.** `tozero` padding, fill
+   direction and invisible bars changing the grid were all branches the
+   first port left out; the review's fixtures now pin them.
+

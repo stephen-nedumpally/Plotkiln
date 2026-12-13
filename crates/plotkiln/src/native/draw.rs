@@ -99,6 +99,9 @@ pub struct Text {
     pub y: f64,
     /// `text-anchor`: `start`, `middle` or `end`.
     pub anchor: &'static str,
+    /// `dy`, where plotly.js writes one on this element (the figure title's
+    /// `0em`, `0.35em` or `0.7em`).
+    pub dy: Option<&'static str>,
     /// `transform` text (for example `translate(109.25,0)` or
     /// `rotate(-90,40,260)`), as plotly.js writes it.
     pub transform: Option<String>,

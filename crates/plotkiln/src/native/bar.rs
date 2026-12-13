@@ -369,6 +369,16 @@ impl Cross<'_> {
         }
     }
 
+    /// Whether trace `ti`'s size axis is linear: `findExtremes` honours
+    /// `tozero` only there (autorange.js).
+    fn size_linear(&self, ti: usize) -> bool {
+        let ax = match size_letter(self.bar(ti).orientation) {
+            'x' => &self.fig.xaxis,
+            _ => &self.fig.yaxis,
+        };
+        ax.kind == AxisType::Linear
+    }
+
     fn set_extremes(&mut self, ti: usize, letter: char, ext: Extremes) {
         if letter == 'x' {
             self.calcs[ti].x = ext;
@@ -386,8 +396,9 @@ impl Cross<'_> {
                 .iter()
                 .map(|bar| Some(bar.b + bar.s.unwrap_or(f64::NAN)))
                 .collect();
-            // `!bar.hasB || !bar.b`: no bar has a base.
-            let tozero = !c.bars.is_empty();
+            // `!bar.hasB || !bar.b`: no bar has a base. `findExtremes` honours
+            // `tozero` on a linear axis only.
+            let tozero = !c.bars.is_empty() && self.size_linear(ti);
             let ext = find_extremes(
                 &pts,
                 &ExtremeOpts {
@@ -418,7 +429,7 @@ impl Cross<'_> {
                 &ExtremeOpts {
                     padded: true,
                     ppad: None,
-                    tozero: true,
+                    tozero: self.size_linear(ti),
                 },
             );
             self.set_extremes(ti, size_letter(self.bar(ti).orientation), ext);

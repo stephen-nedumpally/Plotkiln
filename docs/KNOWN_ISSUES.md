@@ -1,6 +1,6 @@
 # Known issues
 
-Status at the end of phase 2 (after the review fixes, 2026-12-13). Each entry says what is wrong, which corpus
+Status at the end of phase 3 (after the review fixes, 2026-12-13). Each entry says what is wrong, which corpus
 figures show it, and where the fix belongs. Numbers come from
 `docs/BENCHMARKS.md`.
 
@@ -29,7 +29,7 @@ Fixed by the phase-1 review and no longer issues: large circular sankey
 of pixels off), the 8 px table cell offset, `text-decoration-line`, spaces
 under `white-space: pre`. See `docs/reviews/phase-01.md`.
 
-## Native route (phase 2)
+## Native route (phases 2 and 3)
 
 | Issue | Effect | Plan |
 |---|---|---|
@@ -38,11 +38,14 @@ under `white-space: pre`. See `docs/reviews/phase-01.md`.
 | `auto` does not yet draw `marker_style` or `line_shape` figures natively (phase 3, D11) | Those figures go to the fallback under `auto` (`auto_native_off`); `--route native` draws them, matching plotly.js at every anchor | Each tag has 5 evidence figures with reference pictures; the rule asks for 10. Add reference pictures (plotly-print or more Kaleido figures) and rerun `bench/approve.py` |
 | `auto` runs the gate on every figure (about 0.3 ms), also those the fallback then draws | A small cost on every fallback figure | Kept on purpose: the report says why a figure went to the fallback (`auto_native_off`, gate reasons) |
 | A panic in the defaults pass is reported as `not_eligible` with reason `native_bailed`, not as kind `native` | Under `--route native` the error kind is less precise; under `auto` the fallback draws the figure as intended | Change the kind if callers need it |
-| No time limit inside the native route | Bounded instead by the gate limits (1,000 characters of text, 100,000 points, the size limits) | A time limit if a slow case turns up |
+| No time limit inside the native route | Bounded instead by the gate limits (1,000 characters of text, 100,000 points, at most 20,000 points in stacked scatter traces plus traces with per-point sizes, the size limits); the slowest cases the phase-3 review found take about 1 s | A wall-clock limit with the phase-4 work on large figures (review R5) |
 | Large point counts | Warm render grows about linearly: 1k markers about 19 ms, 5k about 49 ms, 20k about 158 ms, mostly SVG parse and rasterisation | A direct drawing backend that skips SVG text, when figures over about 1k markers become common (plan decision 4) |
-| Three tick sets differ from plotly.js by one unit in the last place of a float | Not visible: labels and positions are identical | Recorded; `serde_json`'s `float_roundtrip` would remove the related golden noise |
+| Three `dtick` values differ from the goldens by one unit in the last place (`1.9999999999999998e-5` against `2e-5`) | Not visible: labels and positions are identical | The native route takes `Math.pow(10, k)` as V8 computes it; the goldens come from QuickJS, whose `Math.pow` is correctly rounded. `float_roundtrip` is on since phase 3, so parsing is not the cause. The axes test lists them as known |
 | A fill path's style says `stroke-width: 0`, as the fallback writes it; plotly.js in a browser writes `0px` (phase 3, D8) | None in pixels; the native route follows the fallback, which is the test reference | Change both if a test against browser SVG text is added |
-| Cosmetic SVG differences from plotly.js (trace `uid` values, an empty `d=""` on some paths, text `dy`/opacity attributes) | None in pixels | Not planned |
+| Cosmetic SVG differences from plotly.js (trace `uid` values, an empty `d=""` on some paths, text opacity attributes; the figure title's `dy` was fixed in the phase-3 review) | None in pixels | Not planned |
+| Text positions against Chrome differ by up to 1.02 px on some figures (legend widths, rotated tick labels) | Visible only side by side with a Kaleido picture; the fallback has the same deltas, because both routes share the text measurement | Font measurement against Chrome's `getComputedTextLength` (`fonts.rs`) |
+| The plan's gate code `colorbar` was not added; numeric colour arrays and colour scales are refused under `trace_feature` or `bar_feature` | The detail names the attribute; routing is the same | Add the code if callers need to tell these refusals apart (review R10) |
+| `layout.uniformtext` is still on the gate's ignore list | None: it only affects bar text, which the gate refuses | Coerce it when bar text is ported (review R11) |
 
 ## Limits
 
@@ -53,7 +56,7 @@ under `white-space: pre`. See `docs/reviews/phase-01.md`.
 | Typed-array shape | at most 4 dimensions, no overflow | `typed_arrays.rs::MAX_DIMS` |
 | QuickJS heap / stack | 2 GiB / 8 MiB, on a 64 MiB native thread stack | `fallback.rs::Limits` |
 | `--timeout` | covers the JavaScript layout only, not JSON preparation, the native route or PNG/PDF encoding (bounded by the size and gate limits) | `fallback.rs` |
-| Native gate | text over 1,000 characters, more than 100,000 points in total | `native/defaults/mod.rs` (`MAX_TEXT_CHARS`, `MAX_POINTS`) |
+| Native gate | text (category names included) over 1,000 characters, more than 100,000 points in total, more than 20,000 points in stacked scatter traces plus traces with per-point sizes | `native/defaults/mod.rs` (`MAX_TEXT_CHARS`, `MAX_POINTS`, `MAX_QUADRATIC_POINTS`) |
 | Fallback memory budget | 256 MB per worker by default, between figures only; a single figure can go above it | `plotkiln-cli` `MemoryBudget`, `--engine-recycle-mb` |
 | Deep recursion | figures that recurse past the QuickJS stack fail with a plotly.js "Maximum call stack size exceeded" error, not a crash | review R1 |
 

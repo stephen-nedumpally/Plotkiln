@@ -14,19 +14,27 @@ measurements that the other bench scripts already wrote:
 A tag T is approved when all of these hold, given the set A of tags already
 approved (the phase-2 base, with no tags, always is):
 
-* No mismatch: every figure that carries T and was compared has zero
-  anchor and geometry differences against plotly.js, and none failed on
-  the native route.
+* No mismatch: every figure that carries T was compared by native_diff
+  and has zero anchor and geometry differences against plotly.js, and
+  none failed on the native route. A carrier that was not compared fails
+  the tag (phase-3 review: it used to pass). A native error in any input
+  (batch report, native_diff, native_pixels) counts; one whose tags are
+  unknown fails every tag.
 * Evidence: the figures that carry T, whose other tags are all in A, and
-  that have a reference picture for both routes (plotly.js's baselines for
-  the mocks, Kaleido for the realistic corpus). The native test fixtures
-  never count: they were written for the gate.
+  that have a reference picture (plotly.js's baselines for the mocks,
+  Kaleido for the realistic corpus). A route whose picture could not be
+  compared with it (size mismatch, missing, error) counts as outside both
+  limits, so a bad native picture cannot drop out of the evidence. The
+  native test fixtures never count: they were written for the gate; nor
+  do figures from outside the known corpora. Carriers without a reference
+  picture are counted per tag.
 * At least 10 evidence figures, from at least two corpora.
 * Native's share within 0.1% of the reference, and within 1%, is each at
   least the fallback's (pixelmatch at threshold 0.4, counted k/n).
 
 Approving a tag can make other figures count as evidence, so the rule is
-applied again until nothing changes. Tags that move text (`rich_text`,
+applied again until nothing changes (at most MAX_ROUNDS rounds; a rule
+that does not settle is an error). Tags that move text (`rich_text`,
 `legend_position`) also get their native-against-Chrome text deltas
 reported; the rule does not gate on them.
 
@@ -43,6 +51,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXT_TAGS = ("rich_text", "legend_position")
 MIN_FIGURES = 10
 MIN_CORPORA = 2
+MAX_ROUNDS = 20
+EVIDENCE_CORPORA = ("mocks", "proxy", "realistic")
+NO_REF = float("inf")
 
 
 def corpus_of(path):
@@ -86,7 +97,7 @@ def call_type(k, calls):
 
 
 def read_report(paths):
-    """Batch report lines -> {key: line}."""
+    """Batch report lines -> {key: line} (later files win)."""
     out = {}
     for p in paths:
         for line in open(p, encoding="utf-8"):
@@ -112,25 +123,31 @@ def read_pixels(paths):
 
 
 def ratio(px, route):
-    v = (px or {}).get("baseline", {}).get(route, {})
-    return v.get("diff_ratio") if v.get("status") in ("match", "diff") else None
+    """A route's diff ratio against the reference picture: None without a
+    reference, infinity when that route's picture could not be compared
+    (size mismatch, missing, error)."""
+    if not px or "baseline" not in px:
+        return None
+    v = px["baseline"].get(route, {})
+    return v.get("diff_ratio") if v.get("status") in ("match", "diff") else NO_REF
 
 
-def decide(figs):
+def decide(figs, untagged_errors):
     """Applies the rule until it settles. Returns (approved, rows)."""
     tags = sorted({t for f in figs.values() for t in f["tags"]})
     approved = set()
-    while True:
+    for _ in range(MAX_ROUNDS):
         rows = {}
         for t in tags:
             carriers = [f for f in figs.values() if t in f["tags"]]
-            compared = [f for f in carriers if f["diff"] is not None]
+            compared = [f for f in carriers if f["compared"]]
+            not_compared = [f for f in carriers if not f["compared"] and not f["native_error"]]
             bad = [f for f in compared if f["mismatch"]]
             errors = [f for f in carriers if f["native_error"]]
-            evidence = [f for f in carriers
-                        if f["corpus"] != "fixtures"
-                        and set(f["tags"]) - {t} <= approved
-                        and f["ref_native"] is not None and f["ref_fallback"] is not None]
+            real = [f for f in carriers if f["corpus"] in EVIDENCE_CORPORA]
+            evidence = [f for f in real
+                        if set(f["tags"]) - {t} <= approved
+                        and f["ref_fallback"] is not None and not f["native_error"]]
             corpora = collections.Counter(f["corpus"] for f in evidence)
             share = lambda route, lim: sum(1 for f in evidence if f["ref_" + route] <= lim)
             row = {
@@ -140,6 +157,8 @@ def decide(figs):
                 "compared": len(compared),
                 "mismatches": [f["name"] for f in bad],
                 "native_errors": [f["name"] for f in errors],
+                "not_compared": [f["name"] for f in not_compared],
+                "without_reference": sum(1 for f in real if f["ref_fallback"] is None),
                 "evidence": len(evidence),
                 "evidence_by_corpus": dict(corpora),
                 "native_0.1%": share("native", 0.001),
@@ -150,6 +169,10 @@ def decide(figs):
             why = []
             if bad or errors:
                 why.append(f"{len(bad) + len(errors)} figure(s) differ or fail")
+            if not_compared:
+                why.append(f"{len(not_compared)} figure(s) not compared")
+            if untagged_errors:
+                why.append(f"{len(untagged_errors)} native error(s) with unknown tags")
             if len(evidence) < MIN_FIGURES:
                 why.append(f"{len(evidence)} evidence figures (needs {MIN_FIGURES})")
             if len(corpora) < MIN_CORPORA:
@@ -174,6 +197,7 @@ def decide(figs):
         if now == approved:
             return approved, rows
         approved = now
+    raise SystemExit(f"approve.py: the rule did not settle in {MAX_ROUNDS} rounds")
 
 
 def kaleido_summary(d):
@@ -200,24 +224,36 @@ def main():
     pixels = read_pixels(args.pixels)
     calls = call_types()
     figs = {}
+    untagged_errors = []
     for k, r in report.items():
-        if not r.get("ok") or r.get("route") != "native":
-            continue
         d = diffs.get(k)
         px = pixels.get(k)
+        native_ok = r.get("ok") and r.get("route") == "native"
+        # a native failure that is not the gate saying no
+        # (unsupported: neither route draws that trace type; the gate never ran)
+        report_error = not r.get("ok") and r.get("error_kind") not in (None, "not_eligible", "unsupported")
+        error = (report_error
+                 or (d is not None and d.get("outcome") == "error")
+                 or (px is not None and px.get("outcome") == "native_error"))
+        if not native_ok and not report_error:
+            continue
+        if error and r.get("features") is None:
+            untagged_errors.append(k[1])
+            continue
         figs[k] = {
             "name": k[1],
             "corpus": k[0],
             "call": call_type(k, calls),
             "tags": r.get("features") or [],
             "diff": d,
+            "compared": bool(d and d.get("outcome") == "compared"),
             "mismatch": bool(d and d.get("outcome") == "compared" and d.get("diffs")),
-            "native_error": bool(d and d.get("outcome") == "error"),
+            "native_error": error,
             "ref_native": ratio(px, "native"),
             "ref_fallback": ratio(px, "fallback"),
             "kaleido": kaleido_summary(d),
         }
-    approved, rows = decide(figs)
+    approved, rows = decide(figs, untagged_errors)
 
     # eligible / approved / auto-routed, per corpus, call type and tag
     all_figs = collections.defaultdict(lambda: collections.Counter())
@@ -236,9 +272,10 @@ def main():
             c["approved"] += bool(ok_auto)
     auto = read_report(args.auto) if args.auto else {}
     for k, r in auto.items():
-        tags = r.get("features")
+        tags = r.get("features") or []
         groups = [("corpus", k[0]), ("call", f"{k[0]}/{call_type(k, calls)}")]
-        if tags is not None:  # None: the gate refused it
+        # past the gate: auto drew it natively, or held back an unapproved tag
+        if r.get("route_reason") in ("auto_native", "auto_native_off"):
             groups += [("tag", t) for t in tags] or [("tag", "(base)")]
         for g in groups:
             all_figs[g]["auto_figures"] += 1
@@ -247,21 +284,24 @@ def main():
     order = [t for t in rows]
     md = ["## `auto` approvals by tag (phase 3, D11)", "",
           f"Approved: {', '.join(sorted(approved)) or 'none'}. Rule: `docs/plan/phase-03.md`, Decisions 1. "
+          "Every carrier must be compared with no difference and no native error. "
           f"Evidence needs at least {MIN_FIGURES} figures with a reference picture from at least "
           f"{MIN_CORPORA} corpora, whose other tags are approved; fixtures never count.", "",
-          "| Tag | Carriers | Compared, mismatched | Evidence (by corpus) | Within 0.1%: native / fallback "
-          "| Within 1%: native / fallback | Decision |",
-          "|---|---|---|---|---|---|---|"]
+          "| Tag | Carriers | Compared, mismatched or failed | No reference picture | Evidence (by corpus) "
+          "| Within 0.1%: native / fallback | Within 1%: native / fallback | Decision |",
+          "|---|---|---|---|---|---|---|---|"]
     for t in order:
         r = rows[t]
         ev = ", ".join(f"{c} {n}" for c, n in sorted(r["evidence_by_corpus"].items())) or "none"
         n = r["evidence"]
         md.append(
             f"| `{t}` | {r['carriers']} | {r['compared']}, {len(r['mismatches']) + len(r['native_errors'])} "
-            f"| {n} ({ev}) | {r['native_0.1%']}/{n} / {r['fallback_0.1%']}/{n} "
+            f"| {r['without_reference']} | {n} ({ev}) | {r['native_0.1%']}/{n} / {r['fallback_0.1%']}/{n} "
             f"| {r['native_1%']}/{n} / {r['fallback_1%']}/{n} "
             f"| {'approved' if r['approved'] else 'not yet: ' + '; '.join(r['why_not'])} |")
     md.append("")
+    if untagged_errors:
+        md += [f"Native errors with unknown tags (these fail every tag): {', '.join(untagged_errors)}.", ""]
     text_rows = [rows[t] for t in TEXT_TAGS if t in rows and "chrome_text" in rows[t]]
     if text_rows:
         md += ["Text against Chrome (Kaleido SVG, realistic corpus), for tags that move text:", "",
@@ -290,7 +330,7 @@ def main():
         open(args.md, "w", encoding="utf-8").write(text + "\n")
     else:
         print(text)
-    out = {"approved": sorted(approved), "tags": rows,
+    out = {"approved": sorted(approved), "tags": rows, "untagged_native_errors": untagged_errors,
            "groups": {f"{k}:{n}": dict(c) for (k, n), c in all_figs.items()}}
     if args.json:
         json.dump(out, open(args.json, "w", encoding="utf-8"), indent=1, sort_keys=True)

@@ -3,10 +3,19 @@
 All notable changes, newest first. Dates are UTC. The project follows
 semantic versioning once it publishes a release; nothing is published yet.
 
-## [Unreleased] - phase 3 (in progress)
+## [Unreleased] - phase 3 (2026-12-13)
 
-Entries are added as each deliverable of `docs/plan/phase-03.md` lands; the
-summary is written when the phase closes.
+The native route now draws bar charts, category and date axes, explicit
+axis ranges, fills and stack groups, line shapes, marker symbols, rich
+text and legend placement, and `auto` uses it for the first time: seven
+feature tags passed the approval rule (every carrier figure identical to
+plotly.js at every anchor, and as close to the reference pictures as the
+fallback), so `auto` draws 108 of 200 realistic figures natively and
+renders that corpus 1.8 times as fast as the fallback alone. `line_shape`
+and `marker_style` are drawn identically too but wait for more reference
+pictures. A review by separate agents found 28 issues in the parity
+checks, the Rust code and the benchmarks; all are fixed or written down
+(`docs/reviews/phase-03.md`, section "Fixed (phase-3 review)" below).
 
 ### Fixed
 
@@ -26,6 +35,65 @@ summary is written when the phase closes.
   the native route takes `Math.pow(10, k)` as V8 computes it, and the
   goldens come from QuickJS, whose `Math.pow` is correctly rounded. The
   axes test lists them as known; labels and pixels agree.
+
+### Fixed (phase-3 review)
+
+Three reviewer agents checked the build after D11; every finding and its
+status is in `docs/reviews/phase-03.md`. Where the entries below under
+"Changed" say figures draw "identically to plotly.js", that holds for the
+figures measured then (the fixtures and the two corpora); the reviewers'
+generated figures found the three drawing differences listed first here,
+none of which a corpus figure had.
+
+- **Fills, stacks and bars on date and category axes** (P1): the native
+  route padded these axes to include zero, as it does on linear axes;
+  plotly.js's `findExtremes` does that on linear axes only. Fill to zero,
+  stack groups and bars whose size axis is a date or category axis now
+  get plotly.js's range.
+- **`tonextx` / `tonexty` across a gap** (P2) join the two traces with a
+  line, as plotly.js does, instead of closing the shape.
+- **A hidden bar trace** (`visible: false`, P3) still turns off grid lines
+  and the zero line on its position axis, as in plotly.js.
+- **Category names go through the gate's text checks** (R1): length,
+  nesting and characters, and a name with markup or entities carries the
+  `rich_text` tag, so `PLOTKILN_NATIVE_DENY=rich_text` refuses it. Plain
+  `<` in a label (`a < b`) still draws natively (R7).
+- **Per-point marker symbols** are resolved once, not once per point (R2):
+  100,000 points went from over 300 s to 1.0 s.
+- **New gate limits** (R3, R4): `autorangeoptions`, `minallowed`,
+  `maxallowed` and `include` on category axes are refused
+  (`category_feature`); a figure whose stacked scatter points plus
+  per-point-size points exceed 20,000 is refused (`trace_feature`).
+- **Dates past plotly.js's range** (R6): `increment_month` returns NaN past
+  ±8.64e15 ms and for huge month steps, as plotly.js does.
+- **Report lines under `auto`** (R8): a figure refused after the gate has
+  `features: null` and `feature_set: null`, like any refused figure.
+- **The figure title writes `dy`** (`0em`, `0.35em`, `0.7em`) as plotly.js
+  does, instead of moving `y` by the same amount (P5; same pixels, 86 SVG
+  hashes re-blessed for the attribute).
+- **Public API** (R9): `axes`, `bar`, `calc`, `convert`, `dates` and
+  `rich` are hidden from the docs; `NATIVE_TRACES` lists `bar`.
+- 11 new fixtures pin the fixes: `fill_tozerox_date`, `fill_tozeroy_caty`,
+  `stack_val_date`, `bar_date_size`, `bar_stack_date_size`,
+  `bar_cat_size_h`, `tonexty_gap`, `tonextx_gap`, `tonexty_gap_connect`,
+  `bar_visible_false_grid`, `cat_entities`.
+- **`bench/native_diff.py` compares grid, zero and axis lines** (P4): a new
+  `axes` category checks every such path against the fallback's own SVG.
+  The hidden-bar case above passed every earlier anchor.
+- **`bench/approve.py` enforces its rule** (B1 to B5): a carrier that was
+  not compared fails the tag; a native picture that cannot be compared
+  with the reference counts against native instead of dropping out; native
+  errors are read from every input (an error with unknown tags fails every
+  tag); the loop is bounded; only the mocks, proxy and realistic corpora
+  count; `auto` rows are grouped by route reason.
+- **`bench/tag_bench.py` repeats what it reports** (B6 to B9): each
+  whole-corpus batch row runs 3 times (median, range and load average);
+  the baseline records its arguments, commit, date and load, and
+  `--baseline` refuses a run with fewer repeats; small rows are marked and
+  each row states the 10 ms target as met or not; per-figure medians are
+  kept; PSS is described as a sampled lower bound.
+- **`bench/collect_approvals.sh`** rebuilds the approval inputs and runs
+  `approve.py` (B10).
 
 ### Changed
 
@@ -89,7 +157,7 @@ summary is written when the phase closes.
   the rule asks for 10. `auto` now draws 108 of 200 realistic figures
   natively (54%; target 35%), 92 of 224 proxy and 74 of 1,311 mocks, and
   renders the realistic corpus 1.8 times as fast as the fallback alone
-  (22.5 against 12.7 figures a second with one worker, 80 against 46
+  (22.3 against 12.6 figures a second with one worker, 80 against 47
   with four). Numbers: `bench/results/phase3/approvals.md` and
   `tag_bench.md`. New test `auto_routes_by_approved_tags`.
 - `bench/approve.py` applies the approval rule to batch reports,

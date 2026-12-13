@@ -160,7 +160,7 @@
         "string",
         "null"
       ],
-      "description": "Deprecated since phase 3; read features. scatter_linear when the figure passed the native gate with no feature tags, tagged when it has some; null when the gate refused it or did not run. Phase 2."
+      "description": "Deprecated since phase 3; read features. scatter_linear when the figure passed the native gate with no feature tags, tagged when it has some; null when the gate refused it, did not run, or the native route refused it after the gate. Phase 2."
     },
     "features": {
       "type": [
@@ -170,7 +170,7 @@
       "items": {
         "type": "string"
       },
-      "description": "The native feature tags (names from info's native_tags) when the figure passed the native gate, in a fixed order; an empty array for the phase-2 base; null when the gate refused the figure or did not run. Phase 3."
+      "description": "The native feature tags (names from info's native_tags) when the figure passed the native gate, in a fixed order; an empty array for the phase-2 base; null when the gate refused the figure or did not run, and also when the native route refused it after the gate (route_reason native_bailed or a late gate reason under auto; phase-3 review). Phase 3."
     },
     "trace_types": {
       "type": "array",

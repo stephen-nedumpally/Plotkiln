@@ -6,8 +6,9 @@
 //!
 //! `doCalcdata` does, in order:
 //!
-//! 1. `calc` of every trace with `visible: true` or `'legendonly'`, in
-//!    `data` order (traces the axes depend on first, which only matters for
+//! 1. `calc` of every trace with `visible: true` and points, in `data`
+//!    order (a `'legendonly'` or empty trace gets the one-point placeholder
+//!    `[{x: BADNUM, y: BADNUM}]`, which the legend reads) (traces the axes depend on first, which only matters for
 //!    trace types the native route does not draw);
 //! 2. `doCrossTraceCalc`: each module's `crossTraceCalc` once, for the
 //!    modules in the order their first trace appears (bar groups and
@@ -26,7 +27,7 @@
 
 use crate::native::bar;
 use crate::native::geom::Extremes;
-use crate::native::model::{FullFigure, Trace, Visible};
+use crate::native::model::{AxisType, FullFigure, Trace, Visible};
 use crate::native::scatter;
 
 /// One trace's calc result, matched to its trace type.
@@ -137,7 +138,16 @@ pub fn calc_figure(fig: &FullFigure) -> CalcOut {
     // so their order does not matter.
     let (bars, xmd, ymd) = bar::cross_trace_calc(fig, bars);
     if !stacked.is_empty() {
-        scatter::cross_trace_calc(&fig.traces, &mut scatters, &stacked, &first);
+        scatter::cross_trace_calc(
+            &fig.traces,
+            &mut scatters,
+            &stacked,
+            &first,
+            [
+                fig.xaxis.kind == AxisType::Linear,
+                fig.yaxis.kind == AxisType::Linear,
+            ],
+        );
     }
     let (xmd, ymd) = if scatter_shown {
         (None, None)

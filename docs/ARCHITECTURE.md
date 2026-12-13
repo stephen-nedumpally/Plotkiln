@@ -200,18 +200,32 @@ from the library, plus `io` and `panic` from the CLI. The CLI reference (`docs/a
 ## The native route in detail
 
 Phase 2 built the first slice: `scatter` traces on one pair of linear axes,
-with titles, tick labels, the legend and automargin. Everything is ported
-from plotly.js 4.3.1 at commit `86000aab`, function by function, and each
-ported function names its source file and function in a comment.
+with titles, tick labels, the legend and automargin. Phase 3 added `bar`
+traces, date and category axes, explicit ranges, rich text (`<br>`, `<b>`,
+`<i>`, `<sup>`, `<sub>`, `<span style>`, entities), legend placement, line
+shapes, marker styles, fills and stack groups. Everything is ported from
+plotly.js 4.3.1 at commit `86000aab`, function by function, and each ported
+function names its source file and function in a comment.
+
+### Feature tags
+
+What a figure uses beyond the phase-2 base is recorded as feature tags
+(`native/tags.rs`): `rich_text`, `axis_range`, `category_axis`,
+`date_axis`, `bar`, `fill`, `legend_position`, `line_shape`,
+`marker_style`. The gate sets a tag when it admits an attribute that needs
+it; report lines list them (`features`), and `PLOTKILN_NATIVE_DENY` refuses
+figures that carry the named tags on every route. `auto` draws a figure
+natively only when every one of its tags is in `router::AUTO_NATIVE_TAGS`,
+the tags `bench/approve.py` approved (see Routing).
 
 ### Pipeline
 
 | Stage | Files | What it does |
 |---|---|---|
-| Defaults and gate | `native/defaults/` (`mod.rs`, `layout.rs`, `axis.rs`, `legend.rs`, `scatter.rs`), `schema.rs`, `coerce.rs`, `color.rs` | plotly.js's `supplyDefaults`: every attribute is coerced against the plotly.js schema with template rules (`coerce.rs`). The same pass is the gate: an attribute the user set that is not coerced, or a value the native route does not draw, refuses the figure with a stable reason (`reason.rs`) and the attribute path. Output: `model::FullFigure`. |
-| Calc | `scatter.rs` | Trace calc: data to numbers (`cleanNumber`), axis extremes with marker-size padding. |
+| Defaults and gate | `native/defaults/` (`mod.rs`, `layout.rs`, `axis.rs`, `legend.rs`, `scatter.rs`, `bar.rs`), `schema.rs`, `coerce.rs`, `color.rs`, `tags.rs` | plotly.js's `supplyDefaults`: every attribute is coerced against the plotly.js schema with template rules (`coerce.rs`). The same pass is the gate: an attribute the user set that is not coerced, or a value the native route does not draw, refuses the figure with a stable reason (`reason.rs`) and the attribute path. Output: `model::FullFigure`. |
+| Calc | `calc.rs`, `scatter.rs`, `bar.rs`, `convert.rs`, `dates.rs`, `autorange.rs` | plotly.js's `doCalcdata`: each trace's calc in data order (data to numbers through the axis's `d2c`, so dates and categories convert as plotly.js does), then cross-trace calc (bar groups and stacks, scatter stack groups), then axis extremes. Padding to zero (`tozero`) applies on linear axes only, as in `findExtremes`. |
 | Layout loop | `plot.rs`, `margins.rs`, `axes.rs`, `ticks.rs`, `numfmt.rs`, `legend.rs`, `text.rs` | The `_doPlot` loop: autorange, ticks and tick labels, legend size, then the margin solver (`autoMargin` / `doAutoMargin`) pushes margins until they settle, as plotly.js does. Text is measured with the same fonts as the PNG (`fonts.rs`). |
-| Draw tree | `draw.rs`, `plot.rs`, `axes.rs`, `scatter.rs`, `legend.rs` | A small tree of groups, paths and text in plotly.js's SVG structure and class names. |
+| Draw tree | `draw.rs`, `plot.rs`, `axes.rs`, `scatter.rs`, `bar.rs`, `symbols.rs`, `legend.rs`, `rich.rs` | A small tree of groups, paths and text in plotly.js's SVG structure and class names. `rich.rs` is the port of `svg_text_utils.js` used by the gate and by every text the native route draws. |
 | SVG writer | `svg.rs` | The only place that writes SVG text. Escapes text and font names. `write` moves the fill and stroke that every point of a trace repeats onto its `g.points` group (same pixels, about a third less text); `write_plotly_text` writes every style in full, as plotly.js does, for the tests (phase 3, D12). |
 | Numbers | `jsnum.rs`, `geom.rs` | JavaScript number behaviour reproduced: `Number.prototype.toString`, V8's `Math.log` (an fdlibm port), `toFixed`, `toPrecision`, so ticks and labels match to the digit. |
 
@@ -223,9 +237,11 @@ figure (`native_bailed`); under `--route native` it is error kind `native`.
 
 The gate also refuses figures that would be slow or unsafe to draw, not
 only unported features: text over 1,000 characters, more than 100,000
-points in total, XML-invalid characters, and font family names with `\`,
-`;` or control characters. The fallback still draws those (with its time
-limit).
+points in total, more than 20,000 points in stacked scatter traces plus
+traces with per-point marker sizes (steps that are quadratic in plotly.js's
+algorithm), XML-invalid characters, and font family names with `\`, `;` or
+control characters. Category names go through the same text checks as
+other text. The fallback still draws those (with its time limit).
 
 ### How it is tested
 
@@ -237,8 +253,12 @@ limit).
    native model with them field by field.
 2. **At SVG anchors.** `bench/native_diff.py` compares native SVG with
    plotly.js's internal state at the plot rectangle, every tick label, the
-   titles, the legend and the trace groups (tolerance 0.5 px). Phase 2: 90/90
-   eligible figures identical at every anchor.
+   titles, the legend and the trace groups (tolerance 0.5 px), and since
+   phase 3 the trace layers and every fill, line, bar and point path
+   (0.01 px). Grid lines, zero lines and axis lines are compared with the
+   fallback's own SVG (added in the phase-3 review, after a hidden bar
+   trace drew grid lines plotly.js leaves out). Phase 2: 90/90 eligible
+   figures identical at every anchor.
 3. **In pixels.** `bench/native_pixels.py` renders both routes and compares
    PNGs with pixelmatch; with `--baselines` it also scores both against
    plotly.js's own baseline images. Phase 2: every eligible figure is
@@ -246,10 +266,17 @@ limit).
 
 ### Routing
 
-`RouteRequest::Auto` runs the gate on every figure and records whether the
-figure would qualify (`auto_native_off`), but draws with the fallback until
-a feature set is listed in `router::AUTO_NATIVE_FEATURE_SETS`. The rule for
-switching a set on is in `docs/plan/phase-02.md` ("The phase-5 rule").
+`RouteRequest::Auto` runs the gate on every figure. A figure the gate
+accepts is drawn natively (`auto_native`) when all of its feature tags are
+in `router::AUTO_NATIVE_TAGS`; otherwise the fallback draws it and the
+report says which tags are not approved yet (`auto_native_off`). A tag is
+approved by the rule in `docs/plan/phase-03.md` (Decisions 1): every figure
+carrying it matches plotly.js at every anchor, and on at least 10 figures
+with reference pictures from two corpora the native route is as close to
+the reference as the fallback. `bench/approve.py` applies the rule and
+`bench/collect_approvals.sh` rebuilds its inputs. If the native route
+refuses a figure after the gate, `auto` falls back (`native_bailed` or the
+gate reason) and the report's `features` is null.
 `PLOTKILN_ROUTE=fallback` (or `native`) fixes what `auto` means without
 overriding an explicit `--route`.
 

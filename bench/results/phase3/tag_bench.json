@@ -1,435 +1,930 @@
 {
+ "args": {
+  "batch_repeats": 3,
+  "repeat": 6,
+  "synthetic_repeat": 11
+ },
  "auto": [
   {
    "engine_loads": 1,
    "figures": 200,
-   "figures_per_s": 22.53,
+   "figures_per_s": 22.34,
+   "figures_per_s_range": [
+    22.21,
+    22.44
+   ],
    "jobs": 1,
+   "load_1min": 0.341796875,
    "native": 108,
    "ok": 196,
-   "peak_pss_mb": 38.0,
+   "peak_pss_mb": 38.1,
+   "repeats": 3,
    "route": "auto",
-   "wall_s": 8.876
+   "runs": [
+    {
+     "figures_per_s": 22.21,
+     "load_1min": 0.2216796875,
+     "peak_pss_mb": 37.4,
+     "wall_s": 9.004
+    },
+    {
+     "figures_per_s": 22.34,
+     "load_1min": 0.341796875,
+     "peak_pss_mb": 38.1,
+     "wall_s": 8.954
+    },
+    {
+     "figures_per_s": 22.44,
+     "load_1min": 0.443359375,
+     "peak_pss_mb": 38.0,
+     "wall_s": 8.913
+    }
+   ],
+   "wall_s": 8.954
   },
   {
    "engine_loads": 4,
    "figures": 200,
-   "figures_per_s": 80.31,
+   "figures_per_s": 79.87,
+   "figures_per_s_range": [
+    79.63,
+    80.89
+   ],
    "jobs": 4,
+   "load_1min": 0.849609375,
    "native": 108,
    "ok": 196,
-   "peak_pss_mb": 119.6,
+   "peak_pss_mb": 120.0,
+   "repeats": 3,
    "route": "auto",
-   "wall_s": 2.49
+   "runs": [
+    {
+     "figures_per_s": 80.89,
+     "load_1min": 0.48828125,
+     "peak_pss_mb": 119.7,
+     "wall_s": 2.472
+    },
+    {
+     "figures_per_s": 79.87,
+     "load_1min": 0.849609375,
+     "peak_pss_mb": 120.0,
+     "wall_s": 2.504
+    },
+    {
+     "figures_per_s": 79.63,
+     "load_1min": 0.849609375,
+     "peak_pss_mb": 119.8,
+     "wall_s": 2.512
+    }
+   ],
+   "wall_s": 2.504
   },
   {
    "engine_loads": 1,
    "figures": 200,
-   "figures_per_s": 12.65,
+   "figures_per_s": 12.6,
+   "figures_per_s_range": [
+    12.55,
+    12.61
+   ],
    "jobs": 1,
+   "load_1min": 1.10205078125,
    "native": 0,
    "ok": 196,
-   "peak_pss_mb": 43.0,
+   "peak_pss_mb": 41.9,
+   "repeats": 3,
    "route": "fallback",
-   "wall_s": 15.809
+   "runs": [
+    {
+     "figures_per_s": 12.6,
+     "load_1min": 1.10205078125,
+     "peak_pss_mb": 41.9,
+     "wall_s": 15.867
+    },
+    {
+     "figures_per_s": 12.61,
+     "load_1min": 1.07861328125,
+     "peak_pss_mb": 38.7,
+     "wall_s": 15.865
+    },
+    {
+     "figures_per_s": 12.55,
+     "load_1min": 1.06103515625,
+     "peak_pss_mb": 38.6,
+     "wall_s": 15.936
+    }
+   ],
+   "wall_s": 15.867
   },
   {
    "engine_loads": 4,
    "figures": 200,
-   "figures_per_s": 45.85,
+   "figures_per_s": 46.63,
+   "figures_per_s_range": [
+    45.66,
+    46.64
+   ],
    "jobs": 4,
+   "load_1min": 1.283203125,
    "native": 0,
    "ok": 196,
-   "peak_pss_mb": 118.4,
+   "peak_pss_mb": 119.7,
+   "repeats": 3,
    "route": "fallback",
-   "wall_s": 4.362
+   "runs": [
+    {
+     "figures_per_s": 45.66,
+     "load_1min": 1.04638671875,
+     "peak_pss_mb": 119.7,
+     "wall_s": 4.38
+    },
+    {
+     "figures_per_s": 46.63,
+     "load_1min": 1.283203125,
+     "peak_pss_mb": 119.4,
+     "wall_s": 4.289
+    },
+    {
+     "figures_per_s": 46.64,
+     "load_1min": 1.5009765625,
+     "peak_pss_mb": 118.7,
+     "wall_s": 4.288
+    }
+   ],
+   "wall_s": 4.289
   }
  ],
  "by_tag": {
   "(base)": {
    "figures": 27,
-   "median_ms": 9.276,
-   "p90_ms": 13.074,
+   "max_ms": 22.088,
+   "median_ms": 9.696,
+   "p90_ms": 13.732,
    "png_bytes_median": 20648,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.462,
-    "native_layout": 0.51,
-    "png": 4.305,
+    "defaults": 0.461,
+    "native_layout": 0.508,
+    "png": 4.541,
     "prepare": 0.062,
-    "raster": 2.806,
-    "svg_parse": 0.729,
-    "svg_write": 0.198
+    "raster": 2.943,
+    "svg_parse": 0.724,
+    "svg_write": 0.202
    },
-   "under_10ms": 18
+   "target_met": true,
+   "under_10ms": 17
   },
   "all": {
    "figures": 113,
-   "median_ms": 9.172,
-   "p90_ms": 12.793,
+   "max_ms": 35.496,
+   "median_ms": 9.576,
+   "p90_ms": 13.256,
    "png_bytes_median": 19003,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.429,
-    "native_layout": 0.366,
-    "png": 4.298,
-    "prepare": 0.061,
-    "raster": 2.965,
-    "svg_parse": 0.638,
-    "svg_write": 0.088
+    "defaults": 0.43,
+    "native_layout": 0.391,
+    "png": 4.458,
+    "prepare": 0.062,
+    "raster": 3.141,
+    "svg_parse": 0.649,
+    "svg_write": 0.089
    },
-   "under_10ms": 73
+   "target_met": true,
+   "under_10ms": 69
   },
   "axis_range": {
    "figures": 19,
-   "median_ms": 9.753,
-   "p90_ms": 11.746,
+   "max_ms": 13.808,
+   "median_ms": 9.797,
+   "p90_ms": 13.256,
    "png_bytes_median": 18274,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.433,
-    "native_layout": 0.521,
-    "png": 4.204,
-    "prepare": 0.06,
-    "raster": 3.005,
-    "svg_parse": 0.63,
-    "svg_write": 0.088
+    "defaults": 0.425,
+    "native_layout": 0.516,
+    "png": 4.287,
+    "prepare": 0.062,
+    "raster": 3.199,
+    "svg_parse": 0.649,
+    "svg_write": 0.099
    },
+   "target_met": true,
    "under_10ms": 11
   },
   "bar": {
    "figures": 41,
-   "median_ms": 7.763,
-   "p90_ms": 12.28,
+   "max_ms": 14.834,
+   "median_ms": 8.246,
+   "p90_ms": 12.875,
    "png_bytes_median": 10637,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.35,
-    "native_layout": 0.202,
-    "png": 3.424,
-    "prepare": 0.055,
-    "raster": 3.021,
-    "svg_parse": 0.563,
-    "svg_write": 0.075
+    "defaults": 0.376,
+    "native_layout": 0.207,
+    "png": 3.548,
+    "prepare": 0.058,
+    "raster": 3.165,
+    "svg_parse": 0.601,
+    "svg_write": 0.076
    },
+   "target_met": true,
    "under_10ms": 31
   },
   "category_axis": {
    "figures": 33,
-   "median_ms": 7.861,
-   "p90_ms": 13.379,
+   "max_ms": 14.834,
+   "median_ms": 8.246,
+   "p90_ms": 13.468,
    "png_bytes_median": 11024,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.364,
-    "native_layout": 0.206,
-    "png": 3.468,
-    "prepare": 0.058,
-    "raster": 2.893,
-    "svg_parse": 0.602,
-    "svg_write": 0.085
+    "defaults": 0.383,
+    "native_layout": 0.211,
+    "png": 3.638,
+    "prepare": 0.061,
+    "raster": 3.063,
+    "svg_parse": 0.627,
+    "svg_write": 0.086
    },
+   "target_met": true,
    "under_10ms": 22
   },
   "date_axis": {
    "figures": 28,
-   "median_ms": 9.247,
-   "p90_ms": 14.843,
+   "max_ms": 15.475,
+   "median_ms": 9.614,
+   "p90_ms": 14.81,
    "png_bytes_median": 22311.0,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.451,
-    "native_layout": 0.346,
-    "png": 4.545,
-    "prepare": 0.06,
-    "raster": 3.075,
-    "svg_parse": 0.564,
-    "svg_write": 0.069
+    "defaults": 0.459,
+    "native_layout": 0.351,
+    "png": 4.656,
+    "prepare": 0.061,
+    "raster": 3.158,
+    "svg_parse": 0.563,
+    "svg_write": 0.071
    },
-   "under_10ms": 18
+   "target_met": true,
+   "under_10ms": 17
+  },
+  "figures": {
+   "bench/corpus/realistic/area_gap_continent_pop.json": 35.496,
+   "bench/corpus/realistic/area_gap_oceania.json": 9.534,
+   "bench/corpus/realistic/area_go_stackgroup.json": 8.994,
+   "bench/corpus/realistic/area_go_tonexty.json": 10.914,
+   "bench/corpus/realistic/area_monthly.json": 9.962,
+   "bench/corpus/realistic/area_stocks_wide.json": 11.149,
+   "bench/corpus/realistic/bar_election_total.json": 13.468,
+   "bench/corpus/realistic/bar_election_wide.json": 12.467,
+   "bench/corpus/realistic/bar_election_winner.json": 13.808,
+   "bench/corpus/realistic/bar_experiment_means.json": 8.062,
+   "bench/corpus/realistic/bar_gap_continent_pop_years.json": 8.246,
+   "bench/corpus/realistic/bar_gap_europe_2007_h.json": 9.88,
+   "bench/corpus/realistic/bar_gap_europe_2007_sorted.json": 11.585,
+   "bench/corpus/realistic/bar_gap_oceania_2007.json": 7.331,
+   "bench/corpus/realistic/bar_gap_pop_brazil.json": 8.037,
+   "bench/corpus/realistic/bar_gap_pop_canada.json": 8.343,
+   "bench/corpus/realistic/bar_gap_pop_germany.json": 8.018,
+   "bench/corpus/realistic/bar_gap_pop_india.json": 8.246,
+   "bench/corpus/realistic/bar_go_bar_and_line.json": 7.665,
+   "bench/corpus/realistic/bar_go_categories_colors.json": 6.228,
+   "bench/corpus/realistic/bar_go_medals_group.json": 7.528,
+   "bench/corpus/realistic/bar_go_medals_stack.json": 7.074,
+   "bench/corpus/realistic/bar_go_narrow.json": 6.199,
+   "bench/corpus/realistic/bar_go_negative.json": 6.333,
+   "bench/corpus/realistic/bar_go_numeric_x.json": 7.557,
+   "bench/corpus/realistic/bar_go_quarters_group.json": 7.019,
+   "bench/corpus/realistic/bar_go_stocks_dates.json": 9.03,
+   "bench/corpus/realistic/bar_go_tips_colored.json": 6.345,
+   "bench/corpus/realistic/bar_go_tips_h.json": 6.383,
+   "bench/corpus/realistic/bar_go_tips_sum.json": 6.394,
+   "bench/corpus/realistic/bar_iris_species_mean.json": 7.634,
+   "bench/corpus/realistic/bar_medals_long.json": 8.461,
+   "bench/corpus/realistic/bar_medals_long_group.json": 8.405,
+   "bench/corpus/realistic/bar_medals_wide.json": 8.385,
+   "bench/corpus/realistic/bar_medals_wide_h.json": 8.121,
+   "bench/corpus/realistic/bar_monthly_revenue_bars.json": 9.576,
+   "bench/corpus/realistic/bar_stocks_dates_goog.json": 9.122,
+   "bench/corpus/realistic/bar_tips_day_sex.json": 12.875,
+   "bench/corpus/realistic/bar_tips_day_sex_group.json": 10.723,
+   "bench/corpus/realistic/bar_tips_day_sum.json": 7.893,
+   "bench/corpus/realistic/bar_tips_day_total.json": 11.681,
+   "bench/corpus/realistic/bar_tips_h.json": 14.237,
+   "bench/corpus/realistic/bar_tips_h_color.json": 14.834,
+   "bench/corpus/realistic/bar_tips_mean_group.json": 8.515,
+   "bench/corpus/realistic/bar_tips_mean_h_group.json": 8.222,
+   "bench/corpus/realistic/bar_tips_size_count.json": 7.202,
+   "bench/corpus/realistic/bar_wind_direction.json": 12.097,
+   "bench/corpus/realistic/line_daily_visits.json": 11.517,
+   "bench/corpus/realistic/line_daily_visits_one.json": 9.463,
+   "bench/corpus/realistic/line_experiment_index.json": 13.732,
+   "bench/corpus/realistic/line_gap_continent_means.json": 10.934,
+   "bench/corpus/realistic/line_gap_gdp_canada_markers.json": 8.381,
+   "bench/corpus/realistic/line_gap_gdp_india_markers.json": 9.857,
+   "bench/corpus/realistic/line_gap_gdp_japan_markers.json": 8.503,
+   "bench/corpus/realistic/line_gap_lifeexp_oceania.json": 8.735,
+   "bench/corpus/realistic/line_gap_pop_canada.json": 7.76,
+   "bench/corpus/realistic/line_gap_pop_india.json": 9.435,
+   "bench/corpus/realistic/line_gap_pop_japan.json": 8.773,
+   "bench/corpus/realistic/line_go_canada_dash.json": 7.982,
+   "bench/corpus/realistic/line_go_daily_fill.json": 8.591,
+   "bench/corpus/realistic/line_go_hourly.json": 9.174,
+   "bench/corpus/realistic/line_go_monthly.json": 10.245,
+   "bench/corpus/realistic/line_go_sin_cos.json": 10.051,
+   "bench/corpus/realistic/line_go_stocks_aapl.json": 7.933,
+   "bench/corpus/realistic/line_go_stocks_two.json": 9.797,
+   "bench/corpus/realistic/line_hourly_load.json": 9.092,
+   "bench/corpus/realistic/line_hourly_load_markers.json": 10.538,
+   "bench/corpus/realistic/line_monthly_revenue.json": 10.13,
+   "bench/corpus/realistic/line_monthly_revenue_last2y.json": 9.653,
+   "bench/corpus/realistic/line_stocks_all_wide.json": 15.475,
+   "bench/corpus/realistic/line_stocks_goog_10.json": 8.818,
+   "bench/corpus/realistic/line_stocks_goog_105.json": 9.208,
+   "bench/corpus/realistic/line_stocks_goog_20.json": 8.978,
+   "bench/corpus/realistic/line_stocks_goog_52.json": 9.33,
+   "bench/corpus/realistic/line_stocks_hv.json": 8.114,
+   "bench/corpus/realistic/line_stocks_long_color.json": 15.347,
+   "bench/corpus/realistic/line_stocks_long_dash.json": 14.81,
+   "bench/corpus/realistic/line_stocks_markers.json": 8.691,
+   "bench/corpus/realistic/line_stocks_spline.json": 10.044,
+   "bench/corpus/realistic/line_stocks_wide.json": 12.537,
+   "bench/corpus/realistic/line_wind_by_strength.json": 7.883,
+   "bench/corpus/realistic/other_tips_ecdf.json": 10.084,
+   "bench/corpus/realistic/scatter_election_coderre_bergeron.json": 9.285,
+   "bench/corpus/realistic/scatter_election_winner.json": 9.48,
+   "bench/corpus/realistic/scatter_experiment_1_2.json": 9.696,
+   "bench/corpus/realistic/scatter_experiment_group_symbol.json": 10.551,
+   "bench/corpus/realistic/scatter_experiment_trendless_3.json": 10.666,
+   "bench/corpus/realistic/scatter_gap_1952.json": 12.262,
+   "bench/corpus/realistic/scatter_gap_1977.json": 11.671,
+   "bench/corpus/realistic/scatter_gap_2007.json": 11.53,
+   "bench/corpus/realistic/scatter_go_carshare.json": 11.74,
+   "bench/corpus/realistic/scatter_go_election.json": 8.327,
+   "bench/corpus/realistic/scatter_go_iris_by_species.json": 10.198,
+   "bench/corpus/realistic/scatter_go_iris_markers.json": 8.854,
+   "bench/corpus/realistic/scatter_go_tips_styled.json": 13.02,
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length.json": 9.023,
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length_species.json": 9.602,
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length.json": 9.916,
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length_species.json": 10.636,
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width.json": 8.813,
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width_species.json": 9.994,
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length.json": 9.863,
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length_species.json": 9.687,
+   "bench/corpus/realistic/scatter_iris_size.json": 17.239,
+   "bench/corpus/realistic/scatter_iris_symbol.json": 10.254,
+   "bench/corpus/realistic/scatter_tips_color_day.json": 13.256,
+   "bench/corpus/realistic/scatter_tips_color_sex.json": 11.093,
+   "bench/corpus/realistic/scatter_tips_color_smoker.json": 11.684,
+   "bench/corpus/realistic/scatter_tips_color_time.json": 11.825,
+   "bench/corpus/realistic/scatter_tips_size_by_size.json": 22.088,
+   "bench/corpus/realistic/scatter_tips_size_tip.json": 9.718,
+   "bench/corpus/realistic/scatter_tips_total_bill_tip.json": 10.346,
+   "bench/corpus/realistic/scatter_wind_strength_frequency.json": 12.027
   },
   "fill": {
    "figures": 7,
-   "median_ms": 9.564,
-   "p90_ms": 35.546,
+   "max_ms": 35.496,
+   "median_ms": 9.962,
+   "p90_ms": 35.496,
    "png_bytes_median": 18882,
+   "small": true,
    "stages_ms": {
-    "defaults": 0.451,
-    "native_layout": 0.366,
-    "png": 4.114,
-    "prepare": 0.067,
-    "raster": 3.929,
-    "svg_parse": 0.63,
-    "svg_write": 0.078
+    "defaults": 0.462,
+    "native_layout": 0.403,
+    "png": 4.245,
+    "prepare": 0.068,
+    "raster": 4.138,
+    "svg_parse": 0.649,
+    "svg_write": 0.077
    },
+   "target_met": true,
    "under_10ms": 4
   },
   "legend_position": {
    "figures": 8,
-   "median_ms": 10.028,
-   "p90_ms": 10.808,
+   "max_ms": 12.262,
+   "median_ms": 10.141,
+   "p90_ms": 12.262,
    "png_bytes_median": 23995.5,
+   "small": true,
    "stages_ms": {
-    "defaults": 0.463,
-    "native_layout": 0.558,
-    "png": 4.706,
-    "prepare": 0.067,
-    "raster": 3.106,
-    "svg_parse": 0.869,
-    "svg_write": 0.2
+    "defaults": 0.483,
+    "native_layout": 0.561,
+    "png": 4.793,
+    "prepare": 0.069,
+    "raster": 3.29,
+    "svg_parse": 0.929,
+    "svg_write": 0.206
    },
-   "under_10ms": 4
+   "target_met": false,
+   "under_10ms": 3
   },
   "line_shape": {
    "figures": 3,
-   "median_ms": 9.972,
-   "p90_ms": 10.004,
+   "max_ms": 10.084,
+   "median_ms": 10.044,
+   "p90_ms": 10.084,
    "png_bytes_median": 16457,
+   "small": true,
    "stages_ms": {
-    "defaults": 0.5,
-    "native_layout": 0.69,
-    "png": 4.167,
-    "prepare": 0.067,
-    "raster": 3.214,
-    "svg_parse": 0.557,
-    "svg_write": 0.059
+    "defaults": 0.521,
+    "native_layout": 0.709,
+    "png": 4.192,
+    "prepare": 0.064,
+    "raster": 3.272,
+    "svg_parse": 0.514,
+    "svg_write": 0.058
    },
-   "under_10ms": 2
+   "target_met": false,
+   "under_10ms": 1
   },
   "marker_style": {
    "figures": 2,
-   "median_ms": 10.048,
-   "p90_ms": 10.284,
+   "max_ms": 10.551,
+   "median_ms": 10.402,
+   "p90_ms": 10.551,
    "png_bytes_median": 25665.0,
+   "small": true,
    "stages_ms": {
-    "defaults": 0.468,
-    "native_layout": 0.575,
-    "png": 4.697,
-    "prepare": 0.066,
-    "raster": 2.951,
-    "svg_parse": 0.879,
-    "svg_write": 0.225
+    "defaults": 0.499,
+    "native_layout": 0.561,
+    "png": 4.787,
+    "prepare": 0.07,
+    "raster": 3.099,
+    "svg_parse": 0.901,
+    "svg_write": 0.237
    },
-   "under_10ms": 1
+   "target_met": false,
+   "under_10ms": 0
   },
   "rich_text": {
    "figures": 10,
-   "median_ms": 10.201,
-   "p90_ms": 12.28,
+   "max_ms": 14.834,
+   "median_ms": 10.368,
+   "p90_ms": 12.467,
    "png_bytes_median": 21107.5,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.45,
-    "native_layout": 0.492,
-    "png": 4.465,
-    "prepare": 0.062,
-    "raster": 3.183,
-    "svg_parse": 1.011,
-    "svg_write": 0.102
+    "defaults": 0.427,
+    "native_layout": 0.482,
+    "png": 4.565,
+    "prepare": 0.063,
+    "raster": 3.341,
+    "svg_parse": 0.989,
+    "svg_write": 0.101
    },
+   "target_met": false,
    "under_10ms": 4
   }
  },
  "by_tag_fast": {
   "(base)": {
    "figures": 27,
-   "median_ms": 5.914,
-   "p90_ms": 7.948,
+   "max_ms": 13.14,
+   "median_ms": 6.017,
+   "p90_ms": 8.205,
    "png_bytes_median": 31830,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.44,
-    "native_layout": 0.503,
-    "png": 0.992,
-    "prepare": 0.06,
-    "raster": 2.771,
-    "svg_parse": 0.69,
-    "svg_write": 0.193
+    "defaults": 0.459,
+    "native_layout": 0.506,
+    "png": 1.021,
+    "prepare": 0.062,
+    "raster": 2.884,
+    "svg_parse": 0.691,
+    "svg_write": 0.199
    },
+   "target_met": true,
    "under_10ms": 25
   },
   "all": {
    "figures": 113,
-   "median_ms": 5.732,
-   "p90_ms": 8.003,
+   "max_ms": 28.778,
+   "median_ms": 5.791,
+   "p90_ms": 8.205,
    "png_bytes_median": 31830,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.419,
-    "native_layout": 0.357,
-    "png": 0.971,
-    "prepare": 0.06,
-    "raster": 2.909,
-    "svg_parse": 0.607,
-    "svg_write": 0.088
+    "defaults": 0.424,
+    "native_layout": 0.372,
+    "png": 1.008,
+    "prepare": 0.062,
+    "raster": 2.983,
+    "svg_parse": 0.62,
+    "svg_write": 0.087
    },
+   "target_met": true,
    "under_10ms": 108
   },
   "axis_range": {
    "figures": 19,
-   "median_ms": 6.233,
-   "p90_ms": 8.461,
+   "max_ms": 8.863,
+   "median_ms": 6.407,
+   "p90_ms": 8.311,
    "png_bytes_median": 31619,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.426,
-    "native_layout": 0.509,
-    "png": 0.959,
-    "prepare": 0.062,
-    "raster": 2.99,
-    "svg_parse": 0.646,
-    "svg_write": 0.09
+    "defaults": 0.448,
+    "native_layout": 0.486,
+    "png": 1.007,
+    "prepare": 0.07,
+    "raster": 3.035,
+    "svg_parse": 0.624,
+    "svg_write": 0.091
    },
+   "target_met": true,
    "under_10ms": 19
   },
   "bar": {
    "figures": 41,
-   "median_ms": 5.15,
-   "p90_ms": 8.255,
+   "max_ms": 11.034,
+   "median_ms": 5.012,
+   "p90_ms": 8.311,
    "png_bytes_median": 20144,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.36,
-    "native_layout": 0.198,
-    "png": 0.765,
-    "prepare": 0.058,
-    "raster": 2.99,
-    "svg_parse": 0.585,
-    "svg_write": 0.08
+    "defaults": 0.351,
+    "native_layout": 0.195,
+    "png": 0.752,
+    "prepare": 0.057,
+    "raster": 3.019,
+    "svg_parse": 0.552,
+    "svg_write": 0.07
    },
+   "target_met": true,
    "under_10ms": 39
   },
   "category_axis": {
    "figures": 33,
-   "median_ms": 5.192,
-   "p90_ms": 8.461,
+   "max_ms": 11.034,
+   "median_ms": 5.087,
+   "p90_ms": 8.355,
    "png_bytes_median": 20144,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.364,
-    "native_layout": 0.198,
-    "png": 0.777,
-    "prepare": 0.06,
-    "raster": 2.945,
-    "svg_parse": 0.602,
-    "svg_write": 0.084
+    "defaults": 0.359,
+    "native_layout": 0.199,
+    "png": 0.758,
+    "prepare": 0.059,
+    "raster": 2.891,
+    "svg_parse": 0.579,
+    "svg_write": 0.082
    },
+   "target_met": true,
    "under_10ms": 31
   },
   "date_axis": {
    "figures": 28,
-   "median_ms": 5.822,
-   "p90_ms": 8.543,
+   "max_ms": 9.498,
+   "median_ms": 5.796,
+   "p90_ms": 9.028,
    "png_bytes_median": 36518.5,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.457,
-    "native_layout": 0.341,
-    "png": 1.031,
-    "prepare": 0.06,
-    "raster": 2.959,
-    "svg_parse": 0.522,
+    "defaults": 0.467,
+    "native_layout": 0.336,
+    "png": 1.076,
+    "prepare": 0.061,
+    "raster": 3.003,
+    "svg_parse": 0.531,
     "svg_write": 0.066
    },
+   "target_met": true,
    "under_10ms": 28
+  },
+  "figures": {
+   "bench/corpus/realistic/area_gap_continent_pop.json": 28.778,
+   "bench/corpus/realistic/area_gap_oceania.json": 5.87,
+   "bench/corpus/realistic/area_go_stackgroup.json": 5.692,
+   "bench/corpus/realistic/area_go_tonexty.json": 6.828,
+   "bench/corpus/realistic/area_monthly.json": 7.004,
+   "bench/corpus/realistic/area_stocks_wide.json": 7.998,
+   "bench/corpus/realistic/bar_election_total.json": 7.799,
+   "bench/corpus/realistic/bar_election_wide.json": 7.782,
+   "bench/corpus/realistic/bar_election_winner.json": 8.863,
+   "bench/corpus/realistic/bar_experiment_means.json": 5.11,
+   "bench/corpus/realistic/bar_gap_continent_pop_years.json": 5.069,
+   "bench/corpus/realistic/bar_gap_europe_2007_h.json": 6.088,
+   "bench/corpus/realistic/bar_gap_europe_2007_sorted.json": 7.392,
+   "bench/corpus/realistic/bar_gap_oceania_2007.json": 4.336,
+   "bench/corpus/realistic/bar_gap_pop_brazil.json": 4.942,
+   "bench/corpus/realistic/bar_gap_pop_canada.json": 4.968,
+   "bench/corpus/realistic/bar_gap_pop_germany.json": 4.858,
+   "bench/corpus/realistic/bar_gap_pop_india.json": 5.012,
+   "bench/corpus/realistic/bar_go_bar_and_line.json": 4.879,
+   "bench/corpus/realistic/bar_go_categories_colors.json": 4.011,
+   "bench/corpus/realistic/bar_go_medals_group.json": 4.716,
+   "bench/corpus/realistic/bar_go_medals_stack.json": 4.316,
+   "bench/corpus/realistic/bar_go_narrow.json": 3.792,
+   "bench/corpus/realistic/bar_go_negative.json": 4.022,
+   "bench/corpus/realistic/bar_go_numeric_x.json": 5.011,
+   "bench/corpus/realistic/bar_go_quarters_group.json": 4.729,
+   "bench/corpus/realistic/bar_go_stocks_dates.json": 6.206,
+   "bench/corpus/realistic/bar_go_tips_colored.json": 3.947,
+   "bench/corpus/realistic/bar_go_tips_h.json": 3.804,
+   "bench/corpus/realistic/bar_go_tips_sum.json": 3.822,
+   "bench/corpus/realistic/bar_iris_species_mean.json": 4.735,
+   "bench/corpus/realistic/bar_medals_long.json": 5.087,
+   "bench/corpus/realistic/bar_medals_long_group.json": 5.19,
+   "bench/corpus/realistic/bar_medals_wide.json": 5.196,
+   "bench/corpus/realistic/bar_medals_wide_h.json": 4.892,
+   "bench/corpus/realistic/bar_monthly_revenue_bars.json": 5.802,
+   "bench/corpus/realistic/bar_stocks_dates_goog.json": 6.232,
+   "bench/corpus/realistic/bar_tips_day_sex.json": 8.355,
+   "bench/corpus/realistic/bar_tips_day_sex_group.json": 7.597,
+   "bench/corpus/realistic/bar_tips_day_sum.json": 4.794,
+   "bench/corpus/realistic/bar_tips_day_total.json": 8.03,
+   "bench/corpus/realistic/bar_tips_h.json": 10.579,
+   "bench/corpus/realistic/bar_tips_h_color.json": 11.034,
+   "bench/corpus/realistic/bar_tips_mean_group.json": 5.313,
+   "bench/corpus/realistic/bar_tips_mean_h_group.json": 4.808,
+   "bench/corpus/realistic/bar_tips_size_count.json": 4.329,
+   "bench/corpus/realistic/bar_wind_direction.json": 8.311,
+   "bench/corpus/realistic/line_daily_visits.json": 6.677,
+   "bench/corpus/realistic/line_daily_visits_one.json": 5.399,
+   "bench/corpus/realistic/line_experiment_index.json": 7.551,
+   "bench/corpus/realistic/line_gap_continent_means.json": 6.535,
+   "bench/corpus/realistic/line_gap_gdp_canada_markers.json": 5.193,
+   "bench/corpus/realistic/line_gap_gdp_india_markers.json": 5.043,
+   "bench/corpus/realistic/line_gap_gdp_japan_markers.json": 5.001,
+   "bench/corpus/realistic/line_gap_lifeexp_oceania.json": 4.982,
+   "bench/corpus/realistic/line_gap_pop_canada.json": 4.731,
+   "bench/corpus/realistic/line_gap_pop_india.json": 4.847,
+   "bench/corpus/realistic/line_gap_pop_japan.json": 4.847,
+   "bench/corpus/realistic/line_go_canada_dash.json": 4.462,
+   "bench/corpus/realistic/line_go_daily_fill.json": 5.136,
+   "bench/corpus/realistic/line_go_hourly.json": 4.829,
+   "bench/corpus/realistic/line_go_monthly.json": 6.263,
+   "bench/corpus/realistic/line_go_sin_cos.json": 6.017,
+   "bench/corpus/realistic/line_go_stocks_aapl.json": 4.695,
+   "bench/corpus/realistic/line_go_stocks_two.json": 5.68,
+   "bench/corpus/realistic/line_hourly_load.json": 5.36,
+   "bench/corpus/realistic/line_hourly_load_markers.json": 6.476,
+   "bench/corpus/realistic/line_monthly_revenue.json": 5.791,
+   "bench/corpus/realistic/line_monthly_revenue_last2y.json": 5.358,
+   "bench/corpus/realistic/line_stocks_all_wide.json": 9.028,
+   "bench/corpus/realistic/line_stocks_goog_10.json": 5.187,
+   "bench/corpus/realistic/line_stocks_goog_105.json": 5.575,
+   "bench/corpus/realistic/line_stocks_goog_20.json": 5.198,
+   "bench/corpus/realistic/line_stocks_goog_52.json": 5.464,
+   "bench/corpus/realistic/line_stocks_hv.json": 4.966,
+   "bench/corpus/realistic/line_stocks_long_color.json": 9.218,
+   "bench/corpus/realistic/line_stocks_long_dash.json": 9.498,
+   "bench/corpus/realistic/line_stocks_markers.json": 5.236,
+   "bench/corpus/realistic/line_stocks_spline.json": 6.977,
+   "bench/corpus/realistic/line_stocks_wide.json": 7.33,
+   "bench/corpus/realistic/line_wind_by_strength.json": 4.509,
+   "bench/corpus/realistic/other_tips_ecdf.json": 7.024,
+   "bench/corpus/realistic/scatter_election_coderre_bergeron.json": 5.551,
+   "bench/corpus/realistic/scatter_election_winner.json": 5.49,
+   "bench/corpus/realistic/scatter_experiment_1_2.json": 5.768,
+   "bench/corpus/realistic/scatter_experiment_group_symbol.json": 6.418,
+   "bench/corpus/realistic/scatter_experiment_trendless_3.json": 6.43,
+   "bench/corpus/realistic/scatter_gap_1952.json": 6.943,
+   "bench/corpus/realistic/scatter_gap_1977.json": 6.627,
+   "bench/corpus/realistic/scatter_gap_2007.json": 6.748,
+   "bench/corpus/realistic/scatter_go_carshare.json": 7.631,
+   "bench/corpus/realistic/scatter_go_election.json": 4.924,
+   "bench/corpus/realistic/scatter_go_iris_by_species.json": 6.362,
+   "bench/corpus/realistic/scatter_go_iris_markers.json": 5.477,
+   "bench/corpus/realistic/scatter_go_tips_styled.json": 8.205,
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length.json": 6.278,
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length_species.json": 6.472,
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length.json": 6.328,
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length_species.json": 6.731,
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width.json": 5.766,
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width_species.json": 6.639,
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length.json": 6.43,
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length_species.json": 6.407,
+   "bench/corpus/realistic/scatter_iris_size.json": 10.565,
+   "bench/corpus/realistic/scatter_iris_symbol.json": 6.581,
+   "bench/corpus/realistic/scatter_tips_color_day.json": 7.07,
+   "bench/corpus/realistic/scatter_tips_color_sex.json": 7.36,
+   "bench/corpus/realistic/scatter_tips_color_smoker.json": 7.396,
+   "bench/corpus/realistic/scatter_tips_color_time.json": 7.426,
+   "bench/corpus/realistic/scatter_tips_size_by_size.json": 13.14,
+   "bench/corpus/realistic/scatter_tips_size_tip.json": 6.736,
+   "bench/corpus/realistic/scatter_tips_total_bill_tip.json": 7.092,
+   "bench/corpus/realistic/scatter_wind_strength_frequency.json": 7.74
   },
   "fill": {
    "figures": 7,
-   "median_ms": 6.359,
+   "max_ms": 28.778,
+   "median_ms": 6.828,
    "p90_ms": 28.778,
    "png_bytes_median": 32352,
+   "small": true,
    "stages_ms": {
-    "defaults": 0.466,
-    "native_layout": 0.357,
-    "png": 0.951,
-    "prepare": 0.068,
-    "raster": 3.505,
-    "svg_parse": 0.643,
-    "svg_write": 0.077
+    "defaults": 0.509,
+    "native_layout": 0.372,
+    "png": 0.996,
+    "prepare": 0.07,
+    "raster": 3.602,
+    "svg_parse": 0.624,
+    "svg_write": 0.075
    },
+   "target_met": true,
    "under_10ms": 6
   },
   "legend_position": {
    "figures": 8,
-   "median_ms": 6.257,
-   "p90_ms": 6.966,
+   "max_ms": 7.024,
+   "median_ms": 6.587,
+   "p90_ms": 7.024,
    "png_bytes_median": 35631.5,
+   "small": true,
    "stages_ms": {
-    "defaults": 0.447,
-    "native_layout": 0.544,
-    "png": 1.03,
+    "defaults": 0.461,
+    "native_layout": 0.548,
+    "png": 1.053,
     "prepare": 0.068,
-    "raster": 3.014,
-    "svg_parse": 0.882,
-    "svg_write": 0.203
+    "raster": 3.171,
+    "svg_parse": 0.867,
+    "svg_write": 0.201
    },
+   "target_met": true,
    "under_10ms": 8
   },
   "line_shape": {
    "figures": 3,
-   "median_ms": 6.236,
-   "p90_ms": 6.295,
+   "max_ms": 7.024,
+   "median_ms": 6.977,
+   "p90_ms": 7.024,
    "png_bytes_median": 25182,
+   "small": true,
    "stages_ms": {
-    "defaults": 0.527,
-    "native_layout": 0.7,
-    "png": 1.039,
+    "defaults": 0.547,
+    "native_layout": 0.71,
+    "png": 1.06,
     "prepare": 0.062,
-    "raster": 3.06,
-    "svg_parse": 0.501,
-    "svg_write": 0.057
+    "raster": 3.312,
+    "svg_parse": 0.535,
+    "svg_write": 0.059
    },
+   "target_met": true,
    "under_10ms": 3
   },
   "marker_style": {
    "figures": 2,
-   "median_ms": 6.172,
-   "p90_ms": 6.259,
+   "max_ms": 6.581,
+   "median_ms": 6.5,
+   "p90_ms": 6.581,
    "png_bytes_median": 40476.5,
+   "small": true,
    "stages_ms": {
-    "defaults": 0.449,
-    "native_layout": 0.529,
-    "png": 1.03,
-    "prepare": 0.066,
-    "raster": 2.865,
-    "svg_parse": 0.839,
-    "svg_write": 0.223
+    "defaults": 0.461,
+    "native_layout": 0.572,
+    "png": 1.106,
+    "prepare": 0.068,
+    "raster": 3.029,
+    "svg_parse": 0.867,
+    "svg_write": 0.224
    },
+   "target_met": true,
    "under_10ms": 2
   },
   "rich_text": {
    "figures": 10,
-   "median_ms": 6.133,
-   "p90_ms": 7.915,
+   "max_ms": 11.034,
+   "median_ms": 6.396,
+   "p90_ms": 7.782,
    "png_bytes_median": 36996.0,
+   "small": false,
    "stages_ms": {
-    "defaults": 0.392,
-    "native_layout": 0.451,
-    "png": 0.966,
-    "prepare": 0.058,
-    "raster": 3.069,
-    "svg_parse": 0.935,
-    "svg_write": 0.103
+    "defaults": 0.415,
+    "native_layout": 0.458,
+    "png": 1.001,
+    "prepare": 0.061,
+    "raster": 3.155,
+    "svg_parse": 0.947,
+    "svg_write": 0.102
    },
+   "target_met": true,
    "under_10ms": 9
   }
  },
+ "commit": "8106437 with the phase-3 review changes (uncommitted when measured; committed as the phase-3 close)",
+ "date": "2026-12-13T18:37:37+00:00",
  "eligible": "113/200",
+ "load_1min_start": 0.0,
  "machine": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs",
+ "regressions": {
+  "bars_100": {
+   "baseline_ms": 9.063,
+   "change": 0.016,
+   "regression": false
+  },
+  "bars_100_outline": {
+   "baseline_ms": 11.458,
+   "change": 0.002,
+   "regression": false
+  },
+  "bars_20": {
+   "baseline_ms": 6.633,
+   "change": 0.009,
+   "regression": false
+  },
+  "bars_20_outline": {
+   "baseline_ms": 6.915,
+   "change": 0.034,
+   "regression": false
+  },
+  "control": {
+   "baseline_ms": 7.037,
+   "change": 0.058,
+   "regression": false
+  },
+  "dates_1000": {
+   "baseline_ms": 16.758,
+   "change": 0.008,
+   "regression": false
+  },
+  "fill_1000": {
+   "baseline_ms": 19.999,
+   "change": 0.002,
+   "regression": false
+  },
+  "markers_1000": {
+   "baseline_ms": 23.194,
+   "change": 0.001,
+   "regression": false
+  },
+  "markers_1000_color_per_point": {
+   "baseline_ms": 30.016,
+   "change": -0.05,
+   "regression": false
+  },
+  "markers_1000_opacity_per_point": {
+   "baseline_ms": 27.553,
+   "change": 0.032,
+   "regression": false
+  },
+  "markers_1000_outlined": {
+   "baseline_ms": 33.809,
+   "change": -0.021,
+   "regression": false
+  },
+  "markers_1000_size_per_point": {
+   "baseline_ms": 39.147,
+   "change": 0.016,
+   "regression": false
+  },
+  "markers_1000_symbol_per_point": {
+   "baseline_ms": 25.467,
+   "change": -0.021,
+   "regression": false
+  },
+  "markers_1000_symbol_square": {
+   "baseline_ms": 18.03,
+   "change": 0.003,
+   "regression": false
+  },
+  "markers_1000_symbol_star_open": {
+   "baseline_ms": 35.456,
+   "change": -0.004,
+   "regression": false
+  },
+  "markers_200": {
+   "baseline_ms": 9.836,
+   "change": -0.008,
+   "regression": false
+  },
+  "spline_1000": {
+   "baseline_ms": 28.463,
+   "change": 0.015,
+   "regression": false
+  }
+ },
  "synthetic": {
   "bars_100": {
-   "median_ms": 9.063,
+   "median_ms": 9.212,
    "png_bytes": 8698,
    "stages_ms": {
-    "defaults": 0.419,
-    "native_layout": 0.443,
-    "png": 3.349,
-    "prepare": 0.013,
-    "raster": 4.152,
-    "svg_parse": 0.504,
-    "svg_write": 0.053
+    "defaults": 0.428,
+    "native_layout": 0.465,
+    "png": 3.452,
+    "prepare": 0.014,
+    "raster": 4.223,
+    "svg_parse": 0.512,
+    "svg_write": 0.052
    },
    "tags": [
     "bar"
    ]
   },
   "bars_100_outline": {
-   "median_ms": 11.458,
+   "median_ms": 11.483,
    "png_bytes": 12997,
    "stages_ms": {
-    "defaults": 0.415,
-    "native_layout": 0.587,
-    "png": 3.734,
-    "prepare": 0.015,
-    "raster": 5.911,
-    "svg_parse": 0.554,
+    "defaults": 0.423,
+    "native_layout": 0.58,
+    "png": 3.797,
+    "prepare": 0.014,
+    "raster": 5.928,
+    "svg_parse": 0.523,
     "svg_write": 0.054
    },
    "tags": [
@@ -437,61 +932,61 @@
    ]
   },
   "bars_20": {
-   "median_ms": 6.633,
+   "median_ms": 6.69,
    "png_bytes": 5796,
    "stages_ms": {
-    "defaults": 0.233,
-    "native_layout": 0.154,
-    "png": 3.002,
-    "prepare": 0.008,
-    "raster": 2.696,
-    "svg_parse": 0.372,
-    "svg_write": 0.044
+    "defaults": 0.231,
+    "native_layout": 0.146,
+    "png": 3.047,
+    "prepare": 0.009,
+    "raster": 2.763,
+    "svg_parse": 0.373,
+    "svg_write": 0.043
    },
    "tags": [
     "bar"
    ]
   },
   "bars_20_outline": {
-   "median_ms": 6.915,
+   "median_ms": 7.149,
    "png_bytes": 6746,
    "stages_ms": {
-    "defaults": 0.219,
-    "native_layout": 0.168,
-    "png": 3.076,
+    "defaults": 0.231,
+    "native_layout": 0.172,
+    "png": 3.164,
     "prepare": 0.009,
-    "raster": 2.966,
-    "svg_parse": 0.359,
-    "svg_write": 0.046
+    "raster": 3.051,
+    "svg_parse": 0.391,
+    "svg_write": 0.045
    },
    "tags": [
     "bar"
    ]
   },
   "control": {
-   "median_ms": 7.037,
+   "median_ms": 7.447,
    "png_bytes": 11293,
    "stages_ms": {
-    "defaults": 0.192,
-    "native_layout": 0.096,
-    "png": 3.671,
-    "prepare": 0.005,
-    "raster": 2.55,
-    "svg_parse": 0.369,
-    "svg_write": 0.046
+    "defaults": 0.179,
+    "native_layout": 0.091,
+    "png": 3.907,
+    "prepare": 0.006,
+    "raster": 2.672,
+    "svg_parse": 0.391,
+    "svg_write": 0.047
    },
    "tags": []
   },
   "dates_1000": {
-   "median_ms": 16.758,
+   "median_ms": 16.889,
    "png_bytes": 22360,
    "stages_ms": {
     "defaults": 1.64,
-    "native_layout": 2.024,
-    "png": 4.579,
-    "prepare": 0.078,
-    "raster": 7.608,
-    "svg_parse": 0.575,
+    "native_layout": 2.098,
+    "png": 4.624,
+    "prepare": 0.079,
+    "raster": 7.651,
+    "svg_parse": 0.524,
     "svg_write": 0.071
    },
    "tags": [
@@ -499,167 +994,167 @@
    ]
   },
   "fill_1000": {
-   "median_ms": 19.999,
+   "median_ms": 20.039,
    "png_bytes": 21441,
    "stages_ms": {
-    "defaults": 1.369,
-    "native_layout": 1.97,
-    "png": 4.657,
-    "prepare": 0.036,
-    "raster": 11.153,
-    "svg_parse": 0.56,
-    "svg_write": 0.081
+    "defaults": 1.354,
+    "native_layout": 2.03,
+    "png": 4.654,
+    "prepare": 0.037,
+    "raster": 11.074,
+    "svg_parse": 0.528,
+    "svg_write": 0.08
    },
    "tags": [
     "fill"
    ]
   },
   "markers_1000": {
-   "median_ms": 23.194,
+   "median_ms": 23.227,
    "png_bytes": 67490,
    "stages_ms": {
-    "defaults": 2.941,
-    "native_layout": 2.612,
-    "png": 8.656,
-    "prepare": 0.087,
-    "raster": 5.124,
-    "svg_parse": 2.229,
-    "svg_write": 1.14
+    "defaults": 2.992,
+    "native_layout": 2.617,
+    "png": 8.506,
+    "prepare": 0.085,
+    "raster": 5.131,
+    "svg_parse": 2.274,
+    "svg_write": 1.159
    },
    "tags": []
   },
   "markers_1000_color_per_point": {
-   "median_ms": 30.016,
+   "median_ms": 28.525,
    "png_bytes": 106202,
    "stages_ms": {
-    "defaults": 3.619,
-    "native_layout": 3.633,
-    "png": 12.112,
-    "prepare": 0.131,
-    "raster": 5.447,
-    "svg_parse": 2.587,
-    "svg_write": 1.683
+    "defaults": 3.51,
+    "native_layout": 3.521,
+    "png": 11.763,
+    "prepare": 0.126,
+    "raster": 5.154,
+    "svg_parse": 2.442,
+    "svg_write": 1.607
    },
    "tags": [
     "marker_style"
    ]
   },
   "markers_1000_opacity_per_point": {
-   "median_ms": 27.553,
+   "median_ms": 28.441,
    "png_bytes": 91518,
    "stages_ms": {
-    "defaults": 2.956,
-    "native_layout": 3.04,
-    "png": 9.566,
-    "prepare": 0.11,
-    "raster": 7.385,
-    "svg_parse": 2.483,
-    "svg_write": 1.653
+    "defaults": 3.053,
+    "native_layout": 3.035,
+    "png": 9.553,
+    "prepare": 0.121,
+    "raster": 7.88,
+    "svg_parse": 2.572,
+    "svg_write": 1.695
    },
    "tags": [
     "marker_style"
    ]
   },
   "markers_1000_outlined": {
-   "median_ms": 33.809,
+   "median_ms": 33.093,
    "png_bytes": 145081,
    "stages_ms": {
-    "defaults": 2.96,
-    "native_layout": 3.729,
-    "png": 13.534,
-    "prepare": 0.089,
-    "raster": 9.238,
-    "svg_parse": 2.612,
-    "svg_write": 1.152
+    "defaults": 3.04,
+    "native_layout": 3.626,
+    "png": 13.247,
+    "prepare": 0.086,
+    "raster": 8.992,
+    "svg_parse": 2.537,
+    "svg_write": 1.182
    },
    "tags": []
   },
   "markers_1000_size_per_point": {
-   "median_ms": 39.147,
+   "median_ms": 39.775,
    "png_bytes": 136530,
    "stages_ms": {
-    "defaults": 2.974,
-    "native_layout": 3.695,
-    "png": 12.611,
-    "prepare": 0.13,
-    "raster": 14.956,
-    "svg_parse": 2.951,
-    "svg_write": 1.234
+    "defaults": 3.143,
+    "native_layout": 3.785,
+    "png": 12.692,
+    "prepare": 0.109,
+    "raster": 15.007,
+    "svg_parse": 3.058,
+    "svg_write": 1.212
    },
    "tags": []
   },
   "markers_1000_symbol_per_point": {
-   "median_ms": 25.467,
+   "median_ms": 24.938,
    "png_bytes": 66259,
    "stages_ms": {
-    "defaults": 3.102,
-    "native_layout": 3.653,
-    "png": 9.212,
-    "prepare": 0.129,
-    "raster": 5.49,
-    "svg_parse": 2.14,
-    "svg_write": 1.208
+    "defaults": 3.067,
+    "native_layout": 3.644,
+    "png": 8.912,
+    "prepare": 0.128,
+    "raster": 5.223,
+    "svg_parse": 2.038,
+    "svg_write": 1.22
    },
    "tags": [
     "marker_style"
    ]
   },
   "markers_1000_symbol_square": {
-   "median_ms": 18.03,
+   "median_ms": 18.081,
    "png_bytes": 28816,
    "stages_ms": {
-    "defaults": 2.925,
-    "native_layout": 2.238,
-    "png": 5.218,
-    "prepare": 0.084,
-    "raster": 4.29,
-    "svg_parse": 1.705,
-    "svg_write": 1.088
+    "defaults": 3.049,
+    "native_layout": 2.292,
+    "png": 5.123,
+    "prepare": 0.086,
+    "raster": 4.327,
+    "svg_parse": 1.682,
+    "svg_write": 1.129
    },
    "tags": [
     "marker_style"
    ]
   },
   "markers_1000_symbol_star_open": {
-   "median_ms": 35.456,
+   "median_ms": 35.315,
    "png_bytes": 151330,
    "stages_ms": {
-    "defaults": 2.979,
-    "native_layout": 9.378,
-    "png": 12.349,
-    "prepare": 0.088,
-    "raster": 6.554,
-    "svg_parse": 2.373,
-    "svg_write": 1.228
+    "defaults": 3.012,
+    "native_layout": 9.648,
+    "png": 12.18,
+    "prepare": 0.086,
+    "raster": 6.381,
+    "svg_parse": 2.327,
+    "svg_write": 1.235
    },
    "tags": [
     "marker_style"
    ]
   },
   "markers_200": {
-   "median_ms": 9.836,
+   "median_ms": 9.753,
    "png_bytes": 24316,
    "stages_ms": {
-    "defaults": 0.748,
-    "native_layout": 0.59,
-    "png": 4.678,
-    "prepare": 0.024,
-    "raster": 2.579,
-    "svg_parse": 0.799,
-    "svg_write": 0.278
+    "defaults": 0.737,
+    "native_layout": 0.595,
+    "png": 4.615,
+    "prepare": 0.023,
+    "raster": 2.617,
+    "svg_parse": 0.742,
+    "svg_write": 0.271
    },
    "tags": []
   },
   "spline_1000": {
-   "median_ms": 28.463,
+   "median_ms": 28.884,
    "png_bytes": 26849,
    "stages_ms": {
-    "defaults": 1.347,
-    "native_layout": 6.567,
-    "png": 5.196,
-    "prepare": 0.04,
-    "raster": 14.521,
-    "svg_parse": 0.63,
+    "defaults": 1.335,
+    "native_layout": 6.796,
+    "png": 4.982,
+    "prepare": 0.037,
+    "raster": 14.876,
+    "svg_parse": 0.573,
     "svg_write": 0.098
    },
    "tags": [

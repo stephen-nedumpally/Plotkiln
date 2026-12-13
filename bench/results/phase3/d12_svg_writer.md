@@ -9,7 +9,9 @@ accepts, five runs each, median per figure, summed. Before: commit
 | realistic | 113 | 2,534,516 to 1,827,679 (-27.9%) | 18.0 to 14.7 (-18.5%) | 84.4 to 76.7 (-9.0%) | 1150.0 to 1144.4 (-0.5%) |
 | proxy | 100 | 4,049,611 to 2,691,202 (-33.5%) | 31.1 to 25.5 (-18.2%) | 94.4 to 84.2 (-10.8%) | 1045.8 to 1031.2 (-1.4%) |
 
-Synthetic rows (20 runs each, medians, ms):
+Synthetic rows (one batch process each: 20 runs of the marker figure and
+40 of the bar figure, the first 3 dropped, medians of the other 17 and 37;
+ms; the phase-3 review found this line had said "20 runs each"):
 
 | Figure | SVG bytes | `svg_write` | `svg_parse` | Total (PNG) |
 |---|---|---|---|---|

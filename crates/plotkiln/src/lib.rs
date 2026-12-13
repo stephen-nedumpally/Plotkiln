@@ -383,6 +383,13 @@ impl Renderer {
                 }
                 Err(e) => {
                     let (code, detail) = e.reason_and_detail();
+                    // A gate reason found after layout is a refusal: the
+                    // report says `features: null`, as `--route native`
+                    // does for the same figure.
+                    if matches!(e, native::Failure::NotEligible(_)) {
+                        decision.features = None;
+                        decision.feature_set = None;
+                    }
                     decision.reason = code;
                     decision.detail = Some(detail);
                 }

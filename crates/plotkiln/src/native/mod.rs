@@ -30,14 +30,19 @@
 
 #[doc(hidden)]
 pub mod autorange;
+#[doc(hidden)]
 pub mod axes;
+#[doc(hidden)]
 pub mod bar;
+#[doc(hidden)]
 pub mod calc;
 #[doc(hidden)]
 pub mod coerce;
 #[doc(hidden)]
 pub mod color;
+#[doc(hidden)]
 pub mod convert;
+#[doc(hidden)]
 pub mod dates;
 #[doc(hidden)]
 pub mod defaults;
@@ -59,6 +64,7 @@ pub mod numfmt;
 pub mod plot;
 pub mod reason;
 /// Rich text: the pseudo-HTML parser and text layout (phase 3, D3).
+#[doc(hidden)]
 pub mod rich;
 #[doc(hidden)]
 pub mod scatter;
@@ -86,7 +92,7 @@ pub use model::FullFigure;
 pub use tags::{Tag, TagSet, TAGS};
 
 /// Trace types the native renderer can draw (in some configurations).
-pub const NATIVE_TRACES: &[&str] = &["scatter"];
+pub const NATIVE_TRACES: &[&str] = &["bar", "scatter"];
 
 /// Deprecated since phase 3: feature-set names. A figure reports
 /// `scatter_linear` when it has no feature tags and `tagged` otherwise;

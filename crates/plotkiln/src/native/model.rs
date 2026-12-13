@@ -795,14 +795,6 @@ pub enum Trace {
 }
 
 impl Trace {
-    /// `trace.type`.
-    pub fn type_name(&self) -> &'static str {
-        match self {
-            Trace::Scatter(_) => "scatter",
-            Trace::Bar(_) => "bar",
-        }
-    }
-
     /// The trace layer class (`_module.layerName || name + 'layer'`).
     pub fn layer_class(&self) -> &'static str {
         match self {
@@ -895,14 +887,6 @@ impl Trace {
             Trace::Bar(_) => None,
         }
     }
-
-    /// The bar trace, if it is one.
-    pub fn as_bar(&self) -> Option<&Bar> {
-        match self {
-            Trace::Bar(t) => Some(t),
-            Trace::Scatter(_) => None,
-        }
-    }
 }
 
 impl FullFigure {
@@ -929,6 +913,13 @@ impl Scatter {
                 if super::defaults::truthy(mx) {
                     return symbol_number(mx);
                 }
+            }
+            // `+array` joins the entries with commas, so an array of two or
+            // more gives NaN, which `symbolNumber` makes 0. Answered here
+            // without joining: per point that join made large traces
+            // quadratic (review, phase 3).
+            if a.len() >= 2 {
+                return 0;
             }
         }
         symbol_number(&self.marker_symbol)

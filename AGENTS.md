@@ -85,7 +85,7 @@ python3 bench/native_diff.py                 # native vs plotly.js internals at 
 python3 bench/native_pixels.py --threshold 0 # native vs fallback pixels
 python3 bench/native_bench.py --skip-kaleido # speed, compression, memory
 python3 bench/tag_bench.py --baseline bench/results/phase3/synthetic_baseline.json # speed by tag, auto batches
-python3 bench/approve.py --help               # which tags auto may draw natively
+PLOTLY_JS=/path/to/plotly.js bench/collect_approvals.sh /tmp/approvals # rebuild inputs, run bench/approve.py
 ```
 
 A new figure in `crates/plotkiln/tests/figures/native/` needs its golden

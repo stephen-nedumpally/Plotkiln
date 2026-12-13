@@ -303,6 +303,9 @@ fn node_shared(s: &mut String, n: &Node, shared: &Hoist) {
             attr(s, "class", &t.class);
             attr(s, "text-anchor", t.anchor);
             let _ = write!(s, r#" x="{}" y="{}""#, num(t.x), num(t.y));
+            if let Some(dy) = t.dy {
+                attr(s, "dy", dy);
+            }
             if let Some(tr) = &t.transform {
                 attr(s, "transform", tr);
             }

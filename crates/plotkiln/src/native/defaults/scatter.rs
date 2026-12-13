@@ -55,9 +55,9 @@ pub(crate) struct TraceOut<'a> {
     pub y0: Option<Value>,
     /// The trace as the native renderer draws it (visible traces only).
     pub drawn: Option<Trace>,
-    /// The position axis of an `'oriented'` (bar) trace whose `visible` was
-    /// truthy on input: `'y'` for `orientation: 'h'`, else `'x'` (also when
-    /// `_length` is 0 and orientation was never coerced). Cartesian
+    /// The position axis of an `'oriented'` (bar) trace: `'y'` for
+    /// `orientation: 'h'`, else `'x'` (also when the trace is invisible or
+    /// `_length` is 0, where orientation was never coerced). Cartesian
     /// layout_defaults.js turns grid lines off by default there (`noGrids`).
     pub position_axis: Option<char>,
 }
@@ -341,7 +341,14 @@ fn trace_defaults<'a>(
     };
 
     if !truthy(&visible_v) {
-        // plotly.js reads nothing else of an invisible trace.
+        // plotly.js reads nothing else of an invisible trace, but it still
+        // coerces `xaxis`/`yaxis` ("even invisible traces make their
+        // would-be subplots visible"), so cartesian layout_defaults puts an
+        // invisible bar's position axis on `noGrids`. `orientation` is never
+        // coerced for it, so that axis is always x.
+        if ty == "bar" {
+            t.position_axis = Some('x');
+        }
         co.consume_all(gate);
         return Ok(t);
     }

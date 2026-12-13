@@ -1,14 +1,16 @@
-//! Date strings as plotly.js reads them, for axis autotype.
+//! Dates as plotly.js reads, steps and writes them: autotype, the date axis
+//! (phase 3, D6) and its tick labels.
 //!
 //! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
 //! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`
 //! (v4.3.1), from `src/lib/dates.js` (`DATETIME_REGEXP`, `dateTime2ms` for
 //! the gregorian calendar and `isDateTime`).
 //!
-//! The native route draws no date axes yet (phase 3, D6). Autotype still has
-//! to know whether a value is a date, because `moreDates` decides between a
-//! date axis, which the gate refuses, and a category or linear axis, which
-//! it draws.
+//! Since phase 3 (D6) the native route draws date axes, so this module
+//! also holds `ms2DateTime`, `dateTick0`, `dfltRange`, `incrementMonth`
+//! (with plotly.js's limit of ±8.64e15 ms, past which it returns NaN) and
+//! `formatDate`. Autotype uses `isDateTime`, because `moreDates` decides
+//! between a date, category or linear axis.
 
 use serde_json::Value;
 
@@ -518,12 +520,24 @@ pub fn clean_date_range(r: [f64; 2]) -> [f64; 2] {
 }
 
 const THREEDAYS: f64 = 3.0 * ONEDAY;
+/// The largest time a JS `Date` holds, in ms either side of 1970 (TimeClip).
+const MAX_DATE_MS: f64 = 8.64e15;
 
 /// Port of lib/dates.js `incrementMonth` for the gregorian calendar.
 pub fn increment_month(ms: f64, d_month: f64) -> f64 {
+    // A JS Date holds at most 8.64e15 ms either side of 1970; past that
+    // `new Date` and `setUTCMonth` give NaN (TimeClip), and plotly.js then
+    // draws no further ticks. 300,000 years of months is beyond that range
+    // from any valid start, and keeps the arithmetic below inside i64.
+    if !ms.is_finite() || !d_month.is_finite() || d_month.abs() > 12.0 * 300_000.0 {
+        return f64::NAN;
+    }
     let time_ms = js_mod(ms, ONEDAY);
     let ms = js_round(ms - time_ms);
     // `var y = new Date(ms + THREEDAYS);`
+    if (ms + THREEDAYS).abs() > MAX_DATE_MS {
+        return f64::NAN;
+    }
     let t = (ms + THREEDAYS) as i64;
     let f = Fields::of(t);
     // `y.setUTCMonth(y.getUTCMonth() + dMonth)`: MakeDay with the month
@@ -533,6 +547,9 @@ pub fn increment_month(ms: f64, d_month: f64) -> f64 {
     let mn = nm.rem_euclid(12) as u32;
     let day = days_from_civil(ym, mn + 1, 1) + i64::from(f.date) - 1;
     let set = (day * ONEDAY_I + t.rem_euclid(ONEDAY_I)) as f64;
+    if set.abs() > MAX_DATE_MS {
+        return f64::NAN;
+    }
     set + time_ms - THREEDAYS
 }
 
@@ -551,20 +568,6 @@ pub enum DateRound {
     Second,
     /// A number: digits of fractional seconds.
     Digits(u32),
-}
-
-impl DateRound {
-    /// The value as plotly.js keeps it (`'y'`, ... or the digits).
-    pub fn as_js(self) -> String {
-        match self {
-            DateRound::Year => "y".into(),
-            DateRound::Month => "m".into(),
-            DateRound::Day => "d".into(),
-            DateRound::Minute => "M".into(),
-            DateRound::Second => "S".into(),
-            DateRound::Digits(n) => n.to_string(),
-        }
-    }
 }
 
 /// `MAXSECONDS` in lib/dates.js.

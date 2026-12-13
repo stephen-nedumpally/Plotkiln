@@ -7,10 +7,25 @@
     "hash": "a5207e4695944711",
     "tags": []
   },
+  "fixtures/bar_cat_size_h.json": {
+    "hash": "45e6f48e8a4b3591",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
   "fixtures/bar_colors.json": {
     "hash": "d09780a5786e0744",
     "tags": [
       "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/bar_date_size.json": {
+    "hash": "d57b93f387ccec4b",
+    "tags": [
+      "category_axis",
+      "date_axis",
       "bar"
     ]
   },
@@ -186,6 +201,14 @@
       "bar"
     ]
   },
+  "fixtures/bar_stack_date_size.json": {
+    "hash": "5c1d576fb7957bf1",
+    "tags": [
+      "category_axis",
+      "date_axis",
+      "bar"
+    ]
+  },
   "fixtures/bar_stack_lg.json": {
     "hash": "0811ca869931fa0a",
     "tags": [
@@ -220,6 +243,12 @@
       "bar"
     ]
   },
+  "fixtures/bar_visible_false_grid.json": {
+    "hash": "5e65eda86bf95e1f",
+    "tags": [
+      "bar"
+    ]
+  },
   "fixtures/bar_width_offset.json": {
     "hash": "a21b0b7c42eef079",
     "tags": [
@@ -248,6 +277,14 @@
   "fixtures/bar_zero_null.json": {
     "hash": "041693bb43e18b66",
     "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/cat_entities.json": {
+    "hash": "6b8eb3573ed58243",
+    "tags": [
+      "rich_text",
       "category_axis",
       "bar"
     ]
@@ -659,7 +696,7 @@
     ]
   },
   "fixtures/figure_title.json": {
-    "hash": "17a0662371cb1902",
+    "hash": "5f38a0109d222594",
     "tags": []
   },
   "fixtures/fill_closed_tozeroy.json": {
@@ -748,9 +785,23 @@
       "fill"
     ]
   },
+  "fixtures/fill_tozerox_date.json": {
+    "hash": "67ccc9e860f3de37",
+    "tags": [
+      "date_axis",
+      "fill"
+    ]
+  },
   "fixtures/fill_tozeroy.json": {
     "hash": "dc9672630dc94a65",
     "tags": [
+      "fill"
+    ]
+  },
+  "fixtures/fill_tozeroy_caty.json": {
+    "hash": "5a9e615558da0c9b",
+    "tags": [
+      "category_axis",
       "fill"
     ]
   },
@@ -1015,7 +1066,7 @@
     ]
   },
   "fixtures/line_shape_steps.json": {
-    "hash": "d449fd6944bc0855",
+    "hash": "f12da12715236c83",
     "tags": [
       "line_shape"
     ]
@@ -1045,7 +1096,7 @@
     ]
   },
   "fixtures/marker_per_point.json": {
-    "hash": "5f51c83786902bbd",
+    "hash": "3b48e8bf589fc1db",
     "tags": [
       "marker_style"
     ]
@@ -1059,13 +1110,13 @@
     "tags": []
   },
   "fixtures/marker_symbol_forms.json": {
-    "hash": "76c717f8243d5971",
+    "hash": "97d1e3e8e3c27785",
     "tags": [
       "marker_style"
     ]
   },
   "fixtures/marker_symbols_all.json": {
-    "hash": "56576310d04f138c",
+    "hash": "d4b2e623ece9f7a4",
     "tags": [
       "marker_style"
     ]
@@ -1217,7 +1268,7 @@
     ]
   },
   "fixtures/rich_styles.json": {
-    "hash": "1f3a83a11ffbca36",
+    "hash": "f62138b21dc24c38",
     "tags": [
       "rich_text"
     ]
@@ -1241,7 +1292,7 @@
     ]
   },
   "fixtures/rich_title_multiline.json": {
-    "hash": "f0688f752d049bf7",
+    "hash": "ad7794bb99d95399",
     "tags": [
       "rich_text"
     ]
@@ -1328,6 +1379,13 @@
       "fill"
     ]
   },
+  "fixtures/stack_val_date.json": {
+    "hash": "c2d34cfbee21537b",
+    "tags": [
+      "date_axis",
+      "fill"
+    ]
+  },
   "fixtures/template_legend.json": {
     "hash": "d9dfb1825d34996e",
     "tags": []
@@ -1341,7 +1399,7 @@
     "tags": []
   },
   "fixtures/template_titles.json": {
-    "hash": "9c6d3973c83b9185",
+    "hash": "0f093772c0c893ef",
     "tags": []
   },
   "fixtures/three_traces_legend.json": {
@@ -1361,8 +1419,26 @@
     "tags": []
   },
   "fixtures/titles_and_legend.json": {
-    "hash": "5da6860d9498f07a",
+    "hash": "48d7db93ea650320",
     "tags": []
+  },
+  "fixtures/tonextx_gap.json": {
+    "hash": "53c333e23aaa2376",
+    "tags": [
+      "fill"
+    ]
+  },
+  "fixtures/tonexty_gap.json": {
+    "hash": "ac2c469be68a8b77",
+    "tags": [
+      "fill"
+    ]
+  },
+  "fixtures/tonexty_gap_connect.json": {
+    "hash": "3fd0f63a0b72ff1b",
+    "tags": [
+      "fill"
+    ]
   },
   "fixtures/trace_opacity.json": {
     "hash": "53db9dc9b04ecc72",
@@ -1533,13 +1609,13 @@
     ]
   },
   "proxy/tmpl_animation.json": {
-    "hash": "913128927347aba4",
+    "hash": "190c871fe06a576a",
     "tags": [
       "axis_range"
     ]
   },
   "proxy/tmpl_automargin-large-margins-horizontal.json": {
-    "hash": "693069bb156d3a07",
+    "hash": "6f159a699d962f65",
     "tags": [
       "rich_text",
       "category_axis",
@@ -1547,7 +1623,7 @@
     ]
   },
   "proxy/tmpl_automargin-minreducedwidth.json": {
-    "hash": "ccf40c696f483962",
+    "hash": "9fe0c66bdd059f96",
     "tags": [
       "rich_text",
       "category_axis",
@@ -1581,34 +1657,34 @@
     ]
   },
   "proxy/tmpl_axes_category_categoryarray.json": {
-    "hash": "fde07a552827be07",
+    "hash": "95c24300295d351d",
     "tags": [
       "axis_range",
       "category_axis"
     ]
   },
   "proxy/tmpl_axes_category_categoryarray_truncated_tails.json": {
-    "hash": "2bbf5a500a0a2d01",
+    "hash": "89dd506413f94d9f",
     "tags": [
       "category_axis"
     ]
   },
   "proxy/tmpl_axes_category_descending.json": {
-    "hash": "7ba7e71ed1a575ef",
+    "hash": "936a5152ce0e037f",
     "tags": [
       "axis_range",
       "category_axis"
     ]
   },
   "proxy/tmpl_axes_category_descending_with_gaps.json": {
-    "hash": "b6c42398617932aa",
+    "hash": "bd705f8182052bc4",
     "tags": [
       "axis_range",
       "category_axis"
     ]
   },
   "proxy/tmpl_axes_category_null.json": {
-    "hash": "a7d74b6b9ae4530f",
+    "hash": "c683f7904c8599a9",
     "tags": [
       "axis_range",
       "category_axis"
@@ -1647,13 +1723,13 @@
     "tags": []
   },
   "proxy/tmpl_bubble_markersize0.json": {
-    "hash": "42a96ae67db36598",
+    "hash": "cb317ad14732e63a",
     "tags": [
       "axis_range"
     ]
   },
   "proxy/tmpl_bubble_nonnumeric-sizes.json": {
-    "hash": "64c18c38ec857ee9",
+    "hash": "2eab2d88fcc18631",
     "tags": []
   },
   "proxy/tmpl_category_dtick_3.json": {
@@ -1669,7 +1745,7 @@
     ]
   },
   "proxy/tmpl_global_font.json": {
-    "hash": "71def12e46e73fad",
+    "hash": "f1cb2d57b7222735",
     "tags": []
   },
   "proxy/tmpl_legend-row-group-height.json": {
@@ -1685,13 +1761,13 @@
     ]
   },
   "proxy/tmpl_legend_horizontal_one_row.json": {
-    "hash": "38247679bfd98b7e",
+    "hash": "98033071cae050f4",
     "tags": [
       "legend_position"
     ]
   },
   "proxy/tmpl_legend_horizontal_testwrap.json": {
-    "hash": "8d5ecf9253ac7be2",
+    "hash": "50b0c29b2ccb459a",
     "tags": [
       "legend_position"
     ]
@@ -1802,7 +1878,7 @@
     "tags": []
   },
   "proxy/tmpl_line_style.json": {
-    "hash": "a115a4c7162ab88b",
+    "hash": "5605fd93cf19d18f",
     "tags": []
   },
   "proxy/tmpl_marker_line_width.json": {
@@ -1819,21 +1895,21 @@
     ]
   },
   "proxy/tmpl_scatter_fill_no_opacity.json": {
-    "hash": "bf7bdafe3383e8b7",
+    "hash": "7b320afd95075ec7",
     "tags": [
       "category_axis",
       "fill"
     ]
   },
   "proxy/tmpl_scatter_fill_self_next.json": {
-    "hash": "cb5e18c8d8ce7e0e",
+    "hash": "5db234caca984f9e",
     "tags": [
       "fill",
       "line_shape"
     ]
   },
   "proxy/tmpl_scatter_fill_self_opacity.json": {
-    "hash": "46e4d3b66665a80e",
+    "hash": "103bb5c9cf875652",
     "tags": [
       "fill"
     ]
@@ -1843,17 +1919,17 @@
     "tags": []
   },
   "proxy/tmpl_stacked_area_groups.json": {
-    "hash": "d8e919debb086f05",
+    "hash": "4f3f3779bf9cca67",
     "tags": [
       "fill"
     ]
   },
   "proxy/tmpl_styling_names.json": {
-    "hash": "474449307c4aad79",
+    "hash": "39038c5d926f5c2d",
     "tags": []
   },
   "proxy/tmpl_symbols_string-numbers.json": {
-    "hash": "5f35b2d46f0586d5",
+    "hash": "81a074cafe7597bf",
     "tags": [
       "marker_style"
     ]
@@ -1871,7 +1947,7 @@
     ]
   },
   "proxy/tmpl_tick_prefix_suffix.json": {
-    "hash": "7bd91eec982c42af",
+    "hash": "a86e5480c9b52b6d",
     "tags": [
       "line_shape"
     ]
@@ -1894,33 +1970,33 @@
     ]
   },
   "realistic/area_gap_continent_pop.json": {
-    "hash": "ac5e60b39218a0c8",
+    "hash": "d9c9f891ac36081c",
     "tags": [
       "fill"
     ]
   },
   "realistic/area_gap_oceania.json": {
-    "hash": "b240d43351bb6477",
+    "hash": "b90748fdbbcff37f",
     "tags": [
       "fill"
     ]
   },
   "realistic/area_go_stackgroup.json": {
-    "hash": "2f44c6a0304790e6",
+    "hash": "5ad4f5fee6ec6e18",
     "tags": [
       "rich_text",
       "fill"
     ]
   },
   "realistic/area_go_tonexty.json": {
-    "hash": "ae7df2fee9154cea",
+    "hash": "cd05b77214edc386",
     "tags": [
       "date_axis",
       "fill"
     ]
   },
   "realistic/area_monthly.json": {
-    "hash": "17add1521ac6e899",
+    "hash": "e0aae235faad267b",
     "tags": [
       "date_axis",
       "fill"
@@ -1935,14 +2011,14 @@
     ]
   },
   "realistic/bar_election_total.json": {
-    "hash": "ce07fa6237154569",
+    "hash": "0514e164e6ef499d",
     "tags": [
       "category_axis",
       "bar"
     ]
   },
   "realistic/bar_election_wide.json": {
-    "hash": "d22d93d0034f9c2c",
+    "hash": "0c1df765aa4794c6",
     "tags": [
       "rich_text",
       "category_axis",
@@ -1972,14 +2048,14 @@
     ]
   },
   "realistic/bar_gap_europe_2007_h.json": {
-    "hash": "3535eaf7e1ea374d",
+    "hash": "2699cb6cc124ccd3",
     "tags": [
       "category_axis",
       "bar"
     ]
   },
   "realistic/bar_gap_europe_2007_sorted.json": {
-    "hash": "ad10a854d0bb41a9",
+    "hash": "14905d88e37188bb",
     "tags": [
       "axis_range",
       "category_axis",
@@ -1995,7 +2071,7 @@
     ]
   },
   "realistic/bar_gap_pop_brazil.json": {
-    "hash": "86c5364e2e64283c",
+    "hash": "84ba5f8772310246",
     "tags": [
       "bar"
     ]
@@ -2014,13 +2090,13 @@
     ]
   },
   "realistic/bar_gap_pop_india.json": {
-    "hash": "bfdf3cc1f95959b9",
+    "hash": "8d294e432ff6a6c3",
     "tags": [
       "bar"
     ]
   },
   "realistic/bar_go_bar_and_line.json": {
-    "hash": "635fba932a05831c",
+    "hash": "e9e7c2014259aba4",
     "tags": [
       "rich_text",
       "category_axis",
@@ -2036,7 +2112,7 @@
     ]
   },
   "realistic/bar_go_medals_group.json": {
-    "hash": "125769e4fe554af8",
+    "hash": "053c798dd8b7b610",
     "tags": [
       "category_axis",
       "bar"
@@ -2058,7 +2134,7 @@
     ]
   },
   "realistic/bar_go_negative.json": {
-    "hash": "c551dfd00a5f7cb3",
+    "hash": "cf95fbc371740285",
     "tags": [
       "category_axis",
       "bar"
@@ -2078,7 +2154,7 @@
     ]
   },
   "realistic/bar_go_stocks_dates.json": {
-    "hash": "18f988a39ebdf93a",
+    "hash": "85675aba230c3864",
     "tags": [
       "axis_range",
       "date_axis",
@@ -2107,7 +2183,7 @@
     ]
   },
   "realistic/bar_iris_species_mean.json": {
-    "hash": "d1e05f509b68945b",
+    "hash": "6e8c674cd923b2ed",
     "tags": [
       "rich_text",
       "category_axis",
@@ -2115,14 +2191,14 @@
     ]
   },
   "realistic/bar_medals_long.json": {
-    "hash": "357074d650d95364",
+    "hash": "be763b58695611ae",
     "tags": [
       "category_axis",
       "bar"
     ]
   },
   "realistic/bar_medals_long_group.json": {
-    "hash": "36041d9ed0f81448",
+    "hash": "4fa8419b939994c0",
     "tags": [
       "category_axis",
       "bar"
@@ -2144,7 +2220,7 @@
     ]
   },
   "realistic/bar_monthly_revenue_bars.json": {
-    "hash": "c1104f3c79f562ae",
+    "hash": "7dc20cc77f7cd8a4",
     "tags": [
       "rich_text",
       "date_axis",
@@ -2159,14 +2235,14 @@
     ]
   },
   "realistic/bar_tips_day_sex.json": {
-    "hash": "a82bc0dfe16cd219",
+    "hash": "bebed3997922022b",
     "tags": [
       "category_axis",
       "bar"
     ]
   },
   "realistic/bar_tips_day_sex_group.json": {
-    "hash": "ac62b61724dafb32",
+    "hash": "e2169e7e6cfe57a0",
     "tags": [
       "axis_range",
       "category_axis",
@@ -2174,28 +2250,28 @@
     ]
   },
   "realistic/bar_tips_day_sum.json": {
-    "hash": "2bc368739e7018fd",
+    "hash": "7b6ac903364ec3a9",
     "tags": [
       "category_axis",
       "bar"
     ]
   },
   "realistic/bar_tips_day_total.json": {
-    "hash": "9f415fa59c5912b8",
+    "hash": "b3d6e8326cb53910",
     "tags": [
       "category_axis",
       "bar"
     ]
   },
   "realistic/bar_tips_h.json": {
-    "hash": "8dd0c9446d7d6525",
+    "hash": "4aeaf330b6c3ad23",
     "tags": [
       "category_axis",
       "bar"
     ]
   },
   "realistic/bar_tips_h_color.json": {
-    "hash": "8209dce37ea2afd3",
+    "hash": "125f6618ce7d9f19",
     "tags": [
       "rich_text",
       "category_axis",
@@ -2203,7 +2279,7 @@
     ]
   },
   "realistic/bar_tips_mean_group.json": {
-    "hash": "ef3f232edef35150",
+    "hash": "f7fc40b3b0a38532",
     "tags": [
       "category_axis",
       "bar"
@@ -2217,13 +2293,13 @@
     ]
   },
   "realistic/bar_tips_size_count.json": {
-    "hash": "159a01d718545e88",
+    "hash": "fd3230c047c2c700",
     "tags": [
       "bar"
     ]
   },
   "realistic/bar_wind_direction.json": {
-    "hash": "5e2398dd10eb5942",
+    "hash": "09ceb0b859cd7fda",
     "tags": [
       "axis_range",
       "category_axis",
@@ -2231,13 +2307,13 @@
     ]
   },
   "realistic/line_daily_visits.json": {
-    "hash": "d8aea53df986c133",
+    "hash": "545a14a67d020395",
     "tags": [
       "date_axis"
     ]
   },
   "realistic/line_daily_visits_one.json": {
-    "hash": "29c281da1184beb0",
+    "hash": "29372e297f8192ba",
     "tags": [
       "date_axis"
     ]
@@ -2254,15 +2330,15 @@
     ]
   },
   "realistic/line_gap_gdp_canada_markers.json": {
-    "hash": "5449cbe6b257b2b1",
+    "hash": "0d96ea1a4d1f40c1",
     "tags": []
   },
   "realistic/line_gap_gdp_india_markers.json": {
-    "hash": "3cc5dabb5e3ed200",
+    "hash": "a982432949248df6",
     "tags": []
   },
   "realistic/line_gap_gdp_japan_markers.json": {
-    "hash": "af67f2dae015fc72",
+    "hash": "71762df9c1e91164",
     "tags": []
   },
   "realistic/line_gap_lifeexp_oceania.json": {
@@ -2286,7 +2362,7 @@
     ]
   },
   "realistic/line_go_canada_dash.json": {
-    "hash": "3e71646ec9666d99",
+    "hash": "d6b2adec2730f0b5",
     "tags": []
   },
   "realistic/line_go_daily_fill.json": {
@@ -2303,7 +2379,7 @@
     ]
   },
   "realistic/line_go_monthly.json": {
-    "hash": "434515090cad9935",
+    "hash": "f6fc2b759f35e967",
     "tags": [
       "date_axis"
     ]
@@ -2334,14 +2410,14 @@
     ]
   },
   "realistic/line_hourly_load_markers.json": {
-    "hash": "929b86a89a3dd1ba",
+    "hash": "a58a1c3eb38c6c6a",
     "tags": [
       "rich_text",
       "date_axis"
     ]
   },
   "realistic/line_monthly_revenue.json": {
-    "hash": "7aa827a9ea8b7827",
+    "hash": "ec1beb034a816e03",
     "tags": [
       "date_axis"
     ]
@@ -2359,7 +2435,7 @@
     ]
   },
   "realistic/line_stocks_goog_10.json": {
-    "hash": "e4e414f0e522a2e6",
+    "hash": "7f857efcaa7e252a",
     "tags": [
       "date_axis"
     ]
@@ -2408,14 +2484,14 @@
     ]
   },
   "realistic/line_stocks_spline.json": {
-    "hash": "17b16f078d40666b",
+    "hash": "1eab85a3c1939ca5",
     "tags": [
       "date_axis",
       "line_shape"
     ]
   },
   "realistic/line_stocks_wide.json": {
-    "hash": "6c7f2e2480b42535",
+    "hash": "fd736878a0f388bd",
     "tags": [
       "date_axis"
     ]
@@ -2425,14 +2501,14 @@
     "tags": []
   },
   "realistic/other_tips_ecdf.json": {
-    "hash": "fd7ed672940a9aad",
+    "hash": "70657638c7197b65",
     "tags": [
       "line_shape",
       "legend_position"
     ]
   },
   "realistic/scatter_election_coderre_bergeron.json": {
-    "hash": "5a914bb426add2d9",
+    "hash": "b1bf8181f99fb89d",
     "tags": []
   },
   "realistic/scatter_election_winner.json": {
@@ -2440,29 +2516,29 @@
     "tags": []
   },
   "realistic/scatter_experiment_1_2.json": {
-    "hash": "5c38340f9af6b695",
+    "hash": "363d88e36580c96d",
     "tags": []
   },
   "realistic/scatter_experiment_group_symbol.json": {
-    "hash": "f400bbb9e2ba692a",
+    "hash": "d9d148e4a14c5912",
     "tags": [
       "marker_style"
     ]
   },
   "realistic/scatter_experiment_trendless_3.json": {
-    "hash": "bbe61cf629fd4c55",
+    "hash": "f51edd85150f9989",
     "tags": [
       "rich_text"
     ]
   },
   "realistic/scatter_gap_1952.json": {
-    "hash": "cd634ad029d50b85",
+    "hash": "25352450d15eda4f",
     "tags": [
       "legend_position"
     ]
   },
   "realistic/scatter_gap_1977.json": {
-    "hash": "d1a7ccf4609ff073",
+    "hash": "9c601d40eae9bc45",
     "tags": [
       "axis_range"
     ]
@@ -2474,7 +2550,7 @@
     ]
   },
   "realistic/scatter_go_carshare.json": {
-    "hash": "426986a90a3bcb0d",
+    "hash": "db107029ae8d0e5b",
     "tags": []
   },
   "realistic/scatter_go_election.json": {
@@ -2482,7 +2558,7 @@
     "tags": []
   },
   "realistic/scatter_go_iris_by_species.json": {
-    "hash": "d86e7733373f5604",
+    "hash": "8d096f72036efc34",
     "tags": [
       "rich_text",
       "legend_position"
@@ -2505,11 +2581,11 @@
     "tags": []
   },
   "realistic/scatter_iris_sepal_length_petal_length.json": {
-    "hash": "5a69121361b06701",
+    "hash": "5f9361971f068311",
     "tags": []
   },
   "realistic/scatter_iris_sepal_length_petal_length_species.json": {
-    "hash": "0cdd97d6f101bfb0",
+    "hash": "d4dd763e9e42bbb6",
     "tags": []
   },
   "realistic/scatter_iris_sepal_width_petal_width.json": {
@@ -2523,7 +2599,7 @@
     ]
   },
   "realistic/scatter_iris_sepal_width_sepal_length.json": {
-    "hash": "1142e4cdf2fb0317",
+    "hash": "09a4e9e18b1e24ef",
     "tags": [
       "axis_range"
     ]
@@ -2545,7 +2621,7 @@
     ]
   },
   "realistic/scatter_tips_color_day.json": {
-    "hash": "6310c9da253d0cb0",
+    "hash": "9aa5c7340a9fce42",
     "tags": [
       "axis_range"
     ]
@@ -2559,13 +2635,13 @@
     "tags": []
   },
   "realistic/scatter_tips_color_time.json": {
-    "hash": "cbca3fd50c34e669",
+    "hash": "df9d16e3c85ee1d7",
     "tags": [
       "rich_text"
     ]
   },
   "realistic/scatter_tips_size_by_size.json": {
-    "hash": "79d79ef7a38ae54b",
+    "hash": "070643533514d3dd",
     "tags": []
   },
   "realistic/scatter_tips_size_tip.json": {
@@ -2577,7 +2653,7 @@
     "tags": []
   },
   "realistic/scatter_wind_strength_frequency.json": {
-    "hash": "63be2aa82a4d7e04",
+    "hash": "f8cce9bdcd9fc654",
     "tags": [
       "category_axis"
     ]
