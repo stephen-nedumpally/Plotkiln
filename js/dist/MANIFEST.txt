@@ -1,0 +1,8 @@
+plotly.js commit: 86000aab7b90ac1a6855ba09bbfe26551fc8c712
+traces: bar,barpolar,box,candlestick,carpet,contour,contourcarpet,funnel,funnelarea,heatmap,histogram,histogram2d,histogram2dcontour,icicle,image,indicator,ohlc,parcats,pie,quiver,sankey,scatter,scattercarpet,scatterpolar,scattersmith,scatterternary,sunburst,table,treemap,violin,waterfall
+b7637768f069354f64a6046da5d6d845fce57a8047c7296692f6b758beb11e53  15999 bytes  sort.js
+0614e24b13bec21e19f37ce70986cc9b6acb6eb41b73c4b47b6e9f00d596e786  67974 bytes  dom.js
+ea392e57daee4401da3dafbac1e612313aa8a1d1fe7e1092e2a5a712d65bf9c4  15493 bytes  canvas.js
+de87eabf7945c562046d6615733135ac0bde556575b2f7477eb7aa53397fd44a  1837764 bytes  plotly-svg2d.min.js
+6cd02b307f972fff792ff4b5cc97f34e755f66acafb023c7bc5a16d46e806944  4577 bytes  entry.js
+3d96b607cdaa63b2a7a9e15d08bcbf07e299b47b2fd2c7a6e7000fcfe07ca92b  1941882 bytes  fallback.js
