@@ -212,3 +212,33 @@ fn auto_records_the_gate_reason_and_draws_with_the_fallback() {
     assert_eq!(out.decision.reason, "requested");
     assert!(out.timings.defaults.is_none());
 }
+
+#[test]
+fn recycled_engine_renders_the_same_figure() {
+    // batch --engine-recycle-mb drops a worker's engine and lets the next
+    // fallback figure start a new one; the output must not change.
+    let mut r = Renderer::new(RendererConfig::default());
+    assert_eq!(
+        r.engine_heap(),
+        None,
+        "no engine before the first fallback figure"
+    );
+    let before = r.render(&figure("bar.json"), &opts(Format::Png)).unwrap();
+    let heap = r
+        .engine_heap()
+        .expect("the engine exists after a fallback figure");
+    assert!(
+        heap > 1_000_000,
+        "plotly.js alone is several MB on the heap, got {heap}"
+    );
+    r.collect_garbage();
+    r.recycle_engine();
+    assert_eq!(r.engine_heap(), None);
+    plotkiln::release_free_memory();
+    let after = r.render(&figure("bar.json"), &opts(Format::Png)).unwrap();
+    assert!(
+        after.timings.engine_load.is_some(),
+        "a new engine was created"
+    );
+    assert_eq!(before.bytes, after.bytes);
+}

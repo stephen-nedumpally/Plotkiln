@@ -1,0 +1,494 @@
+{
+ "machine": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs",
+ "eligibility": {
+  "figures": 266,
+  "native": 87,
+  "reasons": {
+   "trace_feature": 65,
+   "axis_type": 28,
+   "rich_text": 20,
+   "legend_layout": 20,
+   "axis_range_explicit": 17,
+   "font_feature": 5,
+   "tick_label_style": 4,
+   "automargin_would_push": 4,
+   "axis_position": 4,
+   "layout_component": 4,
+   "margin_option": 3,
+   "axis_extra": 2,
+   "scattermode": 2,
+   "axis_domain": 1
+  },
+  "errors": []
+ },
+ "warm": {
+  "figures": 87,
+  "median_ms": 7.771,
+  "p90_ms": 12.92,
+  "max_ms": 48.226,
+  "under_10ms": 66,
+  "png_bytes_median": 16303,
+  "stages_ms": {
+   "prepare": 0.05,
+   "defaults": 0.283,
+   "native_layout": 0.119,
+   "svg_write": 0.076,
+   "svg_parse": 0.473,
+   "raster": 2.768,
+   "png": 3.932
+  },
+  "slowest": [
+   {
+    "ms": 48.23,
+    "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
+    "svg_parse": 13.47,
+    "raster": 14.69,
+    "png": 8.2
+   },
+   {
+    "ms": 46.17,
+    "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
+    "svg_parse": 2.98,
+    "raster": 17.94,
+    "png": 21.86
+   },
+   {
+    "ms": 44.27,
+    "figure": "bench/corpus/proxy/px_scatter_5000.json",
+    "svg_parse": 12.94,
+    "raster": 13.68,
+    "png": 6.36
+   },
+   {
+    "ms": 17.69,
+    "figure": "bench/corpus/proxy/px_scatter_1000.json",
+    "svg_parse": 2.8,
+    "raster": 4.67,
+    "png": 6.95
+   },
+   {
+    "ms": 17.67,
+    "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
+    "svg_parse": 2.98,
+    "raster": 4.83,
+    "png": 6.87
+   }
+  ]
+ },
+ "cold": {
+  "figures": 15,
+  "runs_each": 5,
+  "median_ms": 14.093650999711826,
+  "p90_ms": 24.787778000245453,
+  "max_ms": 53.994805999536766,
+  "under_25ms": 14
+ },
+ "warm_scale2": {
+  "figures": 87,
+  "median_ms": 24.158,
+  "p90_ms": 32.409,
+  "max_ms": 116.068,
+  "under_10ms": 0,
+  "png_bytes_median": 40895,
+  "stages_ms": {
+   "prepare": 0.052,
+   "defaults": 0.298,
+   "native_layout": 0.119,
+   "svg_write": 0.075,
+   "svg_parse": 0.507,
+   "raster": 9.821,
+   "png": 13.066
+  },
+  "slowest": [
+   {
+    "ms": 116.07,
+    "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
+    "svg_parse": 3.05,
+    "raster": 48.96,
+    "png": 60.59
+   },
+   {
+    "ms": 77.78,
+    "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
+    "svg_parse": 13.76,
+    "raster": 30.77,
+    "png": 21.4
+   },
+   {
+    "ms": 70.63,
+    "figure": "bench/corpus/proxy/px_scatter_5000.json",
+    "svg_parse": 12.51,
+    "raster": 29.2,
+    "png": 17.11
+   },
+   {
+    "ms": 42.54,
+    "figure": "bench/corpus/proxy/px_scatter_gapminder_142.json",
+    "svg_parse": 1.21,
+    "raster": 16.86,
+    "png": 22.7
+   },
+   {
+    "ms": 41.51,
+    "figure": "bench/corpus/proxy/px_scatter_iris_size_150.json",
+    "svg_parse": 1.07,
+    "raster": 16.48,
+    "png": 22.66
+   }
+  ]
+ },
+ "points": {
+  "150": {
+   "figures": 1,
+   "median_ms": 7.988,
+   "p90_ms": 7.988,
+   "max_ms": 7.988,
+   "under_10ms": 1,
+   "png_bytes_median": 20531,
+   "stages_ms": {
+    "prepare": 0.014,
+    "defaults": 0.259,
+    "native_layout": 0.128,
+    "svg_write": 0.25,
+    "svg_parse": 0.763,
+    "raster": 2.329,
+    "png": 4.164
+   },
+   "slowest": [
+    {
+     "ms": 7.99,
+     "figure": "../../../tmp/tmpgrmd858d/points_150.json",
+     "svg_parse": 0.76,
+     "raster": 2.33,
+     "png": 4.16
+    }
+   ]
+  },
+  "1000": {
+   "figures": 1,
+   "median_ms": 17.224,
+   "p90_ms": 17.224,
+   "max_ms": 17.224,
+   "under_10ms": 0,
+   "png_bytes_median": 59239,
+   "stages_ms": {
+    "prepare": 0.052,
+    "defaults": 0.741,
+    "native_layout": 0.43,
+    "svg_write": 1.38,
+    "svg_parse": 2.745,
+    "raster": 4.261,
+    "png": 7.374
+   },
+   "slowest": [
+    {
+     "ms": 17.22,
+     "figure": "../../../tmp/tmpgrmd858d/points_1000.json",
+     "svg_parse": 2.75,
+     "raster": 4.26,
+     "png": 7.37
+    }
+   ]
+  },
+  "5000": {
+   "figures": 1,
+   "median_ms": 45.613,
+   "p90_ms": 45.613,
+   "max_ms": 45.613,
+   "under_10ms": 0,
+   "png_bytes_median": 76416,
+   "stages_ms": {
+    "prepare": 0.248,
+    "defaults": 0.972,
+    "native_layout": 1.834,
+    "svg_write": 6.481,
+    "svg_parse": 12.629,
+    "raster": 13.162,
+    "png": 8.226
+   },
+   "slowest": [
+    {
+     "ms": 45.61,
+     "figure": "../../../tmp/tmpgrmd858d/points_5000.json",
+     "svg_parse": 12.63,
+     "raster": 13.16,
+     "png": 8.23
+    }
+   ]
+  },
+  "20000": {
+   "figures": 1,
+   "median_ms": 146.421,
+   "p90_ms": 146.421,
+   "max_ms": 146.421,
+   "under_10ms": 0,
+   "png_bytes_median": 53174,
+   "stages_ms": {
+    "prepare": 1.066,
+    "defaults": 1.77,
+    "native_layout": 7.736,
+    "svg_write": 26.65,
+    "svg_parse": 50.282,
+    "raster": 45.972,
+    "png": 6.767
+   },
+   "slowest": [
+    {
+     "ms": 146.42,
+     "figure": "../../../tmp/tmpgrmd858d/points_20000.json",
+     "svg_parse": 50.28,
+     "raster": 45.97,
+     "png": 6.77
+    }
+   ]
+  }
+ },
+ "compression": {
+  "fast": {
+   "figures": 87,
+   "median_ms": 4.261,
+   "p90_ms": 8.293,
+   "max_ms": 40.59,
+   "under_10ms": 81,
+   "png_bytes_median": 30371,
+   "stages_ms": {
+    "prepare": 0.049,
+    "defaults": 0.268,
+    "native_layout": 0.108,
+    "svg_write": 0.072,
+    "svg_parse": 0.436,
+    "raster": 2.217,
+    "png": 0.911
+   },
+   "slowest": [
+    {
+     "ms": 40.59,
+     "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
+     "svg_parse": 13.22,
+     "raster": 14.14,
+     "png": 1.35
+    },
+    {
+     "ms": 40.12,
+     "figure": "bench/corpus/proxy/px_scatter_5000.json",
+     "svg_parse": 13.16,
+     "raster": 14.12,
+     "png": 1.25
+    },
+    {
+     "ms": 26.46,
+     "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
+     "svg_parse": 3.0,
+     "raster": 18.22,
+     "png": 1.99
+    },
+    {
+     "ms": 11.99,
+     "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
+     "svg_parse": 2.95,
+     "raster": 4.85,
+     "png": 1.23
+    },
+    {
+     "ms": 11.74,
+     "figure": "bench/corpus/proxy/px_scatter_1000.json",
+     "svg_parse": 2.68,
+     "raster": 4.86,
+     "png": 1.15
+    }
+   ]
+  },
+  "balanced": {
+   "figures": 87,
+   "median_ms": 7.486,
+   "p90_ms": 13.348,
+   "max_ms": 47.667,
+   "under_10ms": 67,
+   "png_bytes_median": 16303,
+   "stages_ms": {
+    "prepare": 0.049,
+    "defaults": 0.267,
+    "native_layout": 0.119,
+    "svg_write": 0.075,
+    "svg_parse": 0.463,
+    "raster": 2.707,
+    "png": 3.828
+   },
+   "slowest": [
+    {
+     "ms": 47.67,
+     "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
+     "svg_parse": 3.1,
+     "raster": 18.9,
+     "png": 22.51
+    },
+    {
+     "ms": 47.43,
+     "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
+     "svg_parse": 13.29,
+     "raster": 14.24,
+     "png": 8.11
+    },
+    {
+     "ms": 44.0,
+     "figure": "bench/corpus/proxy/px_scatter_5000.json",
+     "svg_parse": 12.67,
+     "raster": 13.62,
+     "png": 6.28
+    },
+    {
+     "ms": 17.66,
+     "figure": "bench/corpus/proxy/px_scatter_1000.json",
+     "svg_parse": 2.77,
+     "raster": 4.97,
+     "png": 6.75
+    },
+    {
+     "ms": 17.15,
+     "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
+     "svg_parse": 2.88,
+     "raster": 4.72,
+     "png": 6.71
+    }
+   ]
+  },
+  "high": {
+   "figures": 87,
+   "median_ms": 11.341,
+   "p90_ms": 20.824,
+   "max_ms": 70.656,
+   "under_10ms": 23,
+   "png_bytes_median": 16549,
+   "stages_ms": {
+    "prepare": 0.049,
+    "defaults": 0.266,
+    "native_layout": 0.115,
+    "svg_write": 0.074,
+    "svg_parse": 0.461,
+    "raster": 2.604,
+    "png": 7.549
+   },
+   "slowest": [
+    {
+     "ms": 70.66,
+     "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
+     "svg_parse": 3.05,
+     "raster": 18.15,
+     "png": 45.89
+    },
+    {
+     "ms": 61.47,
+     "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
+     "svg_parse": 13.21,
+     "raster": 14.14,
+     "png": 21.96
+    },
+    {
+     "ms": 54.28,
+     "figure": "bench/corpus/proxy/px_scatter_5000.json",
+     "svg_parse": 12.94,
+     "raster": 14.03,
+     "png": 15.86
+    },
+    {
+     "ms": 29.57,
+     "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
+     "svg_parse": 3.04,
+     "raster": 4.92,
+     "png": 18.42
+    },
+    {
+     "ms": 29.31,
+     "figure": "bench/corpus/proxy/px_scatter_iris_size_150.json",
+     "svg_parse": 1.08,
+     "raster": 5.6,
+     "png": 21.37
+    }
+   ]
+  }
+ },
+ "same_set": {
+  "native": {
+   "figures": 87,
+   "median_ms": 7.456,
+   "p90_ms": 13.151,
+   "max_ms": 48.031,
+   "under_10ms": 68,
+   "png_bytes_median": 16279,
+   "stages_ms": {
+    "prepare": 0.049,
+    "defaults": 0.266,
+    "native_layout": 0.122,
+    "svg_write": 0.075,
+    "svg_parse": 0.476,
+    "raster": 2.626,
+    "png": 3.846
+   },
+   "slowest": [
+    {
+     "ms": 48.03,
+     "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
+     "svg_parse": 13.46,
+     "raster": 14.24,
+     "png": 8.32
+    },
+    {
+     "ms": 46.94,
+     "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
+     "svg_parse": 3.04,
+     "raster": 18.29,
+     "png": 22.25
+    },
+    {
+     "ms": 45.97,
+     "figure": "bench/corpus/proxy/px_scatter_5000.json",
+     "svg_parse": 13.1,
+     "raster": 13.85,
+     "png": 6.66
+    },
+    {
+     "ms": 19.31,
+     "figure": "crates/plotkiln/tests/figures/native/size_1200x800.json",
+     "svg_parse": 0.55,
+     "raster": 8.44,
+     "png": 9.68
+    },
+    {
+     "ms": 18.11,
+     "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
+     "svg_parse": 3.12,
+     "raster": 5.02,
+     "png": 7.04
+    }
+   ]
+  },
+  "fallback": {
+   "figures": 87,
+   "median_ms": 48.4195,
+   "p90_ms": 110.234
+  },
+  "kaleido": {
+   "figures": 87,
+   "of": 87,
+   "median_ms": 103.3545789996424,
+   "p90_ms": 135.38433199937572
+  }
+ },
+ "memory": {
+  "runs": [
+   {
+    "peak_rss": 20307968,
+    "peak_pss": 18482176
+   },
+   {
+    "peak_rss": 20303872,
+    "peak_pss": 18502656
+   },
+   {
+    "peak_rss": 20201472,
+    "peak_pss": 18385920
+   }
+  ],
+  "rss_spread_pct": 0.527169505271695
+ }
+}

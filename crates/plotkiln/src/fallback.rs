@@ -396,6 +396,11 @@ impl Engine {
     pub(crate) fn memory_used(&self) -> u64 {
         self.rt.memory_usage().memory_used_size as u64
     }
+
+    /// Runs QuickJS's cycle collector now.
+    pub(crate) fn collect_garbage(&self) {
+        self.rt.run_gc();
+    }
 }
 
 enum Step {

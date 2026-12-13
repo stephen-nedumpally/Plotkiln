@@ -199,6 +199,27 @@ impl Renderer {
         }
     }
 
+    /// Bytes on the JavaScript engine's heap, or `None` when this renderer
+    /// has not created its engine (or the build has no fallback).
+    pub fn engine_heap(&self) -> Option<u64> {
+        #[cfg(feature = "fallback")]
+        {
+            self.engine.as_ref().map(|e| e.memory_used())
+        }
+        #[cfg(not(feature = "fallback"))]
+        {
+            None
+        }
+    }
+
+    /// Runs the JavaScript engine's garbage collector, if there is an engine.
+    pub fn collect_garbage(&mut self) {
+        #[cfg(feature = "fallback")]
+        if let Some(e) = &self.engine {
+            e.collect_garbage();
+        }
+    }
+
     /// Drops the JavaScript engine, returning its memory to the allocator.
     /// The next fallback figure creates a new one (about 180 ms).
     pub fn recycle_engine(&mut self) {
@@ -540,4 +561,25 @@ fn prepare_value(figure_json: &str) -> Result<(serde_json::Value, Vec<String>), 
         return Err(Error::Unsupported(missing));
     }
     Ok((v, types))
+}
+
+/// Asks the C allocator to return freed memory to the operating system
+/// (`malloc_trim(0)`). Long batch runs use it before deciding to recycle an
+/// engine, since much of a process's growth can be freed pages the allocator
+/// still holds. Returns whether the allocator released anything. Only glibc
+/// on Linux has this call; elsewhere it does nothing and returns `false`.
+pub fn release_free_memory() -> bool {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    {
+        extern "C" {
+            fn malloc_trim(pad: usize) -> std::os::raw::c_int;
+        }
+        // SAFETY: malloc_trim takes no pointers and is safe to call from any
+        // thread at any time; glibc serialises it with its own arena locks.
+        unsafe { malloc_trim(0) != 0 }
+    }
+    #[cfg(not(all(target_os = "linux", target_env = "gnu")))]
+    {
+        false
+    }
 }
