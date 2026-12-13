@@ -358,5 +358,113 @@
   "proxy/tmpl_tick_prefix_suffix_exponent.json": {
     "hash": "016243a8dec6bd50",
     "tags": []
+  },
+  "realistic/line_experiment_index.json": {
+    "hash": "481a2dec79e15fc2",
+    "tags": []
+  },
+  "realistic/line_gap_gdp_canada_markers.json": {
+    "hash": "54f4e641e471a287",
+    "tags": []
+  },
+  "realistic/line_gap_gdp_india_markers.json": {
+    "hash": "2471d5e433b96278",
+    "tags": []
+  },
+  "realistic/line_gap_gdp_japan_markers.json": {
+    "hash": "5065ec5a785d3b94",
+    "tags": []
+  },
+  "realistic/line_gap_lifeexp_oceania.json": {
+    "hash": "a9bb74f058f8e7ba",
+    "tags": []
+  },
+  "realistic/line_gap_pop_india.json": {
+    "hash": "386136d74821ae65",
+    "tags": []
+  },
+  "realistic/line_go_canada_dash.json": {
+    "hash": "2c82d931e2066a81",
+    "tags": []
+  },
+  "realistic/line_go_sin_cos.json": {
+    "hash": "7fb94b1c5e5a4edc",
+    "tags": []
+  },
+  "realistic/line_wind_by_strength.json": {
+    "hash": "2bf1340da7809772",
+    "tags": []
+  },
+  "realistic/scatter_election_coderre_bergeron.json": {
+    "hash": "f02d71b0a72d9e87",
+    "tags": []
+  },
+  "realistic/scatter_election_winner.json": {
+    "hash": "c007c5755f4e4409",
+    "tags": []
+  },
+  "realistic/scatter_experiment_1_2.json": {
+    "hash": "2b5879981898d119",
+    "tags": []
+  },
+  "realistic/scatter_go_carshare.json": {
+    "hash": "8c10ce21a8c6f9fd",
+    "tags": []
+  },
+  "realistic/scatter_go_election.json": {
+    "hash": "e16139dfa0939550",
+    "tags": []
+  },
+  "realistic/scatter_go_iris_markers.json": {
+    "hash": "d347bc9f18adaa43",
+    "tags": []
+  },
+  "realistic/scatter_go_tips_styled.json": {
+    "hash": "eafa515aa09809f2",
+    "tags": []
+  },
+  "realistic/scatter_iris_petal_width_petal_length.json": {
+    "hash": "dc79b9d3f2555a00",
+    "tags": []
+  },
+  "realistic/scatter_iris_petal_width_petal_length_species.json": {
+    "hash": "ecc236c2c6dfb015",
+    "tags": []
+  },
+  "realistic/scatter_iris_sepal_length_petal_length.json": {
+    "hash": "98c0684b1a10007f",
+    "tags": []
+  },
+  "realistic/scatter_iris_sepal_length_petal_length_species.json": {
+    "hash": "2d8fc378136c1083",
+    "tags": []
+  },
+  "realistic/scatter_iris_sepal_width_petal_width.json": {
+    "hash": "016314f136640ab6",
+    "tags": []
+  },
+  "realistic/scatter_iris_size.json": {
+    "hash": "a634f6856f3a8408",
+    "tags": []
+  },
+  "realistic/scatter_tips_color_sex.json": {
+    "hash": "1ed902bca8758e29",
+    "tags": []
+  },
+  "realistic/scatter_tips_color_smoker.json": {
+    "hash": "75ad94fb047eb0e5",
+    "tags": []
+  },
+  "realistic/scatter_tips_size_by_size.json": {
+    "hash": "7ed9b377b072b7a8",
+    "tags": []
+  },
+  "realistic/scatter_tips_size_tip.json": {
+    "hash": "f6b052094b12f193",
+    "tags": []
+  },
+  "realistic/scatter_tips_total_bill_tip.json": {
+    "hash": "a89629fc762ef6ef",
+    "tags": []
   }
 }

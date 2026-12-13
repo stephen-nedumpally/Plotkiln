@@ -1,6 +1,7 @@
 //! The native SVG must not change unless a change means to change it
-//! (week 3, D0). Every figure in `tests/figures/native/` and in the proxy
-//! corpus (`bench/corpus/proxy/`) that renders natively has the hash of its
+//! (week 3, D0). Every figure in `tests/figures/native/`, the proxy corpus
+//! (`bench/corpus/proxy/`) and the realistic corpus
+//! (`bench/corpus/realistic/`, added at D2) that renders natively has the hash of its
 //! SVG recorded in `tests/data/native_svg_hashes.json`, together with the
 //! feature tags it uses.
 //!
@@ -64,6 +65,7 @@ fn figures() -> Vec<(String, std::path::PathBuf)> {
     for (label, dir) in [
         ("fixtures", format!("{root}/tests/figures/native")),
         ("proxy", format!("{root}/../../bench/corpus/proxy")),
+        ("realistic", format!("{root}/../../bench/corpus/realistic")),
     ] {
         let Ok(rd) = std::fs::read_dir(&dir) else {
             continue;
@@ -142,8 +144,9 @@ fn native_svg_hashes_are_unchanged() {
 fn with_no_tags_allowed_the_gate_accepts_the_week_2_set() {
     // The gate set, not the rendered set: a few figures pass the gate and
     // are refused later (a legend taller than the plot, a tick overflow).
-    // `PLOTKILN_BLESS_BASE=1` rewrote the list once, at week 3 D1, from the
-    // week-2 gate; it must not be blessed again.
+    // `PLOTKILN_BLESS_BASE=1` wrote the list from the week-2 gate (at D1,
+    // and again at D2 to add the realistic corpus, before any tag landed);
+    // it must not be blessed again.
     let want: Vec<String> =
         serde_json::from_str(&std::fs::read_to_string(data_path("native_base_set.json")).unwrap())
             .unwrap();
