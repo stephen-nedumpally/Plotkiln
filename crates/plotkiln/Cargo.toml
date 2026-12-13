@@ -1,0 +1,23 @@
+[package]
+name = "plotkiln"
+description = "Render Plotly figures to SVG, PNG and PDF without a browser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["fallback"]
+# plotly.js running in embedded QuickJS; covers every 2D trace type.
+fallback = ["dep:rquickjs"]
+
+[dependencies]
+rquickjs = { workspace = true, optional = true }
+resvg.workspace = true
+svg2pdf.workspace = true
+rustybuzz.workspace = true
+png.workspace = true
+base64.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

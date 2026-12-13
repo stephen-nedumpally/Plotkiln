@@ -1,0 +1,176 @@
+//! End-to-end tests: figure JSON in, SVG / PNG / PDF out, through the
+//! fallback engine. Figures live in `tests/figures/` at the repository root.
+
+use plotkiln::{Format, RenderOptions, Renderer, RendererConfig};
+
+fn figure(name: &str) -> String {
+    let path = format!("{}/../../tests/figures/{name}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+fn png_size(png: &[u8]) -> (u32, u32) {
+    assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n", "not a PNG");
+    let w = u32::from_be_bytes(png[16..20].try_into().unwrap());
+    let h = u32::from_be_bytes(png[20..24].try_into().unwrap());
+    (w, h)
+}
+
+fn opts(format: Format) -> RenderOptions {
+    RenderOptions {
+        format,
+        ..RenderOptions::default()
+    }
+}
+
+#[test]
+fn smoke_figures_render_to_png_with_expected_sizes() {
+    let mut r = Renderer::new(RendererConfig::default());
+    for (name, size) in [
+        ("scatter.json", (700, 500)),
+        ("bar.json", (400, 300)),
+        ("pie.json", (700, 500)),
+        ("heatmap.json", (700, 500)),
+        ("typed_array.json", (700, 500)),
+        ("mime_bundle.json", (700, 500)),
+    ] {
+        let out = r
+            .render(&figure(name), &opts(Format::Png))
+            .unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_eq!(png_size(&out.bytes), size, "{name}");
+        assert_eq!(out.format, Format::Png);
+    }
+}
+
+#[test]
+fn engine_is_reused_and_state_does_not_leak() {
+    let mut r = Renderer::new(RendererConfig::default());
+    let a1 = r.render(&figure("bar.json"), &opts(Format::Svg)).unwrap();
+    let _ = r
+        .render(&figure("heatmap.json"), &opts(Format::Svg))
+        .unwrap();
+    let a2 = r.render(&figure("bar.json"), &opts(Format::Svg)).unwrap();
+    // plotly.js gives each plot a random uid (used in defs and clip-path ids);
+    // replace it before comparing.
+    let strip = |b: &[u8]| {
+        let s = String::from_utf8(b.to_vec()).unwrap();
+        let start = s.find("id=\"defs-").expect("defs id") + "id=\"defs-".len();
+        let uid: String = s[start..].chars().take_while(|c| *c != '"').collect();
+        s.replace(&uid, "UID")
+    };
+    assert_eq!(strip(&a1.bytes), strip(&a2.bytes));
+}
+
+#[test]
+fn svg_and_pdf_outputs() {
+    let mut r = Renderer::new(RendererConfig::default());
+    let svg = r
+        .render(&figure("scatter.json"), &opts(Format::Svg))
+        .unwrap();
+    let text = std::str::from_utf8(&svg.bytes).unwrap();
+    assert!(text.starts_with("<svg"), "{}", &text[..40.min(text.len())]);
+    assert!(text.contains("Scatter smoke test"));
+    let pdf = r
+        .render(&figure("scatter.json"), &opts(Format::Pdf))
+        .unwrap();
+    assert!(pdf.bytes.starts_with(b"%PDF-"));
+}
+
+#[test]
+fn scale_and_explicit_size() {
+    let mut r = Renderer::new(RendererConfig::default());
+    let out = r
+        .render(
+            &figure("pie.json"),
+            &RenderOptions {
+                format: Format::Png,
+                width: Some(300.0),
+                height: Some(200.0),
+                scale: 2.0,
+            },
+        )
+        .unwrap();
+    assert_eq!(png_size(&out.bytes), (600, 400));
+}
+
+#[test]
+fn errors_have_stable_kinds() {
+    let mut r = Renderer::new(RendererConfig::default());
+    let kind =
+        |r: &mut Renderer, json: &str, o: RenderOptions| r.render(json, &o).unwrap_err().kind();
+    assert_eq!(
+        kind(&mut r, &figure("unsupported_gl.json"), opts(Format::Png)),
+        "unsupported"
+    );
+    assert_eq!(kind(&mut r, "{not json", opts(Format::Png)), "figure");
+    assert_eq!(kind(&mut r, "[1,2]", opts(Format::Png)), "figure");
+    let bad_size = RenderOptions {
+        width: Some(5.0),
+        ..opts(Format::Png)
+    };
+    assert_eq!(kind(&mut r, &figure("bar.json"), bad_size), "options");
+    let huge = RenderOptions {
+        width: Some(20_000.0),
+        height: Some(20_000.0),
+        scale: 4.0,
+        ..opts(Format::Png)
+    };
+    assert_eq!(kind(&mut r, &figure("bar.json"), huge), "options");
+    // the engine still works after errors
+    assert!(r.render(&figure("bar.json"), &opts(Format::Png)).is_ok());
+}
+
+#[test]
+fn empty_figure_renders() {
+    let mut r = Renderer::new(RendererConfig::default());
+    let out = r
+        .render(r#"{"data":[],"layout":{}}"#, &opts(Format::Png))
+        .unwrap();
+    assert_eq!(png_size(&out.bytes), (700, 500));
+}
+
+#[test]
+fn same_figure_gives_identical_svg() {
+    // Math.random is re-seeded for every render, so plotly.js's random ids
+    // and therefore the whole SVG are the same each time.
+    let mut r = Renderer::new(RendererConfig::default());
+    let a = r
+        .render(&figure("scatter.json"), &opts(Format::Svg))
+        .unwrap();
+    let _ = r.render(&figure("bar.json"), &opts(Format::Svg)).unwrap();
+    let b = r
+        .render(&figure("scatter.json"), &opts(Format::Svg))
+        .unwrap();
+    assert_eq!(a.bytes, b.bytes);
+}
+
+#[test]
+fn unsafe_link_protocols_are_removed() {
+    // plotly.js drops links whose protocol is not http, https or mailto;
+    // that check reads a.protocol from the DOM, which the shim provides.
+    let fig = r#"{"data":[],"layout":{"annotations":[
+        {"text":"<a href=\"javascript:alert(1)\">bad</a>","x":0,"y":0,"showarrow":false},
+        {"text":"<a href=\" JAVA\tSCRIPT:alert(2)\">bad2</a>","x":1,"y":0,"showarrow":false},
+        {"text":"<a href=\"https://example.com/\">good</a>","x":0,"y":1,"showarrow":false}]}}"#;
+    let mut r = Renderer::new(RendererConfig::default());
+    let svg = String::from_utf8(r.render(fig, &opts(Format::Svg)).unwrap().bytes).unwrap();
+    assert!(
+        !svg.to_ascii_lowercase().contains("script:"),
+        "unsafe href kept"
+    );
+    assert!(svg.contains("https://example.com/"), "safe href dropped");
+}
+
+#[test]
+fn text_decoration_and_preserved_spaces_are_serialised() {
+    let fig = r#"{"data":[],"layout":{"title":{"text":"a  b","font":{"lineposition":"under"}}}}"#;
+    let mut r = Renderer::new(RendererConfig::default());
+    let svg = String::from_utf8(r.render(fig, &opts(Format::Svg)).unwrap().bytes).unwrap();
+    assert!(
+        svg.contains("text-decoration: underline"),
+        "no text-decoration shorthand"
+    );
+    assert!(
+        svg.contains("xml:space=\"preserve\""),
+        "no xml:space on text"
+    );
+}

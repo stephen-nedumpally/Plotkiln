@@ -1,0 +1,1 @@
+{"data":[{"type":"bar","x":["giraffes","orangutans","monkeys"],"y":[20,14,23],"text":[20,14,23],"textposition":"auto"}],"layout":{"autosize":false,"width":400,"height":300,"title":{"text":"Bar 400x300"}}}

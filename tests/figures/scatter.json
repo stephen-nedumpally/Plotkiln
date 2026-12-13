@@ -1,0 +1,1 @@
+{"data":[{"type":"scatter","mode":"lines+markers","x":[1,2,3,4],"y":[10,15,13,17],"name":"a"},{"type":"scatter","x":[1,2,3,4],"y":[16,5,11,9],"name":"b"}],"layout":{"title":{"text":"Scatter smoke test"},"xaxis":{"title":{"text":"x"}},"yaxis":{"title":{"text":"y"}}}}

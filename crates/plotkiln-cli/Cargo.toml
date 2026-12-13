@@ -1,0 +1,18 @@
+[package]
+name = "plotkiln-cli"
+description = "Command-line tool for plotkiln: render Plotly figures to SVG, PNG and PDF"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "plotkiln"
+path = "src/main.rs"
+
+[dependencies]
+plotkiln.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
