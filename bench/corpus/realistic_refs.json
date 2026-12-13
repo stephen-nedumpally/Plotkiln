@@ -1,0 +1,807 @@
+{
+ "figures": {
+  "bench/corpus/realistic/area_gap_continent_pop.json": {
+   "png": "3109eef52a879be4ea369d9fa371ff0ee4ff66ba6ac9bc765493e408aa4042ed",
+   "svg": "2f96c515cbe7446cbffdb492f2b9994c7df3f8033974e3865fca2327bbe07403"
+  },
+  "bench/corpus/realistic/area_gap_oceania.json": {
+   "png": "be714e6e02346afa6270e1b84538ed20c99d957b09b12d79596dce765415d818",
+   "svg": "3f0112d101a8cfeb18066e256b74a09af6e61777f332ab6cddd67190aa550469"
+  },
+  "bench/corpus/realistic/area_go_stackgroup.json": {
+   "png": "d22bd543afce49fd80bfa2274e333a0441865ab06125e7ba6e9a2dc059002255",
+   "svg": "3a26a889c29f5a74da29d8237cbcc10fc653f5a56a4788e60f9e9f55671dd283"
+  },
+  "bench/corpus/realistic/area_go_tonexty.json": {
+   "png": "58eb5fd90bdb068528283970652bf52a34eee43a8a774a5ca53ef74a2eced173",
+   "svg": "12146b8105f6ccbe62ee21ecbf76d21b94b7f2ccee8b496edaa351c291ddee43"
+  },
+  "bench/corpus/realistic/area_monthly.json": {
+   "png": "e888e05af8d40d225d6c0423a750445861181fb41c736d3808065ac1112ed025",
+   "svg": "00bcc483087dd7b5d001e2ef2791f4fdbe673fa7937a2d49499bf8f0271ae024"
+  },
+  "bench/corpus/realistic/area_stocks_wide.json": {
+   "png": "f8d875ff9f04dd2107e66bdda70f8b2c3831d694371716fb3afdab0b054f140b",
+   "svg": "323ec23529c6e73e2259ad7bf4c6fef9dbf6e6f5cc1db3d791d1b2e19e723029"
+  },
+  "bench/corpus/realistic/bar_election_total.json": {
+   "png": "970b4501b8d36db998eeee12973bc6ece7e4c0ca294b98cee4b42176bcf0057e",
+   "svg": "f8992792f10c3f62b8a6ff31be4a2eb5f61dc448f8d1e06a9ade3de61b553ae1"
+  },
+  "bench/corpus/realistic/bar_election_wide.json": {
+   "png": "766d76c9540f27542a855eef591620641623aa9a19678bcd34944c75d4474473",
+   "svg": "7e50f1eba14008a6014648edb0a1785fdd40ef7522e59ce8a4fd5f2e529b817f"
+  },
+  "bench/corpus/realistic/bar_election_winner.json": {
+   "png": "1bced51536bf0f654e293dfe7b612b4c4107c427e540cce2609dd7013f08d213",
+   "svg": "3393d11c5795ee7f251ea116b072c192c431bd6563f37c773fa961f4ae861ec8"
+  },
+  "bench/corpus/realistic/bar_experiment_means.json": {
+   "png": "d618b8db89f93d7dd7572c3619d775f303e032a9a12d97c3603f43d28a06ebad",
+   "svg": "e110854db7353176d480ddfe9003cf61737ec022f42de54a2660321800c18426"
+  },
+  "bench/corpus/realistic/bar_gap_americas_pop_stack.json": {
+   "png": "8ec334d6b4c18f6068ffaada2dc7fc9d6bc7a74a2c279de48906f28c297cb357",
+   "svg": "b29cc8e1c46b2a93550e5fa19c73ddf3f0219f5a14cdce9f21a2ae4ded285998"
+  },
+  "bench/corpus/realistic/bar_gap_continent_pop_years.json": {
+   "png": "147b4e0538204be064bca4a2a20326280c20557797f1d427b7b21cd727a65ae6",
+   "svg": "ca457d28b3c94fb91de2d09affba06891fee9b198177c8de2764a6f01b531b23"
+  },
+  "bench/corpus/realistic/bar_gap_europe_2007_h.json": {
+   "png": "4d4bd8a011a8ffe0a5868eae307abd41faf92d1572ccfcb64b1391b53cd3589a",
+   "svg": "2d3bd65cac1c7168438639d62c7db6fe6b1d8a20262ef2e3ffde5e96fbc5eb05"
+  },
+  "bench/corpus/realistic/bar_gap_europe_2007_sorted.json": {
+   "png": "6fd84e128bf6dd41902e1bccae43d85d848489dcdf3f0a91c9394ac4e97d18c9",
+   "svg": "b0fde4747597c84d63d7d7bb656a22db0f1cf1e320fffd312a9619bee9b2dd02"
+  },
+  "bench/corpus/realistic/bar_gap_lifeexp_japan_color.json": {
+   "png": "b279542b940853d442f4e06dbf9fae13a2c8b12daddaf1609821e6131c2e4c6b",
+   "svg": "ab54d5b3504636d2eaee2eac00e8dd7e9ac30f96d896384d3be696a32903cc89"
+  },
+  "bench/corpus/realistic/bar_gap_oceania_2007.json": {
+   "png": "bc0215ae165c47b5496386e24ed5eb90c0f1d8de3e6308d22b1adc3a684c9843",
+   "svg": "63f0cc6e684a1e151d64965d5ef49be28e925275452ef91db3315846fe6fef95"
+  },
+  "bench/corpus/realistic/bar_gap_pop_brazil.json": {
+   "png": "4a9c9bb23d9de8e1011b4c1146600a7b0d6c1c0c9e8907a745577314813a2127",
+   "svg": "e9bc76a545b99c3315b10f47611624f52c4da6a8f4535b33c3ea8807182d0b56"
+  },
+  "bench/corpus/realistic/bar_gap_pop_canada.json": {
+   "png": "fd0f7ba09d13b5339b6786cac2135bbae627052d9b78e441d3aeba9bca0df4a2",
+   "svg": "a586562620d0e193d6d86d55a05a3d5922f3c974a90ca9964beffa1a88e228a7"
+  },
+  "bench/corpus/realistic/bar_gap_pop_germany.json": {
+   "png": "e79bac1070c6622bc7f8dbc29f0441979927b55b0dbb77f63372171e3fba4462",
+   "svg": "562d9779e3ff96a4df0d120b412e9156623d6b9e7c85ab8574021d61e7494824"
+  },
+  "bench/corpus/realistic/bar_gap_pop_india.json": {
+   "png": "9fdec523b40de14560b3b8ba0b88e594cb6566e5ff32dc778e62097fe867058a",
+   "svg": "6554fc9630408cae46e402de89b03d39d3c4fe7c8a3a65e4cd7a5f5184615d9b"
+  },
+  "bench/corpus/realistic/bar_go_bar_and_line.json": {
+   "png": "b69c1c5bf66431eb9ec0701d99f33928bce12a2070db7ce5c834b41e8755b11f",
+   "svg": "c3a612a7568fd93a3ab2628c890c03a66f50372a0a095e1cb86950a6c3db1bb3"
+  },
+  "bench/corpus/realistic/bar_go_categories_colors.json": {
+   "png": "f30717925f7312b2005d175fa7434cfa92c12b5ce5de1fdc7df08b91790cde21",
+   "svg": "9e7e532cf2b3b582b934ecff914f15ee7b8afd0a3d3d13e9778d5f50e82bbf8e"
+  },
+  "bench/corpus/realistic/bar_go_medals_group.json": {
+   "png": "6905410fae259729cb93de2d18a2c65521e8389f56bd43ef0d5bbbcf44bbe08b",
+   "svg": "66461f578e46ae3e0df7007eef177b14bd9e8f1276a4be29cf6549c6cbc4cbf8"
+  },
+  "bench/corpus/realistic/bar_go_medals_stack.json": {
+   "png": "68299ca3266c557ae64989146fcbc11ee131d7c4a985df5df664aec085b4cabd",
+   "svg": "d667a38fec4f24bbaacc9db95e1e4296d12917d285a3bcf316c9321563f26d9a"
+  },
+  "bench/corpus/realistic/bar_go_narrow.json": {
+   "png": "31c0d04797f7b97670a9f68ec960d45a3c37c6debb6b5047a9b88e79d52c66c4",
+   "svg": "d414faacc68a511180b7d172e0ca91df8468aad1a3fa7dd1600a8763edc5f2e2"
+  },
+  "bench/corpus/realistic/bar_go_negative.json": {
+   "png": "6a8cb39a7c5483ac4a9f5be8fe1c6daa871bbb512423e44283b5e75f50db7822",
+   "svg": "cf293fb1225a04d703607db9e61c198e422af6d193937676e36ec31162ee89c5"
+  },
+  "bench/corpus/realistic/bar_go_numeric_x.json": {
+   "png": "15bb08032f68917238208c13462a7aea5cf47288704409b79b048336dbb51c2f",
+   "svg": "e7240c104e3fc083e08a2ae1a7c3bb320f963be40eb091ad4c2922d7f3edbab0"
+  },
+  "bench/corpus/realistic/bar_go_quarters_group.json": {
+   "png": "9fc581039e429fc2ed8201265cfeedbe6b33611698902f697f036e7121d36bbc",
+   "svg": "2859ec326d51a94b767a29ab272c6a40a6b530a905b0f98385001095a6bbc947"
+  },
+  "bench/corpus/realistic/bar_go_stocks_dates.json": {
+   "png": "18d661b98a2235f4244ef696369db4b765270b65fcfe80cf15e6413eefce34ef",
+   "svg": "5247702ea6840bd80e3f6f81aec5f21f20b209ee5111ba57269c2446aa8ad626"
+  },
+  "bench/corpus/realistic/bar_go_tips_colored.json": {
+   "png": "b3826ad7aadfd93b11447026a8f0ec28f7c9f5087e541c20737dba4cf1ec26cf",
+   "svg": "06f9a27ec1a440996a7d996445ac166bf3a8da1ffc63a7ca041faa9deb3e9be7"
+  },
+  "bench/corpus/realistic/bar_go_tips_h.json": {
+   "png": "a3a89f4b3b8475b5035b33f180839ca3e8e990edfe805706ce80f6e0f6547c51",
+   "svg": "93227cc9fcafc40d796dae8701eff044840d81e272863f1d97f7b8a530bf41be"
+  },
+  "bench/corpus/realistic/bar_go_tips_sum.json": {
+   "png": "6f55447108f1e0dcb1e0a59166c6f2623176505ceeb0c47746d8513a9fe9dea2",
+   "svg": "57f786827fe63be5034e125a47c4f961f14b8c949b65703a62d3144c39aaaf36"
+  },
+  "bench/corpus/realistic/bar_go_tips_text_outside.json": {
+   "png": "c6249f0f7164c42f69ac2949b7ba50b25cdfed2cb19419d61205f94656eaba0c",
+   "svg": "01b016fbd4a95d614323752a804735e732e8d4be1a71fd8bd1d831952dc9d8fe"
+  },
+  "bench/corpus/realistic/bar_iris_species_mean.json": {
+   "png": "c8f6464df9bb91632eb07bb4493cd65a4a9059d928328abc587a7134c58f860e",
+   "svg": "8adcc0ad283dc65e4c8f13a910a1cb3c24e9b1ab0023d273bdff01bdeed36191"
+  },
+  "bench/corpus/realistic/bar_medals_long.json": {
+   "png": "fdf97594a624d298a4ca9fa0910ecd7968bee72064f22f83df8341168706a592",
+   "svg": "10098c620f94cd152bb7b36289ad899586c55fbc8225e13e487d92cfab4ee38b"
+  },
+  "bench/corpus/realistic/bar_medals_long_group.json": {
+   "png": "3a2d80701b94aecf97a26c0ffad4e6ea98b1325f2dcc0eb52423faa567afb887",
+   "svg": "80458e411654cf0cf19e6d47628aae278f03f33494a18c009c1e5e8fcd42f916"
+  },
+  "bench/corpus/realistic/bar_medals_long_h_facet.json": {
+   "png": "a9c06861ebc2b57ade1430c00868dc1174fb2108822b18d5e29c5f72893938ab",
+   "svg": "f9e332175dc7885ce3e7561fbf24be215f17787e074cc8183a4b37c327bd2798"
+  },
+  "bench/corpus/realistic/bar_medals_long_text.json": {
+   "png": "cd25b633307c822dc86ed2cf84950c62f7430b7bc3de1603d38a52fba806ba4d",
+   "svg": "57300392bbc3a29f9ff11f884ab0e1b228fbcd4dba3470dbea5062fa28ef0eac"
+  },
+  "bench/corpus/realistic/bar_medals_wide.json": {
+   "png": "a6a19ecfb82e813b81fba109dbfc93fa5a154cad669ac9c0f2c04a6a581de0ca",
+   "svg": "89035cd5d17375951cf1e64f5e5427fb290e57a958f631b2f45be9cea39298f8"
+  },
+  "bench/corpus/realistic/bar_medals_wide_h.json": {
+   "png": "56438356ba6b417d1091dddd556e184ab84bbd65ca7634abbb0a6e89a51c95c3",
+   "svg": "9ed06a4d775a1d7649c40b7924192e931ab7e040d9c8984a76515541de9bc424"
+  },
+  "bench/corpus/realistic/bar_monthly_revenue_bars.json": {
+   "png": "e28859f68a48270916d0e3f11af1469acdd4467bf8a232b1fa8aaba2acd22b47",
+   "svg": "77ca1f1385c42e574ff18ab4b3c90ead160222df116649df318aba3cf84802ff"
+  },
+  "bench/corpus/realistic/bar_stocks_dates_goog.json": {
+   "png": "d52a11d5b841553367cd56a23f0a803af6155d176a847ffe89ba59cd735ee8ac",
+   "svg": "aa42541b89bc45ab0eab7082bc7ce703c44132e1537062958e63ffa6a6ab7660"
+  },
+  "bench/corpus/realistic/bar_subplots_tips_two.json": {
+   "png": "2daadd294867bffa86df0f2dcf61d5b0e9e058c9adc77b815fdcaa769626f26e",
+   "svg": "22a56c43db3df69d1bc5b65a3e7bdc46568c2f273ec8161751aeed4f5943ec4e"
+  },
+  "bench/corpus/realistic/bar_tips_day_sex.json": {
+   "png": "ce149f25edbdf4d6f26efeb1d6a4ca633ac2d180b12c3a562346f21bb8cab916",
+   "svg": "976762625d6e99f127932b909a87cc4f3865f36df333a1b3587b357ae9bcbaf6"
+  },
+  "bench/corpus/realistic/bar_tips_day_sex_group.json": {
+   "png": "9ba2761b527ad53c5b19fd21f0fda06a4020cd4fdf2efae43fadf1838ad5b4ee",
+   "svg": "15552f1951b9de8c2a23bbdcd797f1635696a4388e796d5892e462e27b2bd533"
+  },
+  "bench/corpus/realistic/bar_tips_day_sum.json": {
+   "png": "894118843faec8b1a5652618ce9f1e42c66554f22faae0c73be567e0fe1b1d74",
+   "svg": "1f9e21bf6e612e082aa0ada5620b18dbf54f0f5ffe2dc1b1c9fbe77b468d6667"
+  },
+  "bench/corpus/realistic/bar_tips_day_sum_text.json": {
+   "png": "9da987694eaa71212ac37f8951c9f982cb95fb8ef2d60f3a326196f816c68c2c",
+   "svg": "1afa8adcfe567a599608cb20e82bd159f602918d7ff7c8d2e154bf8103e4b726"
+  },
+  "bench/corpus/realistic/bar_tips_day_total.json": {
+   "png": "c864000d4fe8da2a6c1c0698b13f74a587bf8c6c4495320c37e3dbe0d2424c30",
+   "svg": "b7e6f8174e1c0183d53f5771909c49e9b59be7fad8e37f57912431678b69bc85"
+  },
+  "bench/corpus/realistic/bar_tips_facet.json": {
+   "png": "36c80b7c5f1111ad4cb67db6a61e384082cd7db293d782e6d47018b68c1d192a",
+   "svg": "671a1bc1e8506cc80e279be3b6293fa3d97366140187e5bc0bab6d3d7efb1742"
+  },
+  "bench/corpus/realistic/bar_tips_facet_time.json": {
+   "png": "fcb48436719e8a93c6b33cb86cfb3561d4f9081b5911a9a7711fbe3853c7e7d9",
+   "svg": "bad4d73e60acd7623c6d88ff553fa580b6a3e3b6907cc814ed9f3a2dcf5e9d3c"
+  },
+  "bench/corpus/realistic/bar_tips_h.json": {
+   "png": "5ca6aaf4ea0579bda0c93d68e38baeb967324ab2f18fdd4e5503137671dab5c7",
+   "svg": "14ace13aeb06daf57e1ff54809d1bf55f6b6463706949d40e59ddc0ccbb10f87"
+  },
+  "bench/corpus/realistic/bar_tips_h_color.json": {
+   "png": "a1865d5a8542323da6cd6b0e95ca6dc366e12cdde4ce51a33ffc98a8528ed167",
+   "svg": "e18ac7b55eb6edc92ef08f5508586ea93f7e36efdcae13601e37fb50c042a47a"
+  },
+  "bench/corpus/realistic/bar_tips_mean_group.json": {
+   "png": "17ba5037ea1c5f4d5578cc68450d0a64321be9248412f788fd2f100850e7556f",
+   "svg": "2d6ce1825961b8f11d4918c4bee786c89d65ded1365017b1b616a46152d89110"
+  },
+  "bench/corpus/realistic/bar_tips_mean_h_group.json": {
+   "png": "a61ef248510a10b0b14a288739f0502a242f1059c557ff8c60bbcc66875ec352",
+   "svg": "98296cbc57d24b307d1d507e074c00eeea68d06a5b3de1112d8df6cc5d3510e0"
+  },
+  "bench/corpus/realistic/bar_tips_size_count.json": {
+   "png": "462d9fa63fd018fe75182963ee2d28600d713754d74e02209394716e27d83356",
+   "svg": "d54c663ccec9ec4ab4dff7c1a525b14246eacd1e0159462a351e7cddb0fe6b28"
+  },
+  "bench/corpus/realistic/bar_wind_direction.json": {
+   "png": "71d9c724d828e4c8deb2c0fb54bcfa6dfe3990644305855ef20c8990d6bd0689",
+   "svg": "88c47f65045807b7c6b1c7f873dba2d4d29f89af9c602bae6c066f586b612272"
+  },
+  "bench/corpus/realistic/box_go_box_two.json": {
+   "png": "d391d9c4a795f5fa33b360d301f7c72cf34cc694b6463664004c9308744cffd0",
+   "svg": "9fb453127ca593ff6b5c149c7b8b59e1184f4bf41c0d2c5d0f9e6bb6a3d397b7"
+  },
+  "bench/corpus/realistic/box_go_violin.json": {
+   "png": "cf5faf245b857df553c6b0dc9810b85c3dc74be27fe1a4415392d33419dd5ee4",
+   "svg": "8d408115f1f6136c079ff46dadeb6c3a88643429befc425a4b3e841105ed8491"
+  },
+  "bench/corpus/realistic/box_iris_box.json": {
+   "png": "32c014e202a1e34476601a07d17e9226343e5baf213e0820b6eb000e0fd0c646",
+   "svg": "ba91a6617deee038ec8b98c44564208e183ccb5186df63434eac04b8c0cc8b70"
+  },
+  "bench/corpus/realistic/box_tips_box_color_facet.json": {
+   "png": "db6d6e688a098d7fe432a33e8ecaa426810c62a95de1fcf137ebc37036e90dcd",
+   "svg": "fce470e6058eb0067750056b05fc3f83d581d68630965dce3ef8150d3eba3228"
+  },
+  "bench/corpus/realistic/box_tips_box_day.json": {
+   "png": "a4a17eb72c61139957271dac8fcc419a48713e9582b19f75d87f2721138761f3",
+   "svg": "8ce653d6b67c9bf461ae07177eab1105525b6f8a622ccb60c973488dce9e05a9"
+  },
+  "bench/corpus/realistic/box_tips_box_points.json": {
+   "png": "0caf2f3e3013d85703665ba338a757c341517673f68e7d44f86ec4d7bdb72daf",
+   "svg": "8d4fbd54081f8fbb34da13f2d436dcd0f3bc0ea6e573d4bc6801d7dd8aabb6f1"
+  },
+  "bench/corpus/realistic/box_tips_strip.json": {
+   "png": "eda8f743f59e2e7d162a3521b395c2a95fa27125edfe38ddf4eddecd4c7c4e0d",
+   "svg": "52f332f6eecf80dc247d2e514de47922e5bf44a3e2363a408a859d4b62fafce4"
+  },
+  "bench/corpus/realistic/box_tips_strip_color.json": {
+   "png": "e5966d0a39757f69b371d2414d4b2ba62fe6c3dfb743f23abda4273e1a4d484c",
+   "svg": "75651dd77a92ac916e4d2a1c0248d5d3e187ea188dcb48c44687f1618c2c1711"
+  },
+  "bench/corpus/realistic/box_tips_violin.json": {
+   "png": "dc17d544b6e2281f2ef9d4db029b7eec02a9863fee5b8b4a38729659e06f4980",
+   "svg": "010e682a312fb19220fab02c93b02776292b331ee8f4c69b4ea80ee64df8cc75"
+  },
+  "bench/corpus/realistic/box_tips_violin_color.json": {
+   "png": "aec6c6f745a9ec0de0b73359361e249d6cae82d66b5c04f8587f93d3a3649701",
+   "svg": "ea8646a8982bfdce81546f608a9e90c7085b7bfc7266c45b7a6deba7b9d0e5b4"
+  },
+  "bench/corpus/realistic/heatmap_go_heatmap.json": {
+   "png": "b1ebbbf0aee3dd91f36e9d72188d2c40951a513571663f7070d09428791a1728",
+   "svg": "1b8082ba410b330817c19b8e9ecb4a8a621fd1b865134547e3ef24b6aa039308"
+  },
+  "bench/corpus/realistic/heatmap_go_heatmap_days.json": {
+   "png": "920a34205c7275dfa07844e9e18876bcecb617a7e2f6cf29505a00233c5ea818",
+   "svg": "5d4edad6f0508c2ff8d1f1964e2564a2fda5f3f94ff68381f7a4fb1055ff9566"
+  },
+  "bench/corpus/realistic/heatmap_imshow_matrix.json": {
+   "png": "34a825aab0706535b0211a1b7fde56f7c1e0dfdabb72fea7d6b5bd8792d27614",
+   "svg": "f6561b64088823891346af732e24e6293062a3164de9823464c0779a096ff470"
+  },
+  "bench/corpus/realistic/heatmap_iris_corr_imshow.json": {
+   "png": "a053ccf1ba8685c8d32db77835b6cf0e521fe4efed72d874511d40257d46344c",
+   "svg": "5a1856d7c08b496a1826a8061e9e72e270b7bd86282bc0b5199d3fbc3b396256"
+  },
+  "bench/corpus/realistic/heatmap_tips_density.json": {
+   "png": "a9153f8de391f4dd2cb2d538bc10e1451146bdb2e5fed905631cf631337d5bfb",
+   "svg": "edb02878a727939254d9dfcc716d831e9264ac1291fea9ed2d70afcb14acca67"
+  },
+  "bench/corpus/realistic/heatmap_tips_density_text.json": {
+   "png": "e4e7f092838dd1389fd226eeefd35833afc7620bba88ebbb24115a0e0d0f88f9",
+   "svg": "67d06ce36cd52c23859514e5712f00d88f8168dd150088098de8fb2c2efde81d"
+  },
+  "bench/corpus/realistic/histogram_experiment_1.json": {
+   "png": "6a5c163ad47b6de35d601c8140181fc53cb81ce8414632b3f3a6b088970c1707",
+   "svg": "b90a690bb64cb61c9ec61dc20b4de27afa4c35e729858c6ead5a52b2edc3ead8"
+  },
+  "bench/corpus/realistic/histogram_gap_lifeexp_2007.json": {
+   "png": "e33cacb9ca30d9f781d268d9c55240ae55dfb9b92a07fab5d9967e975de35c16",
+   "svg": "eef7787637e348875cac8d4d2cc478d5a745d66505f846dfc95e43c9a2179f63"
+  },
+  "bench/corpus/realistic/histogram_go_iris_overlay.json": {
+   "png": "8f7feb2eb29604812d638f35b962c1d007a9b31694aef6b9e748286d8324be63",
+   "svg": "22af8fd9cb47abe34bf600ef80743bdfe88b881341d04386a247f4bfafb04446"
+  },
+  "bench/corpus/realistic/histogram_go_stocks_probability.json": {
+   "png": "ec1ca5d3d2d8fcbbbc418752c0b67c1ae19cc100c8e8c67f90bee583c0dbd0c0",
+   "svg": "c17c66f8a62e6dc3ba5a22397aa031ed559289845d2694d1f888320a93337b49"
+  },
+  "bench/corpus/realistic/histogram_go_tips_bins.json": {
+   "png": "7070e63c1cd52a349577129d1d343fc2f4c15c51d1ecdd712c927f63e23dca38",
+   "svg": "d38b513295cca1e76919233684409381a2b613f4f525df73e8052b304d72bd23"
+  },
+  "bench/corpus/realistic/histogram_go_tips_tip.json": {
+   "png": "3f3d89d76a26d4a8cc2b6a6ed33519995db97828d99eb714ce767a3dc0aeec35",
+   "svg": "9314873790319b0bb3cc6f86317c4c3b2d2034862292fb456227128b36631b1b"
+  },
+  "bench/corpus/realistic/histogram_iris_sepal.json": {
+   "png": "358eb553cb107b5245eb63dc181b09672d5996e800889ddddd7e4eefdc4acf4c",
+   "svg": "d9b0711e8ff54878c55c8ae2c2eb542f0c2d9e8877d9d82d8b4639c2b5c9739b"
+  },
+  "bench/corpus/realistic/histogram_iris_species_facet.json": {
+   "png": "eb5345188ae42ff6a5265540d3a89317acbcbff20f0cf550e7cf49f08ba4d07d",
+   "svg": "288f2133b5d6acc90e7f18605189e39d019241034cf7ab9f74ff2ce4bb39f947"
+  },
+  "bench/corpus/realistic/histogram_iris_text.json": {
+   "png": "4012cc056391c95728ac3997171b3ea4e99d4a56eebe714d1782cbc3b9f689e5",
+   "svg": "4516029a397ddcdee890bd7ba42fc028a94599a8cd9d3f2a55a467eea3e32805"
+  },
+  "bench/corpus/realistic/histogram_tips_cumulative.json": {
+   "png": "e332bf175574df34eaeef5032e3851e7866c03876c082481883af7da3475a811",
+   "svg": "0fd4650b14ec32a8f26c0f74dbc1b5517839b1a4b93ea08edd0e300e5b18998b"
+  },
+  "bench/corpus/realistic/histogram_tips_day.json": {
+   "png": "ce51c65b16605ad26b4600ce2191ebd18b22267930b7c1b0a4646b4900c96e23",
+   "svg": "33a1d4327e71e950580286f908d20c0467cae071f096d6967e41ecda2b452021"
+  },
+  "bench/corpus/realistic/histogram_tips_day_sum.json": {
+   "png": "4b215b782c3803d281d98fc189507df0fae4e0a05856d21fb4f8c777d6050bd5",
+   "svg": "88e800786acfbea513590b1e5f50972c00ea23c8e29b755ed1e24e8303851081"
+  },
+  "bench/corpus/realistic/histogram_tips_facet.json": {
+   "png": "05d174527f97310beb487f1ccb666eedc659d7e7f87cf8a3c43e01c4b906a657",
+   "svg": "61024a5551230ebdc3579d8192d6d0b249076bc898e866393f949b1873e7f798"
+  },
+  "bench/corpus/realistic/histogram_tips_h_facet.json": {
+   "png": "ad60a885850399e92aa0589fd2385c91763a271beeeea1291d818d82a6fb86b9",
+   "svg": "aa096e0366b7ae6d199d230d5095c8974019aaefc51b1d836c05939a6032dd60"
+  },
+  "bench/corpus/realistic/histogram_tips_marginal.json": {
+   "png": "8bb4826fcf46eee46106a6ed5b3e3fd05769c3ac7307f2d17427920698ba67e4",
+   "svg": "1b6ca6e0404ab889ca52bab8cf6eb524d53058a91f2b4e5f0d644cb19035b2b8"
+  },
+  "bench/corpus/realistic/histogram_tips_overlay.json": {
+   "png": "1e24387ef0fee0649925a639c798da63e3838097bcc680e35448fc5afce8eb79",
+   "svg": "251b608e1b45a086f4437b9dc0c11da8852d42e68dead11a6337f7c209948f93"
+  },
+  "bench/corpus/realistic/histogram_tips_percent.json": {
+   "png": "ece993d049bcb94bbe1965cd4373cb1c2b312e8b71f6982a93797fca44c557dd",
+   "svg": "962a8e776feb51e43b558cd616e44e41c40891433ff6f58664549c7c224fd1ba"
+  },
+  "bench/corpus/realistic/histogram_tips_total_bill.json": {
+   "png": "5271c263205fccae0f0c37fd20947621178692a6ba9c69d543bdcc911bb4405e",
+   "svg": "ebec7aab7ae6c019126b24ee68d4e6fb8a54c4a1c4b3c5ad70a7368bb360bce8"
+  },
+  "bench/corpus/realistic/histogram_tips_total_bill_20.json": {
+   "png": "e4abfb285d64145be378bff5204d6ccc7bb06169956954f32f866ab78e2b2791",
+   "svg": "2d59613f9cca46a6091f7c91a3171de482ae515ebb6e886685a8196558ac8998"
+  },
+  "bench/corpus/realistic/histogram_tips_total_bill_sex.json": {
+   "png": "7535e0d5c3b006225d935284fb161f98d96d3ce7c56edaf4bb825cc7939e7283",
+   "svg": "a2d14538ddf5599b7407b2cf96c4c59cdf47b897bab27dddb86a555468ba346d"
+  },
+  "bench/corpus/realistic/line_daily_visits.json": {
+   "png": "83ecc97f6b6b14366e16a58daa44b5638aba320c95d6be7ec5aee9f75ccc9afa",
+   "svg": "c14a5f7bd8b7339b410d4317f2a09aaac74bd0ee4a57a050c7776565df64f3c0"
+  },
+  "bench/corpus/realistic/line_daily_visits_one.json": {
+   "png": "70c68b620501ff23ab447a6c57cda4ea62a695b3fc36c418f41262b86d74e622",
+   "svg": "96ddd9a75ffb251b18f527443abea2e53d5dc5379b3ca5ac59c6a46faeb6f887"
+  },
+  "bench/corpus/realistic/line_experiment_index.json": {
+   "png": "a0ef5c421d38d48e091dbd288fd577692ca193ee462145787a66225172ac5edc",
+   "svg": "7296e49767232b94859ef9ff83f8049bfe7d7d514c6891f24022ba0e45674beb"
+  },
+  "bench/corpus/realistic/line_gap_china_us_gdp.json": {
+   "png": "1e2017ca580ecd441eb40b01206edcc9d4059379595785ef822d53d8c7df8437",
+   "svg": "380faf99a9d7af48374db4bbf3c5607a2ec245d949c86c00ec851e918650a1fa"
+  },
+  "bench/corpus/realistic/line_gap_continent_means.json": {
+   "png": "697c386ad6ff1d77c44a8b8069a7d17a3dcd158953f0a0f60daa614baf52153b",
+   "svg": "f831d39b29b45ce63f16544490a26d2235669321eabbf5b2c8c42c2b35f502d7"
+  },
+  "bench/corpus/realistic/line_gap_europe_lifeexp.json": {
+   "png": "1379138c3dd5f3e6c7ce0e5aecefe979c6bdcaa5f96672bc8a9f6861ed421190",
+   "svg": "fe2678ec07f18dfc8f81c935e9958cabda1328154de0b3a675a7c5215f01a45e"
+  },
+  "bench/corpus/realistic/line_gap_gdp_canada_markers.json": {
+   "png": "5401fc4c438e8ab6d3dd7e9b3fba16cce53056ef98e79f208fc6161a3152f642",
+   "svg": "9e6158c7d85734965c353c1ef754695e6f01280769641ff00e22662cc602a867"
+  },
+  "bench/corpus/realistic/line_gap_gdp_india_markers.json": {
+   "png": "872f2befe7aaa67af22af4c5cddd174e73a134d0d6d7ba992185216532db8420",
+   "svg": "e63c75c8593981e9d791b2b30b2c39f11d5bf5a29b89c31ed0d247ea0c6a1cde"
+  },
+  "bench/corpus/realistic/line_gap_gdp_japan_markers.json": {
+   "png": "3389989ed1185951b18e7df608aeadcae2bc2c015350d6b4c828aa0e962aaacf",
+   "svg": "fde15a6aa297904d3d1c35a64edd6e4602e71940e5ab6550b5c4f760f3711323"
+  },
+  "bench/corpus/realistic/line_gap_group_facet.json": {
+   "png": "66c48c683c19f2b9dd20af813f0dc27776dc519249514d4f9bbc5d857c738ef1",
+   "svg": "437bc2b8d665d9a3c3baf05be105c2ceb6b0752ff87e07fcbd1b86ac69ce11ac"
+  },
+  "bench/corpus/realistic/line_gap_lifeexp_americas.json": {
+   "png": "358ac4a912dcacc4430e77b3fb352bed8ae10de205102d554c79d00f3a7b79d9",
+   "svg": "5ba38c02d06721de77910ca760f08a61b3e3e4319ff5f78437fdee82985dd98c"
+  },
+  "bench/corpus/realistic/line_gap_lifeexp_oceania.json": {
+   "png": "8240775529205f0b506388919d7e4a124c585f270183b8c748baabd2f232058b",
+   "svg": "b3eead66e7fc376fda1362e3f255695ada78935516e963533852534cf37a6a9f"
+  },
+  "bench/corpus/realistic/line_gap_pop_canada.json": {
+   "png": "ca958c0ff1465dbb1019f05ea6603c4fe920827dc267e3835072a9cb382f9153",
+   "svg": "42241784cbf3678ad2a2492131e0e301d6d6677d87d2727fc206de36287613f7"
+  },
+  "bench/corpus/realistic/line_gap_pop_india.json": {
+   "png": "f41936223ec642958d3267ba26e41af5051b70c2bb3244ad0f86c55ebbba95ad",
+   "svg": "56e9a4d3e4da8825e0d44420d500f3e1b5fbf96b7d2f33cc155c528bafb5b053"
+  },
+  "bench/corpus/realistic/line_gap_pop_japan.json": {
+   "png": "9dd938b30fa0f9474c57f32535c28d6ee096ac247bb8b5aad1825c3274222191",
+   "svg": "7972c1f96e2a51c3eed209d2e96338fccc82a8ca0dd7b0a664dd151d1978a92d"
+  },
+  "bench/corpus/realistic/line_go_canada_dash.json": {
+   "png": "aecaf02f0dc2532e9e2d485dee80ef7d463a813ee1e62cddfd3362c05f0e88f0",
+   "svg": "9b781763d057d673df9d856ece4e36e8e5f1bbae92ebbce784b14083c09e358c"
+  },
+  "bench/corpus/realistic/line_go_daily_fill.json": {
+   "png": "6c7a4836ab22e99cfcacbbcb765fff907d399eec76e6be874ae68f59ae197173",
+   "svg": "e9c2db1e1f11618225ce0b18d32f6d2f04db12140ea8fa08d49397a00ea0f209"
+  },
+  "bench/corpus/realistic/line_go_hourly.json": {
+   "png": "17973841b467cea090021c5dc89a88a8073a5ed60ab9aa6108c41f8073b7b31b",
+   "svg": "c30ce3ae7b0d9daf12f7de67b5d25fb15e6f4439d60c210fb4902d750fc050b6"
+  },
+  "bench/corpus/realistic/line_go_monthly.json": {
+   "png": "6148486bf2efc626674cb8f89c0e959f1655be74fca5239fc718ad7450481825",
+   "svg": "b7785554dc8e10a99793fc2c5275d21a9c9777fe758b4424735b048369d86226"
+  },
+  "bench/corpus/realistic/line_go_sin_cos.json": {
+   "png": "f84d68902fdb63554a87d60831d877eaf929b3aead4ec27deff9cae468cdad6d",
+   "svg": "32ee9169a1df40af1824b51c2ce9d905902568514eeee99e185a1f215a6807f9"
+  },
+  "bench/corpus/realistic/line_go_stocks_aapl.json": {
+   "png": "94b1db01a068aff5d57c94bbc26106cba54c8458935fa479dcc539828d79dadd",
+   "svg": "3b28e0ea65a494a3395c27d6efceddfdfcff98a1412c13394240a57e1feaccfd"
+  },
+  "bench/corpus/realistic/line_go_stocks_two.json": {
+   "png": "539582d7dea54731958e6644c2a81243b6f4496b506755b5a364b9f49ec478f6",
+   "svg": "018d6267b2b7cd411fe1da44392aeeec9393df3d4fe61be7bfdbcfb08e6e08c0"
+  },
+  "bench/corpus/realistic/line_hourly_load.json": {
+   "png": "4cb8c000078738a9dffe6b0e9193a2e6b49ddeabc0a47fe129193d20ea299b68",
+   "svg": "27a1669e631fa329e2844be325a66dc30eb49dafbb90a5eee36da59920f5b270"
+  },
+  "bench/corpus/realistic/line_hourly_load_markers.json": {
+   "png": "55061a4e6d6b1a602d4e6fbe53b6d215214e5f5f035e7ee765d07f6ce80f069c",
+   "svg": "91625c13eecbd77f5aa4b32882ce5b3d0df288637155d8667f28126e3d371079"
+  },
+  "bench/corpus/realistic/line_monthly_revenue.json": {
+   "png": "d1611f8c25b338f24c014465d781326829bb064ddb50cbde1cb2dea7fbcab1e0",
+   "svg": "abac64dd8d25da23d2a0b2d726857dc89525e16360502448bbca77dda60a9382"
+  },
+  "bench/corpus/realistic/line_monthly_revenue_last2y.json": {
+   "png": "e84c0cea746694d1fe50c063ce867b2d914889023cea976b9aaa67093b10d75f",
+   "svg": "22f0f8633bf2e7907928b63c44062cc064fc7e9741543824e36225cf8e1d1ef6"
+  },
+  "bench/corpus/realistic/line_stocks_all_wide.json": {
+   "png": "0e325a8193195a242e701ef4fc7ddbc171ddbd4cd69ea2fa933514e20ce70387",
+   "svg": "2dd3dfe0c697d3b03592ff51eb6128a478c90d5c06362749f7c70869fc55d44d"
+  },
+  "bench/corpus/realistic/line_stocks_facet.json": {
+   "png": "20b2eb4540911e83ccd13f4d108945ad48d9e102701d607babcd5ed331580217",
+   "svg": "d3449c4679ddb62bfe26bb6efa2f5b529ec4213a871212a68cfbb5abf6779e27"
+  },
+  "bench/corpus/realistic/line_stocks_goog_10.json": {
+   "png": "2193bf491471ef2c85ceffba6558c3ad0dd49f2ab1bbe1ac67a87705faedac77",
+   "svg": "1571a0ad0814013e44d7f22d7b052f7214e0bf475151f2d66a310f4a29dcb52c"
+  },
+  "bench/corpus/realistic/line_stocks_goog_105.json": {
+   "png": "1fc40b809d2b4870694106b487f3cc7185370615bc3d575b6b84cda6f1b64ee4",
+   "svg": "65f358b62152c5f8bae1b3bb982021be0197bcdbe0da0ead05ed91e9992aed4a"
+  },
+  "bench/corpus/realistic/line_stocks_goog_20.json": {
+   "png": "b59409d3bf670dcd20ae7f1197aee854ebfbd7e4cb0794d1cf6d6e4780c8e03e",
+   "svg": "270ff3af3dbefe7771708ec14d09da7b55b1e2a7eacd3b4951df56b1b1057ade"
+  },
+  "bench/corpus/realistic/line_stocks_goog_52.json": {
+   "png": "b701f5bb19cd1d293c32766980de4836a44a52b6efed8701b89401cee7d8d4e9",
+   "svg": "41253252bedde462a839e637fd20dcafd57552b357457a5d9d2c4571e829f05b"
+  },
+  "bench/corpus/realistic/line_stocks_hv.json": {
+   "png": "8abd15785eb4e6c1e5e1aeec3c47d86f2520f1695878ddba3fdd948da2e0af4a",
+   "svg": "35f8b213f64faf8bf505ecfb65293dd69a6f01227c007018af902b94b4571edd"
+  },
+  "bench/corpus/realistic/line_stocks_long_color.json": {
+   "png": "4d8faf712d53fc14a4836e26a49d6ac4a8847af03ae84c8414fd87df8e428181",
+   "svg": "3b43c1e8384352003af60c86bfe1d37dec995628a687cd94ad65027e49c855d8"
+  },
+  "bench/corpus/realistic/line_stocks_long_dash.json": {
+   "png": "c34fd9df3293502e2c97b10ab028c683c119228752e393fead6f0d616310e061",
+   "svg": "8425cb24cae4e8b23ca9f9e370b6f2bdeb4dc4f12eeb0d483c98de76533662e4"
+  },
+  "bench/corpus/realistic/line_stocks_markers.json": {
+   "png": "fd79b3653fcd42212541b771b23eb2de5982cd06ab7bed1830c80d5efecdbe99",
+   "svg": "430783bf24cbba9ffe71912cfcc754ce9ed01c2cf41bb1b96bd543bc404219f8"
+  },
+  "bench/corpus/realistic/line_stocks_spline.json": {
+   "png": "5c01978c412931b99551868e440108e2e2e001a8435b33eda40ebb139b9c5bd4",
+   "svg": "573acfe8b6ce29995d49499e3dceb2f51d3f814d70884c3c9364c3958f3afe8f"
+  },
+  "bench/corpus/realistic/line_stocks_wide.json": {
+   "png": "9ed3c043c511d18efdba33a50c203162898f7f035a68e3133c7ddb4d91875535",
+   "svg": "edf83a517ebd68f90600c7638efc256af1b9d8c279d47647840babfc74930487"
+  },
+  "bench/corpus/realistic/line_subplots_stocks_stacked.json": {
+   "png": "5299d3d324310597c4011f8a31e0ed0822cb1068789fb15eb95adf9e4599b26b",
+   "svg": "c7d6a21cc50918a12db8c4a7f00327b438cc80d9c22319b5914cd81d136600a9"
+  },
+  "bench/corpus/realistic/line_wind_by_strength.json": {
+   "png": "07bc5120c5172710c5456cca0cf486a6cd412c8e20a424ac08fad932f54c5ae8",
+   "svg": "ec3ecdb097fd28c8d3b7becfafa6b502e813ceac90bea4182c63e3a2e75e4d6b"
+  },
+  "bench/corpus/realistic/other_funnel.json": {
+   "png": "060b4c7c830d2ff641a8a1f9de63dc2640a7a7d997fff62bd0bf0f5caa7aca08",
+   "svg": "daf8d3111fe9660a3aa7797959d15e4a36d5670a419cd358c98e533cb5052a0f"
+  },
+  "bench/corpus/realistic/other_go_table.json": {
+   "png": "4ba835ea214cf2078ef36b6dbcbfa9bb07f0be9e751805cf32c3b5d31520a0bd",
+   "svg": "ca9eaa6d3403f994142941874fcf9a792bf4b1b7ce8f9ce6cf9905bf70603b10"
+  },
+  "bench/corpus/realistic/other_iris_parallel.json": {
+   "png": "9cd24f32a205ddba0dd38c5cd16bfe959c02feac968d3070ea7edb71f67b4903",
+   "svg": "d40daae53ea11790aeb39de2a8dc5accb30f0a3d281d815b37d0a179f56efc3c"
+  },
+  "bench/corpus/realistic/other_iris_scatter_matrix.json": {
+   "png": "d0d7ce3004864bbe5e043763f5a179f61904edcb4079aeacc9cf2442a018f61d",
+   "svg": "c58d0575d70c4240904f9d7ea113be85d40ca554f69faced4c2637dd689c8d41"
+  },
+  "bench/corpus/realistic/other_timeline.json": {
+   "png": "f0217bc179a016994f8952ec762e703c29ff3a90bdcbdd67287d5c8c472692ed",
+   "svg": "7c4a313b1ebd22e8a79a945eec72ccfb6eee7d34c90b824989a8fc8d2a9de3f9"
+  },
+  "bench/corpus/realistic/other_tips_ecdf.json": {
+   "png": "f3a676b9f8c94bf3d92aa94c5bfaae3ca08662cb713a9a6f4c4ff5f0f358510f",
+   "svg": "94a493522aed254fffe61e880a0980fc07917812877c87c9ff806583a72187a5"
+  },
+  "bench/corpus/realistic/other_tips_sunburst.json": {
+   "png": "5889b47a03a64b39efabc0d635066d543e3a1813033590b822b15f227dc5fb4e",
+   "svg": "8904d0d11b553d26da522f610188ef2232bf4bedb4dd076c27d7fefcbe94397d"
+  },
+  "bench/corpus/realistic/other_tips_treemap.json": {
+   "png": "eccdcd19bb8e2ea95c4f4db878a2abe5b21392d04d550780aa8d15fb73e3b183",
+   "svg": "6877042b1cb6a72f8527afe9bef052c63b2219364e95f6df274aa9d1d2543bb4"
+  },
+  "bench/corpus/realistic/other_wind_bar_polar.json": {
+   "png": "b4a0da14463168c48a6205716d37d3432e3e0a40a4975bb8c921cc93b0c02156",
+   "svg": "eeb133b78a8e7c59328d26753a3c15aaf8e5b03546430f419ec4024166518a0b"
+  },
+  "bench/corpus/realistic/other_wind_line_polar.json": {
+   "png": "5477dc402e029968c9a4a5ddd68ecc5d619e578163ab89bd0125edf7b8292a92",
+   "svg": "8292974c63d408134b6ebc923c0de0f0f53fc734be91b704ccc89e7b3c7bc637"
+  },
+  "bench/corpus/realistic/pie_gap_europe_pop.json": {
+   "png": "2637a167d017dd22805101d8f6a49fedba0dd8b0d62359e95f2904cc25d907d9",
+   "svg": "f68a91c9758a263b7b511e36d4f8bd516a56a630791441c050b4dad6de9b73ee"
+  },
+  "bench/corpus/realistic/pie_go_donut_text.json": {
+   "png": "86124fa05fcd21f716d32cc547b38eb71ab93baa0ba7d6b2c5afac935e076108",
+   "svg": "218899e657bcb6141bf973ce45a6b74217a4722bc67edc6306d88e7dc0c39bd0"
+  },
+  "bench/corpus/realistic/pie_go_simple.json": {
+   "png": "0942d8ae35418c02cb740139402b8937e5b17eb8e131761f52bfcd3ca4e72779",
+   "svg": "0207f63c5b50ff739dea94da34217cdb886ea4f66a7357bbcd16fb5b34856017"
+  },
+  "bench/corpus/realistic/pie_medals_nation.json": {
+   "png": "0e52fd87b06ab893202103b8df0f614935971ce89d1efec98d7d3d908fdabcaa",
+   "svg": "08d55af2af655d7d622f92a8c126af4e7d6aa0497141bc1e02b4b2373e4ddadb"
+  },
+  "bench/corpus/realistic/pie_subplots_two_pies.json": {
+   "png": "0a8ed99e28d4ca06db5ab1dc2df64828317f9bc6e30fda38b82354a2f7cf4ac4",
+   "svg": "5180faea1f6cda157be724dbf28e6c60770feb69e50908fc5a23704b6a76d7a9"
+  },
+  "bench/corpus/realistic/pie_tips_day.json": {
+   "png": "e3ea51a4f84de320b425ecfb85197cae9f9b8bf8901abc8b31a72322c9e56f38",
+   "svg": "ac93fbdcfbea33bb188032706367d7c0eebb19afbcd1423d01f5a97a04063c3e"
+  },
+  "bench/corpus/realistic/pie_tips_smoker.json": {
+   "png": "070955fbec69cd983e66067889f34105cf087385dfb0f72cd98ce002e83e4c77",
+   "svg": "c6fec6dddcf26b2ff48fa3c8338dff026ad895c2006728100665c3530a8d812f"
+  },
+  "bench/corpus/realistic/pie_tips_time_hole.json": {
+   "png": "78579e15db1671aa880d11cd44cd46b78ba436267985e6abbd6b0aef10cb57ec",
+   "svg": "83faeb88e6872294f71ea9beb6584f129c4623d772d53a761734442a65a26647"
+  },
+  "bench/corpus/realistic/scatter_carshare_centroids.json": {
+   "png": "69217753a86235d2ffa13864cedbed8441998f8326dfac6bdcf1f9115268b7b9",
+   "svg": "ed481360b22cc05d527ca1970bec138cb965d6600c3a77a067e47e369705db68"
+  },
+  "bench/corpus/realistic/scatter_carshare_peak.json": {
+   "png": "459f23d8dcb6e011c688e0208d10ee7404bdbc1dd1bcfd30bae4f76818bf0ddd",
+   "svg": "6dce19fe4e81b124af121e7392c43885d5879f7127323e5d663c234f0748c279"
+  },
+  "bench/corpus/realistic/scatter_election_coderre_bergeron.json": {
+   "png": "c9c69b2d4fcef60887d335c76fa68a92e1d4e2b3b0dd710dc5c10d901bf30b0b",
+   "svg": "8c82042c13ee6fd32998cd705ffdd2df3466df50e4009f29824cf09c24ba3073"
+  },
+  "bench/corpus/realistic/scatter_election_winner.json": {
+   "png": "f35ec156e719d27563154ad59def049b6ff50f233a49897c4c6ecd3debf61f51",
+   "svg": "b895e81cfaefcaa1b7195fcf71d2a6ddc39218568834a56a821d6661bd19f378"
+  },
+  "bench/corpus/realistic/scatter_experiment_1_2.json": {
+   "png": "1775c721c367b172e4560b00c03a709ee0f052530523f631fbc30284dd923da8",
+   "svg": "1cc5c8b92065c4f1dacdbfe2b7d0f185b7992fd43a9dd58fd5917c512af69e18"
+  },
+  "bench/corpus/realistic/scatter_experiment_gender_facet.json": {
+   "png": "20bd62d626a36da8821a177346d36419e33677082e89648778abd290aefe34bb",
+   "svg": "199f6bf7fd32befdd4577cc1e020034a8128be2665c4d465af963e21c190855c"
+  },
+  "bench/corpus/realistic/scatter_experiment_group_symbol.json": {
+   "png": "f5d369ee40754b106d1db8f10ed3c06dc798134a84cd0b0c0981dfd8eb9cd82d",
+   "svg": "2e5ca4187fbb3871e04b5fd8395ba73f63bae4a4726265fe6a67b5185af3a377"
+  },
+  "bench/corpus/realistic/scatter_experiment_trendless_3.json": {
+   "png": "c34d14c5b68102da3ad5041ff7fab618620e809355c204df0a5a795a0eb58a22",
+   "svg": "85b8cab0a7c2b5030b06575c908d52169107134b259992ef09f27c1b73d6a554"
+  },
+  "bench/corpus/realistic/scatter_gap_1952.json": {
+   "png": "29c6e3d5cb49eacd1320c20294b2778d5dc15bfecc0ac1f8b0e867768bc55213",
+   "svg": "8eb9819055e02989e5c9e16bd74756d56cc81cd3fe1185b2b8cce77f9f6afa81"
+  },
+  "bench/corpus/realistic/scatter_gap_1952_log.json": {
+   "png": "0aa20a63cafb93684e365ab49467d2dd1eb337954b3f764ebd3043eff40f30f2",
+   "svg": "c33f82ebc5d1b6ce4e896f2105e7db31197af074a7c90af08ac6f94f866ce665"
+  },
+  "bench/corpus/realistic/scatter_gap_1977.json": {
+   "png": "242f80a0d2152055a3d9db5a4010297787c00a3593af7ca81f12acc161af0a98",
+   "svg": "b8c12e7f6a467c71dac1d973748457a535cfcd916e030fd1d2ee2b659bcef2de"
+  },
+  "bench/corpus/realistic/scatter_gap_1977_log.json": {
+   "png": "505213a9473108f8d30f557276e853e8c5a145c453210725c486515b2ae3e0ce",
+   "svg": "7ba60867ca8032c65abadb44f6c1f6a4744cb65a3182aed241ddcc7dd4c98935"
+  },
+  "bench/corpus/realistic/scatter_gap_2007.json": {
+   "png": "0e47e257895417f22f1af49b5532055dce9b20016956952cb52c1d9430b2c5f2",
+   "svg": "303787c521daa1ece5bd20ccaff060f50351f93e17eb6fd7fa67ec7436be78e8"
+  },
+  "bench/corpus/realistic/scatter_gap_2007_log.json": {
+   "png": "882ed5743baf9fee9fbd7cf946ce8205a3ef92d65365eeb7e9b47fe62de6581e",
+   "svg": "494e920cc56dba01112fddab0adfb8d41cc5f6dd66806b55361c9ae93995361f"
+  },
+  "bench/corpus/realistic/scatter_gap_all_gl.json": {
+   "png": "a74e20c074c4b6dfd152e97b9f500a6ab457ece09f3b1e7cf6d7e96ca4c52db7",
+   "svg": "158a9c50f740070864abe8b06bb238cd4859a4c0973fa8652e729abbf085a047"
+  },
+  "bench/corpus/realistic/scatter_gap_all_gl_color.json": {
+   "png": "d89f56f63af72b65f6b8d7dba19d2355ea715cd05c6eeb9ee44ed881af33539d",
+   "svg": "c54ce3a918b5e90946ca2d3c36a47958daaae1330cc98ad8faf343153b120f6f"
+  },
+  "bench/corpus/realistic/scatter_gap_europe_2007.json": {
+   "png": "07ac2a3625782be6120efd50dfbb0ce115a32462106f091bce4ea48a9b285538",
+   "svg": "314b7873ba5180a1b8c01b6a0f2655036734d7ef7ec81a7981db21f5044f1e1f"
+  },
+  "bench/corpus/realistic/scatter_go_carshare.json": {
+   "png": "565bd8451e93d723ee61548baa917306397f8111dc3f401936e49b8146c8bd01",
+   "svg": "5b8c0c8d9e0d05598297014667519a5666a61c6f00dbfc422e89269ac3043f47"
+  },
+  "bench/corpus/realistic/scatter_go_election.json": {
+   "png": "e33fbe744142ce71035294cbb890314d10b3f7799570d443d2331c4a96dac166",
+   "svg": "b99853b88e058a4b2d9d0683a9643ee945dd250ed8bc0fa35eae3921e148caf2"
+  },
+  "bench/corpus/realistic/scatter_go_experiment_colorscale.json": {
+   "png": "01347596e25c37fefba2d1d479bf50a05c537b1e2fcc9a34ba851bc5142a1415",
+   "svg": "ba0ff291ca380132c4e5bc84ea312b358702ca788f3da9b373398b1ce3a398e5"
+  },
+  "bench/corpus/realistic/scatter_go_iris_by_species.json": {
+   "png": "4725e79514101544e1f93e6200251a1930fce9169b336719c8dd55fecce62d04",
+   "svg": "0fc4269d0b97f7df366933fbc24c796fccbcb1eedc6b626847406b1d5357fde7"
+  },
+  "bench/corpus/realistic/scatter_go_iris_markers.json": {
+   "png": "209c811ef293fbdca9f3a1fabf3287cf56802aa821ba449ed80f324a409d3634",
+   "svg": "010c8ac89f50d07c35854778ea13f32916ac864b728663c0f99fc062319a93fe"
+  },
+  "bench/corpus/realistic/scatter_go_tips_styled.json": {
+   "png": "de8e61a190470a610e59b62ea235ce6f317587aea0b13763290c799b0a016505",
+   "svg": "57607d34cdca7d2f895a0807a4c830f7604da69b1efd5bb1d460d4481ba4e8c8"
+  },
+  "bench/corpus/realistic/scatter_iris_continuous.json": {
+   "png": "0f06a4b99943eba9b4a3733e2e407b50263aca4bf55784e95dc52b52d8436eaa",
+   "svg": "35528791d64de4dc23def641c8459cf900d39ee50ec607b06b17ef16795227b5"
+  },
+  "bench/corpus/realistic/scatter_iris_facet_col.json": {
+   "png": "f68e8ffaeeee85c7433eb4257d758ffdc2dc4f0bbf3978bcf4480ef064154585",
+   "svg": "656a7e2e9dde0fde4b7befa1aed391e3e5ef34e7f116e5551a5cf41a9dadd86e"
+  },
+  "bench/corpus/realistic/scatter_iris_facet_row.json": {
+   "png": "1c8db97bbc222a3d72f7d188a4a903ce32a053eb981af2655412aff972389696",
+   "svg": "d32c658bef95854e9af912bddc2618ea41698cd6e6e852a145f01aacc201260e"
+  },
+  "bench/corpus/realistic/scatter_iris_marginal.json": {
+   "png": "d3ca9d88fd39cd5ad2e44b44c0f9c65d365aec849139dc6db9b74b097be100fb",
+   "svg": "37b9cb47381c09bc158de42c4c0da37285fe93a3296d3af5d75841557b5b76a6"
+  },
+  "bench/corpus/realistic/scatter_iris_petal_width_petal_length.json": {
+   "png": "54e4eef343a65d9818251fcec887ed733ebaebfe7a7846148c98882002118150",
+   "svg": "77cdcb0f84fa78bc506cc974824dcf3793de553d7334fc448e351b8f1037f760"
+  },
+  "bench/corpus/realistic/scatter_iris_petal_width_petal_length_species.json": {
+   "png": "1162fa55491bdb623fd8efc5dc5231d540606b1364cbf06716ccc7c15ba2d050",
+   "svg": "6895c0f2a17a03e06568eaddef259923c85b46afc914641b110e73d8f717cd08"
+  },
+  "bench/corpus/realistic/scatter_iris_sepal_length_petal_length.json": {
+   "png": "36ba22b32b612b8aa70c4162a59ac2e5e0dc5d9140377f4f6ef3d0472c81d3dd",
+   "svg": "2458411dc9747207053ba9d3e0688d033cfcc4e620cd71d6cf0470a7df7747c1"
+  },
+  "bench/corpus/realistic/scatter_iris_sepal_length_petal_length_species.json": {
+   "png": "465ddd87e232d7932b79cb9b39aba7536000ffe017425469b9e179624a53c9b9",
+   "svg": "83d70545ff07952e16ae11772fdcd85be08efa5a740c88ad9020390df071f006"
+  },
+  "bench/corpus/realistic/scatter_iris_sepal_width_petal_width.json": {
+   "png": "5dba9244098c6959f1a9ae4f46e9fd9db29fde4d5401e5bfe6d56822c07e0d8a",
+   "svg": "1c4345aabf67b94bf702f3e83cb863d214e76840f3d721aa696faea1b703bf58"
+  },
+  "bench/corpus/realistic/scatter_iris_sepal_width_petal_width_species.json": {
+   "png": "4fdfc51756c1ce116580e09f6f1b9d8447a85619ea2b4d90dc44df8c24eb3a9f",
+   "svg": "9869f17d3c2d909abe2533c0849cbc177155e161b328460c134c1a4f71262219"
+  },
+  "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length.json": {
+   "png": "0ea9992cc107116b32bb0f82c1c0f8a7c9e4f1587a014dc3dcea79a0629ecf9f",
+   "svg": "cb80abcf7c870bb525a651368ae1b106f806158efdc5686e59c8abd29bfdbb0c"
+  },
+  "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length_species.json": {
+   "png": "71307e7fcd3d3d2ef216693dde8f935462585cb52bc053ebc604d9c88f4fa402",
+   "svg": "cfda147ff64c207e44cf43ed8a19acaf14218e8a76cd5537149812df8ef55b53"
+  },
+  "bench/corpus/realistic/scatter_iris_size.json": {
+   "png": "ea4f627559eb8641bf3f6abbe2bd183d0f10fd87887b6bf45c85fbf96842f071",
+   "svg": "1148f4a8763758818b127a5a6b57fc897e2a45c07f9f67b2212a7243d3d84c47"
+  },
+  "bench/corpus/realistic/scatter_iris_symbol.json": {
+   "png": "59f15848cd12dfed99debbd3d712f3d920aca0f5c9fa8deb0dc546deeba8266a",
+   "svg": "3197e53390aeab205024d69dc816a399ec016348f1268ef3dc4036b6d8a64510"
+  },
+  "bench/corpus/realistic/scatter_subplots_iris_two.json": {
+   "png": "1f3cf44f873ac22686467987b51d675123440d7570c9c9d2a02aa1305323fec8",
+   "svg": "fc61a5836d912bd9e4caaa1c6dc5734ffca4f3e3b180d5fd600ad8f8314f9d01"
+  },
+  "bench/corpus/realistic/scatter_tips_color_day.json": {
+   "png": "5c0bf3f16e6e7d48f250c6c16697433f95a2d0bbcc8c21a002d2778e2080ba22",
+   "svg": "e1aa99721f316dbda562f253778aa96584e19d985f5ad793ca0352f5cb39ac6c"
+  },
+  "bench/corpus/realistic/scatter_tips_color_sex.json": {
+   "png": "70d4ab35857048cd7343d4e99fea5c8a75892fc590cb03162dce8cf249a7323b",
+   "svg": "f7b2ca5142300d7252f2d1f4bc70d6b0f97c399b62ae973fba8f7feadbc2661e"
+  },
+  "bench/corpus/realistic/scatter_tips_color_smoker.json": {
+   "png": "24cd7840e8fd8cc700e64f4a6669da111de976abadbbbe1c7f8a84ba9bb6427d",
+   "svg": "c3368983152bef11f20f4a4bbe515ee764fd2df056fb9872c32391a14cfc541f"
+  },
+  "bench/corpus/realistic/scatter_tips_color_time.json": {
+   "png": "a311a10c2f51149ce66a21c202bb2295d0afe315419c7b3968690dd8ac76f361",
+   "svg": "6801c1a27099e435306729da56b52d9f78458140335917de2fec4b62aa7bba42"
+  },
+  "bench/corpus/realistic/scatter_tips_facet_col_time.json": {
+   "png": "ee9e3d0c516eab4b6a88615c59a06d93200ff94947bb3176a6c433fe7fca5291",
+   "svg": "7f74415af7c55ef80104ca72de1b1f823aff704282fb649cedf6b12691d8d6b5"
+  },
+  "bench/corpus/realistic/scatter_tips_facet_day_wrap.json": {
+   "png": "8acf87ab69504c2378c2a82b633d1801415badbb7422dbd607c827724ce71a09",
+   "svg": "7a5a4979da9cbfe65d3b50c3b272b4db4e26edc92abecb291ded1f9d5891c9ae"
+  },
+  "bench/corpus/realistic/scatter_tips_facet_grid.json": {
+   "png": "6e1b1a249415d2121d2dd4433f79fb4507887ed2d9f2aaeccd35cfe2d3218904",
+   "svg": "8cbb1967373a906bf782442739a4c75cbf9352c8a21e55c8a7648f35077881c9"
+  },
+  "bench/corpus/realistic/scatter_tips_facet_row_smoker.json": {
+   "png": "4c2735b37f852b8d8e41c6906806b1911fcb5b2590becf1bf0c218ef42e709fa",
+   "svg": "8a621151ad506acf8167ef1ccfa7a5164a36c1dee42c86bf101641b1a4d182a7"
+  },
+  "bench/corpus/realistic/scatter_tips_size_by_size.json": {
+   "png": "7fa4765574cf2cb4f05a9edb710220e7a95d8d537b526f1df191ae473930e129",
+   "svg": "4ed32938dfec2c19544a712753abd3a5a01b67f37ef4ce6b5d803a1f1f70d3cb"
+  },
+  "bench/corpus/realistic/scatter_tips_size_tip.json": {
+   "png": "cfdf97834c05422ae09aa76a79192c397f436bd8e6ca84bcbab3391a4df5074c",
+   "svg": "35be40c3cf461a3f3fc1c31ca4d9bcbb51cfabe96227199b63c0186c3015bc69"
+  },
+  "bench/corpus/realistic/scatter_tips_total_bill_tip.json": {
+   "png": "0714f5d8e3248914432c398d96fc649916fe8960084076489d9dc173cba8ffcd",
+   "svg": "594da1a879a02218456944b6405d3e8f49045b238eb3a6b27eeac6e2940ff395"
+  },
+  "bench/corpus/realistic/scatter_wind_strength_frequency.json": {
+   "png": "888d9aab74e2c810004652256545a4127ba7a7a922bd7a909f9ef4d6e5d3710b",
+   "svg": "d8ec4d582953ed75633a9eebc09c4d955d058e2cab1c7e4c1a29891c5a630f7b"
+  }
+ },
+ "kaleido": "1.5.2",
+ "plotlyjs": "plotly.min.js",
+ "plotlyjs_sha256": "367a0bf2901fce0962aa5eb7b2313b80b09e07fb14a2b19703218717bb21db4f"
+}

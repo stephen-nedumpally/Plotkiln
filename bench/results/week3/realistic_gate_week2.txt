@@ -1,0 +1,9 @@
+28 of 200 eligible (14.0%)
+    91  trace_type                e.g. data[0].type | data[1].type
+    23  axis_type                 e.g. data[0].x | layout.yaxis.type | layout.xaxis.type
+    20  rich_text                 e.g. layout.title.text
+    15  trace_feature             e.g. data[0].stackgroup | data[0].fill | data[0].line.shape | data[0].marker.color
+     9  subplot                   e.g. data[33].xaxis | data[0].xaxis | data[1].xaxis
+     7  axis_range_explicit       e.g. layout.yaxis.range
+     4  error:unsupported         e.g. unsupported trace type(s): parcoords | unsupported trace type(s): splom | unsupported trace type(s): scattergl
+     3  legend_layout             e.g. layout.legend.orientation

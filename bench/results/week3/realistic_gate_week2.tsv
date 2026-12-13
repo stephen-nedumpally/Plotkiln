@@ -1,0 +1,200 @@
+bench/corpus/realistic/area_gap_continent_pop.json	trace_feature	data[0].stackgroup
+bench/corpus/realistic/area_gap_oceania.json	trace_feature	data[0].stackgroup
+bench/corpus/realistic/area_go_stackgroup.json	rich_text	layout.title.text
+bench/corpus/realistic/area_go_tonexty.json	trace_feature	data[0].fill
+bench/corpus/realistic/area_monthly.json	trace_feature	data[0].stackgroup
+bench/corpus/realistic/area_stocks_wide.json	trace_feature	data[0].stackgroup
+bench/corpus/realistic/bar_election_total.json	trace_type	data[0].type
+bench/corpus/realistic/bar_election_wide.json	rich_text	layout.title.text
+bench/corpus/realistic/bar_election_winner.json	trace_type	data[0].type
+bench/corpus/realistic/bar_experiment_means.json	trace_type	data[0].type
+bench/corpus/realistic/bar_gap_americas_pop_stack.json	trace_type	data[0].type
+bench/corpus/realistic/bar_gap_continent_pop_years.json	trace_type	data[0].type
+bench/corpus/realistic/bar_gap_europe_2007_h.json	trace_type	data[0].type
+bench/corpus/realistic/bar_gap_europe_2007_sorted.json	trace_type	data[0].type
+bench/corpus/realistic/bar_gap_lifeexp_japan_color.json	trace_type	data[0].type
+bench/corpus/realistic/bar_gap_oceania_2007.json	trace_type	data[0].type
+bench/corpus/realistic/bar_gap_pop_brazil.json	trace_type	data[0].type
+bench/corpus/realistic/bar_gap_pop_canada.json	trace_type	data[0].type
+bench/corpus/realistic/bar_gap_pop_germany.json	trace_type	data[0].type
+bench/corpus/realistic/bar_gap_pop_india.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_bar_and_line.json	rich_text	layout.title.text
+bench/corpus/realistic/bar_go_categories_colors.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_medals_group.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_medals_stack.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_narrow.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_negative.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_numeric_x.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_quarters_group.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_stocks_dates.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_tips_colored.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_tips_h.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_tips_sum.json	trace_type	data[0].type
+bench/corpus/realistic/bar_go_tips_text_outside.json	trace_type	data[0].type
+bench/corpus/realistic/bar_iris_species_mean.json	rich_text	layout.title.text
+bench/corpus/realistic/bar_medals_long.json	trace_type	data[0].type
+bench/corpus/realistic/bar_medals_long_group.json	trace_type	data[0].type
+bench/corpus/realistic/bar_medals_long_h_facet.json	trace_type	data[0].type
+bench/corpus/realistic/bar_medals_long_text.json	trace_type	data[0].type
+bench/corpus/realistic/bar_medals_wide.json	trace_type	data[0].type
+bench/corpus/realistic/bar_medals_wide_h.json	trace_type	data[0].type
+bench/corpus/realistic/bar_monthly_revenue_bars.json	rich_text	layout.title.text
+bench/corpus/realistic/bar_stocks_dates_goog.json	trace_type	data[0].type
+bench/corpus/realistic/bar_subplots_tips_two.json	trace_type	data[0].type
+bench/corpus/realistic/bar_tips_day_sex.json	trace_type	data[0].type
+bench/corpus/realistic/bar_tips_day_sex_group.json	trace_type	data[0].type
+bench/corpus/realistic/bar_tips_day_sum.json	trace_type	data[0].type
+bench/corpus/realistic/bar_tips_day_sum_text.json	trace_type	data[0].type
+bench/corpus/realistic/bar_tips_day_total.json	trace_type	data[0].type
+bench/corpus/realistic/bar_tips_facet.json	rich_text	layout.title.text
+bench/corpus/realistic/bar_tips_facet_time.json	trace_type	data[0].type
+bench/corpus/realistic/bar_tips_h.json	trace_type	data[0].type
+bench/corpus/realistic/bar_tips_h_color.json	rich_text	layout.title.text
+bench/corpus/realistic/bar_tips_mean_group.json	trace_type	data[0].type
+bench/corpus/realistic/bar_tips_mean_h_group.json	trace_type	data[0].type
+bench/corpus/realistic/bar_tips_size_count.json	trace_type	data[0].type
+bench/corpus/realistic/bar_wind_direction.json	trace_type	data[0].type
+bench/corpus/realistic/box_go_box_two.json	trace_type	data[0].type
+bench/corpus/realistic/box_go_violin.json	trace_type	data[0].type
+bench/corpus/realistic/box_iris_box.json	trace_type	data[0].type
+bench/corpus/realistic/box_tips_box_color_facet.json	trace_type	data[0].type
+bench/corpus/realistic/box_tips_box_day.json	trace_type	data[0].type
+bench/corpus/realistic/box_tips_box_points.json	trace_type	data[0].type
+bench/corpus/realistic/box_tips_strip.json	rich_text	layout.title.text
+bench/corpus/realistic/box_tips_strip_color.json	trace_type	data[0].type
+bench/corpus/realistic/box_tips_violin.json	trace_type	data[0].type
+bench/corpus/realistic/box_tips_violin_color.json	trace_type	data[0].type
+bench/corpus/realistic/heatmap_go_heatmap.json	trace_type	data[0].type
+bench/corpus/realistic/heatmap_go_heatmap_days.json	trace_type	data[0].type
+bench/corpus/realistic/heatmap_imshow_matrix.json	trace_type	data[0].type
+bench/corpus/realistic/heatmap_iris_corr_imshow.json	trace_type	data[0].type
+bench/corpus/realistic/heatmap_tips_density.json	trace_type	data[0].type
+bench/corpus/realistic/heatmap_tips_density_text.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_experiment_1.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_gap_lifeexp_2007.json	rich_text	layout.title.text
+bench/corpus/realistic/histogram_go_iris_overlay.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_go_stocks_probability.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_go_tips_bins.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_go_tips_tip.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_iris_sepal.json	rich_text	layout.title.text
+bench/corpus/realistic/histogram_iris_species_facet.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_iris_text.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_tips_cumulative.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_tips_day.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_tips_day_sum.json	rich_text	layout.title.text
+bench/corpus/realistic/histogram_tips_facet.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_tips_h_facet.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_tips_marginal.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_tips_overlay.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_tips_percent.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_tips_total_bill.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_tips_total_bill_20.json	trace_type	data[0].type
+bench/corpus/realistic/histogram_tips_total_bill_sex.json	rich_text	layout.title.text
+bench/corpus/realistic/line_daily_visits.json	axis_type	data[0].x
+bench/corpus/realistic/line_daily_visits_one.json	axis_type	data[0].x
+bench/corpus/realistic/line_experiment_index.json	ok	
+bench/corpus/realistic/line_gap_china_us_gdp.json	axis_type	layout.yaxis.type
+bench/corpus/realistic/line_gap_continent_means.json	axis_range_explicit	layout.yaxis.range
+bench/corpus/realistic/line_gap_europe_lifeexp.json	rich_text	layout.title.text
+bench/corpus/realistic/line_gap_gdp_canada_markers.json	ok	
+bench/corpus/realistic/line_gap_gdp_india_markers.json	ok	
+bench/corpus/realistic/line_gap_gdp_japan_markers.json	ok	
+bench/corpus/realistic/line_gap_group_facet.json	subplot	data[33].xaxis
+bench/corpus/realistic/line_gap_lifeexp_americas.json	ok	
+bench/corpus/realistic/line_gap_lifeexp_oceania.json	ok	
+bench/corpus/realistic/line_gap_pop_canada.json	axis_range_explicit	layout.yaxis.range
+bench/corpus/realistic/line_gap_pop_india.json	ok	
+bench/corpus/realistic/line_gap_pop_japan.json	axis_range_explicit	layout.yaxis.range
+bench/corpus/realistic/line_go_canada_dash.json	ok	
+bench/corpus/realistic/line_go_daily_fill.json	trace_feature	data[0].fill
+bench/corpus/realistic/line_go_hourly.json	axis_type	data[0].x
+bench/corpus/realistic/line_go_monthly.json	axis_type	data[0].x
+bench/corpus/realistic/line_go_sin_cos.json	ok	
+bench/corpus/realistic/line_go_stocks_aapl.json	axis_type	data[0].x
+bench/corpus/realistic/line_go_stocks_two.json	axis_type	data[0].x
+bench/corpus/realistic/line_hourly_load.json	axis_type	data[0].x
+bench/corpus/realistic/line_hourly_load_markers.json	rich_text	layout.title.text
+bench/corpus/realistic/line_monthly_revenue.json	axis_type	data[0].x
+bench/corpus/realistic/line_monthly_revenue_last2y.json	axis_type	data[0].x
+bench/corpus/realistic/line_stocks_all_wide.json	axis_type	data[0].x
+bench/corpus/realistic/line_stocks_facet.json	subplot	data[0].xaxis
+bench/corpus/realistic/line_stocks_goog_10.json	axis_type	data[0].x
+bench/corpus/realistic/line_stocks_goog_105.json	axis_type	data[0].x
+bench/corpus/realistic/line_stocks_goog_20.json	axis_type	data[0].x
+bench/corpus/realistic/line_stocks_goog_52.json	axis_type	data[0].x
+bench/corpus/realistic/line_stocks_hv.json	trace_feature	data[0].line.shape
+bench/corpus/realistic/line_stocks_long_color.json	axis_type	data[0].x
+bench/corpus/realistic/line_stocks_long_dash.json	axis_type	data[0].x
+bench/corpus/realistic/line_stocks_markers.json	axis_type	data[0].x
+bench/corpus/realistic/line_stocks_spline.json	trace_feature	data[0].line.shape
+bench/corpus/realistic/line_stocks_wide.json	axis_type	data[0].x
+bench/corpus/realistic/line_subplots_stocks_stacked.json	axis_type	data[0].x
+bench/corpus/realistic/line_wind_by_strength.json	ok	
+bench/corpus/realistic/other_funnel.json	trace_type	data[0].type
+bench/corpus/realistic/other_go_table.json	trace_type	data[0].type
+bench/corpus/realistic/other_iris_parallel.json	error:unsupported	unsupported trace type(s): parcoords
+bench/corpus/realistic/other_iris_scatter_matrix.json	error:unsupported	unsupported trace type(s): splom
+bench/corpus/realistic/other_timeline.json	trace_type	data[0].type
+bench/corpus/realistic/other_tips_ecdf.json	trace_feature	data[0].line.shape
+bench/corpus/realistic/other_tips_sunburst.json	trace_type	data[0].type
+bench/corpus/realistic/other_tips_treemap.json	trace_type	data[0].type
+bench/corpus/realistic/other_wind_bar_polar.json	trace_type	data[0].type
+bench/corpus/realistic/other_wind_line_polar.json	trace_type	data[0].type
+bench/corpus/realistic/pie_gap_europe_pop.json	trace_type	data[0].type
+bench/corpus/realistic/pie_go_donut_text.json	trace_type	data[0].type
+bench/corpus/realistic/pie_go_simple.json	trace_type	data[0].type
+bench/corpus/realistic/pie_medals_nation.json	trace_type	data[0].type
+bench/corpus/realistic/pie_subplots_two_pies.json	trace_type	data[0].type
+bench/corpus/realistic/pie_tips_day.json	trace_type	data[0].type
+bench/corpus/realistic/pie_tips_smoker.json	trace_type	data[0].type
+bench/corpus/realistic/pie_tips_time_hole.json	trace_type	data[0].type
+bench/corpus/realistic/scatter_carshare_centroids.json	trace_feature	data[0].marker.color
+bench/corpus/realistic/scatter_carshare_peak.json	rich_text	layout.title.text
+bench/corpus/realistic/scatter_election_coderre_bergeron.json	ok	
+bench/corpus/realistic/scatter_election_winner.json	ok	
+bench/corpus/realistic/scatter_experiment_1_2.json	ok	
+bench/corpus/realistic/scatter_experiment_gender_facet.json	subplot	data[1].xaxis
+bench/corpus/realistic/scatter_experiment_group_symbol.json	trace_feature	data[1].marker.symbol
+bench/corpus/realistic/scatter_experiment_trendless_3.json	rich_text	layout.title.text
+bench/corpus/realistic/scatter_gap_1952.json	legend_layout	layout.legend.orientation
+bench/corpus/realistic/scatter_gap_1952_log.json	axis_type	layout.xaxis.type
+bench/corpus/realistic/scatter_gap_1977.json	axis_range_explicit	layout.yaxis.range
+bench/corpus/realistic/scatter_gap_1977_log.json	axis_type	layout.xaxis.type
+bench/corpus/realistic/scatter_gap_2007.json	legend_layout	layout.legend.orientation
+bench/corpus/realistic/scatter_gap_2007_log.json	rich_text	layout.title.text
+bench/corpus/realistic/scatter_gap_all_gl.json	error:unsupported	unsupported trace type(s): scattergl
+bench/corpus/realistic/scatter_gap_all_gl_color.json	error:unsupported	unsupported trace type(s): scattergl
+bench/corpus/realistic/scatter_gap_europe_2007.json	trace_feature	data[0].mode
+bench/corpus/realistic/scatter_go_carshare.json	ok	
+bench/corpus/realistic/scatter_go_election.json	ok	
+bench/corpus/realistic/scatter_go_experiment_colorscale.json	trace_feature	data[0].marker.color
+bench/corpus/realistic/scatter_go_iris_by_species.json	rich_text	layout.title.text
+bench/corpus/realistic/scatter_go_iris_markers.json	ok	
+bench/corpus/realistic/scatter_go_tips_styled.json	ok	
+bench/corpus/realistic/scatter_iris_continuous.json	trace_feature	data[0].marker.color
+bench/corpus/realistic/scatter_iris_facet_col.json	subplot	data[1].xaxis
+bench/corpus/realistic/scatter_iris_facet_row.json	subplot	data[0].xaxis
+bench/corpus/realistic/scatter_iris_marginal.json	trace_type	data[1].type
+bench/corpus/realistic/scatter_iris_petal_width_petal_length.json	ok	
+bench/corpus/realistic/scatter_iris_petal_width_petal_length_species.json	ok	
+bench/corpus/realistic/scatter_iris_sepal_length_petal_length.json	ok	
+bench/corpus/realistic/scatter_iris_sepal_length_petal_length_species.json	ok	
+bench/corpus/realistic/scatter_iris_sepal_width_petal_width.json	ok	
+bench/corpus/realistic/scatter_iris_sepal_width_petal_width_species.json	legend_layout	layout.legend.orientation
+bench/corpus/realistic/scatter_iris_sepal_width_sepal_length.json	axis_range_explicit	layout.yaxis.range
+bench/corpus/realistic/scatter_iris_sepal_width_sepal_length_species.json	axis_range_explicit	layout.yaxis.range
+bench/corpus/realistic/scatter_iris_size.json	ok	
+bench/corpus/realistic/scatter_iris_symbol.json	trace_feature	data[1].marker.symbol
+bench/corpus/realistic/scatter_subplots_iris_two.json	rich_text	layout.title.text
+bench/corpus/realistic/scatter_tips_color_day.json	axis_range_explicit	layout.yaxis.range
+bench/corpus/realistic/scatter_tips_color_sex.json	ok	
+bench/corpus/realistic/scatter_tips_color_smoker.json	ok	
+bench/corpus/realistic/scatter_tips_color_time.json	rich_text	layout.title.text
+bench/corpus/realistic/scatter_tips_facet_col_time.json	subplot	data[1].xaxis
+bench/corpus/realistic/scatter_tips_facet_day_wrap.json	subplot	data[0].xaxis
+bench/corpus/realistic/scatter_tips_facet_grid.json	subplot	data[0].xaxis
+bench/corpus/realistic/scatter_tips_facet_row_smoker.json	subplot	data[0].xaxis
+bench/corpus/realistic/scatter_tips_size_by_size.json	ok	
+bench/corpus/realistic/scatter_tips_size_tip.json	ok	
+bench/corpus/realistic/scatter_tips_total_bill_tip.json	ok	
+bench/corpus/realistic/scatter_wind_strength_frequency.json	axis_type	data[0].x
