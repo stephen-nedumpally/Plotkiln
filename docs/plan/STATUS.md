@@ -10,7 +10,8 @@ is in `docs/reviews/`. Update this file when a week closes.
 |---|---|---|
 | 1 | Benchmark harness and fallback renderer (plotly.js in QuickJS) | done 2026-12-13 |
 | 2 | Native lane, first slice: scatter on linear axes, shared machinery | done 2026-12-13 |
-| 3 to 12 | More native trace types, Python package, agent interfaces, release | not started |
+| 3 | Native coverage on real figures: structure, tags and `auto`, realistic corpus, dates, categories, bar, scatter styles | building (plan reviewed 2026-12-13) |
+| 4 to 12 | More native trace types, Python package, agent interfaces, release | not started |
 
 The outline for weeks 3 to 12 is in the renderer design document and is
 refined one week at a time; each week's plan is reviewed before building
@@ -141,3 +142,15 @@ Build review: [week-02 review](../reviews/week-02.md). Numbers:
 4. **Raster time dominates.** At scale 1, rasterising and PNG encoding are
    about 6 of the 7.4 ms; at many markers, SVG parsing joins them. A
    direct drawing backend would help large figures, not typical ones.
+
+## Week 3 (in progress)
+
+Plan: [week-03.md](week-03.md), reviewed v2. Plan review:
+[week-03 plan review](../reviews/week-03-plan.md) (46 findings).
+
+The review found one gap in week 2's record: the week-2 plan review had
+adopted a trace-module structure and an axis-type enum (A5 in that
+review), and neither was built; scatter is wired directly into the model,
+`plot.rs` and the legend. Week 2's section above says "built as planned";
+that is corrected here, and week 3's D0 builds the structure before any
+new feature.
