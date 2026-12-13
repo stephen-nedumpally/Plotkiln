@@ -2,30 +2,35 @@
 
 Plotkiln turns a Plotly figure (the JSON that `fig.to_json()` or
 `Plotly.newPlot` takes) into SVG, PNG or PDF without a browser. It is one
-Rust binary of about 11 MB. Kaleido, Plotly's official exporter, drives a
+Rust binary of about 12 MB. Kaleido, Plotly's official exporter, drives a
 headless Chrome of about 370 MB.
 
-The plan has two render paths behind one router:
+There are two render routes behind one router:
 
 ```
 figure JSON
    │
    ▼
-prepare  (lib.rs)          unwrap MIME bundles, decode typed arrays, pick a route
+prepare  (lib.rs)          unwrap MIME bundles, decode typed arrays, effective size
    │
    ▼
-router   (router.rs)       Native if every trace and layout feature is drawn in Rust,
-   │                       otherwise Fallback. Week 1: always Fallback.
-   ├──────────────► native renderer (week 2 onward, not built yet)
+native gate                native::supply_defaults: plotly.js's defaults pass, ported;
+(native/defaults)          refuses anything the native route does not draw, with a reason
    │
    ▼
-fallback (fallback.rs)     plotly.js 4.3.1, 31 SVG trace types, in QuickJS
-   │                       with our DOM, canvas and text-measure shims
+router   (router.rs)       --route native | fallback | auto. Week 2: auto always picks
+   │                       the fallback (no feature set is switched on for auto yet)
+   ├─────────────► native   (native/)   plotly.js's layout and drawing for scatter on
+   │                                    linear axes, ported to Rust → SVG text
+   │
+   └─────────────► fallback (fallback.rs) plotly.js 4.3.1, 31 SVG trace types, in QuickJS
+                                         with our DOM, canvas and text-measure shims
+   │
    ▼
 SVG string
    │
    ▼
-output   (output.rs)       SVG as is │ PNG via resvg │ PDF via svg2pdf
+output   (output.rs)       SVG as is │ PNG via resvg (three compression levels) │ PDF via svg2pdf
 ```
 
 The native path, the 12-week plan and the landscape behind these choices are
@@ -41,7 +46,10 @@ the code now.
 | `crates/plotkiln/src/lib.rs` | Public API, `prepare`, size validation, timing. |
 | `crates/plotkiln/src/fallback.rs` | QuickJS engine: loads `js/dist/fallback.js` once, runs renders, owns the event loop and limits. Behind the default `fallback` feature. |
 | `crates/plotkiln/src/fonts.rs` | Font database, CSS family resolution, per-character fallback, text measurement (rustybuzz), and the `usvg::FontResolver` that resvg draws with. |
-| `crates/plotkiln/src/router.rs` | Lists trace types per route and decides the route for a figure. |
+| `crates/plotkiln/src/router.rs` | Trace types per route, `RouteRequest` (`auto`, `native`, `fallback`), the `PLOTKILN_ROUTE` kill switch, route reason codes, and the decision for a figure. |
+| `crates/plotkiln/src/native/` | The native renderer (week 2). See "The native route in detail" below. |
+| `crates/plotkiln/tests/figures/native/` | 45 test figures for the native route, each with a `.golden.json` (plotly.js's internal state from `plotkiln inspect`). |
+| `crates/plotkiln/tests/data/scatter/` | Expected scatter SVG paths from plotly.js, per test figure (`make_expected.py`). |
 | `crates/plotkiln/src/typed_arrays.rs` | Decodes plotly.py's `{"dtype","bdata","shape"}` arrays to plain JSON arrays. |
 | `crates/plotkiln/src/output.rs` | SVG parsing, PNG and PDF encoding, PNG data-URI decoding for images. |
 | `crates/plotkiln/src/error.rs` | `Error` with a stable `kind()` name for every variant (used in reports). |
@@ -52,7 +60,8 @@ the code now.
 | `js/src/entry.js` | The functions Rust calls: `__plotkiln_start`, `__plotkiln_poll`, `__plotkiln_reset`, `__plotkiln_version`. |
 | `js/build.sh` | Builds the pinned plotly.js bundle and concatenates `js/dist/fallback.js`. |
 | `js/dist/` | Committed build output and `MANIFEST.txt` with SHA-256 hashes, so `cargo build` needs no Node. |
-| `bench/` | Benchmark harness: `run.py`, `kaleido_worker.py`, `compare.mjs`. |
+| `bench/` | Benchmark harness: `run.py`, `kaleido_worker.py`, `compare.mjs`; week 2 adds `native_bench.py`, `native_diff.py`, `native_pixels.py`, `fallback_memory.py` and the proxy corpus `bench/corpus/`. Results per week in `bench/results/`. |
+| `tools/` | `make_goldens.py` (goldens from `plotkiln inspect`), golden generators for ticks and colours, `gen_schema.py`. |
 | `docs/` | This file, plans, reviews, benchmarks, naming, known issues, the CLI reference (`docs/api/`) and the HTML site (`docs/*.html`, built by `docs/site/build.py`). |
 | `.agents/roles/` | Briefs for the agent roles that build and review the project. |
 
@@ -184,8 +193,76 @@ pixels after `scale`.
 
 Every failure has a stable kind, used in batch reports and tests:
 `figure`, `unsupported`, `plotly`, `js`, `timeout`, `memory`, `fonts`, `svg`,
-`options`, `not_available` from the library, plus `io` and `panic` from the
-CLI. The CLI reference (`docs/api/`) describes each.
+`options`, `not_available`, and from week 2 `not_eligible` (the gate refused
+a figure under `--route native`) and `native` (the native renderer failed)
+from the library, plus `io` and `panic` from the CLI. The CLI reference (`docs/api/`) describes each.
+
+## The native route in detail
+
+Week 2 built the first slice: `scatter` traces on one pair of linear axes,
+with titles, tick labels, the legend and automargin. Everything is ported
+from plotly.js 4.3.1 at commit `86000aab`, function by function, and each
+ported function names its source file and function in a comment.
+
+### Pipeline
+
+| Stage | Files | What it does |
+|---|---|---|
+| Defaults and gate | `native/defaults/` (`mod.rs`, `layout.rs`, `axis.rs`, `legend.rs`, `scatter.rs`), `schema.rs`, `coerce.rs`, `color.rs` | plotly.js's `supplyDefaults`: every attribute is coerced against the plotly.js schema with template rules (`coerce.rs`). The same pass is the gate: an attribute the user set that is not coerced, or a value the native route does not draw, refuses the figure with a stable reason (`reason.rs`) and the attribute path. Output: `model::FullFigure`. |
+| Calc | `scatter.rs` | Trace calc: data to numbers (`cleanNumber`), axis extremes with marker-size padding. |
+| Layout loop | `plot.rs`, `margins.rs`, `axes.rs`, `ticks.rs`, `numfmt.rs`, `legend.rs`, `text.rs` | The `_doPlot` loop: autorange, ticks and tick labels, legend size, then the margin solver (`autoMargin` / `doAutoMargin`) pushes margins until they settle, as plotly.js does. Text is measured with the same fonts as the PNG (`fonts.rs`). |
+| Draw tree | `draw.rs`, `plot.rs`, `axes.rs`, `scatter.rs`, `legend.rs` | A small tree of groups, paths and text in plotly.js's SVG structure and class names. |
+| SVG writer | `svg.rs` | The only place that writes SVG text. Escapes text and font names. |
+| Numbers | `jsnum.rs`, `geom.rs` | JavaScript number behaviour reproduced: `Number.prototype.toString`, V8's `Math.log` (an fdlibm port), `toFixed`, `toPrecision`, so ticks and labels match to the digit. |
+
+The two public entry points, `native::supply_defaults` and `native::render`,
+catch panics. Under `auto`, a native failure makes the fallback draw the
+figure (`native_bailed`); under `--route native` it is error kind `native`.
+
+### Gate limits
+
+The gate also refuses figures that would be slow or unsafe to draw, not
+only unported features: text over 1,000 characters, more than 100,000
+points in total, XML-invalid characters, and font family names with `\`,
+`;` or control characters. The fallback still draws those (with its time
+limit).
+
+### How it is tested
+
+1. **Against plotly.js's internal numbers.** `plotkiln inspect` renders a
+   figure with the fallback and dumps plotly.js's state: subplot
+   rectangles, axis ranges, tick values and label positions, titles, the
+   legend box, full traces. `tools/make_goldens.py` stores these as
+   `.golden.json` beside each test figure; the library tests compare the
+   native model with them field by field.
+2. **At SVG anchors.** `bench/native_diff.py` compares native SVG with
+   plotly.js's internal state at the plot rectangle, every tick label, the
+   titles, the legend and the trace groups (tolerance 0.5 px). Week 2: 90/90
+   eligible figures identical at every anchor.
+3. **In pixels.** `bench/native_pixels.py` renders both routes and compares
+   PNGs with pixelmatch; with `--baselines` it also scores both against
+   plotly.js's own baseline images. Week 2: every eligible figure is
+   pixel-identical to the fallback.
+
+### Routing
+
+`RouteRequest::Auto` runs the gate on every figure and records whether the
+figure would qualify (`auto_native_off`), but draws with the fallback until
+a feature set is listed in `router::AUTO_NATIVE_FEATURE_SETS`. The rule for
+switching a set on is in `docs/plan/week-02.md` ("The week-5 rule").
+`PLOTKILN_ROUTE=fallback` (or `native`) fixes what `auto` means without
+overriding an explicit `--route`.
+
+### Fallback memory budget
+
+A QuickJS engine that has drawn hundreds of figures holds more memory than
+a new one. `plotkiln batch --engine-recycle-mb` (default 256) reads the
+process's anonymous resident memory after each figure that did not go
+native. Over budget per worker, the worker runs the engine's garbage
+collector and `malloc_trim`; if that is not enough it drops the engine and
+the next fallback figure loads a new one (about 180 ms). This bounds memory
+between figures, not the peak inside one. Measured over the 963-figure
+corpus in `bench/results/week2/fallback-memory.md`.
 
 ## Public API (Rust)
 
@@ -201,6 +278,21 @@ println!("{:?} via {:?}", out.timings, out.decision.route);
 `Renderer` is not `Send` (QuickJS runtimes are single-threaded). Create one
 per thread. `Fonts` is shared across threads through `Arc` with
 `Renderer::with_fonts`.
+
+Week 2 added `RenderOptions::route` and `png_compression`, per-stage
+`Timings`, `Decision::{requested, reason, detail, feature_set}`, and these
+functions:
+
+| Item | What it does |
+|---|---|
+| `Renderer::engine_created()` | Whether this renderer has a QuickJS engine (the engine is created lazily; a native render never creates one). |
+| `Renderer::engine_heap()` | Bytes on the engine's heap, or `None` without an engine. Walks the heap, so it is not free. |
+| `Renderer::collect_garbage()` | Runs the engine's garbage collector. |
+| `Renderer::recycle_engine()` | Drops the engine; the next fallback render loads a new one. |
+| `Renderer::inspect_fallback()` | plotly.js's internal state after a fallback render (what `plotkiln inspect` prints). |
+| `native_eligibility(json, opts)` | Runs the gate only: the feature set, or `Error::NotEligible` with the reason. |
+| `prepare(json)` | Now returns the prepared JSON and the trace types. |
+| `native::{supply_defaults, render, NotEligible, Failure, NATIVE_TRACES, FEATURE_SETS, reason}` | The native route itself. The other `native::` submodules are public for tests and tools only and may change. |
 
 ## Design rules that keep the two paths honest
 

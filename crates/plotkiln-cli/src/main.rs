@@ -373,6 +373,9 @@ struct ReportLine<'a> {
     route_detail: Option<String>,
     feature_set: Option<&'static str>,
     trace_types: Vec<String>,
+    /// When the figure started, in ms since the batch started (before the
+    /// font database loaded); lets a memory sampler place its samples.
+    ms_start: f64,
     ms_total: f64,
     ms_prepare: f64,
     ms_layout: f64,
@@ -413,6 +416,7 @@ impl ReportLine<'static> {
             route_detail: None,
             feature_set: None,
             trace_types: Vec::new(),
+            ms_start: 0.0,
             ms_total: 0.0,
             ms_prepare: 0.0,
             ms_layout: 0.0,
@@ -695,6 +699,7 @@ fn cmd_batch(a: BatchArgs) -> Result<i32> {
                                 line
                             }
                         };
+                        line.ms_start = ms(t.duration_since(t0));
                         line.ms_total = ms(t.elapsed());
                         // after ms_total, so the budget's own cost is not
                         // counted as the figure's

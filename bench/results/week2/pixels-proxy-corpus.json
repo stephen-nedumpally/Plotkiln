@@ -1,0 +1,1216 @@
+[
+ {
+  "path": "bench/corpus/proxy/px_line_10.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_100.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_1000.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_5000.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_dash_300.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_dash_only_150.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_dash_same_240.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_dates_365.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_large_500.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_markers_50.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_markers_groups_120.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_neg_400.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_sine_3000.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_sine_600.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_stocks_600.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/px_line_symbol_90.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_10.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_100.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_1000.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_5000.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_clusters_1000.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_clusters_5000.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_f4_300.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_gapminder_142.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_groups12_360.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_groups2_10.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_hovername_50.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_int_100.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_iris_150.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_iris_size_150.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_iris_symbol_150.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_large_400.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_neg_200.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_size_60.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_size_int_800.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/px_scatter_tips_244.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_12.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_14.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_15.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_17.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_24.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_26.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_27.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_28.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_29.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_30.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_32.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_5.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_animation.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_annotations.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-large-margins-both-sides.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-large-margins-horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-large-margins.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-minreducedheight.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-minreducedwidth.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-multiline-titles.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-rangeslider-and-sidepush.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-title-container-bottom.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-title-container.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-title-paper-bottom.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-title-paper-multiline-bottom.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-title-paper-multiline.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-title-paper.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_automargin-zoom.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes-ticks.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_booleans.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_breaks-dtick_auto.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_breaks-dtick_hourly.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_breaks-gridlines.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_breaks-tickvals.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_breaks-values.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_breaks-weekends-weeknights.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_category_ascending.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_category_categoryarray.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_category_categoryarray_truncated_tails.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_category_descending.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_category_descending_with_gaps.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_category_null.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_custom-ticks_log-date.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_enumerated_ticks.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_free_default.json",
+  "outcome": "not_eligible",
+  "reason": "axis_position"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_labels.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_line_noticklabels.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_lines.json",
+  "outcome": "not_eligible",
+  "reason": "axis_position"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_range_manual.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_range_mode.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_range_type.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_reversed.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axes_visible-false.json",
+  "outcome": "not_eligible",
+  "reason": "axis_extra"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_axislabel_separatethousands.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_basic_area.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_basic_error_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_basic_line.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_binding.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_bubble_markersize0.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_bubble_nonnumeric-sizes.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_bubblechart.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_category_dtick_3.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_colorscale_constraint.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_container-legend.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_error_bar_asymmetric_array.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_error_bar_asymmetric_constant.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_error_bar_date.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_error_bar_horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_error_bar_layers.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_error_bar_sqrt.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_error_bar_style.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_font-decorline-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_font-textcase-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_font-textshadow-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_font-variant-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_font-weight-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_font-wishlist.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_fonts.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_gl2d_ultra_zoom.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_global_font.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_grouped_scatter-linear.json",
+  "outcome": "not_eligible",
+  "reason": "scattermode"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_grouped_scatter.json",
+  "outcome": "not_eligible",
+  "reason": "scattermode"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar01.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar01_no-border.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar02.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar03.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar04.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar05.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar06.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar07.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar08.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar09.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar10.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar11.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar12.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_h-colorbar12_no-border.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_japanese.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend-row-group-height.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend-vertical-maxheight.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_horizontal_autowrap.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_horizontal_bg_fit.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_horizontal_one_row.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_horizontal_testwrap.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_horizontal_wrap-alll-lines.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_inside.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_itemwidth_dashline.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_labels.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_large_margin.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_mathjax_title_and_items.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_negative_x.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_negative_x2.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_negative_y.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_outside.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_small_horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_small_vertical.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_style.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_valign_middle.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legend_x_push_margin_constrained.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legendgroup-titles.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legendgroup_horizontal_bg_fit.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legendgroup_horizontal_wrapping.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_legendrank2.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line-shape-arrow.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line-shape-arrow_backoff-auto.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line-shape-arrow_backoff.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line_grid_color.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line_grid_width.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line_scatter.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line_scatter_change_side.json",
+  "outcome": "not_eligible",
+  "reason": "axis_position"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line_scatter_change_side_shrunk.json",
+  "outcome": "not_eligible",
+  "reason": "axis_position"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line_scatter_regular_side.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line_scatter_regular_side_shrunk.json",
+  "outcome": "not_eligible",
+  "reason": "axis_domain"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_line_style.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_marker_line_width.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_marker_symbols-angle.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_marker_symbols.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_multi-legends.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_multicategory2.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_percent_error_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_point-selection.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_pseudo_html.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_range_selector.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_range_slider.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_range_slider_initial_expanded.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_range_slider_initial_valid.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_range_slider_reversed-range.json",
+  "outcome": "not_eligible",
+  "reason": "axis_extra"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_range_slider_top_axis.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_scatter-colorscale-colorbar.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_scatter-marker-line-colorscales.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_scatter_errorbars_inherit_color.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_scatter_fill_gradient_tonext.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_scatter_fill_gradient_tonexty_toself.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_scatter_fill_no_opacity.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_scatter_fill_self_next.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_scatter_fill_self_opacity.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_scatter_marker_line_dash.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_show_legend.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_simple_annotation.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_size_margins.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_sliders.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_stacked_area_groups.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_styling_names.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_subtitle-font-styling.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_subtitle.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_symbols_string-numbers.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_text_chart_arrays.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_text_chart_basic.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_text_chart_invalid-arrays.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_text_chart_single-string.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_text_chart_styling.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_text_export.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_text_on_shapes_basic.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_text_on_shapes_position.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_tick-datafn.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_tick_attributes.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_tick_prefix_suffix.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_tick_prefix_suffix_exponent.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_tickformat.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_tickformatstops.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_ticklabeloverflow-0.json",
+  "outcome": "not_eligible",
+  "reason": "tick_label_style"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_ticklabeloverflow-1.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_ticklabeloverflow-2.json",
+  "outcome": "not_eligible",
+  "reason": "tick_label_style"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_ticklabelposition-4.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_ultra_zoom.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_ultra_zoom_fill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_updatemenus_positioning.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_updatemenus_toggle.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "bench/corpus/proxy/tmpl_wrap_legend_horizontal_first-column.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ }
+]

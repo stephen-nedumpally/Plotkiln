@@ -1,6 +1,6 @@
 # Known issues
 
-Status at the end of week 1 (after the review fixes, 2026-12-13). Each entry says what is wrong, which corpus
+Status at the end of week 2 (after the review fixes, 2026-12-13). Each entry says what is wrong, which corpus
 figures show it, and where the fix belongs. Numbers come from
 `docs/BENCHMARKS.md`.
 
@@ -29,6 +29,19 @@ Fixed by the week-1 review and no longer issues: large circular sankey
 of pixels off), the 8 px table cell offset, `text-decoration-line`, spaces
 under `white-space: pre`. See `docs/reviews/week-01.md`.
 
+## Native route (week 2)
+
+| Issue | Effect | Plan |
+|---|---|---|
+| The gate accepts 47 of the 224 proxy corpus figures (21%) | Most figures still go to the fallback even once `auto` uses native | Week 3 widens the gate from the refusal counts in `bench/results/week2/native-bench.md`: scatter features (marker colour arrays, symbols, text mode, fill), legend layouts, dates and categories, `<br>` in titles, explicit ranges |
+| `auto` never draws natively yet | All speed gains need `--route native` | Week 3 switches feature sets on under the rule in `docs/plan/week-02.md` |
+| `auto` runs the gate on every figure (about 0.3 ms) although no feature set is on | A small cost on every fallback figure | Kept on purpose: the report then says which figures would qualify (`auto_native_off`) |
+| A panic in the defaults pass is reported as `not_eligible` with reason `native_bailed`, not as kind `native` | Under `--route native` the error kind is less precise; under `auto` the fallback draws the figure as intended | Change the kind if callers need it |
+| No time limit inside the native route | Bounded instead by the gate limits (1,000 characters of text, 100,000 points, the size limits) | A time limit if a slow case turns up |
+| Large point counts | Warm render grows about linearly: 1k markers about 19 ms, 5k about 49 ms, 20k about 158 ms, mostly SVG parse and rasterisation | A direct drawing backend that skips SVG text, when figures over about 1k markers become common (plan decision 4) |
+| Three tick sets differ from plotly.js by one unit in the last place of a float | Not visible: labels and positions are identical | Recorded; `serde_json`'s `float_roundtrip` would remove the related golden noise |
+| Cosmetic SVG differences from plotly.js (trace `uid` values, an empty `d=""` on some paths, text `dy`/opacity attributes) | None in pixels | Not planned |
+
 ## Limits
 
 | Limit | Value | Where |
@@ -37,7 +50,9 @@ under `white-space: pre`. See `docs/reviews/week-01.md`.
 | PNG pixels after scale | 2^28 (268 million) | `output.rs::MAX_PNG_PIXELS` |
 | Typed-array shape | at most 4 dimensions, no overflow | `typed_arrays.rs::MAX_DIMS` |
 | QuickJS heap / stack | 2 GiB / 8 MiB, on a 64 MiB native thread stack | `fallback.rs::Limits` |
-| `--timeout` | covers the JavaScript layout only, not JSON preparation or PNG/PDF encoding (both are bounded by the size limits) | `fallback.rs` |
+| `--timeout` | covers the JavaScript layout only, not JSON preparation, the native route or PNG/PDF encoding (bounded by the size and gate limits) | `fallback.rs` |
+| Native gate | text over 1,000 characters, more than 100,000 points in total | `native/defaults/mod.rs` (`MAX_TEXT_CHARS`, `MAX_POINTS`) |
+| Fallback memory budget | 256 MB per worker by default, between figures only; a single figure can go above it | `plotkiln-cli` `MemoryBudget`, `--engine-recycle-mb` |
 | Deep recursion | figures that recurse past the QuickJS stack fail with a plotly.js "Maximum call stack size exceeded" error, not a crash | review R1 |
 
 ## Performance
@@ -45,7 +60,8 @@ under `white-space: pre`. See `docs/reviews/week-01.md`.
 | Issue | Effect | Plan |
 |---|---|---|
 | plotly.js load is about 200 ms per engine | Cold start about 0.4 s | QuickJS bytecode snapshot of the bundle |
-| QuickJS is an interpreter | Warm render of heavy figures is slower than Chrome's JIT (see p90 in `docs/BENCHMARKS.md`) | The native path from week 2 removes JavaScript for the common chart types |
+| QuickJS is an interpreter | Warm render of heavy figures is slower than Chrome's JIT (see p90 in `docs/BENCHMARKS.md`) | The native route removes JavaScript for the figures it accepts: about 7x faster than the fallback on the same set in week 2 |
+| Fallback memory grows over long runs | One worker went from 73 to 345 MB PSS over the 963-figure corpus with no budget | `--engine-recycle-mb` (default 256) keeps the end of the run near the budget; peaks inside one figure remain |
 
 ## Accuracy measurement
 

@@ -2,100 +2,352 @@
  "--engine-recycle-mb 0": {
   "figures": 963,
   "ok": 963,
-  "wall_s": 123.46128411800055,
-  "median_ms": 70.733,
+  "wall_s": 111.83983159400304,
+  "median_ms": 70.996,
   "engine_loads": 1,
-  "peak_pss": 342348800,
+  "peak_pss": 344510464,
   "block_peak_pss": [
-   73331712,
-   73331712,
-   73331712,
-   73331712,
-   75240448,
-   83883008,
-   91644928,
-   116352000,
-   129836032,
-   116392960,
-   116397056,
-   130896896,
-   157094912,
-   174400512,
-   189121536,
-   198374400,
-   210895872,
-   321909760,
-   335733760,
-   342348800
+   73146368,
+   73146368,
+   73224192,
+   73224192,
+   73224192,
+   73334784,
+   84729856,
+   83177472,
+   113045504,
+   134406144,
+   147849216,
+   134406144,
+   134410240,
+   146735104,
+   168853504,
+   186503168,
+   209068032,
+   214462464,
+   331710464,
+   344510464
   ],
+  "block_actions": [
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   }
+  ],
+  "trims": 0,
+  "recycles": 0,
   "stderr_tail": [
-   "plotkiln batch: 963 of 963 ok, 0 failed, 1 worker(s), 123.44s total, 7.8 figures/s, fonts 32ms, engine load 190ms x1"
+   "plotkiln batch: 963 of 963 ok, 0 failed, 1 worker(s), 111.83s total, 8.6 figures/s, fonts 4ms, engine load 195ms x1"
   ]
  },
  "--engine-recycle-mb 256": {
   "figures": 963,
   "ok": 963,
-  "wall_s": 122.01084959299988,
-  "median_ms": 71.596,
+  "wall_s": 109.8405393949979,
+  "median_ms": 69.565,
   "engine_loads": 2,
-  "peak_pss": 321978368,
+  "peak_pss": 320758784,
   "block_peak_pss": [
-   73478144,
-   73478144,
-   73478144,
-   73478144,
-   73588736,
-   83681280,
-   91914240,
-   111812608,
-   118796288,
-   125386752,
-   118669312,
-   120610816,
-   145838080,
-   173084672,
-   184348672,
-   205701120,
-   209367040,
-   213757952,
-   321978368,
-   160829440
+   73040896,
+   73040896,
+   73114624,
+   73114624,
+   73114624,
+   73225216,
+   84603904,
+   82994176,
+   116642816,
+   119522304,
+   132637696,
+   119194624,
+   119198720,
+   138236928,
+   163476480,
+   185607168,
+   209019904,
+   211776512,
+   320758784,
+   165118976
   ],
+  "block_actions": [
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 1
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   }
+  ],
+  "trims": 0,
+  "recycles": 1,
   "stderr_tail": [
-   "plotkiln batch: 963 of 963 ok, 0 failed, 1 worker(s), 122.00s total, 7.9 figures/s, fonts 5ms, engine load 186ms x2"
+   "plotkiln batch: 963 of 963 ok, 0 failed, 1 worker(s), 109.82s total, 8.8 figures/s, fonts 4ms, engine load 183ms x2"
   ]
  },
  "--engine-recycle-mb 128": {
   "figures": 963,
   "ok": 963,
-  "wall_s": 119.31591879200096,
-  "median_ms": 71.53,
+  "wall_s": 111.18313664200105,
+  "median_ms": 70.653,
   "engine_loads": 3,
-  "peak_pss": 263312384,
+  "peak_pss": 255844352,
   "block_peak_pss": [
-   73655296,
-   73655296,
-   73655296,
-   73655296,
-   73765888,
-   84874240,
-   80589824,
-   92115968,
-   117535744,
-   130659328,
-   117216256,
-   117220352,
-   131957760,
-   128627712,
-   126497792,
-   127366144,
-   128709632,
-   132039680,
-   263312384,
-   126989312
+   73158656,
+   73158656,
+   73232384,
+   73232384,
+   73232384,
+   73342976,
+   85065728,
+   83398656,
+   113192960,
+   131694592,
+   138252288,
+   131530752,
+   131534848,
+   142323712,
+   152043520,
+   132005888,
+   136945664,
+   143855616,
+   255844352,
+   126013440
   ],
+  "block_actions": [
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 2,
+    "recycle": 0
+   },
+   {
+    "trim": 1,
+    "recycle": 1
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   },
+   {
+    "trim": 1,
+    "recycle": 0
+   },
+   {
+    "trim": 3,
+    "recycle": 0
+   },
+   {
+    "trim": 1,
+    "recycle": 1
+   },
+   {
+    "trim": 0,
+    "recycle": 0
+   }
+  ],
+  "trims": 8,
+  "recycles": 2,
   "stderr_tail": [
-   "plotkiln batch: 963 of 963 ok, 0 failed, 1 worker(s), 119.30s total, 8.1 figures/s, fonts 4ms, engine load 186ms x3"
+   "plotkiln batch: 963 of 963 ok, 0 failed, 1 worker(s), 111.17s total, 8.7 figures/s, fonts 4ms, engine load 190ms x3"
   ]
  }
 }

@@ -1,8 +1,8 @@
 {
  "machine": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs",
  "eligibility": {
-  "figures": 266,
-  "native": 87,
+  "figures": 269,
+  "native": 90,
   "reasons": {
    "trace_feature": 65,
    "axis_type": 28,
@@ -19,476 +19,612 @@
    "scattermode": 2,
    "axis_domain": 1
   },
-  "errors": []
+  "errors": [],
+  "proxy": 224,
+  "proxy_native": 47
  },
  "warm": {
-  "figures": 87,
-  "median_ms": 7.771,
-  "p90_ms": 12.92,
-  "max_ms": 48.226,
-  "under_10ms": 66,
-  "png_bytes_median": 16303,
+  "figures": 90,
+  "median_ms": 7.923500000000001,
+  "p90_ms": 13.316,
+  "max_ms": 49.303,
+  "under_10ms": 69,
+  "per_figure": {
+   "crates/plotkiln/tests/figures/native/axis_title_empty_automargin.json": 8.503,
+   "crates/plotkiln/tests/figures/native/axis_titles.json": 7.48,
+   "crates/plotkiln/tests/figures/native/colorway_cycling.json": 9.198,
+   "crates/plotkiln/tests/figures/native/connectgaps.json": 7.505,
+   "crates/plotkiln/tests/figures/native/constant_values.json": 4.633,
+   "crates/plotkiln/tests/figures/native/custom_colorway.json": 7.934,
+   "crates/plotkiln/tests/figures/native/default_mode_few_points.json": 7.149,
+   "crates/plotkiln/tests/figures/native/default_mode_many_points.json": 7.977,
+   "crates/plotkiln/tests/figures/native/exponent_e.json": 7.609,
+   "crates/plotkiln/tests/figures/native/figure_title.json": 7.606,
+   "crates/plotkiln/tests/figures/native/large_values.json": 7.427,
+   "crates/plotkiln/tests/figures/native/layout_showlegend_false.json": 7.525,
+   "crates/plotkiln/tests/figures/native/layout_showlegend_true_single.json": 7.071,
+   "crates/plotkiln/tests/figures/native/legendgroup.json": 7.742,
+   "crates/plotkiln/tests/figures/native/legendgroup_hidden_member.json": 7.496,
+   "crates/plotkiln/tests/figures/native/line_dash_variants.json": 9.467,
+   "crates/plotkiln/tests/figures/native/line_dash_width_color.json": 7.396,
+   "crates/plotkiln/tests/figures/native/line_nan_pixels.json": 6.863,
+   "crates/plotkiln/tests/figures/native/lines_markers_single.json": 7.233,
+   "crates/plotkiln/tests/figures/native/lines_single.json": 7.287,
+   "crates/plotkiln/tests/figures/native/marker_color_opacity.json": 6.364,
+   "crates/plotkiln/tests/figures/native/marker_size_array.json": 6.659,
+   "crates/plotkiln/tests/figures/native/marker_size_scalar.json": 6.488,
+   "crates/plotkiln/tests/figures/native/markers_single.json": 6.331,
+   "crates/plotkiln/tests/figures/native/negative_values.json": 7.099,
+   "crates/plotkiln/tests/figures/native/rotated_tick_labels.json": 8.707,
+   "crates/plotkiln/tests/figures/native/rotated_tick_labels_30.json": 8.048,
+   "crates/plotkiln/tests/figures/native/showlegend_false_trace.json": 7.668,
+   "crates/plotkiln/tests/figures/native/size_1000x300.json": 6.173,
+   "crates/plotkiln/tests/figures/native/size_1200x800.json": 7.618,
+   "crates/plotkiln/tests/figures/native/size_300x300.json": 8.304,
+   "crates/plotkiln/tests/figures/native/size_500x1000.json": 7.771,
+   "crates/plotkiln/tests/figures/native/template_legend.json": 8.543,
+   "crates/plotkiln/tests/figures/native/template_showlegend_false.json": 7.871,
+   "crates/plotkiln/tests/figures/native/template_single.json": 7.41,
+   "crates/plotkiln/tests/figures/native/template_titles.json": 7.649,
+   "crates/plotkiln/tests/figures/native/three_traces_legend.json": 8.11,
+   "crates/plotkiln/tests/figures/native/ticktext_null.json": 6.7,
+   "crates/plotkiln/tests/figures/native/tiny_range.json": 7.562,
+   "crates/plotkiln/tests/figures/native/tiny_values.json": 7.035,
+   "crates/plotkiln/tests/figures/native/titles_and_legend.json": 8.106,
+   "crates/plotkiln/tests/figures/native/trace_opacity.json": 8.147,
+   "crates/plotkiln/tests/figures/native/visible_legendonly.json": 7.003,
+   "bench/corpus/proxy/px_line_10.json": 8.38,
+   "bench/corpus/proxy/px_line_100.json": 8.876,
+   "bench/corpus/proxy/px_line_1000.json": 11.157,
+   "bench/corpus/proxy/px_line_5000.json": 14.7,
+   "bench/corpus/proxy/px_line_dash_300.json": 11.903,
+   "bench/corpus/proxy/px_line_dash_only_150.json": 9.242,
+   "bench/corpus/proxy/px_line_dash_same_240.json": 10.798,
+   "bench/corpus/proxy/px_line_large_500.json": 10.015,
+   "bench/corpus/proxy/px_line_markers_50.json": 9.288,
+   "bench/corpus/proxy/px_line_markers_groups_120.json": 11.596,
+   "bench/corpus/proxy/px_line_neg_400.json": 10.552,
+   "bench/corpus/proxy/px_line_sine_3000.json": 15.492,
+   "bench/corpus/proxy/px_line_sine_600.json": 12.451,
+   "bench/corpus/proxy/px_scatter_10.json": 7.268,
+   "bench/corpus/proxy/px_scatter_100.json": 8.768,
+   "bench/corpus/proxy/px_scatter_1000.json": 18.036,
+   "bench/corpus/proxy/px_scatter_5000.json": 48.105,
+   "bench/corpus/proxy/px_scatter_clusters_1000.json": 18.335,
+   "bench/corpus/proxy/px_scatter_clusters_5000.json": 49.303,
+   "bench/corpus/proxy/px_scatter_f4_300.json": 10.8,
+   "bench/corpus/proxy/px_scatter_gapminder_142.json": 15.729,
+   "bench/corpus/proxy/px_scatter_groups12_360.json": 13.316,
+   "bench/corpus/proxy/px_scatter_groups2_10.json": 7.226,
+   "bench/corpus/proxy/px_scatter_hovername_50.json": 7.913,
+   "bench/corpus/proxy/px_scatter_int_100.json": 8.451,
+   "bench/corpus/proxy/px_scatter_iris_150.json": 9.429,
+   "bench/corpus/proxy/px_scatter_iris_size_150.json": 16.66,
+   "bench/corpus/proxy/px_scatter_large_400.json": 12.234,
+   "bench/corpus/proxy/px_scatter_neg_200.json": 9.735,
+   "bench/corpus/proxy/px_scatter_size_60.json": 10.473,
+   "bench/corpus/proxy/px_scatter_size_int_800.json": 49.123,
+   "bench/corpus/proxy/tmpl_axes-ticks.json": 12.004,
+   "bench/corpus/proxy/tmpl_axes_booleans.json": 6.393,
+   "bench/corpus/proxy/tmpl_axes_line_noticklabels.json": 6.585,
+   "bench/corpus/proxy/tmpl_axes_range_mode.json": 6.148,
+   "bench/corpus/proxy/tmpl_axes_reversed.json": 6.385,
+   "bench/corpus/proxy/tmpl_axislabel_separatethousands.json": 6.79,
+   "bench/corpus/proxy/tmpl_basic_line.json": 7.236,
+   "bench/corpus/proxy/tmpl_bubble_nonnumeric-sizes.json": 7.641,
+   "bench/corpus/proxy/tmpl_global_font.json": 6.379,
+   "bench/corpus/proxy/tmpl_legend_labels.json": 7.447,
+   "bench/corpus/proxy/tmpl_line_scatter.json": 8.258,
+   "bench/corpus/proxy/tmpl_line_scatter_regular_side.json": 8.212,
+   "bench/corpus/proxy/tmpl_line_style.json": 8.528,
+   "bench/corpus/proxy/tmpl_show_legend.json": 6.741,
+   "bench/corpus/proxy/tmpl_styling_names.json": 7.951,
+   "bench/corpus/proxy/tmpl_tick_prefix_suffix_exponent.json": 6.678
+  },
+  "png_bytes_median": 16239.0,
   "stages_ms": {
    "prepare": 0.05,
-   "defaults": 0.283,
-   "native_layout": 0.119,
-   "svg_write": 0.076,
-   "svg_parse": 0.473,
-   "raster": 2.768,
-   "png": 3.932
+   "defaults": 0.277,
+   "native_layout": 0.122,
+   "svg_write": 0.077,
+   "svg_parse": 0.487,
+   "raster": 2.795,
+   "png": 3.942
   },
   "slowest": [
    {
-    "ms": 48.23,
+    "ms": 49.3,
     "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
-    "svg_parse": 13.47,
-    "raster": 14.69,
-    "png": 8.2
+    "svg_parse": 13.91,
+    "raster": 14.83,
+    "png": 8.42
    },
    {
-    "ms": 46.17,
+    "ms": 49.12,
     "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
-    "svg_parse": 2.98,
-    "raster": 17.94,
-    "png": 21.86
+    "svg_parse": 3.31,
+    "raster": 19.05,
+    "png": 23.26
    },
    {
-    "ms": 44.27,
+    "ms": 48.1,
     "figure": "bench/corpus/proxy/px_scatter_5000.json",
-    "svg_parse": 12.94,
-    "raster": 13.68,
-    "png": 6.36
+    "svg_parse": 13.66,
+    "raster": 15.3,
+    "png": 6.83
    },
    {
-    "ms": 17.69,
-    "figure": "bench/corpus/proxy/px_scatter_1000.json",
-    "svg_parse": 2.8,
-    "raster": 4.67,
-    "png": 6.95
-   },
-   {
-    "ms": 17.67,
+    "ms": 18.34,
     "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
-    "svg_parse": 2.98,
-    "raster": 4.83,
-    "png": 6.87
+    "svg_parse": 3.11,
+    "raster": 5.02,
+    "png": 7.03
+   },
+   {
+    "ms": 18.04,
+    "figure": "bench/corpus/proxy/px_scatter_1000.json",
+    "svg_parse": 2.92,
+    "raster": 4.77,
+    "png": 7.09
    }
   ]
  },
+ "parts": {
+  "fixtures": {
+   "figures": 43,
+   "median_ms": 7.525,
+   "p90_ms": 8.503,
+   "max_ms": 9.467,
+   "under_10ms": 43
+  },
+  "proxy_px": {
+   "figures": 31,
+   "median_ms": 10.8,
+   "p90_ms": 18.335,
+   "max_ms": 49.303,
+   "under_10ms": 11
+  },
+  "proxy_tmpl": {
+   "figures": 16,
+   "median_ms": 7.013,
+   "p90_ms": 8.528,
+   "max_ms": 12.004,
+   "under_10ms": 15
+  }
+ },
  "cold": {
-  "figures": 15,
+  "figures": 30,
+  "failed": [],
   "runs_each": 5,
-  "median_ms": 14.093650999711826,
-  "p90_ms": 24.787778000245453,
-  "max_ms": 53.994805999536766,
-  "under_25ms": 14
+  "median_ms": 13.257919001262053,
+  "p90_ms": 21.235429998341715,
+  "max_ms": 58.92533999940497,
+  "under_25ms": 28
+ },
+ "targets": {
+  "warm": {
+   "figures": 43,
+   "median_ms": 8.876,
+   "p90_ms": 15.729,
+   "max_ms": 49.123,
+   "under_10ms": 26
+  },
+  "cold": {
+   "figures": 30,
+   "failed": [],
+   "runs_each": 5,
+   "median_ms": 15.156760000536451,
+   "p90_ms": 22.553535000042757,
+   "max_ms": 55.200983999384334,
+   "under_25ms": 28
+  }
  },
  "warm_scale2": {
-  "figures": 87,
-  "median_ms": 24.158,
-  "p90_ms": 32.409,
-  "max_ms": 116.068,
+  "figures": 90,
+  "median_ms": 24.427500000000002,
+  "p90_ms": 34.791,
+  "max_ms": 122.518,
   "under_10ms": 0,
-  "png_bytes_median": 40895,
+  "png_bytes_median": 39253.0,
   "stages_ms": {
-   "prepare": 0.052,
-   "defaults": 0.298,
-   "native_layout": 0.119,
-   "svg_write": 0.075,
-   "svg_parse": 0.507,
-   "raster": 9.821,
-   "png": 13.066
+   "prepare": 0.054,
+   "defaults": 0.327,
+   "native_layout": 0.13,
+   "svg_write": 0.079,
+   "svg_parse": 0.557,
+   "raster": 10.107,
+   "png": 12.816
   },
   "slowest": [
    {
-    "ms": 116.07,
+    "ms": 122.52,
     "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
-    "svg_parse": 3.05,
-    "raster": 48.96,
-    "png": 60.59
+    "svg_parse": 3.15,
+    "raster": 53.21,
+    "png": 62.1
    },
    {
-    "ms": 77.78,
+    "ms": 76.42,
     "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
-    "svg_parse": 13.76,
-    "raster": 30.77,
-    "png": 21.4
+    "svg_parse": 13.5,
+    "raster": 29.09,
+    "png": 21.91
    },
    {
-    "ms": 70.63,
+    "ms": 73.78,
     "figure": "bench/corpus/proxy/px_scatter_5000.json",
-    "svg_parse": 12.51,
-    "raster": 29.2,
-    "png": 17.11
+    "svg_parse": 13.12,
+    "raster": 30.88,
+    "png": 17.32
    },
    {
-    "ms": 42.54,
-    "figure": "bench/corpus/proxy/px_scatter_gapminder_142.json",
-    "svg_parse": 1.21,
-    "raster": 16.86,
-    "png": 22.7
-   },
-   {
-    "ms": 41.51,
+    "ms": 42.19,
     "figure": "bench/corpus/proxy/px_scatter_iris_size_150.json",
-    "svg_parse": 1.07,
+    "svg_parse": 1.17,
+    "raster": 16.95,
+    "png": 22.78
+   },
+   {
+    "ms": 40.77,
+    "figure": "bench/corpus/proxy/px_scatter_gapminder_142.json",
+    "svg_parse": 1.22,
     "raster": 16.48,
-    "png": 22.66
+    "png": 21.48
    }
   ]
  },
  "points": {
   "150": {
    "figures": 1,
-   "median_ms": 7.988,
-   "p90_ms": 7.988,
-   "max_ms": 7.988,
+   "median_ms": 8.261,
+   "p90_ms": 8.261,
+   "max_ms": 8.261,
    "under_10ms": 1,
    "png_bytes_median": 20531,
    "stages_ms": {
     "prepare": 0.014,
-    "defaults": 0.259,
-    "native_layout": 0.128,
-    "svg_write": 0.25,
-    "svg_parse": 0.763,
-    "raster": 2.329,
-    "png": 4.164
+    "defaults": 0.253,
+    "native_layout": 0.131,
+    "svg_write": 0.277,
+    "svg_parse": 0.782,
+    "raster": 2.483,
+    "png": 4.202
    },
    "slowest": [
     {
-     "ms": 7.99,
-     "figure": "../../../tmp/tmpgrmd858d/points_150.json",
-     "svg_parse": 0.76,
-     "raster": 2.33,
-     "png": 4.16
+     "ms": 8.26,
+     "figure": "../../../tmp/tmpyh3p3uo4/points_150.json",
+     "svg_parse": 0.78,
+     "raster": 2.48,
+     "png": 4.2
     }
    ]
   },
   "1000": {
    "figures": 1,
-   "median_ms": 17.224,
-   "p90_ms": 17.224,
-   "max_ms": 17.224,
+   "median_ms": 18.337,
+   "p90_ms": 18.337,
+   "max_ms": 18.337,
    "under_10ms": 0,
    "png_bytes_median": 59239,
    "stages_ms": {
-    "prepare": 0.052,
-    "defaults": 0.741,
-    "native_layout": 0.43,
-    "svg_write": 1.38,
-    "svg_parse": 2.745,
-    "raster": 4.261,
-    "png": 7.374
+    "prepare": 0.054,
+    "defaults": 0.803,
+    "native_layout": 0.454,
+    "svg_write": 1.431,
+    "svg_parse": 2.919,
+    "raster": 4.539,
+    "png": 7.809
    },
    "slowest": [
     {
-     "ms": 17.22,
-     "figure": "../../../tmp/tmpgrmd858d/points_1000.json",
-     "svg_parse": 2.75,
-     "raster": 4.26,
-     "png": 7.37
+     "ms": 18.34,
+     "figure": "../../../tmp/tmpyh3p3uo4/points_1000.json",
+     "svg_parse": 2.92,
+     "raster": 4.54,
+     "png": 7.81
     }
    ]
   },
   "5000": {
    "figures": 1,
-   "median_ms": 45.613,
-   "p90_ms": 45.613,
-   "max_ms": 45.613,
+   "median_ms": 46.861,
+   "p90_ms": 46.861,
+   "max_ms": 46.861,
    "under_10ms": 0,
    "png_bytes_median": 76416,
    "stages_ms": {
-    "prepare": 0.248,
-    "defaults": 0.972,
-    "native_layout": 1.834,
-    "svg_write": 6.481,
-    "svg_parse": 12.629,
-    "raster": 13.162,
-    "png": 8.226
+    "prepare": 0.265,
+    "defaults": 1.034,
+    "native_layout": 1.887,
+    "svg_write": 6.725,
+    "svg_parse": 13.119,
+    "raster": 13.639,
+    "png": 8.443
    },
    "slowest": [
     {
-     "ms": 45.61,
-     "figure": "../../../tmp/tmpgrmd858d/points_5000.json",
-     "svg_parse": 12.63,
-     "raster": 13.16,
-     "png": 8.23
+     "ms": 46.86,
+     "figure": "../../../tmp/tmpyh3p3uo4/points_5000.json",
+     "svg_parse": 13.12,
+     "raster": 13.64,
+     "png": 8.44
     }
    ]
   },
   "20000": {
    "figures": 1,
-   "median_ms": 146.421,
-   "p90_ms": 146.421,
-   "max_ms": 146.421,
+   "median_ms": 156.776,
+   "p90_ms": 156.776,
+   "max_ms": 156.776,
    "under_10ms": 0,
    "png_bytes_median": 53174,
    "stages_ms": {
-    "prepare": 1.066,
-    "defaults": 1.77,
-    "native_layout": 7.736,
-    "svg_write": 26.65,
-    "svg_parse": 50.282,
-    "raster": 45.972,
-    "png": 6.767
+    "prepare": 1.169,
+    "defaults": 1.994,
+    "native_layout": 8.299,
+    "svg_write": 26.536,
+    "svg_parse": 54.165,
+    "raster": 49.109,
+    "png": 6.858
    },
    "slowest": [
     {
-     "ms": 146.42,
-     "figure": "../../../tmp/tmpgrmd858d/points_20000.json",
-     "svg_parse": 50.28,
-     "raster": 45.97,
-     "png": 6.77
+     "ms": 156.78,
+     "figure": "../../../tmp/tmpyh3p3uo4/points_20000.json",
+     "svg_parse": 54.16,
+     "raster": 49.11,
+     "png": 6.86
     }
    ]
   }
  },
  "compression": {
   "fast": {
-   "figures": 87,
-   "median_ms": 4.261,
-   "p90_ms": 8.293,
-   "max_ms": 40.59,
-   "under_10ms": 81,
-   "png_bytes_median": 30371,
+   "figures": 90,
+   "median_ms": 4.635999999999999,
+   "p90_ms": 8.082,
+   "max_ms": 39.282,
+   "under_10ms": 83,
+   "png_bytes_median": 29529.5,
    "stages_ms": {
-    "prepare": 0.049,
-    "defaults": 0.268,
-    "native_layout": 0.108,
-    "svg_write": 0.072,
-    "svg_parse": 0.436,
-    "raster": 2.217,
-    "png": 0.911
+    "prepare": 0.048,
+    "defaults": 0.265,
+    "native_layout": 0.116,
+    "svg_write": 0.075,
+    "svg_parse": 0.447,
+    "raster": 2.62,
+    "png": 0.966
    },
    "slowest": [
     {
-     "ms": 40.59,
-     "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
-     "svg_parse": 13.22,
-     "raster": 14.14,
-     "png": 1.35
-    },
-    {
-     "ms": 40.12,
+     "ms": 39.28,
      "figure": "bench/corpus/proxy/px_scatter_5000.json",
-     "svg_parse": 13.16,
-     "raster": 14.12,
-     "png": 1.25
+     "svg_parse": 12.77,
+     "raster": 13.63,
+     "png": 1.42
     },
     {
-     "ms": 26.46,
+     "ms": 38.95,
+     "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
+     "svg_parse": 12.64,
+     "raster": 13.79,
+     "png": 1.33
+    },
+    {
+     "ms": 26.0,
      "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
-     "svg_parse": 3.0,
-     "raster": 18.22,
-     "png": 1.99
+     "svg_parse": 2.96,
+     "raster": 17.88,
+     "png": 1.88
     },
     {
-     "ms": 11.99,
+     "ms": 11.8,
      "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
-     "svg_parse": 2.95,
-     "raster": 4.85,
-     "png": 1.23
+     "svg_parse": 2.91,
+     "raster": 4.77,
+     "png": 1.2
     },
     {
-     "ms": 11.74,
+     "ms": 11.73,
      "figure": "bench/corpus/proxy/px_scatter_1000.json",
-     "svg_parse": 2.68,
-     "raster": 4.86,
-     "png": 1.15
+     "svg_parse": 2.71,
+     "raster": 4.43,
+     "png": 1.21
     }
    ]
   },
   "balanced": {
-   "figures": 87,
-   "median_ms": 7.486,
-   "p90_ms": 13.348,
-   "max_ms": 47.667,
-   "under_10ms": 67,
-   "png_bytes_median": 16303,
+   "figures": 90,
+   "median_ms": 7.5649999999999995,
+   "p90_ms": 13.407,
+   "max_ms": 49.54,
+   "under_10ms": 71,
+   "png_bytes_median": 16239.0,
    "stages_ms": {
-    "prepare": 0.049,
-    "defaults": 0.267,
-    "native_layout": 0.119,
-    "svg_write": 0.075,
-    "svg_parse": 0.463,
-    "raster": 2.707,
-    "png": 3.828
+    "prepare": 0.051,
+    "defaults": 0.275,
+    "native_layout": 0.115,
+    "svg_write": 0.077,
+    "svg_parse": 0.454,
+    "raster": 2.646,
+    "png": 3.842
    },
    "slowest": [
     {
-     "ms": 47.67,
-     "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
-     "svg_parse": 3.1,
-     "raster": 18.9,
-     "png": 22.51
-    },
-    {
-     "ms": 47.43,
+     "ms": 49.54,
      "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
-     "svg_parse": 13.29,
-     "raster": 14.24,
-     "png": 8.11
+     "svg_parse": 13.88,
+     "raster": 14.95,
+     "png": 8.53
     },
     {
-     "ms": 44.0,
+     "ms": 49.4,
+     "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
+     "svg_parse": 3.3,
+     "raster": 19.01,
+     "png": 23.14
+    },
+    {
+     "ms": 48.17,
      "figure": "bench/corpus/proxy/px_scatter_5000.json",
-     "svg_parse": 12.67,
-     "raster": 13.62,
-     "png": 6.28
+     "svg_parse": 13.71,
+     "raster": 15.15,
+     "png": 6.84
     },
     {
-     "ms": 17.66,
+     "ms": 18.66,
      "figure": "bench/corpus/proxy/px_scatter_1000.json",
-     "svg_parse": 2.77,
-     "raster": 4.97,
-     "png": 6.75
+     "svg_parse": 3.11,
+     "raster": 4.96,
+     "png": 7.21
     },
     {
-     "ms": 17.15,
+     "ms": 18.5,
      "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
-     "svg_parse": 2.88,
-     "raster": 4.72,
-     "png": 6.71
+     "svg_parse": 3.08,
+     "raster": 5.13,
+     "png": 7.16
     }
    ]
   },
   "high": {
-   "figures": 87,
-   "median_ms": 11.341,
-   "p90_ms": 20.824,
-   "max_ms": 70.656,
-   "under_10ms": 23,
-   "png_bytes_median": 16549,
+   "figures": 90,
+   "median_ms": 11.532,
+   "p90_ms": 20.952,
+   "max_ms": 71.77,
+   "under_10ms": 22,
+   "png_bytes_median": 16485.5,
    "stages_ms": {
-    "prepare": 0.049,
-    "defaults": 0.266,
-    "native_layout": 0.115,
-    "svg_write": 0.074,
-    "svg_parse": 0.461,
-    "raster": 2.604,
-    "png": 7.549
+    "prepare": 0.051,
+    "defaults": 0.29,
+    "native_layout": 0.122,
+    "svg_write": 0.077,
+    "svg_parse": 0.482,
+    "raster": 2.721,
+    "png": 7.558
    },
    "slowest": [
     {
-     "ms": 70.66,
+     "ms": 71.77,
      "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
-     "svg_parse": 3.05,
-     "raster": 18.15,
-     "png": 45.89
+     "svg_parse": 3.18,
+     "raster": 18.45,
+     "png": 46.92
     },
     {
-     "ms": 61.47,
+     "ms": 63.7,
      "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
-     "svg_parse": 13.21,
-     "raster": 14.14,
-     "png": 21.96
+     "svg_parse": 13.91,
+     "raster": 14.69,
+     "png": 22.78
     },
     {
-     "ms": 54.28,
+     "ms": 57.91,
      "figure": "bench/corpus/proxy/px_scatter_5000.json",
-     "svg_parse": 12.94,
-     "raster": 14.03,
-     "png": 15.86
+     "svg_parse": 13.65,
+     "raster": 15.19,
+     "png": 16.71
     },
     {
-     "ms": 29.57,
-     "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
-     "svg_parse": 3.04,
-     "raster": 4.92,
-     "png": 18.42
-    },
-    {
-     "ms": 29.31,
+     "ms": 30.17,
      "figure": "bench/corpus/proxy/px_scatter_iris_size_150.json",
-     "svg_parse": 1.08,
-     "raster": 5.6,
-     "png": 21.37
+     "svg_parse": 1.16,
+     "raster": 5.75,
+     "png": 21.95
+    },
+    {
+     "ms": 29.94,
+     "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
+     "svg_parse": 3.11,
+     "raster": 5.13,
+     "png": 18.52
     }
    ]
   }
  },
  "same_set": {
   "native": {
-   "figures": 87,
-   "median_ms": 7.456,
-   "p90_ms": 13.151,
-   "max_ms": 48.031,
-   "under_10ms": 68,
-   "png_bytes_median": 16279,
+   "figures": 90,
+   "median_ms": 7.369,
+   "p90_ms": 13.541,
+   "max_ms": 47.664,
+   "under_10ms": 72,
+   "png_bytes_median": 16099.0,
    "stages_ms": {
-    "prepare": 0.049,
-    "defaults": 0.266,
-    "native_layout": 0.122,
-    "svg_write": 0.075,
-    "svg_parse": 0.476,
-    "raster": 2.626,
-    "png": 3.846
+    "prepare": 0.051,
+    "defaults": 0.275,
+    "native_layout": 0.119,
+    "svg_write": 0.078,
+    "svg_parse": 0.466,
+    "raster": 2.58,
+    "png": 3.808
    },
    "slowest": [
     {
-     "ms": 48.03,
+     "ms": 47.66,
      "figure": "bench/corpus/proxy/px_scatter_clusters_5000.json",
-     "svg_parse": 13.46,
-     "raster": 14.24,
-     "png": 8.32
+     "svg_parse": 13.43,
+     "raster": 14.49,
+     "png": 8.18
     },
     {
-     "ms": 46.94,
+     "ms": 47.16,
      "figure": "bench/corpus/proxy/px_scatter_size_int_800.json",
-     "svg_parse": 3.04,
-     "raster": 18.29,
-     "png": 22.25
+     "svg_parse": 3.11,
+     "raster": 18.33,
+     "png": 22.45
     },
     {
-     "ms": 45.97,
+     "ms": 45.89,
      "figure": "bench/corpus/proxy/px_scatter_5000.json",
-     "svg_parse": 13.1,
-     "raster": 13.85,
-     "png": 6.66
+     "svg_parse": 13.14,
+     "raster": 14.14,
+     "png": 6.6
     },
     {
-     "ms": 19.31,
+     "ms": 18.72,
      "figure": "crates/plotkiln/tests/figures/native/size_1200x800.json",
-     "svg_parse": 0.55,
-     "raster": 8.44,
-     "png": 9.68
+     "svg_parse": 0.53,
+     "raster": 8.21,
+     "png": 9.11
     },
     {
      "ms": 18.11,
-     "figure": "bench/corpus/proxy/px_scatter_clusters_1000.json",
-     "svg_parse": 3.12,
-     "raster": 5.02,
-     "png": 7.04
+     "figure": "bench/corpus/proxy/px_scatter_1000.json",
+     "svg_parse": 2.9,
+     "raster": 4.84,
+     "png": 7.08
     }
    ]
   },
   "fallback": {
-   "figures": 87,
-   "median_ms": 48.4195,
-   "p90_ms": 110.234
+   "figures": 90,
+   "median_ms": 50.5215,
+   "p90_ms": 109.53649999999999
   },
   "kaleido": {
-   "figures": 87,
-   "of": 87,
-   "median_ms": 103.3545789996424,
-   "p90_ms": 135.38433199937572
+   "figures": 90,
+   "of": 90,
+   "median_ms": 99.97794250011793,
+   "p90_ms": 131.62869500229135
   }
  },
  "memory": {
   "runs": [
    {
-    "peak_rss": 20307968,
-    "peak_pss": 18482176
+    "peak_rss": 20344832,
+    "peak_pss": 18521088
    },
    {
-    "peak_rss": 20303872,
-    "peak_pss": 18502656
+    "peak_rss": 20672512,
+    "peak_pss": 18848768
    },
    {
-    "peak_rss": 20201472,
-    "peak_pss": 18385920
+    "peak_rss": 20672512,
+    "peak_pss": 18848768
    }
   ],
-  "rss_spread_pct": 0.527169505271695
+  "rss_spread_pct": 1.6106301590497283
  }
 }

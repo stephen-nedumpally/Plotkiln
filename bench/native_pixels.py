@@ -12,7 +12,12 @@ gate refuses are counted by reason.
     python3 bench/native_pixels.py /path/to/plotly.js/test/image/mocks --threshold 0 --md out.md
 
 --threshold is pixelmatch's colour threshold (0.4 like plotly.js's own
-tests; 0 counts every changed pixel). Standard library only; needs node and
+tests; 0 counts every changed pixel).
+
+--baselines DIR also scores each rendered figure that has DIR/<name>.png
+(plotly.js's own image baselines, made with Kaleido) for both routes, at
+threshold 0.4. That is the pixel floor: the native route should be no
+further from upstream's picture than the fallback is. Standard library only; needs node and
 bench/node_modules (npm ci in bench/).
 """
 
@@ -47,6 +52,12 @@ def figures(args):
     return out
 
 
+def shown(path):
+    """A figure's name for reports: repo-relative inside the repo, else its last two parts."""
+    rel = os.path.relpath(path, ROOT)
+    return rel if not rel.startswith("..") else os.path.join(*path.split(os.sep)[-2:])
+
+
 def render(path, tmp, i):
     native = os.path.join(tmp, f"{i}.native.png")
     fallback = os.path.join(tmp, f"{i}.fallback.png")
@@ -71,6 +82,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--md", help="write a Markdown summary here")
     ap.add_argument("--json", help="write per-figure results here")
+    ap.add_argument("--baselines", help="directory of upstream baseline PNGs named after the figures")
     args = ap.parse_args()
 
     paths = figures(args)
@@ -83,9 +95,27 @@ def main():
         cmp = subprocess.run(["node", os.path.join(ROOT, "bench", "compare.mjs"), "--threshold", str(args.threshold)],
                              input=lines, capture_output=True, text=True, cwd=os.path.join(ROOT, "bench"), check=True)
         scores = {s["name"]: s for s in map(json.loads, cmp.stdout.splitlines())}
+        base = {}
+        if args.baselines:
+            jobs = []
+            for r in rendered:
+                png = os.path.join(args.baselines, os.path.splitext(os.path.basename(r["path"]))[0] + ".png")
+                if os.path.exists(png):
+                    for route in ("test", "reference"):
+                        jobs.append(json.dumps({"name": f"{route}\t{r['path']}", "test": r[route], "reference": png}))
+            if jobs:
+                out = subprocess.run(["node", os.path.join(ROOT, "bench", "compare.mjs"), "--threshold", "0.4"],
+                                     input="\n".join(jobs) + "\n", capture_output=True, text=True,
+                                     cwd=os.path.join(ROOT, "bench"), check=True)
+                for sc in map(json.loads, out.stdout.splitlines()):
+                    route, path = sc["name"].split("\t", 1)
+                    base.setdefault(path, {})["native" if route == "test" else "fallback"] = sc
     for r in rendered:
         s = scores[r["path"]]
         r.update(status=s["status"], diff_pixels=s["diff_pixels"], diff_ratio=s["diff_ratio"])
+        if r["path"] in base:
+            b = base[r["path"]]
+            r["baseline"] = {k: {"status": v["status"], "diff_ratio": v["diff_ratio"]} for k, v in b.items()}
         del r["test"], r["reference"]
 
     n = len(results)
@@ -105,10 +135,28 @@ def main():
     diffs = sorted((r for r in rendered if r["status"] != "match"), key=lambda r: -(r["diff_ratio"] or 0))
     if diffs:
         md += ["| Figure | Differing pixels | Ratio |", "|---|---|---|"]
-        md += [f"| {os.path.relpath(r['path'], ROOT)} | {r['diff_pixels']} | {r['diff_ratio']:.5f} |" for r in diffs]
+        md += [f"| {shown(r['path'])} | {r['diff_pixels']} | {r['diff_ratio']:.5f} |" for r in diffs]
         md.append("")
+    if args.baselines:
+        scored = [r for r in rendered if "baseline" in r]
+        md += [f"### Against upstream baselines (pixelmatch 0.4): {len(scored)}/{len(rendered)} rendered figures "
+               "have one", ""]
+        if scored:
+            def ratio(r, k):
+                v = r["baseline"].get(k, {})
+                return v.get("diff_ratio") if v.get("status") in ("match", "diff") else None
+            worse = [r for r in scored if ratio(r, "native") is not None and ratio(r, "fallback") is not None
+                     and ratio(r, "native") > ratio(r, "fallback") + 0.001]
+            md += [f"Native further from the baseline than the fallback by more than 0.1% of pixels: "
+                   f"{len(worse)}/{len(scored)}.", "",
+                   "| Figure | Native vs baseline | Fallback vs baseline |", "|---|---|---|"]
+            for r in sorted(scored, key=lambda r: -(ratio(r, "native") or 0)):
+                cell = lambda k: (f"{ratio(r, k):.4f}" if ratio(r, k) is not None
+                                  else r["baseline"].get(k, {}).get("status", ""))
+                md.append(f"| {shown(r['path'])} | {cell('native')} | {cell('fallback')} |")
+            md.append("")
     for e in errors:
-        md.append(f"- {e['outcome']}: {os.path.relpath(e['path'], ROOT)}: {e['reason']}")
+        md.append(f"- {e['outcome']}: {shown(e['path'])}: {e['reason']}")
     text = "\n".join(md)
     print(text)
     if args.md:
@@ -116,7 +164,7 @@ def main():
             fh.write(text + "\n")
     if args.json:
         with open(args.json, "w") as fh:
-            json.dump(results, fh, indent=1)
+            json.dump([{**r, "path": shown(r["path"])} for r in results], fh, indent=1)
     sys.exit(1 if errors else 0)
 
 

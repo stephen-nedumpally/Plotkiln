@@ -6,7 +6,7 @@
 <div class="foot">Generated from the repository's Markdown by <code>docs/site/build.py</code>. Edit the sources, not this page.<br><a href="https://github.com/stephen-nedumpally/Plotkiln">Repository</a></div></nav>
 <main><h1>CLI reference <span class='badge'>v0.1.0</span></h1>
 <p>Renders Plotly figure JSON to SVG, PNG or PDF without a browser. This file is the machine-readable reference for the CLI, in the spirit of an OpenAPI document: every command, argument, default, output and exit code. The HTML page docs/cli.html is generated from it by docs/site/build.py. Keep it in step with crates/plotkiln-cli/src/main.rs.</p>
-<p><strong>Status:</strong> week 1: fallback path only (plotly.js in QuickJS). Source of this page: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/cli.json'>docs/api/cli.json</a>.</p>
+<p><strong>Status:</strong> week 2: fallback route (plotly.js in QuickJS) and native route for scatter on linear axes (--route native); auto still uses the fallback. Source of this page: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/cli.json'>docs/api/cli.json</a>.</p>
 <h2 id='interfaces'>Interfaces</h2><table><thead><tr><th>Interface</th><th>Status</th><th>Reference</th></tr></thead><tbody>
 <tr><td>CLI</td><td>built (week 1)</td><td>this file</td></tr>
 <tr><td>Rust library (crate plotkiln)</td><td>built (week 1)</td><td>docs/ARCHITECTURE.md#public-api-rust and `cargo doc`</td></tr>
@@ -26,6 +26,8 @@
 <tr><td><code>--width <code>PX</code></code></td><td>size rule</td><td>Width in CSS px.</td></tr>
 <tr><td><code>--height <code>PX</code></code></td><td>size rule</td><td>Height in CSS px.</td></tr>
 <tr><td><code>--scale <code>FACTOR</code></code></td><td>1</td><td>PNG pixel multiplier. Must be finite and &gt; 0 for every format.</td></tr>
+<tr><td><code>--route <code>auto|native|fallback</code></code></td><td>auto</td><td>Renderer. native: draw in Rust or fail with error kind not_eligible (the gate reason is in the message and in the report&#x27;s route_reason). fallback: plotly.js in QuickJS. auto: the router chooses; in week 2 it always uses the fallback, but runs the native gate so reports say which figures would qualify. The environment variable PLOTKILN_ROUTE (auto, native or fallback) fixes what auto means, as a kill switch; it does not override an explicit --route native or fallback.</td></tr>
+<tr><td><code>--png-compression <code>fast|balanced|high</code></code></td><td>balanced</td><td>PNG compression level. Measured on the native set (bench/results/week2/native-bench.md): fast is about 35% quicker and about 80% larger than balanced; high is about 50% slower for no smaller files. Ignored for SVG and PDF.</td></tr>
 <tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
 <tr><td><code>--no-system-fonts</code></td><td>False</td><td>Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded.</td></tr>
 <tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding.</td></tr>
@@ -34,11 +36,12 @@
 <p><strong>stdout:</strong> The image when --output is -, else nothing.<br><strong>stderr:</strong> With -v: timings and route. On failure: `plotkiln: &lt;message&gt;`.</p>
 <h3>Exit codes</h3><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>0</code></td><td>written</td></tr>
-<tr><td><code>1</code></td><td>any error (bad options, unreadable input, render failure)</td></tr>
+<tr><td><code>1</code></td><td>any error (bad options, unreadable input, render failure, not_eligible under --route native)</td></tr>
 </tbody></table><h3>Examples</h3><pre><code>plotkiln render fig.json -o fig.png
 plotkiln render fig.json -o fig.svg
 plotkiln render fig.json -o fig.png --scale 2 --width 900 --height 600
-cat fig.json | plotkiln render - -o - -f pdf &gt; fig.pdf</code></pre></div>
+cat fig.json | plotkiln render - -o - -f pdf &gt; fig.pdf
+plotkiln render fig.json -o fig.png --route native</code></pre></div>
 <div class='cmd'><h2 id='batch'>plotkiln batch</h2><p>Render many figures in parallel and write a JSON-lines report.</p>
 <pre><code>plotkiln batch [OPTIONS] [INPUTS]...</code></pre>
 <h3>Arguments</h3><table><thead><tr><th>Name</th><th>Required</th><th>Description</th></tr></thead><tbody>
@@ -50,10 +53,13 @@ cat fig.json | plotkiln render - -o - -f pdf &gt; fig.pdf</code></pre></div>
 <tr><td><code>--no-write</code></td><td>False</td><td>Render but do not write images (timing runs).</td></tr>
 <tr><td><code>-j, --jobs <code>N</code></code></td><td>1</td><td>Worker threads, each with its own JavaScript engine on a 64 MiB stack.</td></tr>
 <tr><td><code>--report <code>FILE</code></code></td><td>stdout</td><td>JSON-lines report, one line per figure (schema: docs/api/report-line.schema.json).</td></tr>
+<tr><td><code>--engine-recycle-mb <code>MB</code></code></td><td>256</td><td>Memory budget per worker for the JavaScript engine, in MB (Linux only; ignored elsewhere). After each figure that did not go native, when the process&#x27;s anonymous resident memory divided by the worker count is above this, the worker runs the engine&#x27;s garbage collector and returns freed pages to the system (report: memory_action trim). If that is not enough, and at least 50 such figures have passed since the last recycle, it drops its engine; the next fallback figure loads a new one, about 180 ms (memory_action recycle). It bounds memory between figures, not the peak inside one figure. 0 turns it off.</td></tr>
 <tr><td><code>-f, --format <code>svg|png|pdf</code></code></td><td>from the output extension, else png</td><td>Output format. An output extension other than .svg, .png or .pdf is an error unless --format is given.</td></tr>
 <tr><td><code>--width <code>PX</code></code></td><td>size rule</td><td>Width in CSS px.</td></tr>
 <tr><td><code>--height <code>PX</code></code></td><td>size rule</td><td>Height in CSS px.</td></tr>
 <tr><td><code>--scale <code>FACTOR</code></code></td><td>1</td><td>PNG pixel multiplier. Must be finite and &gt; 0 for every format.</td></tr>
+<tr><td><code>--route <code>auto|native|fallback</code></code></td><td>auto</td><td>Renderer. native: draw in Rust or fail with error kind not_eligible (the gate reason is in the message and in the report&#x27;s route_reason). fallback: plotly.js in QuickJS. auto: the router chooses; in week 2 it always uses the fallback, but runs the native gate so reports say which figures would qualify. The environment variable PLOTKILN_ROUTE (auto, native or fallback) fixes what auto means, as a kill switch; it does not override an explicit --route native or fallback.</td></tr>
+<tr><td><code>--png-compression <code>fast|balanced|high</code></code></td><td>balanced</td><td>PNG compression level. Measured on the native set (bench/results/week2/native-bench.md): fast is about 35% quicker and about 80% larger than balanced; high is about 50% slower for no smaller files. Ignored for SVG and PDF.</td></tr>
 <tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
 <tr><td><code>--no-system-fonts</code></td><td>False</td><td>Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded.</td></tr>
 <tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding.</td></tr>
@@ -65,7 +71,7 @@ cat fig.json | plotkiln render - -o - -f pdf &gt; fig.pdf</code></pre></div>
 <tr><td><code>2</code></td><td>the batch ran and at least one figure failed (see the report)</td></tr>
 </tbody></table><h3>Examples</h3><pre><code>plotkiln batch figs/ --out-dir out --jobs 4 --report report.jsonl
 plotkiln batch --list files.txt --no-write --jobs 8 --report timing.jsonl</code></pre></div>
-<div class='cmd'><h2 id='info'>plotkiln info</h2><p>Print versions, font count, engine load time and the trace types the fallback draws.</p>
+<div class='cmd'><h2 id='info'>plotkiln info</h2><p>Print versions, font count, engine load time, the trace types each route draws, the feature sets auto sends native, and every gate reason code.</p>
 <pre><code>plotkiln info [OPTIONS]</code></pre>
 <h3>Options</h3><table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
@@ -78,6 +84,23 @@ plotkiln batch --list files.txt --no-write --jobs 8 --report timing.jsonl</code>
 <tr><td><code>1</code></td><td>engine could not start</td></tr>
 </tbody></table><h3>Examples</h3><pre><code>plotkiln info
 plotkiln info --no-system-fonts --font-dir ./fonts</code></pre></div>
+<div class='cmd'><h2 id='inspect'>plotkiln inspect</h2><p>Render one figure with the fallback and print plotly.js&#x27;s internal state as JSON: subplot rectangles, each axis&#x27;s range, ticks, tick label and title positions, the legend settings and drawn box, and each full trace. The ground truth the native renderer is tested against (tools/make_goldens.py, bench/native_diff.py). Week 2.</p>
+<pre><code>plotkiln inspect [OPTIONS] &lt;INPUT&gt;</code></pre>
+<h3>Arguments</h3><table><thead><tr><th>Name</th><th>Required</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>INPUT</code></td><td>yes</td><td>Figure JSON file, or - for stdin.</td></tr>
+</tbody></table>
+<h3>Options</h3><table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>--width <code>PX</code></code></td><td>size rule</td><td>Width in CSS px.</td></tr>
+<tr><td><code>--height <code>PX</code></code></td><td>size rule</td><td>Height in CSS px.</td></tr>
+<tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
+<tr><td><code>--no-system-fonts</code></td><td>False</td><td>Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded.</td></tr>
+<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding.</td></tr>
+</tbody></table>
+<p><strong>stdout:</strong> Pretty-printed JSON. Its shape is defined by __plotkiln_inspect in js/src/entry.js and may change between weeks; it is a test tool, not a stable interface.<br><strong>stderr:</strong> Errors only.</p>
+<h3>Exit codes</h3><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>0</code></td><td>printed</td></tr>
+<tr><td><code>1</code></td><td>any error, or a build without the fallback feature</td></tr>
+</tbody></table><h3>Examples</h3><pre><code>plotkiln inspect fig.json &gt; fig.internals.json</code></pre></div>
 <h2 id='error-kinds'>Error kinds</h2><p>Stable names in <code>error_kind</code>; match on these, not on messages.</p><table><thead><tr><th>Kind</th><th>From</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>figure</code></td><td>library</td><td>Input is not valid figure JSON (not an object, bad typed array, bad MIME bundle).</td></tr>
 <tr><td><code>unsupported</code></td><td>library</td><td>The figure has a trace type neither route draws yet (WebGL, maps, geo). Checked before any JavaScript runs.</td></tr>
@@ -89,31 +112,86 @@ plotkiln info --no-system-fonts --font-dir ./fonts</code></pre></div>
 <tr><td><code>svg</code></td><td>library</td><td>The SVG from plotly.js could not be parsed or encoded.</td></tr>
 <tr><td><code>options</code></td><td>library</td><td>Width, height, scale or the effective size is out of range, or the output would be too large.</td></tr>
 <tr><td><code>not_available</code></td><td>library</td><td>The library was built without the fallback feature and the figure needs it.</td></tr>
+<tr><td><code>not_eligible</code></td><td>library</td><td>--route native was asked for and the native gate refused the figure. The gate reason is in the message and in the report&#x27;s route_reason, the attribute in route_detail. Week 2.</td></tr>
+<tr><td><code>native</code></td><td>library</td><td>The native renderer failed on a figure that passed its gate (a bug; panics inside it are caught and reported this way). Under --route auto the fallback draws the figure instead (route_reason native_bailed). Week 2.</td></tr>
 <tr><td><code>io</code></td><td>CLI</td><td>An input could not be read or an output could not be written.</td></tr>
 <tr><td><code>panic</code></td><td>CLI (batch)</td><td>An internal bug crashed one figure; the worker restarted with a fresh engine and the batch went on. Please report it.</td></tr>
 </tbody></table>
-<h2 id='report-line-schema-json'>Schema: plotkiln batch report line</h2><p>One JSON object per input figure, one per line, written by `plotkiln batch` to --report (or stdout). Lines come in completion order, not input order. Since 0.1.0 (week 1). File: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/report-line.schema.json'>docs/api/report-line.schema.json</a>.</p>
+<h2 id='route-reasons'>Route reasons</h2><p>Router codes in route_reason when the figure was not refused by the gate. Week 2.</p><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>requested</code></td><td>the caller asked for this route explicitly</td></tr>
+<tr><td><code>env</code></td><td>auto was resolved by PLOTKILN_ROUTE</td></tr>
+<tr><td><code>auto_native_off</code></td><td>auto: the figure passed the gate, but its feature set is not switched on for auto yet (every gate-passing figure in week 2)</td></tr>
+<tr><td><code>auto_native</code></td><td>auto: the figure passed the gate and its feature set is on</td></tr>
+<tr><td><code>native_bailed</code></td><td>auto: the native renderer failed, so the fallback drew it</td></tr>
+<tr><td><code>no_fallback</code></td><td>auto in a build without the fallback: native is the only route</td></tr>
+</tbody></table>
+<h2 id='gate-reasons'>Gate reasons</h2><p>Stable codes for why the native gate refused a figure (report field route_reason, error message of not_eligible). The list is also printed by `plotkiln info` (gate_reasons). Week 2. The text of each code is taken from crates/plotkiln/src/native/reason.rs.</p><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>trace_type</code></td><td>A trace type the native renderer does not draw.</td></tr>
+<tr><td><code>subplot</code></td><td>More than one pair of cartesian axes, or traces on axes other than x/y.</td></tr>
+<tr><td><code>axis_type</code></td><td>An axis type other than linear.</td></tr>
+<tr><td><code>unsupported_key</code></td><td>A user attribute the defaults pass did not consume and that is not on the audited ignore list.</td></tr>
+<tr><td><code>unsupported_value</code></td><td>A consumed attribute whose value the native renderer does not draw.</td></tr>
+<tr><td><code>axis_range_explicit</code></td><td>range given explicitly on an axis.</td></tr>
+<tr><td><code>axis_autorange_mode</code></td><td>autorange other than true (reversed, min/max variants).</td></tr>
+<tr><td><code>axis_constraint</code></td><td>constrain, scaleanchor, matches.</td></tr>
+<tr><td><code>axis_domain</code></td><td>An axis domain other than [0, 1].</td></tr>
+<tr><td><code>axis_position</code></td><td>side, anchor, position, overlaying, mirror.</td></tr>
+<tr><td><code>axis_extra</code></td><td>Range sliders, rangebreaks, minor ticks, tickson, griddash, labelalias, layer.</td></tr>
+<tr><td><code>tick_label_style</code></td><td>ticklabelposition, ticklabeloverflow, ticklabelstep, ticklabelindex, ticklabelshift, ticklabelstandoff.</td></tr>
+<tr><td><code>tickformat</code></td><td>tickformat (the d3-format subset arrives in week 3).</td></tr>
+<tr><td><code>margin_option</code></td><td>margin.pad or margin.autoexpand: false.</td></tr>
+<tr><td><code>automargin_would_push</code></td><td>Axis automargin would move a margin (only while that is unported).</td></tr>
+<tr><td><code>legend_layout</code></td><td>Legend placement or styling the native legend does not draw.</td></tr>
+<tr><td><code>rich_text</code></td><td>Shown text containing markup, entities, LaTeX or a template.</td></tr>
+<tr><td><code>font_feature</code></td><td>A font feature (variant, shadow, textcase, unusual weight).</td></tr>
+<tr><td><code>trace_feature</code></td><td>A scatter feature not drawn yet (fill, error bars, text mode, ...).</td></tr>
+<tr><td><code>scattermode</code></td><td>scattermode: group.</td></tr>
+<tr><td><code>autotypenumbers</code></td><td>autotypenumbers: strict.</td></tr>
+<tr><td><code>separators</code></td><td>separators other than the default.</td></tr>
+<tr><td><code>no_visible_data</code></td><td>Nothing visible to draw (no traces, or all hidden); plotly.js then draws an empty plot area with different defaults.</td></tr>
+<tr><td><code>layout_component</code></td><td>A layout component that is not drawn natively (shapes, annotations, images, sliders, updatemenus, colorbars, ...).</td></tr>
+</tbody></table>
+<h2 id='report-line-schema-json'>Schema: plotkiln batch report line</h2><p>One JSON object per input figure, one per line, written by `plotkiln batch` to --report (or stdout). Lines come in completion order, not input order. Since 0.1.0 (week 1); the route, stage and memory fields were added in week 2. File: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/report-line.schema.json'>docs/api/report-line.schema.json</a>.</p>
 <table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>input</code> <span class='badge'>required</span></td><td>string</td><td>Input path as given (file, or a file found in a given directory).</td></tr>
 <tr><td><code>output</code> <span class='badge'>required</span></td><td>string | null</td><td>Path written, or null with --no-write or when the figure failed.</td></tr>
 <tr><td><code>ok</code> <span class='badge'>required</span></td><td>boolean</td><td></td></tr>
-<tr><td><code>error_kind</code> <span class='badge'>required</span></td><td>string | null<br><code>figure</code>, <code>unsupported</code>, <code>plotly</code>, <code>js</code>, <code>timeout</code>, <code>memory</code>, <code>fonts</code>, <code>svg</code>, <code>options</code>, <code>not_available</code>, <code>io</code>, <code>panic</code></td><td>Stable failure class; null when ok. See the error kinds table in docs/cli.html.</td></tr>
+<tr><td><code>error_kind</code> <span class='badge'>required</span></td><td>string | null<br><code>figure</code>, <code>unsupported</code>, <code>plotly</code>, <code>js</code>, <code>timeout</code>, <code>memory</code>, <code>fonts</code>, <code>svg</code>, <code>options</code>, <code>not_available</code>, <code>not_eligible</code>, <code>native</code>, <code>io</code>, <code>panic</code></td><td>Stable failure class; null when ok. See the error kinds table in docs/cli.html.</td></tr>
 <tr><td><code>error</code> <span class='badge'>required</span></td><td>string | null</td><td>Human-readable message; null when ok. Not stable: match on error_kind.</td></tr>
-<tr><td><code>route</code> <span class='badge'>required</span></td><td>string | null<br><code>fallback</code>, <code>native</code></td><td>Render path chosen by the router. Always fallback in week 1. Null only when the figure could not be read.</td></tr>
+<tr><td><code>route</code> <span class='badge'>required</span></td><td>string | null<br><code>fallback</code>, <code>native</code></td><td>Renderer that drew the figure. Null when the figure failed before or inside the router, for example not_eligible under --route native.</td></tr>
+<tr><td><code>route_requested</code> <span class='badge'>required</span></td><td>string<br><code>auto</code>, <code>native</code>, <code>fallback</code></td><td>What --route asked for (week 2).</td></tr>
+<tr><td><code>route_reason</code> <span class='badge'>required</span></td><td>string | null<br><code>requested</code>, <code>env</code>, <code>auto_native_off</code>, <code>auto_native</code>, <code>native_bailed</code>, <code>no_fallback</code>, <code>trace_type</code>, <code>subplot</code>, <code>axis_type</code>, <code>unsupported_key</code>, <code>unsupported_value</code>, <code>axis_range_explicit</code>, <code>axis_autorange_mode</code>, <code>axis_constraint</code>, <code>axis_domain</code>, <code>axis_position</code>, <code>axis_extra</code>, <code>tick_label_style</code>, <code>tickformat</code>, <code>margin_option</code>, <code>automargin_would_push</code>, <code>legend_layout</code>, <code>rich_text</code>, <code>font_feature</code>, <code>trace_feature</code>, <code>scattermode</code>, <code>autotypenumbers</code>, <code>separators</code>, <code>no_visible_data</code>, <code>layout_component</code></td><td>Why the route was chosen (router codes), or which gate rule refused the figure (gate codes, docs/api/cli.json gate_reasons). With --route auto the gate runs on every figure, so a fallback figure still says whether it would have qualified: auto_native_off means it passed the gate. Null when the figure failed before routing. Week 2.</td></tr>
+<tr><td><code>route_detail</code> <span class='badge'>required</span></td><td>string | null</td><td>What triggered a gate reason (usually an attribute path such as layout.xaxis.type), or the native error for native_bailed. Not stable: match on route_reason. Week 2.</td></tr>
+<tr><td><code>feature_set</code> <span class='badge'>required</span></td><td>string | null</td><td>The native feature set the figure belongs to when it passed the gate (week 2: scatter_linear). Week 2.</td></tr>
 <tr><td><code>trace_types</code> <span class='badge'>required</span></td><td>array</td><td>Distinct trace types in the figure (scatter when a trace has no type).</td></tr>
-<tr><td><code>ms_total</code> <span class='badge'>required</span></td><td>number</td><td>Wall time for this figure in ms, prepare + layout + encode.</td></tr>
+<tr><td><code>ms_start</code> <span class='badge'>required</span></td><td>number</td><td>When this figure started, in ms since the batch process started (the font database loads first, so the first figure starts late). Lets a memory sampler place its samples. Week 2.</td></tr>
+<tr><td><code>ms_total</code> <span class='badge'>required</span></td><td>number</td><td>Wall time for this figure in ms, prepare + layout + encode. Does not include the memory budget&#x27;s work after the figure.</td></tr>
 <tr><td><code>ms_prepare</code> <span class='badge'>required</span></td><td>number</td><td>JSON parsing, MIME-bundle unwrap, typed-array decode, routing.</td></tr>
-<tr><td><code>ms_layout</code> <span class='badge'>required</span></td><td>number</td><td>plotly.js layout and SVG export in QuickJS (the part --timeout limits).</td></tr>
-<tr><td><code>ms_encode</code> <span class='badge'>required</span></td><td>number</td><td>SVG parsing and PNG or PDF encoding (0 for SVG output).</td></tr>
+<tr><td><code>ms_layout</code> <span class='badge'>required</span></td><td>number</td><td>Producing the SVG: plotly.js in QuickJS on the fallback route (the part --timeout limits); defaults, layout and the SVG writer on the native route. Includes ms_defaults, ms_native_layout, ms_svg_write and ms_engine_load.</td></tr>
+<tr><td><code>ms_encode</code> <span class='badge'>required</span></td><td>number</td><td>SVG to PNG or PDF (0 for SVG output). Includes ms_svg_parse, ms_raster and ms_png.</td></tr>
+<tr><td><code>ms_defaults</code> <span class='badge'>required</span></td><td>number | null</td><td>The native defaults pass, which is also the gate. Runs for --route auto too. Null when it did not run. Week 2.</td></tr>
+<tr><td><code>ms_native_layout</code> <span class='badge'>required</span></td><td>number | null</td><td>Native calc, margins, autorange, ticks and the draw tree. Null on the fallback route. Week 2.</td></tr>
+<tr><td><code>ms_svg_write</code> <span class='badge'>required</span></td><td>number | null</td><td>Native draw tree to SVG text. Null on the fallback route. Week 2.</td></tr>
+<tr><td><code>ms_engine_load</code> <span class='badge'>required</span></td><td>number | null</td><td>Creating the QuickJS engine and loading plotly.js, when this figure did it (the first fallback figure of a worker, or the first after a recycle). Null otherwise. Week 2.</td></tr>
+<tr><td><code>ms_svg_parse</code> <span class='badge'>required</span></td><td>number | null</td><td>usvg parse of the SVG (PNG and PDF). Week 2.</td></tr>
+<tr><td><code>ms_raster</code> <span class='badge'>required</span></td><td>number | null</td><td>resvg rasterisation (PNG). Week 2.</td></tr>
+<tr><td><code>ms_png</code> <span class='badge'>required</span></td><td>number | null</td><td>PNG encoding, including un-premultiplying the pixels. Week 2.</td></tr>
 <tr><td><code>bytes</code> <span class='badge'>required</span></td><td>integer</td><td>Size of the output in bytes (0 on failure).</td></tr>
 <tr><td><code>worker</code> <span class='badge'>required</span></td><td>integer</td><td>Index of the worker thread that rendered it.</td></tr>
 <tr><td><code>format</code> <span class='badge'>required</span></td><td>string<br><code>svg</code>, <code>png</code>, <code>pdf</code></td><td></td></tr>
+<tr><td><code>engine_heap_mb</code> <span class='badge'>required</span></td><td>number | null</td><td>MB on the worker&#x27;s JavaScript heap, read only when the memory budget acts (reading it walks the heap). Null otherwise. Week 2.</td></tr>
+<tr><td><code>rss_mb</code> <span class='badge'>required</span></td><td>number | null</td><td>Anonymous resident memory of the process after the figure and any memory action, in MB. Null when the budget is off (--engine-recycle-mb 0), the figure went native, the worker has no engine yet, or the platform is not Linux. Week 2.</td></tr>
+<tr><td><code>memory_action</code> <span class='badge'>required</span></td><td>string | null<br><code>trim</code>, <code>recycle</code></td><td>What the memory budget did after this figure: trim (garbage collection and malloc_trim, engine kept) or recycle (engine dropped; the next fallback figure loads a new one). Null: nothing. Week 2.</td></tr>
 </tbody></table>
-<h2 id='info-schema-json'>Schema: plotkiln info output</h2><p>Pretty-printed JSON object written to stdout by `plotkiln info`. Since 0.1.0 (week 1). File: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/info.schema.json'>docs/api/info.schema.json</a>.</p>
+<h2 id='info-schema-json'>Schema: plotkiln info output</h2><p>Pretty-printed JSON object written to stdout by `plotkiln info`. Since 0.1.0 (week 1); the native fields were added in week 2. File: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/info.schema.json'>docs/api/info.schema.json</a>.</p>
 <table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>plotkiln</code> <span class='badge'>required</span></td><td>string</td><td>plotkiln version (Cargo package version).</td></tr>
-<tr><td><code>plotly_js</code> <span class='badge'>required</span></td><td>string</td><td>Version of the embedded plotly.js bundle, read from Plotly.version inside the engine.</td></tr>
+<tr><td><code>plotly_js</code> <span class='badge'>required</span></td><td>string | null</td><td>Version of the embedded plotly.js bundle, read from Plotly.version inside the engine. Null in a build without the fallback feature.</td></tr>
 <tr><td><code>font_faces</code> <span class='badge'>required</span></td><td>integer</td><td>Font faces loaded (system fonts unless --no-system-fonts, plus every --font-dir).</td></tr>
-<tr><td><code>engine_load_ms</code> <span class='badge'>required</span></td><td>number</td><td>Time to create a QuickJS engine and load the bundle, in ms.</td></tr>
+<tr><td><code>engine_load_ms</code> <span class='badge'>required</span></td><td>number | null</td><td>Time to create a QuickJS engine and load the bundle, in ms. Null in a build without the fallback feature.</td></tr>
 <tr><td><code>fallback_traces</code> <span class='badge'>required</span></td><td>array</td><td>Trace types the fallback bundle draws. Figures with any other type fail with error_kind unsupported.</td></tr>
+<tr><td><code>native_traces</code> <span class='badge'>required</span></td><td>array</td><td>Trace types the native renderer draws in some configurations (week 2: scatter). Week 2.</td></tr>
+<tr><td><code>native_feature_sets</code> <span class='badge'>required</span></td><td>array</td><td>Named groups of figures the native gate accepts (week 2: scatter_linear). Week 2.</td></tr>
+<tr><td><code>auto_native_feature_sets</code> <span class='badge'>required</span></td><td>array</td><td>Feature sets that --route auto sends to the native renderer. Empty in week 2: auto always uses the fallback. Week 2.</td></tr>
+<tr><td><code>gate_reasons</code> <span class='badge'>required</span></td><td>array</td><td>Every gate reason code the native gate can report (route_reason in batch reports). Week 2.</td></tr>
 </tbody></table></main></div></body></html>

@@ -2,17 +2,21 @@
 
 Render Plotly figures to SVG, PNG and PDF without a browser.
 
-Plotkiln is one Rust binary (about 11 MB) that takes the figure JSON Plotly
+Plotkiln is one Rust binary (about 12 MB) that takes the figure JSON Plotly
 already produces (`fig.to_json()`, `Plotly.newPlot`'s arguments, a Jupyter
 MIME bundle) and writes an image. It is meant to replace Kaleido, Plotly's
 official exporter, which drives a headless Chrome of about 370 MB, for static
 export in scripts, servers, CI and AI agents.
 
-**Status: week 1 of a 12-week plan.** Every figure goes through the fallback
-path: plotly.js itself (4.3.1, the 31 SVG trace types) running in an embedded
-QuickJS engine with our own DOM shim, and text measured in Rust with the same
-fonts that draw the PNG. A native Rust renderer for the common chart types
-starts in week 2. WebGL traces, maps and MathJax are not supported yet.
+**Status: week 2 of a 12-week plan.** By default every figure goes through
+the fallback route: plotly.js itself (4.3.1, the 31 SVG trace types) running
+in an embedded QuickJS engine with our own DOM shim, and text measured in
+Rust with the same fonts that draw the PNG. A native Rust renderer, plotly.js's
+own logic ported to Rust, draws scatter figures on linear axes with
+`--route native`: about 7 ms a figure, identical to plotly.js in pixels on
+every figure it accepts. It accepts about a fifth of typical figures so far;
+`auto` switches to it from week 3. WebGL traces, maps and MathJax are not
+supported yet.
 
 ## Quick start
 
@@ -22,6 +26,7 @@ target/release/plotkiln render figure.json -o figure.png
 target/release/plotkiln render figure.json -o figure.svg
 target/release/plotkiln render figure.json -o figure.pdf --width 900 --height 600
 target/release/plotkiln batch figures/ --out-dir out --jobs 4 --report report.jsonl
+target/release/plotkiln render figure.json -o figure.png --route native   # scatter, linear axes
 target/release/plotkiln info
 ```
 
@@ -54,9 +59,11 @@ method and what the numbers do and do not show are in
 | Within 1% of reference pixels | 97.1% | 99.0% |
 | Within 0.1% of reference pixels | 81.0% | 98.4% |
 
-Week 1 is plotly.js in an embedded JavaScript interpreter, so the slow tail
-and fine text accuracy are behind Chrome; the native Rust route starting in
-week 2 is aimed at both.
+Those are the fallback route's numbers: plotly.js in an embedded JavaScript
+interpreter, so the slow tail and fine text accuracy are behind Chrome. On
+the figures the native route accepts (2026-12-13, week 2), it renders in
+7.4 ms at the median against 50.5 ms for the fallback and 100 ms for
+Kaleido, and matches plotly.js pixel for pixel.
 
 ## Documentation
 
@@ -75,5 +82,6 @@ week 2 is aimed at both.
 
 ## License
 
-MIT. The embedded plotly.js bundle is MIT, Copyright Plotly, Inc.; see
+MIT. The embedded plotly.js bundle and the plotly.js code ported to Rust
+are MIT, Copyright Plotly, Inc.; see
 [THIRD_PARTY.md](THIRD_PARTY.md).

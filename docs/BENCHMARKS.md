@@ -1,10 +1,83 @@
 # Benchmarks
 
+Two sets of numbers live here. The native route (week 2) is measured on the
+figures its gate accepts; the fallback route (week 1) on the whole corpus.
+Raw files: `bench/results/week2/` and `bench/results/week1-rerun/`; each
+directory has a `provenance.json` (commit, binary hash, commands).
+
+## Native route (week 2)
+
+Run 2026-12-13 on the same 4-core machine, one worker, PNG at the default
+`balanced` compression. Source: `bench/results/week2/native-bench.md`. The
+input is the 45 native test figures plus the 224-figure proxy corpus (made
+from plotly.py's templates and plotly express); 90 of the 269 pass the
+gate, 47 of them from the proxy corpus. Run-to-run noise is up to about
+10%.
+
+### Against the week-2 targets (proxy corpus, up to 1,000 points)
+
+| Target | Result |
+|---|---|
+| Warm render under 10 ms, 700x500, scale 1 | median 8.9 ms; 26/43 figures under 10 ms; p90 15.7 ms. **Median met, not every figure.** Plotly express scatter figures are the slow part (median 10.8 ms): their many markers make SVG parsing and rasterising cost more |
+| Cold render under 25 ms (new process) | median 15.2 ms; 28/30 under 25 ms |
+| Native batch memory over the input three times within 10% | 20.4, 20.8, 20.8 MB peak RSS per pass (1.6% spread) |
+| A native render never creates the QuickJS engine | met: the test `native_png_is_identical_to_the_fallback_png` (`tests/native_parity.rs`) renders every native test figure and checks that the engine was never created; `ms_engine_load` is null on native report lines |
+
+### Same figures, each at its own size, warm
+
+| Renderer | Median ms | p90 ms | Native is faster by |
+|---|---|---|---|
+| Plotkiln native | 7.4 | 13.5 | |
+| Plotkiln fallback (plotly.js in QuickJS) | 50.5 | 109.5 | 6.9x |
+| Kaleido 1.5.2 (Chrome) | 100.0 | 131.6 | 13.6x |
+| plotly-print (published figure, not run here) | 50 to 140 | | 6.8x to 19x |
+
+### Accuracy
+
+- `bench/native_diff.py`: 90/90 eligible figures identical to plotly.js's
+  internal numbers at every anchor checked (plot rectangle, 6,594 tick
+  labels, titles, legend, trace groups), at 0.5 px.
+- `bench/native_pixels.py` at pixelmatch threshold 0: every eligible figure
+  pixel-identical to the fallback (43/43 test figures, 47/47 proxy corpus,
+  16/16 plotly.js mocks).
+- Against plotly.js's own baseline images, 16/16 eligible mocks are within
+  0.1% of pixels, and the native route is never further from the baseline
+  than the fallback. Only the mocks have baselines; the proxy corpus and
+  the test figures do not.
+
+### PNG compression (decision D12)
+
+| Level | Median ms | PNG bytes (median) |
+|---|---|---|
+| fast | 4.8 | 29,530 |
+| balanced (default) | 7.3 | 16,239 |
+| high | 11.4 | 16,486 |
+
+`balanced` stays the default: `fast` is quicker but the files are 80%
+larger, and `high` is slower with no gain.
+
+### Fallback memory over a long run (decision D13)
+
+One fallback worker over the 963-figure corpus, PSS sampled every 10 ms.
+Source: `bench/results/week2/fallback-memory.md`.
+
+| `--engine-recycle-mb` | Wall s | Engine loads | Trims | Recycles | Peak PSS MB | PSS at the end MB |
+|---|---|---|---|---|---|---|
+| 0 (off) | 111.8 | 1 | 0 | 0 | 345 | 345 |
+| 256 (default) | 109.8 | 2 | 0 | 1 | 321 | 165 |
+| 128 | 111.2 | 3 | 8 | 2 | 256 | 126 |
+
+The budget costs no measurable time and keeps a long run from growing, but
+it acts between figures: one heavy figure near the end of the corpus still
+takes the process above the budget while it renders.
+
+## Fallback route (week 1)
+
 Latest run: `week1-rerun`, 2026-12-13, Plotkiln 0.1.0 (week 1, fallback
 route only) against Kaleido 1.5.2. Raw files: `bench/results/week1-rerun/`
 (`summary.md`, `summary.json`, `provenance.json`, `by_trace.md`).
 
-## Headline
+### Headline
 
 On the 963 plotly.js test figures Plotkiln can draw, on one 4-core machine:
 
@@ -42,7 +115,7 @@ What this says, plainly:
   figures. Some of that is four engines and large figures; how much is
   growth over the run is not yet measured (planned for week 2).
 
-## By trace type
+### By trace type
 
 Figures with several trace types count under each. "Within 0.1%" is the
 share of figures whose differing pixels are at most 0.1% of the image.
@@ -148,6 +221,23 @@ unless the network blocks it.
 
 ## Rerun it
 
+Native route (week 2), after `cargo build --release -p plotkiln-cli`:
+
+```sh
+python3 bench/native_bench.py --md bench/results/week2/native-bench.md --json bench/results/week2/native-bench.json
+python3 bench/native_diff.py crates/plotkiln/tests/figures/native --list bench/corpus/proxy.txt \
+    --md bench/results/week2/native-diff.md --json bench/results/week2/native-diff.json
+python3 bench/native_pixels.py /path/to/plotly.js/test/image/mocks --threshold 0 \
+    --baselines /path/to/plotly.js/test/image/baselines --md bench/results/week2/pixels-mocks.md
+python3 bench/fallback_memory.py --list bench/results/week1/corpus.txt --setting "--engine-recycle-mb 0" \
+    --setting "--engine-recycle-mb 256" --setting "--engine-recycle-mb 128" --md bench/results/week2/fallback-memory.md
+```
+
+The full list, with every option used, is in
+`bench/results/week2/provenance.json`.
+
+Fallback route (week 1):
+
 ```sh
 cargo build --release
 (cd bench && npm ci)
@@ -165,5 +255,6 @@ machine above.
 
 | Run | Date | Notes |
 |---|---|---|
+| `week2` | 2026-12-13 | Native route: speed, accuracy, compression, memory; fallback memory budget. Reworked after the week-2 review (B1 to B12 in `docs/reviews/week-02.md`): targets judged on the proxy corpus, not on the test figures. |
 | `week1-rerun` | 2026-12-13 | First valid comparison. Same plotly.js for both, PSS memory, separate timing and memory passes. |
 | `week1` | 2026-12-13 | **Withdrawn in part.** Kaleido loaded a different plotly.js than Plotkiln (so its accuracy is not comparable), and memory was RSS measured during the timing passes (Chrome's shared memory counted once per process). Plotkiln's own accuracy numbers from it were close to the rerun's. Review findings B1 to B16 in `docs/reviews/week-01.md`. |

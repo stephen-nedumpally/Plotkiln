@@ -1,0 +1,6749 @@
+[
+ {
+  "path": "mocks/0.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/1.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/10.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/11.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/12.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/13.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/14.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/15.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/16.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/17.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/18.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/19.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/20.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/21.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/22.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/23.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/24.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/25.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/26.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/27.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/28.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/29.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/2dhistogram_contour_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/2dhistogram_contour_subplots_bingroup.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/30.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/31.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/32.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/4.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/5.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/airfoil.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/allowed-range-small.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/allowed-range.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/animation.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/animation_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/annotations-autorange.json",
+  "outcome": "not_eligible",
+  "reason": "axis_position"
+ },
+ {
+  "path": "mocks/annotations.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/arrow-markers.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/automargin-large-margins-both-sides.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/automargin-large-margins-horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/automargin-large-margins.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/automargin-minreducedheight.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/automargin-minreducedwidth.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/automargin-mirror-all.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/automargin-mirror-allticks.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/automargin-multiline-titles.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/automargin-narrow-indicator.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/automargin-push-x-extra.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/automargin-push-y-extra.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/automargin-rangeslider-and-sidepush.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/automargin-small-width.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/automargin-superimposed-axes.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/automargin-title-container-bottom.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "mocks/automargin-title-container.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "mocks/automargin-title-paper-bottom.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "mocks/automargin-title-paper-multiline-bottom.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/automargin-title-paper-multiline.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/automargin-title-paper.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "mocks/automargin-title-standoff.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/automargin-zoom.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/autorange-tozero-rangemode.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes-autotype-empty.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/axes-ticks.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 0.0009371428571428571
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 0.0009371428571428571
+   }
+  }
+ },
+ {
+  "path": "mocks/axes_booleans.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 0.00017142857142857143
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 0.00017142857142857143
+   }
+  }
+ },
+ {
+  "path": "mocks/axes_breaks-candlestick.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks-candlestick2.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks-contour1d.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks-contour2d.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks-dtick_auto.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_breaks-dtick_hourly.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_breaks-finance.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks-gridlines.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_breaks-heatmap1d.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks-heatmap2d.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks-histogram2d.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks-matches.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_breaks-night_autorange-reversed.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_breaks-ohlc_candlestick_box.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks-overlap.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_breaks-rangeslider.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks-reversed-without-pattern.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_breaks-round-weekdays.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_breaks-tickvals.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/axes_breaks-values.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_breaks-weekends-weeknights.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_breaks-weekends_autorange-reversed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_breaks.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_category_ascending.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_category_categoryarray.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_category_categoryarray_truncated_tails.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_category_descending.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_category_descending_with_gaps.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_category_null.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_chain_scaleanchor_matches.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_chain_scaleanchor_matches2.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/axes_chain_scaleanchor_matches2_inside-ticklabels.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/axes_chain_scaleanchor_matches_inside-ticklabels.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_custom-ticks_log-date.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/axes_domainpad.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_enumerated_ticks.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/axes_free_default.json",
+  "outcome": "not_eligible",
+  "reason": "axis_position"
+ },
+ {
+  "path": "mocks/axes_labels.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/axes_line_noticklabels.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 2.8571428571428573e-06
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 2.8571428571428573e-06
+   }
+  }
+ },
+ {
+  "path": "mocks/axes_lines.json",
+  "outcome": "not_eligible",
+  "reason": "axis_position"
+ },
+ {
+  "path": "mocks/axes_linked_date_autorange.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_matches-linear-categories.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_range_manual.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/axes_range_mode.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 3.4285714285714284e-05
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 3.4285714285714284e-05
+   }
+  }
+ },
+ {
+  "path": "mocks/axes_range_type.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axes_reversed.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 1.7142857142857142e-05
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 1.7142857142857142e-05
+   }
+  }
+ },
+ {
+  "path": "mocks/axes_scaleanchor-constrain-domain-fixedrange.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/axes_scaleanchor-with-matches.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/axes_scaleanchor.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/axes_visible-false.json",
+  "outcome": "not_eligible",
+  "reason": "axis_extra"
+ },
+ {
+  "path": "mocks/axis-title-standoff.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/axis_automargin_zero_margins.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/axis_title_standoff0.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/axislabel_separatethousands.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 2.2857142857142858e-05
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 2.2857142857142858e-05
+   }
+  }
+ },
+ {
+  "path": "mocks/bar-alignment-offset.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/bar-autotext-log-size-axes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar-colorscale-colorbar.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/bar-grouping-vs-defaults.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar-insidetext-log-size-axis.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar-like_textangle45.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar-like_textangle60.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar-like_traces_no-tozero.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/bar-like_traces_no-tozero_negative.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/bar-like_traces_no-tozero_stack.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/bar-like_traces_tozero.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/bar-marker-line-colorscales.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar-offsetgroups.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar-rounded-corners.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar-with-milliseconds.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_and_histogram.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_annotation_max_range_eq_category.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/bar_attrs_group.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_attrs_group_norm.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/bar_attrs_overlay.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_attrs_relative.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_autorange-above-zero-normalized.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_autorange-above-zero.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_axis_textangle_outside.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_bargap0.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_cliponaxis-false.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_display_height_zero.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_display_height_zero_no_line_width.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_display_height_zero_only_line_width.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_errorbars_inherit_color.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_gantt-chart.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/bar_group_percent.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_hide_nulls.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_line.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_marker_array.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_multiline_labels.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_nonnumeric_sizes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_relative_offsetgroup.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_show_narrow.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_stack-with-gaps.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_stackrelative_negative.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_stackrelativeto100_negative.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_stackto1.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_stackto100_negative.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bar_unhidden.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/basic_area.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/basic_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/basic_error_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/basic_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/basic_line.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 0.00026857142857142856
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 0.00026857142857142856
+   }
+  }
+ },
+ {
+  "path": "mocks/benchmarks.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/binding.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/blackbody_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/blank-bar-outsidetext.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bluered_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box-alignment-offset.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/box-violin-multicategory-on-val-axis.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box-violin-x0-category-position.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_grouped-multicategory.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_grouped.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_grouped_horz.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_grouped_mean_descending.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_horz_notched.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_log_scale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_notched-inverted-end.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/box_notched.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_plot_jitter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_plot_jitter_edge_cases.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_precomputed-stats.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_quartile-methods.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_single-group.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_sizemode_sd.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_violin_just_pts.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/box_with-empty-1st-trace.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/boxplots_outliercolordflt.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/boxplots_undefined_vals.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/bubble_markersize0.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/bubble_nonnumeric-sizes.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 0.00032
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 0.00032
+   }
+  }
+ },
+ {
+  "path": "mocks/bubblechart.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/canada_geo_projections.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/candlestick_double-y-axis.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/candlestick_rangeslider_thai.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/carpet_axis.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/carpet_grid_dash.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/carpet_ordering-labeling.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/carpet_rounded-off-edgepath-gt.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/carpet_rounded-off-edgepath-lt.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/carpet_rounded-off-edgepath.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/carpet_template.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/category-autorange.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/category_dtick_3.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/cheater.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_greater_than.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_greater_than_with_hill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_greater_than_with_valley.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_inner_range.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_inner_range_hi_top.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_inner_range_hi_top_with_hill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_inner_range_hi_top_with_valley.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_inner_range_lo_top.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_inner_range_lo_top_with_hill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_inner_range_lo_top_with_valley.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_inner_range_with_hill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_inner_range_with_valley.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_less_than.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_less_than_with_hill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_less_than_with_valley.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_outer_range.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_outer_range_hi_top.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_outer_range_hi_top_with_hill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_outer_range_hi_top_with_valley.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_outer_range_lo_top.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_outer_range_lo_top_with_hill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_outer_range_lo_top_with_valley.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_outer_range_with_hill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraint_outer_range_with_valley.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_constraints.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_contour.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_fully_filled.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheater_smooth.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheaterslope.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cheaterslope_noticklabels.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cividis_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/cliponaxis_false-dates-log.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/cliponaxis_false.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/cmid-zmid.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/color_syntax_formats.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/colorbar_enumerated_ticks.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/colorbar_tick_prefix_suffix.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/colorbar_tickformat.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/colorscale_constraint.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/colorscale_opacity.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/colorscale_template.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/connectgaps_2d.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/container-colorbar-horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "mocks/container-colorbar-vertical-w-margin.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "mocks/container-colorbar-vertical.json",
+  "outcome": "not_eligible",
+  "reason": "automargin_would_push"
+ },
+ {
+  "path": "mocks/container-legend.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/contour-heatmap-coloring-set-contours.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_constraints.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/contour_constraints_edge_cases.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_constraints_equal_boundary_minmax.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/contour_doublemerge.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_edge_cases.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_heatmap_coloring.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_heatmap_coloring_reversescale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_label-font-size.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_label-formatting-via-colorbar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_label-reversed-axes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_label-reversed-xy.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_label-thousands-suffix.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_legend-coloraxis.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/contour_legend-colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/contour_legend.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_lines_coloring.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_log.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_match_edges.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_nolines.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_nonlinear_interpolation.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_transposed-irregular.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_transposed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_valid_ses.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/contour_xyz-gaps-on-sides.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/custom_colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/custom_size_subplot.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/date_axes-ticklabelstep-ticklabelindex.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/date_axes-ticklabelstep.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/date_axes.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/date_axes_period.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/date_axes_period2.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/date_axes_period2_ticklabelindex.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/date_axes_period_breaks_automargin.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/date_axes_period_ticklabelindex.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/date_axes_side_top.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/date_axes_ticklabelindex.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/date_histogram.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/dendrogram.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/display-text_zero-number.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/distance_satellite.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/domain_ref_axis_types.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/domain_refs.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/earth_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/electric_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/empty.json",
+  "outcome": "not_eligible",
+  "reason": "no_visible_data"
+ },
+ {
+  "path": "mocks/error_bar_asymmetric_array.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/error_bar_asymmetric_constant.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/error_bar_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/error_bar_bar_ids.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/error_bar_date.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/error_bar_horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/error_bar_layers.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/error_bar_sqrt.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/error_bar_style.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/fake_violins.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/finance_multicategory.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/finance_style.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/finance_subplots_categories.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/font-decorline-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/font-textcase-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/font-textshadow-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/font-variant-bar.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/font-variant-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/font-weight-bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/font-weight-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/font-wishlist.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/fonts.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/funnel-grouping-vs-defaults.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel-offsetgroups.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_11.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/funnel_attrs.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_axis.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_axis_textangle.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_axis_textangle_outside.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/funnel_axis_textangle_start-end.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_axis_with_other_traces.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_cliponaxis-false.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_custom.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/funnel_date-axes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_gap0.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_horizontal_group_basic.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/funnel_horizontal_stack_basic.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_horizontal_stack_more.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/funnel_multicategory.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_nonnumeric_sizes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnel_vertical_overlay_custom_arrays.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_aggregated.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_fonts.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_label0_dlabel.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_labels_colors_text.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_line_width.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_no_scalegroup_various_domain.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_no_scalegroup_various_ratios.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_no_scalegroup_various_ratios_and_domain.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_pie_colorways.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_scalegroup_two.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_scalegroup_various_ratios.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_scalegroup_various_ratios_and_domain.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_simple.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_style.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_title_multiple.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/funnelarea_with_other_traces.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/geo_across-antimeridian.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_africa-insets.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_aitoff-sinusoidal.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_bg-color.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_big-frame.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_bubbles-colorscales.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_bubbles-sizeref.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_canadian-cities.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_centering.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_choropleth-egypt-sudan.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_choropleth-legend.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_choropleth-text.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_choropleth-usa-location-names.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_choropleth-usa.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_choropleth-usa_legend.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_conic-conformal.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_connectgaps.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_country-names-text-chart.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_country-names.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_custom-colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_custom-geojson.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_europe-bubbles.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_featureidkey.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_fill.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_first.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_fitbounds-geojson.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_fitbounds-locations.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_fitbounds-scopes.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_kavrayskiy7.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_lakes-and-rivers.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_legendonly.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_miterlimit-base-layers.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_multi-geos.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_multiple-usa-choropleths.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_orthographic.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_point-selection.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_scattergeo-locations.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_scattergeo-out-of-usa.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_second.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_skymap.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_stereographic.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_text_chart_arrays.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_tick0.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_usa-states-on-world-scope.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_usa-states.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_visible_false_override_template.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/geo_winkel-tripel.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d-case-insenstive-colors.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_10.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_12.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_14.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_17.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_annotations.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_axes_booleans.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_axes_labels.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_axes_labels2.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_axes_lines.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_axes_range_manual.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_axes_range_mode.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_axes_range_type.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_clean-number.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_clustering.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_connect_gaps.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_date_axes.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_error_bars.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_error_bars_log.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_fill-ordering.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_fill_trace_tozero_order.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_font-variant-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_font-weight-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_fonts.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_horiz-lines.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_layout_image.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_line_aligned.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_line_dash.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_line_limit.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_line_select.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_lines_almost_horizontal_vertical.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_marker_coloraxis.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_marker_line_width.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_marker_size.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_marker_symbols-angle.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_marker_symbols.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_multiple-traces-axes-labels.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_multiple-traces-axes.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_multiple_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_no-clustering.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_no-clustering2.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_open_marker_line_width.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_order_error.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_1.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_2.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_256_colors.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_60_dims.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_blocks.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_coloraxis.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_constraints.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_dark_background.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_large.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_out-of-range_selected-above-below.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_out-of-range_selected-all.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_out-of-range_selected-below.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_out-of-range_selected-none.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_rgba_colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_select_first_last_enum.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_style_labels.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_parcoords_tick_format.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_period_positioning.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_point-selection.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scatter-color-clustering.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scatter-colorscale-colorbar.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scatter-colorscale-points.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scatter-continuous-clustering.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scatter-marker-line-colorscales.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scatter-subplot-panel.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scatter2d-multiple-colors.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scatter_fill_self_next.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scatter_fill_self_next_vs_nogl.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scattergl_errorbars_inherit_color.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scattergl_gaps.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_scattergl_simple_line_reversed_ranges.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_selectedpoints.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_shape_line.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_shapes_below_traces.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_simple_inset.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_size_margins.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_stacked_coupled_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_stacked_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_subplots_anchor.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_symbol_numbers.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_text_chart_arrays.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_text_chart_basic.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_text_chart_invalid-arrays.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_text_chart_single-string.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_text_chart_styling.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_texttemplate.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_tick-labels.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl2d_ultra_zoom.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/gl3d_alphahull5.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_annotations.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_annotations_orthographic.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_autocolorscale.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_autorange-zero.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_axes-visible-false.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_bunny-hull.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_bunny.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_bunny_cell-area.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_chrisp-nan-1.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_coloraxes.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_colormap256.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-absolute.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-autorange.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-lighting.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-newplot_reversed_ranges.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-rossler.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-simple.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-single.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-sizemode.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-sizemode_vector.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-sizemode_vector2.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-sizemode_vector3.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-wind.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cone-with-streamtube.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_contour-lines.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_contour-lines2.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_convex-hull.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cube.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_cufflinks.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_delaunay.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_directions-isosurface1.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_directions-isosurface2.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_directions-streamtube1.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_directions-streamtube2.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_directions-volume1.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_error_bars_log.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_error_bars_log_2.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_errorbars_sqrt.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_errorbars_xy.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_errorbars_zx.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_errorbars_zy.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_font-variant-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_font-weight-scatter.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_formatted-text-on-multiple-lines.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_ibm-plot.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_indicator_scatter3d.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_1single-surface_middle-range.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_2surfaces-checker_spaceframe.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_5more-surfaces_between-ranges.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_9more-surfaces_between-ranges_orthographic.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_log-axis_slices_surface-fill.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_math.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_multiple-traces.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_out_of_iso_range_case.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_thin_caps_different_dims.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_thin_slices_transparent.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_transparent.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_uneven-scales_ranges_iso-null.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_with_surface-pattern.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_isosurface_xycaps_volume_slices.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_line-colorscale-with-markers.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_line_rectangle_render.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_log-axis-big.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_log-axis.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_marker-arrays.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_marker-color.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_marker_symbols.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_mesh3d-missing-colors.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_mesh3d_cell-intensity.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_mesh3d_coloring.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_mesh3d_enable-alpha-with-rgba-color.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_mesh3d_surface3d_scatter3d_line3d_error3d_log_reversed_ranges.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_mesh3d_surface3d_scatter3d_orthographic.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_mesh3d_surface_lighting.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_mirror-ticks.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_multi-scene.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_multiple-scatter3d-traces.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_nan-holes.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_opacity-scaling-spikes.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_opacity-surface.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_parametric_surface_data_precision.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_perspective_tick_distances.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_projection-traces.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_reversescale.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_ribbons.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter-color-array.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter-color-line-gradient.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter-color-mono-and-palette.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter-colorscale-marker.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d-align-texts.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d-blank-text.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d-colorscale-marker-and-line.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d-colorscale-with-line.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d-colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d-connectgaps.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d-different-align-texts.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d-texttemplate.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d_errorbars_inherit_color.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d_line3d_error3d_enable-alpha-with-rgba-color.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_scatter3d_line3d_error3d_transparent-with-zero-alpha.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_set-ranges.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_snowden.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_snowden_altered.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_streamtube-first.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_streamtube-simple.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_streamtube-thin.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_streamtube-wind.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_streamtube_reversed_ranges.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface-circular-colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface-circular-opacityscale.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface-heatmap-treemap_transparent-colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface-lighting.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface_after_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface_connectgaps.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface_contour_precision.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface_contour_start-end-size.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface_intensity.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface_opacity-and-opacityscale.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface_opacity_match_mesh3d.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface_opacityscale_contour.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface_small_timerange.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_surface_transparent-with-contours.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_tetrahedra.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_text-weirdness.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_ticks-milliseconds.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_traces-with-legend.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_traces-with-opacity.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_transparent_same-depth.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_triangle.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_volume_airflow.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_volume_multiple-traces.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_volume_multiple-traces_one-cube.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_volume_opacityscale-iso.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_wire-surface.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_world-cals.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_xy-defined-ticks.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/gl3d_z-range.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/global_font.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 3.142857142857143e-05
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 3.142857142857143e-05
+   }
+  }
+ },
+ {
+  "path": "mocks/glpolar_scatter.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/glpolar_style.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/glpolar_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/greens_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/greys_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/grid_subplot_types.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/grouped_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/grouped_scatter-linear.json",
+  "outcome": "not_eligible",
+  "reason": "scattermode"
+ },
+ {
+  "path": "mocks/grouped_scatter.json",
+  "outcome": "not_eligible",
+  "reason": "scattermode"
+ },
+ {
+  "path": "mocks/groups-over-matching-axes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/h-colorbar01.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar01_no-border.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar02.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar03.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar04.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar05.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar06.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar07.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar08.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar09.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar10.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar11.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar12.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar12_no-border.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/h-colorbar_airfoil.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/h-colorbar_contour_xyz-gaps-on-sides.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/h-colorbar_geo_multiple-usa-choropleths.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/h-colorbar_geo_multiple-usa-choropleths_with-border.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/h-colorbar_tickformat.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/h-colorbar_tickformat_with-border.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap-log-scale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap-reverse-autocolorscale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap-text-color-on-missing-data.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/heatmap-with-zero-category.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_autocolor_negative.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_autocolor_positive.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_brick_padding.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/heatmap_categoryorder.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_columnar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_contour_irregular_bricks.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_legend.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_multi-trace.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_multicategory.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_shared_categories.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_small_aspect-ratio.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_small_layout_zsmooth_fast.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/heatmap_xyz-dates-and-categories.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/heatmap_xyz-gaps-on-sides.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/hist2d_summed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_003_to_093.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_003_to_1.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_0_to_093.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_0_to_1_midpoints.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_all_integer.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_all_integer_n50.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_almost_integer.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_category.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_category_total_ascending.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_cum_stacked.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_grouped.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_multi.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_stacked.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_summed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_valid_ses.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hist_valid_ses_y.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/histogram-offsetgroups.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/histogram2d_bingroup-coloraxis.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/histogram2d_bingroup.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/histogram2d_legend-colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/histogram2d_legend.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/histogram2dcontour_bingroup-coloraxis.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/histogram2dcontour_legend-coloraxis.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/histogram_barmode_relative.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/histogram_colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/histogram_errorbars_inherit_color.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/histogram_overlay-1point-date.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/histogram_overlay-bingroup.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hists-on-matching-axes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/hot_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_coffee-maxdepth3-all-directions.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_coffee-maxdepth3.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_coffee.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_count_branches.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_first.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_flare.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_leaf-opacity-level.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_packages_colorscale_novalue.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_root-sort.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_textposition.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_values_colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_with-without_values.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/icicle_with-without_values_template.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_adventurer.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_astronaut_source.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_axis_reverse.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_axis_type.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/image_cat.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_colormodel.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_non_numeric.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_opacity.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_source_axis_reverse.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_source_axis_reverse_zsmooth.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_with_gaps.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_with_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/image_zmin_zmax.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/indicator_attrs.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/indicator_bignumber.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/indicator_bullet.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/indicator_datacard.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/indicator_datacard2.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/indicator_datacard3.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/indicator_format_extremes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/indicator_gauge.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/indicator_grid_template.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/indicator_scatter.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/insiderange-category.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/insiderange-x-multi-y.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/insiderange-x-narrow.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/insiderange-x.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/insiderange-y-multi-x.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/insiderange-y-narrow.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/insiderange-y.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/japanese.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/jet_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/label-spacing.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/labelled_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/layout-colorway.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/layout_image.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/layout_metatext.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/legend-constant-itemsizing.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legend-row-group-height.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend-vertical-maxheight.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legend_horizontal_autowrap.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/legend_horizontal_bg_fit.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_horizontal_groups.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legend_horizontal_one_row.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_horizontal_testwrap.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_horizontal_wrap-alll-lines.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_indentation.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legend_inside.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_itemwidth_dashline.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_labels.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 1.7142857142857142e-05
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 1.7142857142857142e-05
+   }
+  }
+ },
+ {
+  "path": "mocks/legend_large_margin.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/legend_margin-autoexpand-false.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/legend_mathjax_title_and_items.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/legend_negative_x.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_negative_x2.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_negative_y.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_outside.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_scroll.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legend_scroll_beyond_plotarea.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/legend_scroll_with_title.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legend_small_horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_small_vertical.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_style.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legend_valign_middle.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/legend_valign_top.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legend_visibility.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legend_x_push_margin_constrained.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legendgroup-titles-pie.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legendgroup-titles.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legendgroup.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legendgroup_bar-stack.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legendgroup_horizontal_bg_fit.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/legendgroup_horizontal_wrapping.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/legendrank.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/legendrank2.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/line-shape-arrow.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/line-shape-arrow_backoff-auto.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/line-shape-arrow_backoff.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/line_grid_color.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/line_grid_width.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/line_scatter.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 0.00041714285714285714
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 0.00041714285714285714
+   }
+  }
+ },
+ {
+  "path": "mocks/line_scatter_change_side.json",
+  "outcome": "not_eligible",
+  "reason": "axis_position"
+ },
+ {
+  "path": "mocks/line_scatter_change_side_shrunk.json",
+  "outcome": "not_eligible",
+  "reason": "axis_position"
+ },
+ {
+  "path": "mocks/line_scatter_regular_side.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 0.0004257142857142857
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 0.0004257142857142857
+   }
+  }
+ },
+ {
+  "path": "mocks/line_scatter_regular_side_shrunk.json",
+  "outcome": "not_eligible",
+  "reason": "axis_domain"
+ },
+ {
+  "path": "mocks/line_style.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 5.142857142857143e-05
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 5.142857142857143e-05
+   }
+  }
+ },
+ {
+  "path": "mocks/log-axis_no-minor_suffix-prefix.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/log_lines_fills.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/long_axis_labels.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/map_0.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_angles.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_bubbles-text.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_bubbles.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_carto-style.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_carto-text.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_choropleth-multiple.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_choropleth-raw-geojson.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_choropleth0-legend.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_choropleth0.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_connectgaps.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_custom-style.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_density-multiple.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_density-multiple_legend.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_density0-legend.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_density0.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_earthquake-density.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_fill.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_fonts-supported-metropolis-italic.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_fonts-supported-metropolis-weight.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_fonts-supported-metropolis.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_fonts-supported-open-sans-weight.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_fonts-supported-open-sans.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_geojson-attributes.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_layers.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_osm-style.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_predefined-styles1.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_predefined-styles2.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_scattercluster.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_stamen-style.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_symbol-text.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_texttemplate.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/map_white-bg-style.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/marker-standoff.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/marker-standoff_auto-backoff.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/marker-standoff_auto-backoff2.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/marker_colorscale_template.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/marker_line_width.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/marker_symbols-angle.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/marker_symbols.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/matching-categories.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/matching-missing-axes.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/mathjax-font-size.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/mathjax.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/minorloglabels.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/mirror-all-vs-allticks.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/missing-category-order.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/mult-yaxes-manual-shift.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/mult-yaxes-redraw.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/mult-yaxes-simple.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/mult-yaxes-subplots-stacked.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/multi-legends.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/multi_axis_shapes.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/multicategory-inside-ticks.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/multicategory-mirror.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/multicategory-sorting.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/multicategory-y.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/multicategory.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/multicategory2.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/multicategory_histograms.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/multicategory_series.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/multiple_axes_double.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/multiple_axes_multiple.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/multiple_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/new_tickmode_sync.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ohlc_first.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/overlaying-axis-lines.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/parcats_bad-displayindex.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_basic.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_basic_freeform.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/parcats_bundled.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_bundled_reversed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_colorscale_template.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_dark.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_grid_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_hoveron_color.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/parcats_hoveron_dimension.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_invisible_dimension.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_numeric_sort.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_reordered.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/parcats_unbundled.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/partial-autorange-matching-axes.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/pattern_bars-path.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pattern_bars.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pattern_fgcolor_overlay_fillmode.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pattern_legend_variations.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pattern_with_colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/percent_error_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/period_positioning.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/period_positioning2.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/period_positioning3.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/period_positioning4.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/period_positioning5.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/period_positioning6.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/period_positioning7.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/period_positioning8.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/period_positioning9.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/petrophysics.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/picnic_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie-slice-legend.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie-slice-legend2.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie-slice-legend3.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/pie-slice-legendrank.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_aggregated.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_automargin-margin0.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_automargin.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_fonts.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_inside-text-orientation.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_label0_dlabel.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_labels_colors_text.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_legend_line_color_array.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/pie_negative_values.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_pattern.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_scale_textpos_hideslices.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_simple.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_sort_direction.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_style.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_style_arrays.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_textpad_radial.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/pie_textpad_tangential.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/pie_title_groupscale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_title_middle_center.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_title_middle_center_multiline.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/pie_title_multiple.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_title_pull.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_title_subscript.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pie_title_variations.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/plot_types.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/plot_types_grid_dash.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/point-selection.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/point-selection2.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_bar-overlay.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/polar_bar-stacked.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_bar-width-base-offset.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_blank.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_categories.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_dates.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_direction.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_fills.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_funky-bars.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_hole.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_line.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_long-category-angular-labels.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/polar_polygon-bars.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_polygon-grids.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_r0dr-theta0dtheta.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/polar_radial-range.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_sector.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_template.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_ticks.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/polar_wind-rose.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/portland_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/pseudo_html.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/quiver_anchor.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/quiver_arrow-styling.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/quiver_categorical.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/quiver_colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/quiver_custom-colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/quiver_lengthmode.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/quiver_multi-trace.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/quiver_wind.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/range_selector.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/range_selector_style.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/range_slider.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/range_slider_axes_double.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/range_slider_axes_stacked.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/range_slider_box.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/range_slider_initial_expanded.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/range_slider_initial_valid.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/range_slider_legend_left.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/range_slider_multiple.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/range_slider_rangemode.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/range_slider_reversed-range.json",
+  "outcome": "not_eligible",
+  "reason": "axis_extra"
+ },
+ {
+  "path": "mocks/range_slider_top_axis.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/rdbu_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/reversed-axis-dividers.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/round-bar_attrs_relative.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/round-bar_stackto100_negative.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/round-worldcup.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/rounded-bar_display_height_zero_no_line_width.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_align_center.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_align_justify.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_align_left.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_align_right.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_align_right.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_large.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_process.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_reversed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_simple.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_simple2.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_vertical.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_vertical_reversed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_with_arrows.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_with_arrows_reversed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_with_arrows_vertical.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_circular_with_arrows_vertical_reversed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_energy.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/sankey_energy_dark.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/sankey_groups.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_input_link_sort.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_input_link_sort_reversed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_input_link_sort_vertical.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_input_link_sort_vertical_reversed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_input_node_sort.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_input_node_sort_reversed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_input_node_sort_vertical.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_input_node_sort_vertical_reversed.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_large_padding.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_link_concentration.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_messy.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/sankey_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_subplots_circular.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_x_y.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sankey_x_y_with_arrows.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/scatter-colorscale-colorbar.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/scatter-grouping-vs-defaults.json",
+  "outcome": "not_eligible",
+  "reason": "scattermode"
+ },
+ {
+  "path": "mocks/scatter-marker-line-colorscales.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/scatter_category_total_descending.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/scatter_errorbars_inherit_color.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/scatter_fill_corner_cases.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/scatter_fill_gradient_tonext.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/scatter_fill_gradient_tonexty_toself.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/scatter_fill_no_opacity.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/scatter_fill_pattern.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/scatter_fill_self_next.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/scatter_fill_self_opacity.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/scatter_marker_line_dash.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/scattercarpet-on-two-carpets.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/scattercarpet-text.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/scattercarpet.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/scattermap_dynamic_defaults.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/shape_shift_horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/shape_shift_vertical.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/shapes.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/shapes_below_traces.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/shapes_clipping_double_digit_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/shapes_fixed_size.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/shapes_layer_below_traces.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/shapes_move-and-reshape-lines.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/shared_axes_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/shared_coloraxes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/shared_coloraxes_contour.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/show_legend.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 0.00032285714285714285
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 0.00032285714285714285
+   }
+  }
+ },
+ {
+  "path": "mocks/simple_annotation.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/simple_contour.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/simple_inset.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/simple_subplot.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/size_margins.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/sliders.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/smith_basic.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/smith_blank.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/smith_fills.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/smith_gaps.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/smith_modes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/smith_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/smith_template.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sort_by_total_matching_axes.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/splom_0.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_array-styles.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_dates.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_iris-matching.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_iris.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_large.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_log.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_lower-nodiag-matching.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_lower-nodiag.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_lower.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_mismatched-axis-types.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_multi-axis-type.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_nodiag.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_ragged-via-axes.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_ragged-via-visible-false.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_symbol_numbers.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_upper-nodiag.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_upper.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/splom_with-cartesian.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/stacked_area.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/stacked_area_duplicates.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/stacked_area_groups.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/stacked_area_horz.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/stacked_area_log.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/stacked_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/stacked_coupled_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/stacked_subplots.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/stacked_subplots_shared_yaxis.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/style_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/styling_names.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 0.0007028571428571429
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 0.0007028571428571429
+   }
+  }
+ },
+ {
+  "path": "mocks/subtitle-font-styling.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/subtitle.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/sunburst_branchvalues-total-almost-equal.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_coffee-maxdepth3.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_coffee.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_count_branches.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_first.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_flare.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_inside-text-orientation.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_inside-text-orientation_clock.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_level-depth.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_packages_colorscale_novalue.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_pattern.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/sunburst_textfit.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_textpad_radial.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/sunburst_textpad_tangential.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/sunburst_values.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_values_colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_with-without_values.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/sunburst_zero_values_textfit.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/symbols_string-numbers.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/table_latex_multitrace_scatter.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/table_plain_birds.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/table_ragged.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/table_wrapped_birds.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/template.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/ternary-mathjax-title-place-subtitle.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/ternary-mathjax.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/ternary_array_styles.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ternary_axis_layers.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ternary_fill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ternary_lines.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ternary_markers.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ternary_multiple.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ternary_noticks.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ternary_simple.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/text_chart_arrays.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/text_chart_basic.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/text_chart_invalid-arrays.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/text_chart_single-string.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/text_chart_styling.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/text_export.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/text_on_shapes_basic.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/text_on_shapes_position.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/text_on_shapes_reversed_axes.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/text_on_shapes_texttemplate.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/texttemplate.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/texttemplate_scatter.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/tick-datafn.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/tick-increment.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/tick-percent.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/tick_attributes.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/tick_prefix_suffix.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/tick_prefix_suffix_exponent.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0,
+  "baseline": {
+   "native": {
+    "status": "diff",
+    "diff_ratio": 0.00014285714285714287
+   },
+   "fallback": {
+    "status": "diff",
+    "diff_ratio": 0.00014285714285714287
+   }
+  }
+ },
+ {
+  "path": "mocks/tickformat.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/tickformatstops.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/ticklabelindex-2.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/ticklabelindex-hidden-minor-ticks.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/ticklabelindex.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ticklabeloverflow-0.json",
+  "outcome": "not_eligible",
+  "reason": "tick_label_style"
+ },
+ {
+  "path": "mocks/ticklabeloverflow-1.json",
+  "outcome": "not_eligible",
+  "reason": "axis_range_explicit"
+ },
+ {
+  "path": "mocks/ticklabeloverflow-2.json",
+  "outcome": "not_eligible",
+  "reason": "tick_label_style"
+ },
+ {
+  "path": "mocks/ticklabeloverflow-3.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ticklabeloverflow-4.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ticklabeloverflow-5.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ticklabelposition-0.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/ticklabelposition-1.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/ticklabelposition-2.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/ticklabelposition-3.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ticklabelposition-4.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/ticklabelposition-5.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/ticklabelposition-6.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/ticklabelposition-7.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/ticklabelposition-a.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/ticklabelposition-b.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/ticklabelposition-c.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/ticklabelposition-d.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/ticklabelposition-overlay.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/ticklabelposition-overlay2.json",
+  "outcome": "not_eligible",
+  "reason": "subplot"
+ },
+ {
+  "path": "mocks/ticklabelshift_ticklabelstandoff.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/tickson_boundaries.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/tickson_boundaries_showgrid_categorical.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/tickson_boundaries_ticklabelposition.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/titles-avoid-labels.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/trace_metatext.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/treemap_coffee-maxdepth3.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_coffee.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_first.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_flare.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_fonts_nocolor.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/treemap_fonts_withcolor.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_level-depth.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_multi-line_headers.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_packages_colorscale_allone.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_packages_colorscale_novalue.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_packings.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_pad_mirror.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_pad_transpose.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_root-color.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_sunburst_basic.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_sunburst_marker_colors.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_textfit.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_textposition.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_transpose_nopad.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_values.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_values_colorscale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_with-without_values.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/treemap_with-without_values_template.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/ultra_zoom.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/ultra_zoom_fill.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/uniformtext_bar-like_10_auto.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar-like_8_horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar-like_8_textangle.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar-like_8_textangle45.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar_axis_textangle_inside.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar_axis_textangle_outside.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar_edgecase1.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar_edgecase2.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar_edgecase3.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar_edgecase4.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar_edgecase5.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar_edgecase6.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar_edgecase7.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_bar_edgecase8.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_funnelarea.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_icicle.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_pie_16_auto.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_pie_8_horizontal.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_pie_8_horizontal_center.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_pie_8_radial.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_pie_8_tangential.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_pie_inside-text-orientation.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_pie_outside.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_pie_pull.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_sunburst_inside-text-orientation.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_sunburst_treemap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_treemap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/uniformtext_treemap_coffee-maxdepth3.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/updatemenus.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/updatemenus_positioning.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/updatemenus_toggle.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/various_geo_projections.json",
+  "outcome": "not_eligible",
+  "reason": "unsupported_by_both_routes"
+ },
+ {
+  "path": "mocks/vertical-tickangles.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/violin-offsetgroups.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_bandwidth-edge-cases.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_box_multiple_widths.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_box_overlay.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_grouped.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_grouped_horz-multicategory.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_log_scale.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_negative_sides_w_points.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_non-linear.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_old-faithful.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_one-sided.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_only_zeroes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_positive_and_negative.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_positive_sides_w_points.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_ridgeplot.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_side-by-side.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/violin_style.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/violin_zoomed-in.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/viridis_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall-grouping-vs-defaults.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall-offsetgroups.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_11.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/waterfall_and_bar.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_and_histogram.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_attrs.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_axis.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_cliponaxis-false.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_custom.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_date-axes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_funnel_texttemplate_date.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/waterfall_gap0.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_line.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_months.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_multicategory.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_nonnumeric_sizes.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/waterfall_profit-loss_2018_positive-negative.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/waterfall_profit-loss_2018vs2019_overlay.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/waterfall_profit-loss_2018vs2019_rectangle.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/waterfall_profit-loss_2018vs2019_textinfo_base.json",
+  "outcome": "not_eligible",
+  "reason": "font_feature"
+ },
+ {
+  "path": "mocks/world-cals.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/worldcup.json",
+  "outcome": "not_eligible",
+  "reason": "rich_text"
+ },
+ {
+  "path": "mocks/wrap_legend_horizontal_first-column.json",
+  "outcome": "not_eligible",
+  "reason": "legend_layout"
+ },
+ {
+  "path": "mocks/yaxis-over-yaxis2.json",
+  "outcome": "not_eligible",
+  "reason": "margin_option"
+ },
+ {
+  "path": "mocks/yignbu_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/yiorrd_heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/zerolinelayer_above.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/zerolinelayer_below.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/zorder-contour.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/zorder-heatmap.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/zorder-overlayed-subplots-multiple-traces-main-subplot.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/zorder-overlayed-subplots-multiple-traces-main-subplot2.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/zorder-overlayed-subplots-multiple-traces-one-subplot.json",
+  "outcome": "not_eligible",
+  "reason": "layout_component"
+ },
+ {
+  "path": "mocks/zorder-overlayed-subplots.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/zorder-scatter-image.json",
+  "outcome": "not_eligible",
+  "reason": "axis_type"
+ },
+ {
+  "path": "mocks/zorder_basic.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/zorder_default-orders.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/zorder_funnel_carpet_waterfall.json",
+  "outcome": "not_eligible",
+  "reason": "trace_feature"
+ },
+ {
+  "path": "mocks/zorder_violin_box.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ },
+ {
+  "path": "mocks/zsmooth_methods.json",
+  "outcome": "not_eligible",
+  "reason": "trace_type"
+ }
+]

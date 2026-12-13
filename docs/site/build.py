@@ -35,7 +35,8 @@ PAGES = [
     ("plan.html", "Planned vs built", ["docs/plan/STATUS.md"], "Planned vs built"),
     ("plan-week-01.html", "Week 1 plan", ["docs/plan/week-01.md"], None),
     ("plan-week-02.html", "Week 2 plan", ["docs/plan/week-02.md"], None),
-    ("reviews.html", "Reviews: findings and fixes", ["docs/reviews/week-01.md", "docs/reviews/week-02-plan.md"], "Reviews"),
+    ("reviews.html", "Reviews: findings and fixes", ["docs/reviews/week-01.md", "docs/reviews/week-02-plan.md",
+                                                                    "docs/reviews/week-02.md"], "Reviews"),
     ("benchmarks.html", "Benchmarks", ["docs/BENCHMARKS.md"], "Benchmarks"),
     ("known-issues.html", "Known issues", ["docs/KNOWN_ISSUES.md"], "Known issues"),
     ("changelog.html", "Changelog", ["CHANGELOG.md"], "Changelog"),
@@ -51,7 +52,8 @@ SITE_LINKS = {
     "docs/KNOWN_ISSUES.md": "known-issues.html", "CHANGELOG.md": "changelog.html", "docs/NAMING.md": "naming.html",
     "docs/plan/STATUS.md": "plan.html", "docs/plan/week-01.md": "plan-week-01.html",
     "docs/plan/week-02.md": "plan-week-02.html", "docs/reviews/week-01.md": "reviews.html",
-    "docs/reviews/week-02-plan.md": "reviews.html", "docs/api/cli.json": "cli.html",
+    "docs/reviews/week-02-plan.md": "reviews.html", "docs/reviews/week-02.md": "reviews.html",
+    "docs/api/cli.json": "cli.html",
 }
 
 CSS = """
@@ -303,6 +305,15 @@ def render_cli():
     for e in spec["error_kinds"]:
         b.append(f"<tr><td><code>{esc(e['kind'])}</code></td><td>{esc(e['source'])}</td><td>{esc(e['meaning'])}</td></tr>")
     b.append("</tbody></table>")
+
+    for key, title in (("route_reasons", "Route reasons"), ("gate_reasons", "Gate reasons")):
+        if key not in spec:
+            continue
+        b.append(f"<h2 id='{key.replace('_', '-')}'>{title}</h2><p>{esc(spec[key]['description'])}</p>"
+                 "<table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>")
+        for code, meaning in spec[key]["codes"].items():
+            b.append(f"<tr><td><code>{esc(code)}</code></td><td>{esc(meaning)}</td></tr>")
+        b.append("</tbody></table>")
 
     for name, sch in schemas.items():
         b.append(f"<h2 id='{slug(name)}'>Schema: {esc(sch['title'])}</h2><p>{esc(sch['description'])} "

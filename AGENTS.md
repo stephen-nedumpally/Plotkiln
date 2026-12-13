@@ -8,7 +8,7 @@ the single source of project rules; `CLAUDE.md` points here.
 
 A Rust library and CLI that renders Plotly figure JSON to SVG, PNG and PDF
 without a browser. Goal: replace Kaleido (headless Chrome, about 370 MB) for
-static export, with an 11 MB binary that starts in under half a second and
+static export, with a 12 MB binary that starts in under half a second and
 uses a tenth of the memory, while matching plotly.js pixel for pixel closely
 enough that nobody can tell.
 
@@ -16,7 +16,10 @@ Two paths behind one router (details in `docs/ARCHITECTURE.md`):
 
 1. **Fallback:** plotly.js itself in embedded QuickJS with our DOM shim.
    Covers every 2D trace type. Built in week 1.
-2. **Native:** Rust drawing of the most common chart types. Weeks 2 to 12.
+2. **Native:** plotly.js's own logic ported to Rust for the most common
+   chart types, behind a gate that refuses what it does not draw
+   (`crates/plotkiln/src/native/`). Week 2 built scatter on linear axes;
+   `--route native` uses it, `auto` does not yet. Weeks 3 to 12 widen it.
 
 ## Where things are
 
@@ -74,6 +77,19 @@ Quick JavaScript check without Rust: `node js/test/vm_smoke.js <figure.json>`
 runs `fallback.js` in a Node vm (no host font measurement, so widths are
 estimates).
 
+Native route checks (after `cargo build --release -p plotkiln-cli`):
+
+```sh
+python3 tools/make_goldens.py --check        # goldens match plotly.js (plotkiln inspect)
+python3 bench/native_diff.py                 # native vs plotly.js internals at SVG anchors
+python3 bench/native_pixels.py --threshold 0 # native vs fallback pixels
+python3 bench/native_bench.py --skip-kaleido # speed, compression, memory
+```
+
+A new figure in `crates/plotkiln/tests/figures/native/` needs its golden
+(`python3 tools/make_goldens.py`) and its expected scatter paths
+(`python3 crates/plotkiln/tests/data/scatter/make_expected.py`).
+
 Benchmark (see `docs/BENCHMARKS.md` for setup):
 
 ```sh
@@ -97,15 +113,21 @@ python3 bench/run.py --mocks ... --limit 30 --sample 5 --run quick   # fast chec
 4. **No network at render time.** No fetching fonts, images, MathJax or tiles.
 5. **Errors have a stable kind.** New failure modes get a variant in
    `error.rs` with a `kind()` name; reports and tests key on it.
-6. **Native rendering ships per trace type** only when its pixel scores on the
-   corpus are at least as good as the fallback's, and the router records why
-   each figure took its route.
+6. **Native rendering ships per feature set** only when it meets the rule in
+   `docs/plan/week-02.md` (no anchor mismatches against plotly.js
+   internals, pixel scores at least the fallback's), and the router records
+   why each figure took its route.
 7. **Keep `js/src` free of dependencies.** Plain ES2020 that QuickJS runs.
 8. **Public API changes** in `crates/plotkiln/src/lib.rs` need doc comments
    (`#![warn(missing_docs)]`) and an entry in the week's plan.
 9. Do not install new tools or packages beyond those listed in
    `Cargo.toml`, `bench/package.json` and the benchmark setup without the
    owner's agreement. Do not publish to any registry.
+10. **Port, do not imitate.** Native code reproduces plotly.js at the
+    pinned commit, function by function, and names its source file and
+    function. A ported file starts with plotly.js's MIT notice. Widening
+    what the native route draws means widening the gate in the same change,
+    with test figures and goldens.
 
 ## Conventions
 

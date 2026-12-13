@@ -302,6 +302,12 @@ def anchors_from_svg(svg):
 # ---- comparison ---------------------------------------------------------
 
 def compare(expected, got, tol):
+    # an axis drawn with no tick labels leaves no <g class="xtick"> in the
+    # SVG, so the SVG side has no count for it: that is a count of 0
+    got = dict(got)
+    for k, v in expected.items():
+        if k.startswith("ticks/") and k.endswith("/count") and k not in got:
+            got[k] = 0
     diffs = []
     for k in sorted(set(expected) | set(got)):
         if k not in got:
@@ -362,7 +368,8 @@ def collect(inputs, list_file):
     paths = []
     for p in inputs:
         if os.path.isdir(p):
-            paths += sorted(os.path.join(p, f) for f in os.listdir(p) if f.endswith(".json"))
+            paths += sorted(os.path.join(p, f) for f in os.listdir(p)
+                            if f.endswith(".json") and not f.endswith(".golden.json"))
         else:
             paths.append(p)
     if list_file:

@@ -2,28 +2,294 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "plotkiln/report-line.schema.json",
   "title": "plotkiln batch report line",
-  "description": "One JSON object per input figure, one per line, written by `plotkiln batch` to --report (or stdout). Lines come in completion order, not input order. Since 0.1.0 (week 1).",
+  "description": "One JSON object per input figure, one per line, written by `plotkiln batch` to --report (or stdout). Lines come in completion order, not input order. Since 0.1.0 (week 1); the route, stage and memory fields were added in week 2.",
   "type": "object",
-  "required": ["input", "output", "ok", "error_kind", "error", "route", "trace_types", "ms_total", "ms_prepare", "ms_layout", "ms_encode", "bytes", "worker", "format"],
+  "required": [
+    "input",
+    "output",
+    "ok",
+    "error_kind",
+    "error",
+    "route",
+    "trace_types",
+    "ms_total",
+    "ms_prepare",
+    "ms_layout",
+    "ms_encode",
+    "bytes",
+    "worker",
+    "format",
+    "route_requested",
+    "route_reason",
+    "route_detail",
+    "feature_set",
+    "ms_start",
+    "ms_defaults",
+    "ms_native_layout",
+    "ms_svg_write",
+    "ms_engine_load",
+    "ms_svg_parse",
+    "ms_raster",
+    "ms_png",
+    "engine_heap_mb",
+    "rss_mb",
+    "memory_action"
+  ],
   "additionalProperties": false,
   "properties": {
-    "input": { "type": "string", "description": "Input path as given (file, or a file found in a given directory)." },
-    "output": { "type": ["string", "null"], "description": "Path written, or null with --no-write or when the figure failed." },
-    "ok": { "type": "boolean" },
+    "input": {
+      "type": "string",
+      "description": "Input path as given (file, or a file found in a given directory)."
+    },
+    "output": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Path written, or null with --no-write or when the figure failed."
+    },
+    "ok": {
+      "type": "boolean"
+    },
     "error_kind": {
-      "type": ["string", "null"],
-      "enum": [null, "figure", "unsupported", "plotly", "js", "timeout", "memory", "fonts", "svg", "options", "not_available", "io", "panic"],
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "figure",
+        "unsupported",
+        "plotly",
+        "js",
+        "timeout",
+        "memory",
+        "fonts",
+        "svg",
+        "options",
+        "not_available",
+        "not_eligible",
+        "native",
+        "io",
+        "panic"
+      ],
       "description": "Stable failure class; null when ok. See the error kinds table in docs/cli.html."
     },
-    "error": { "type": ["string", "null"], "description": "Human-readable message; null when ok. Not stable: match on error_kind." },
-    "route": { "type": ["string", "null"], "enum": [null, "fallback", "native"], "description": "Render path chosen by the router. Always fallback in week 1. Null only when the figure could not be read." },
-    "trace_types": { "type": "array", "items": { "type": "string" }, "description": "Distinct trace types in the figure (scatter when a trace has no type)." },
-    "ms_total": { "type": "number", "minimum": 0, "description": "Wall time for this figure in ms, prepare + layout + encode." },
-    "ms_prepare": { "type": "number", "minimum": 0, "description": "JSON parsing, MIME-bundle unwrap, typed-array decode, routing." },
-    "ms_layout": { "type": "number", "minimum": 0, "description": "plotly.js layout and SVG export in QuickJS (the part --timeout limits)." },
-    "ms_encode": { "type": "number", "minimum": 0, "description": "SVG parsing and PNG or PDF encoding (0 for SVG output)." },
-    "bytes": { "type": "integer", "minimum": 0, "description": "Size of the output in bytes (0 on failure)." },
-    "worker": { "type": "integer", "minimum": 0, "description": "Index of the worker thread that rendered it." },
-    "format": { "type": "string", "enum": ["svg", "png", "pdf"] }
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Human-readable message; null when ok. Not stable: match on error_kind."
+    },
+    "route": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "fallback",
+        "native"
+      ],
+      "description": "Renderer that drew the figure. Null when the figure failed before or inside the router, for example not_eligible under --route native."
+    },
+    "route_requested": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "native",
+        "fallback"
+      ],
+      "description": "What --route asked for (week 2)."
+    },
+    "route_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "requested",
+        "env",
+        "auto_native_off",
+        "auto_native",
+        "native_bailed",
+        "no_fallback",
+        "trace_type",
+        "subplot",
+        "axis_type",
+        "unsupported_key",
+        "unsupported_value",
+        "axis_range_explicit",
+        "axis_autorange_mode",
+        "axis_constraint",
+        "axis_domain",
+        "axis_position",
+        "axis_extra",
+        "tick_label_style",
+        "tickformat",
+        "margin_option",
+        "automargin_would_push",
+        "legend_layout",
+        "rich_text",
+        "font_feature",
+        "trace_feature",
+        "scattermode",
+        "autotypenumbers",
+        "separators",
+        "no_visible_data",
+        "layout_component"
+      ],
+      "description": "Why the route was chosen (router codes), or which gate rule refused the figure (gate codes, docs/api/cli.json gate_reasons). With --route auto the gate runs on every figure, so a fallback figure still says whether it would have qualified: auto_native_off means it passed the gate. Null when the figure failed before routing. Week 2."
+    },
+    "route_detail": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "What triggered a gate reason (usually an attribute path such as layout.xaxis.type), or the native error for native_bailed. Not stable: match on route_reason. Week 2."
+    },
+    "feature_set": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The native feature set the figure belongs to when it passed the gate (week 2: scatter_linear). Week 2."
+    },
+    "trace_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Distinct trace types in the figure (scatter when a trace has no type)."
+    },
+    "ms_start": {
+      "type": "number",
+      "minimum": 0,
+      "description": "When this figure started, in ms since the batch process started (the font database loads first, so the first figure starts late). Lets a memory sampler place its samples. Week 2."
+    },
+    "ms_total": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Wall time for this figure in ms, prepare + layout + encode. Does not include the memory budget's work after the figure."
+    },
+    "ms_prepare": {
+      "type": "number",
+      "minimum": 0,
+      "description": "JSON parsing, MIME-bundle unwrap, typed-array decode, routing."
+    },
+    "ms_layout": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Producing the SVG: plotly.js in QuickJS on the fallback route (the part --timeout limits); defaults, layout and the SVG writer on the native route. Includes ms_defaults, ms_native_layout, ms_svg_write and ms_engine_load."
+    },
+    "ms_encode": {
+      "type": "number",
+      "minimum": 0,
+      "description": "SVG to PNG or PDF (0 for SVG output). Includes ms_svg_parse, ms_raster and ms_png."
+    },
+    "ms_defaults": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "The native defaults pass, which is also the gate. Runs for --route auto too. Null when it did not run. Week 2."
+    },
+    "ms_native_layout": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Native calc, margins, autorange, ticks and the draw tree. Null on the fallback route. Week 2."
+    },
+    "ms_svg_write": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Native draw tree to SVG text. Null on the fallback route. Week 2."
+    },
+    "ms_engine_load": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Creating the QuickJS engine and loading plotly.js, when this figure did it (the first fallback figure of a worker, or the first after a recycle). Null otherwise. Week 2."
+    },
+    "ms_svg_parse": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "usvg parse of the SVG (PNG and PDF). Week 2."
+    },
+    "ms_raster": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "resvg rasterisation (PNG). Week 2."
+    },
+    "ms_png": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "PNG encoding, including un-premultiplying the pixels. Week 2."
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Size of the output in bytes (0 on failure)."
+    },
+    "worker": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Index of the worker thread that rendered it."
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "svg",
+        "png",
+        "pdf"
+      ]
+    },
+    "engine_heap_mb": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "MB on the worker's JavaScript heap, read only when the memory budget acts (reading it walks the heap). Null otherwise. Week 2."
+    },
+    "rss_mb": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Anonymous resident memory of the process after the figure and any memory action, in MB. Null when the budget is off (--engine-recycle-mb 0), the figure went native, the worker has no engine yet, or the platform is not Linux. Week 2."
+    },
+    "memory_action": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "trim",
+        "recycle"
+      ],
+      "description": "What the memory budget did after this figure: trim (garbage collection and malloc_trim, engine kept) or recycle (engine dropped; the next fallback figure loads a new one). Null: nothing. Week 2."
+    }
   }
 }

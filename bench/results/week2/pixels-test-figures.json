@@ -1,0 +1,313 @@
+[
+ {
+  "path": "crates/plotkiln/tests/figures/native/axis_title_empty_automargin.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/axis_titles.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/colorway_cycling.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/connectgaps.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/constant_values.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/custom_colorway.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/default_mode_few_points.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/default_mode_many_points.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/exponent_e.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/exponent_power.json",
+  "outcome": "not_eligible",
+  "reason": "tick_label_style"
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/figure_title.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/huge_values.json",
+  "outcome": "not_eligible",
+  "reason": "tick_label_style"
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/large_values.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/layout_showlegend_false.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/layout_showlegend_true_single.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/legendgroup.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/legendgroup_hidden_member.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/line_dash_variants.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/line_dash_width_color.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/line_nan_pixels.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/lines_markers_single.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/lines_single.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/marker_color_opacity.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/marker_size_array.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/marker_size_scalar.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/markers_single.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/negative_values.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/rotated_tick_labels.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/rotated_tick_labels_30.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/showlegend_false_trace.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/size_1000x300.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/size_1200x800.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/size_300x300.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/size_500x1000.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/template_legend.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/template_showlegend_false.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/template_single.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/template_titles.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/three_traces_legend.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/ticktext_null.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/tiny_range.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/tiny_values.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/titles_and_legend.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/trace_opacity.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ },
+ {
+  "path": "crates/plotkiln/tests/figures/native/visible_legendonly.json",
+  "outcome": "rendered",
+  "status": "match",
+  "diff_pixels": 0,
+  "diff_ratio": 0
+ }
+]

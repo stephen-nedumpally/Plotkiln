@@ -9,7 +9,7 @@ is in `docs/reviews/`. Update this file when a week closes.
 | Week | Focus | Status |
 |---|---|---|
 | 1 | Benchmark harness and fallback renderer (plotly.js in QuickJS) | done 2026-12-13 |
-| 2 | Native lane, first slice: scatter on linear axes, shared machinery | plan reviewed, building |
+| 2 | Native lane, first slice: scatter on linear axes, shared machinery | done 2026-12-13 |
 | 3 to 12 | More native trace types, Python package, agent interfaces, release | not started |
 
 The outline for weeks 3 to 12 is in the renderer design document and is
@@ -70,7 +70,7 @@ Plan: [week-01.md](week-01.md). Review: [week-01 review](../reviews/week-01.md).
    workers over the corpus). Measure growth over a run before calling it a
    leak.
 
-## Week 2 (started 2026-12-13)
+## Week 2 (2026-12-13)
 
 Plan: [week-02.md](week-02.md), v2 after review. Review and decisions:
 [week-02 plan review](../reviews/week-02-plan.md).
@@ -81,4 +81,63 @@ because the default legend needs it; tests compare against plotly.js's own
 internal numbers; `auto` routing stays off until week 3; the realistic
 corpus waits for week 3, with a template proxy corpus now.
 
-What was built is recorded here when the week closes.
+Build review: [week-02 review](../reviews/week-02.md). Numbers:
+[Benchmarks](../BENCHMARKS.md#native-route-week-2).
+
+### Deliverables
+
+| # | Planned | Built | Notes |
+|---|---|---|---|
+| D1 | Typed route control and a lazy engine | yes | `--route auto\|native\|fallback`, `PLOTKILN_ROUTE` kill switch, route fields in the report, error kinds `not_eligible` and `native`, `native_bailed` retry in `auto`. The engine is created only for a fallback figure; a test checks a native render never creates it. `--no-default-features` builds and passes clippy |
+| D2 | Defaults with templates, and the gate inside them | yes | `native/defaults/`, `coerce.rs`, `color.rs` (plotly.js 4.3.1 uses culori, not tinycolor, so that is what was ported). Defaults match plotly.js field by field on every eligible test figure |
+| D3 | Static leaf defaults from the schema | yes | `tools/gen_schema.py` writes `native/schema.rs`; a test fails when it is stale |
+| D4 | Axes, ticks and number formatting | yes | 498 tick goldens exact. Needed a port of V8's `Math.log` (fdlibm) and a table of `10**n` exceptions to match JavaScript to the digit. `tickformat` is a gate reason |
+| D5 | Margins | yes | `margins.rs` ports `autoMargin` / `doAutoMargin`; legend and axis automargin (tick labels and titles) are push sources. Only `title.automargin` on the figure title is still a gate reason |
+| D6 | Scatter | yes | All planned modes and styles, `connectgaps`, line simplification, and the NaN split under `line.backoff` (found by the review) |
+| D7 | Layout and text | yes | Default look and plotly.py's template look; plain text only |
+| D8 | Legend | yes, plus the should-have | Vertical legend, grouping, legend title and `itemsizing: constant` (pulled in mid-week: they unlocked most plotly express figures) |
+| D9 | Ground truth and comparison | yes | `plotkiln inspect`, 45 test figures with goldens, `bench/native_diff.py`: 90/90 eligible figures identical at every anchor |
+| D10 | Benchmark for native | yes, reworked after review | Targets judged on the proxy corpus, not the test figures (review B1) |
+| D11 | Template proxy corpus | yes | 224 figures: 188 from plotly.py templates over the mocks, 36 in plotly express's shape |
+| D12 | PNG compression option | yes | `balanced` stays the default (numbers in Benchmarks) |
+| D13 | Fallback memory over long runs | yes | `--engine-recycle-mb`, default 256. Native memory over three passes: 1.6% spread |
+| D14 | Docs | yes | This page, Architecture, CLI reference and schemas, Known issues, Changelog, third-party notice, review log, site |
+
+### Exit criteria
+
+| Criterion | Result |
+|---|---|
+| `--route native` renders every eligible figure in the mocks and the proxy corpus without error | met: 16/1311 mocks and 47/224 proxy figures eligible, 0 errors |
+| Ticks, labels, plot rectangle and legend box match plotly.js internals [target: no mismatches] | met: 90/90 figures, 0 mismatches |
+| Pixel scores against the fallback and baselines [floor: native within 1% of the baseline on at least 90% of eligible figures] | met where baselines exist: 16/16 mocks within 0.1%, never worse than the fallback. The proxy corpus and test figures have no baselines; there, native is pixel-identical to the fallback |
+| Native warm median at 700x500, scale 1, up to 1k points [target: under 10 ms] | met on the median (8.9 ms on the proxy corpus), not on every figure (26/43 under 10 ms; plotly express scatter is the slow part) |
+| Native cold [target: under 25 ms] | met: median 15.2 ms, 28/30 under 25 ms |
+| A native render never creates the engine; `--no-default-features` builds | met |
+| Native batch memory over three passes within 10% | met: 1.6% |
+| fmt, clippy and tests pass; review findings fixed or recorded | met: 77 tests; 34 findings, 32 fixed and 2 documented |
+
+### Not planned, but built
+
+- `bench/fallback_memory.py` and the `ms_start` report field, to see where
+  memory grows during a run.
+- `native_pixels.py --baselines`: both routes scored against plotly.js's
+  own images.
+- Gate limits for safety and speed: text length, point count, unsafe font
+  names.
+
+### What week 2 taught us (carried into week 3)
+
+1. **Porting beats imitating.** Every number matched once the plotly.js
+   function was ported line by line, including JavaScript's float
+   printing. The bugs the review found were in places where the port had
+   left out a branch.
+2. **The test figures flatter the native route.** Figures written for the
+   gate are smaller and faster than real ones; targets are judged on the
+   proxy corpus from now on.
+3. **Coverage is the limit now, not speed.** The native route is about 7x
+   faster than the fallback and 14x faster than Kaleido on the same
+   figures, but it accepts 21% of the proxy corpus against the 40% the
+   week-5 rule asks for. The refusal counts say where to widen first.
+4. **Raster time dominates.** At scale 1, rasterising and PNG encoding are
+   about 6 of the 7.4 ms; at many markers, SVG parsing joins them. A
+   direct drawing backend would help large figures, not typical ones.

@@ -178,3 +178,43 @@ realistic corpus from plotly.express with pandas and Kaleido references,
 full SVG structure parity, turning on `auto`, the text-accuracy study and
 profiling the slowest fallback figures, a direct usvg backend, a shared
 CJK and emoji font index for cold starts.
+
+## Outcome (recorded when the week closed)
+
+Built as planned; the deliverable-by-deliverable record and the exit
+criteria are in [STATUS.md](STATUS.md#week-2-2026-12-13), the numbers in
+[Benchmarks](../BENCHMARKS.md#native-route-week-2) and the build review in
+[week-02 review](../reviews/week-02.md).
+
+### Public API added this week
+
+Recorded here because the plan did not name every item (review R13):
+
+- `RenderOptions::route`, `RenderOptions::png_compression`;
+  `RouteRequest`, `PngCompression`, `router::reason`,
+  `router::AUTO_NATIVE_FEATURE_SETS`, `router::ENV_ROUTE`.
+- `Decision::{requested, reason, detail, feature_set}`; `Timings` stage
+  fields.
+- `Renderer::engine_created`, `engine_heap`, `collect_garbage`,
+  `recycle_engine`, `inspect_fallback`.
+- `native_eligibility(json, opts)`; `prepare` now returns the trace types
+  too.
+- `Error::NotEligible { reason, detail }` (kind `not_eligible`) and
+  `Error::Native` (kind `native`).
+- `native::{supply_defaults, render, NotEligible, Failure, NATIVE_TRACES,
+  FEATURE_SETS, reason}`. Other `native::` modules are public for tests and
+  tools only.
+
+### Decisions taken with the numbers
+
+- **D12:** `balanced` stays the default PNG compression. `fast` saves about
+  2.5 ms a figure but the files are about 80% larger; `high` is about 4 ms
+  slower and no smaller.
+- **D13:** the fallback memory budget is on by default at 256 MB per
+  worker. It costs no measurable time; over the 963-figure corpus it ends a
+  run at 165 MB instead of 345 MB, though a single heavy figure can still
+  peak above it.
+- **Week 3 starts from coverage.** The proxy share is 47/224 (21%) against
+  the 40% target for week 5; the refusal counts (scatter features 65,
+  axis types 28, rich text 20, legend layouts 20, explicit ranges 17) set
+  the order.
