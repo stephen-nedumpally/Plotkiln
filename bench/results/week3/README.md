@@ -311,3 +311,50 @@ and the fill swatch in the legend.
     fallback, the test reference (KNOWN_ISSUES).
 - No hash of an earlier native figure changed; the 58 new figures were
   added to `tests/data/native_svg_hashes.json`.
+
+## D9: legend placement and horizontal legends
+
+One commit, tag `legend_position`: horizontal legends with row wrapping
+(plain and grouped), any paper-coordinate `x`, `y` and anchors,
+`itemwidth`, `entrywidth` (pixels or fraction), trace `legendwidth` and
+every `title.side`.
+
+- Newly native: 60 figures, each identical to plotly.js at every anchor and
+  pixel-identical to the fallback at pixelmatch threshold 0.
+  - 35 fixtures (`legend_h_*`, `legend_v_*`). The wrap fixtures come in
+    pairs one pixel apart (`legend_h_wrap_589`/`590`, `_409`/`_410`,
+    `legend_h_grouped_398`/`399`, `_519`/`_520`), so a wrap decided one
+    pixel early or late shows as a different height.
+  - 17 proxy figures, all plotly.js legend mocks
+    (`tmpl_legend-row-group-height`, `tmpl_legend_horizontal_bg_fit`,
+    `tmpl_legend_horizontal_one_row`, `tmpl_legend_horizontal_testwrap`,
+    `tmpl_legend_horizontal_wrap-alll-lines`, `tmpl_legend_inside`,
+    `tmpl_legend_itemwidth_dashline`, `tmpl_legend_large_margin`,
+    `tmpl_legend_negative_x`, `tmpl_legend_negative_x2`,
+    `tmpl_legend_negative_y`, `tmpl_legend_outside`, `tmpl_legend_style`,
+    `tmpl_legend_x_push_margin_constrained`,
+    `tmpl_legendgroup_horizontal_bg_fit`,
+    `tmpl_legendgroup_horizontal_wrapping`,
+    `tmpl_wrap_legend_horizontal_first-column`).
+  - 8 realistic figures (`scatter_iris_sepal_width_petal_width_species`,
+    `scatter_gap_1952`, `scatter_gap_2007`, `scatter_go_iris_by_species`,
+    `line_go_stocks_two`, `line_gap_continent_means`,
+    `bar_go_bar_and_line`, `other_tips_ecdf`).
+- All native figures: default 238/239 (`huge_values` refused after layout
+  as before), proxy 338/338 (100 from the corpus), realistic 351/351 (113
+  from the corpus) identical at every anchor; `native_diff_proxy_d9.md`,
+  `native_diff_realistic_d9.md`. Pixels at threshold 0: fixtures 238/238,
+  proxy corpus 100/100, realistic corpus 113/113.
+- Share drawn natively: proxy 100 of 224 (44.6%, was 37.1%; the week-3
+  target is 40%), realistic 113 of 200 (56.5%, was 52.5%).
+- `legend_layout` refusals: proxy 23 to 6 (three legends taller than the
+  plot, two with group titles, one with a second legend), realistic 11 to
+  3 (all taller than the plot).
+- Native text against Chrome (Kaleido): 5747 anchors on 113 realistic
+  figures, none over 2 px, 41 between 0.5 and 1.02 px. The six new ones
+  are in `scatter_iris_sepal_width_petal_width_species` and
+  `other_tips_ecdf`, where the fallback is off by the same amounts: the
+  shared text-measurement gap of D7, not the legend layout.
+- Fallback self-check (`--candidate fallback --strict`): default 239/239.
+- No hash of an earlier native figure changed; the new figures were added
+  to `tests/data/native_svg_hashes.json`.

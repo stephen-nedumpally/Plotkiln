@@ -41,7 +41,9 @@ pub enum Tag {
     /// `line.shape` other than linear, and `line.simplify: false` (week 3,
     /// D8).
     LineShape,
-    /// A legend placed by `x`, `y`, anchors or `orientation` (week 3, D9).
+    /// A legend placed or shaped beyond the week-2 default: `orientation`,
+    /// `x`, `y`, anchors, `itemwidth`, `entrywidth`, a trace's
+    /// `legendwidth` or a `title.side` other than top (week 3, D9).
     LegendPosition,
 }
 
@@ -106,6 +108,7 @@ pub const TAGS: &[Tag] = &[
     Tag::MarkerStyle,
     Tag::Fill,
     Tag::LineShape,
+    Tag::LegendPosition,
 ];
 
 /// A set of tags.

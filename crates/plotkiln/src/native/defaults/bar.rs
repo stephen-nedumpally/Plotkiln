@@ -34,6 +34,7 @@ pub(super) struct Common {
     pub showlegend: bool,
     pub legendgroup: String,
     pub legendrank: f64,
+    pub legendwidth: f64,
     pub opacity: f64,
 }
 
@@ -65,6 +66,7 @@ impl BarDefaults {
             showlegend: c.showlegend,
             legendgroup: c.legendgroup,
             legendrank: c.legendrank,
+            legendwidth: c.legendwidth,
             len: self.len,
             x: self.x,
             y: self.y,

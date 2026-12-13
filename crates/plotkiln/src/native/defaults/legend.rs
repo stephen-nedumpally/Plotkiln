@@ -1,6 +1,8 @@
 //! Legend defaults: a port of src/components/legend/defaults.js
 //! (`groupDefaults` for the one legend `legend`), with the gate for the
-//! legend layouts the native renderer does not draw yet.
+//! legend layouts the native renderer does not draw yet: references other
+//! than `paper`, `indentation`, `itemheight`, `maxheight`, group titles
+//! and other legends than `legend`.
 //!
 //! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
 //! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
@@ -14,6 +16,7 @@ use crate::native::jsnum::js_round;
 use crate::native::model::{Fill, Font, Legend};
 use crate::native::reason;
 use crate::native::schema::Table;
+use crate::native::tags::Tag;
 
 /// Returns the legend when it is shown.
 pub(crate) fn legend(
@@ -96,26 +99,37 @@ pub(crate) fn legend(
 
     let borderwidth = num(&co.coerce(gate, "borderwidth", None));
     let orientation = js_str(&co.coerce(gate, "orientation", None));
-    if orientation != "v" {
-        return fail(reason::LEGEND_LAYOUT, co.path("orientation"));
-    }
+    let horizontal = orientation == "h";
     let yref = js_str(&co.coerce(gate, "yref", None));
     let xref = js_str(&co.coerce(gate, "xref", None));
+    // A container legend reserves margin instead of pushing it
+    // (`_reservedMargin`), which the margin port leaves out.
     if yref != "paper" {
         return fail(reason::LEGEND_LAYOUT, co.path("yref"));
     }
     if xref != "paper" {
         return fail(reason::LEGEND_LAYOUT, co.path("xref"));
     }
-    // Vertical legend on paper refs: x 1.02, y 1, xanchor left, yanchor auto.
-    let x = num(&co.coerce_with(gate, &number("x", -2.0, 3.0), "x", Some(Value::from(1.02))));
-    let y = num(&co.coerce_with(gate, &number("y", -2.0, 3.0), "y", Some(Value::from(1))));
-    if x != 1.02 {
-        return fail(reason::LEGEND_LAYOUT, co.path("x"));
-    }
-    if y != 1.0 {
-        return fail(reason::LEGEND_LAYOUT, co.path("y"));
-    }
+    // Defaults for paper references. A horizontal legend over a range
+    // slider defaults to y 1.1 / yanchor bottom; the gate refuses range
+    // sliders (date_feature), so the other branch is the only one here.
+    let (default_x, default_y, default_yanchor) = if horizontal {
+        (0.0, -0.1, "top")
+    } else {
+        (1.02, 1.0, "auto")
+    };
+    let x = num(&co.coerce_with(
+        gate,
+        &number("x", -2.0, 3.0),
+        "x",
+        Some(Value::from(default_x)),
+    ));
+    let y = num(&co.coerce_with(
+        gate,
+        &number("y", -2.0, 3.0),
+        "y",
+        Some(Value::from(default_y)),
+    ));
 
     let traceorder = js_str(&co.coerce(
         gate,
@@ -137,32 +151,24 @@ pub(crate) fn legend(
         0.0
     };
 
-    let entrywidth = co.coerce(gate, "entrywidth", None);
-    if co.peek("entrywidth").is_some() && num(&entrywidth) != 0.0 {
-        return fail(reason::LEGEND_LAYOUT, co.path("entrywidth"));
-    }
-    co.coerce(gate, "entrywidthmode", None);
+    let entrywidth = num(&co.coerce(gate, "entrywidth", None));
+    let entrywidth = if entrywidth.is_nan() { 0.0 } else { entrywidth };
+    let entrywidth_fraction = js_str(&co.coerce(gate, "entrywidthmode", None)) == "fraction";
     if num(&co.coerce(gate, "indentation", None)) != 0.0 {
         return fail(reason::LEGEND_LAYOUT, co.path("indentation"));
     }
     let itemsizing_constant = js_str(&co.coerce(gate, "itemsizing", None)) == "constant";
     let itemwidth = num(&co.coerce(gate, "itemwidth", None));
-    if itemwidth != 30.0 {
-        return fail(reason::LEGEND_LAYOUT, co.path("itemwidth"));
-    }
     if co.peek("itemheight").is_some() {
         return fail(reason::LEGEND_LAYOUT, co.path("itemheight"));
     }
     co.skip(gate, "itemheight");
 
     let xanchor = js_str(&co.coerce(gate, "xanchor", Some(Value::from("left"))));
-    let yanchor = js_str(&co.coerce(gate, "yanchor", Some(Value::from("auto"))));
-    if xanchor != "left" {
-        return fail(reason::LEGEND_LAYOUT, co.path("xanchor"));
-    }
-    if yanchor != "auto" {
-        return fail(reason::LEGEND_LAYOUT, co.path("yanchor"));
-    }
+    let yanchor = js_str(&co.coerce(gate, "yanchor", Some(Value::from(default_yanchor))));
+    // maxheight only matters to a legend that would scroll, which the
+    // native route refuses; any other value changes nothing drawn, but it
+    // moves the scroll threshold, so it stays refused.
     if co.peek("maxheight").is_some() {
         return fail(reason::LEGEND_LAYOUT, co.path("maxheight"));
     }
@@ -170,13 +176,14 @@ pub(crate) fn legend(
     let valign = js_str(&co.coerce(gate, "valign", None));
 
     let title_text = js_str(&co.coerce(gate, "title.text", None));
+    let mut title_side = String::new();
     let title_font = if !title_text.is_empty() {
         check_text(gate, &title_text, || co.path("title.text"))?;
-        // vertical legend: side defaults to 'top'
-        let side = js_str(&co.coerce(gate, "title.side", Some(Value::from("top"))));
-        if side != "top" {
-            return fail(reason::LEGEND_LAYOUT, co.path("title.side"));
-        }
+        title_side = js_str(&co.coerce(
+            gate,
+            "title.side",
+            Some(Value::from(if horizontal { "left" } else { "top" })),
+        ));
         // Lib.bigFont(itemFont.size)
         let dflt = FontDflt::from_font(&item_font).with(Some(js_round(1.2 * item_font.size)), None);
         co.font(gate, "title.font", Some(&dflt))?
@@ -195,6 +202,23 @@ pub(crate) fn legend(
         }
     }
 
+    // Anything beyond the week-2 legend (vertical, x 1.02, y 1, xanchor
+    // left, yanchor auto, itemwidth 30, no entrywidth, title on top).
+    let beyond_base = [
+        (horizontal, "orientation"),
+        (x != 1.02, "x"),
+        (y != 1.0, "y"),
+        (xanchor != "left", "xanchor"),
+        (yanchor != "auto", "yanchor"),
+        (itemwidth != 30.0, "itemwidth"),
+        (entrywidth != 0.0, "entrywidth"),
+        (entrywidth_fraction, "entrywidthmode"),
+        (!title_text.is_empty() && title_side != "top", "title.side"),
+    ];
+    if let Some((_, k)) = beyond_base.iter().find(|(b, _)| *b) {
+        gate.feature(Tag::LegendPosition, &co.path(k))?;
+    }
+
     Ok(Some(Legend {
         font: item_font,
         bgcolor,
@@ -210,7 +234,11 @@ pub(crate) fn legend(
         valign,
         itemwidth,
         itemsizing_constant,
+        horizontal,
+        entrywidth,
+        entrywidth_fraction,
         title_text,
+        title_side,
         title_font,
     }))
 }

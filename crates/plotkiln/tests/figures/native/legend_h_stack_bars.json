@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "x": ["Q1", "Q2", "Q3"], "y": [3, 2, 4], "name": "North"}, {"type": "bar", "x": ["Q1", "Q2", "Q3"], "y": [4, 2, 3], "name": "South"}, {"type": "bar", "x": ["Q1", "Q2", "Q3"], "y": [5, 2, 2], "name": "East"}], "layout": {"width": 640, "height": 420, "barmode": "stack", "legend": {"orientation": "h", "y": 1.08, "yanchor": "bottom", "x": 0}}}

@@ -412,6 +412,30 @@ fn legend(d: &mut Diff, l: &Legend, g: &Value) {
     }
     d.eq("legend.valign", json!(l.valign), g.get("valign"));
     d.eq("legend.itemwidth", json!(l.itemwidth), g.get("itemwidth"));
+    d.eq(
+        "legend.orientation",
+        json!(if l.horizontal { "h" } else { "v" }),
+        g.get("orientation"),
+    );
+    // entrywidth has no default: undefined in _fullLayout, 0 here
+    let gew = g.get("entrywidth").cloned().unwrap_or(json!(0));
+    d.eq("legend.entrywidth", json!(l.entrywidth), Some(&gew));
+    d.eq(
+        "legend.entrywidthmode",
+        json!(if l.entrywidth_fraction {
+            "fraction"
+        } else {
+            "pixels"
+        }),
+        g.get("entrywidthmode"),
+    );
+    if !l.title_text.is_empty() {
+        d.eq(
+            "legend.title.side",
+            json!(l.title_side),
+            g["title"].get("side"),
+        );
+    }
 }
 
 fn trace(d: &mut Diff, t: &Scatter, g: &Value) {
@@ -639,8 +663,22 @@ fn gate_rejects_what_is_not_drawn() {
         gate_reason(base(
             json!({"legend": {"orientation": "h"}, "showlegend": true})
         )),
-        Some(reason::LEGEND_LAYOUT)
+        None,
+        "horizontal legends are drawn"
     );
+    for legend in [
+        json!({"yref": "container"}),
+        json!({"xref": "container"}),
+        json!({"indentation": 4}),
+        json!({"itemheight": 20}),
+        json!({"maxheight": 0.3}),
+    ] {
+        assert_eq!(
+            gate_reason(base(json!({"legend": legend, "showlegend": true}))),
+            Some(reason::LEGEND_LAYOUT),
+            "{legend}"
+        );
+    }
     assert_eq!(
         gate_reason(base(json!({"foo": 1}))),
         Some(reason::UNSUPPORTED_KEY)

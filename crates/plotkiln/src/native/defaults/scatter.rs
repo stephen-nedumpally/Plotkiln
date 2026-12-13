@@ -357,9 +357,16 @@ fn trace_defaults<'a>(
     if legend != "legend" {
         return fail(reason::LEGEND_LAYOUT, co.path("legend"));
     }
+    // `trace.legendwidth || legend.entrywidth` (undefined when unset).
     if co.peek("legendwidth").is_some() {
-        return fail(reason::LEGEND_LAYOUT, co.path("legendwidth"));
+        gate.feature(Tag::LegendPosition, &co.path("legendwidth"))?;
     }
+    let legendwidth = num(&co.coerce(gate, "legendwidth", None));
+    let legendwidth = if legendwidth.is_nan() {
+        0.0
+    } else {
+        legendwidth
+    };
     let legendgroup = js_str(&co.coerce(gate, "legendgroup", None));
     let group_title = js_str(&co.coerce(gate, "legendgrouptitle.text", None));
     if !group_title.is_empty() {
@@ -414,6 +421,7 @@ fn trace_defaults<'a>(
         showlegend,
         legendgroup,
         legendrank,
+        legendwidth,
         opacity,
     };
     t.drawn = Some(match md {
@@ -425,6 +433,7 @@ fn trace_defaults<'a>(
             showlegend,
             legendgroup: common.legendgroup,
             legendrank,
+            legendwidth,
             len: sd.len,
             x: sd.x,
             y: sd.y,

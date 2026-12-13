@@ -54,6 +54,29 @@ summary is written when the week closes.
   - 34 new fixtures and 24 corpus figures are newly native (proxy 70 to
     83 of 224, realistic 94 to 105 of 200), each identical to plotly.js
     at every anchor and pixel-identical to the fallback.
+- **Legend placement and horizontal legends are native** (D9), under the
+  new feature tag `legend_position`. It covers `orientation: "h"` with
+  row wrapping, grouped horizontal legends (`traceorder: "grouped"`),
+  any `x`, `y`, `xanchor` and `yanchor` in paper coordinates (inside the
+  plot area, left of it, below it, centred), `itemwidth`, `entrywidth`
+  and `entrywidthmode` (pixels or a fraction of the plot width), a
+  trace's `legendwidth`, and every `title.side` (`top`, `left`,
+  `top center`, `top right`, `top left`). Ported from `legend/draw.js`
+  (`computeLegendDimensions`, `getTraceWidth`, `horizontalAlignTitle`,
+  `getTitleSize`) and `legend/defaults.js`. The tag is recorded only when
+  a shown legend differs from the week-2 one (vertical at x 1.02, y 1,
+  `itemwidth` 30, title on top), so figures native before keep no tag.
+  Still refused: legends taller than the plot (plotly.js would scroll),
+  `maxheight`, `itemheight`, `indentation`, `xref`/`yref: "container"`,
+  group titles and a second legend.
+  - 35 new fixtures, including pairs one pixel either side of each wrap
+    point for plain and grouped rows. 17 proxy and 8 realistic corpus
+    figures are newly native (proxy 83 to 100 of 224, realistic 105 to
+    113 of 200), each identical to plotly.js at every anchor and
+    pixel-identical to the fallback.
+  - New tool `tools/legend_svg.py` writes plotly.js's legend SVG for a
+    figure into `tests/data/legend/svg/` (and `--check` compares them),
+    which the legend test reads.
 - A filled scatter trace, and the trace a `tonext` fill reaches, have no
   `opacity` on their group or legend layer, as plotly.js's
   `crossTraceDefaults` removes it.

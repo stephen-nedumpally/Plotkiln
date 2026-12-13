@@ -363,8 +363,17 @@ pub struct Legend {
     /// `itemsizing: 'constant'`: legend symbols at a fixed size instead of
     /// the trace's own.
     pub itemsizing_constant: bool,
-    /// `title.text` (empty for none). Only `title.side: 'top'` is drawn.
+    /// `orientation: 'h'`.
+    pub horizontal: bool,
+    /// `entrywidth` (0 for none).
+    pub entrywidth: f64,
+    /// `entrywidthmode: 'fraction'` (else `'pixels'`).
+    pub entrywidth_fraction: bool,
+    /// `title.text` (empty for none).
     pub title_text: String,
+    /// `title.side` (`top` by default for a vertical legend, `left` for a
+    /// horizontal one; empty without a title).
+    pub title_side: String,
     /// `title.font` (defaults to the item font at `bigFont` size).
     pub title_font: Font,
 }
@@ -472,6 +481,8 @@ pub struct Scatter {
     pub legendgroup: String,
     /// `legendrank` (orders legend items; default 1000).
     pub legendrank: f64,
+    /// `legendwidth` (0 when unset: `trace.legendwidth || entrywidth`).
+    pub legendwidth: f64,
     /// `trace._length`.
     pub len: usize,
     /// `x`, or `x0` and `dx`.
@@ -672,6 +683,8 @@ pub struct Bar {
     pub legendgroup: String,
     /// `legendrank`.
     pub legendrank: f64,
+    /// `legendwidth` (0 when unset).
+    pub legendwidth: f64,
     /// `trace._length`.
     pub len: usize,
     /// `x`, or `x0` and `dx`.
@@ -843,6 +856,14 @@ impl Trace {
         match self {
             Trace::Scatter(t) => t.legendrank,
             Trace::Bar(t) => t.legendrank,
+        }
+    }
+
+    /// `legendwidth` (0 when unset).
+    pub fn legendwidth(&self) -> f64 {
+        match self {
+            Trace::Scatter(t) => t.legendwidth,
+            Trace::Bar(t) => t.legendwidth,
         }
     }
 

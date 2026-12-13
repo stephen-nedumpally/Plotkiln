@@ -4,14 +4,13 @@
 //! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
 //! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
 //!
-//! The defaults pass (`defaults/legend.rs`) only lets through a vertical
-//! legend on paper references at `x: 1.02`, `y: 1`, `xanchor: 'left'`,
-//! `yanchor: 'auto'`, `traceorder` `normal` or `grouped`, `itemwidth` 30,
-//! the default `itemheight`, no `indentation`, no `entrywidth`, a title with
-//! `side: 'top'`, and only scatter traces. The ports below keep plotly.js's
-//! general arithmetic for anchors, so that relaxing the gate later only
-//! needs the missing branches, but they do not implement horizontal
-//! legends, group titles, scrollbars or MathJax.
+//! The defaults pass (`defaults/legend.rs`) lets through vertical and
+//! horizontal legends on paper references at any `x`, `y`, `xanchor` and
+//! `yanchor`, every `traceorder`, `itemwidth`, `entrywidth` (pixels or
+//! fraction), per-trace `legendwidth`, `valign`, and every `title.side`.
+//! It refuses container references, `indentation`, `itemheight`,
+//! `maxheight`, group titles, scrollbars (a legend taller than
+//! `_maxHeight`) and MathJax, which are not ported here.
 //!
 //! The layout loop calls [`measure`], then [`push`] (the options of
 //! `Plots.autoMargin(gd, 'legend', o)`), solves the margins, and finally
@@ -87,6 +86,8 @@ pub struct LegendItem {
     pub text_x: f64,
     /// `y` attribute of the item text.
     pub text_y: f64,
+    /// Width of the item's transparent toggle rectangle.
+    pub toggle_width: f64,
 }
 
 /// The measured legend (`legend._width`, `legend._height` and the item
@@ -113,9 +114,10 @@ pub struct LegendLayout {
     pub groups: usize,
     /// Entries in drawing order.
     pub items: Vec<LegendItem>,
-    /// `toggleRectWidth` of `computeLegendDimensions` (width of the
-    /// transparent click rectangles).
-    pub toggle_width: f64,
+    /// `legend._maxWidth` (horizontal legends only; 0 otherwise).
+    pub max_width: f64,
+    /// The translate of each `<g class="groups">`.
+    pub group_translates: Vec<Option<(f64, f64)>>,
     /// `fullLayout._uid`: appended to `legend` to name the clip path
     /// (empty unless the caller sets it).
     pub uid: String,
@@ -318,22 +320,60 @@ fn item_text_dimensions(name: &str, font: &Font, m: &Measurer) -> (f64, f64, f64
     (width, line_height, item_height, text_y)
 }
 
-/// Port of `getTitleSize` (src/components/legend/draw.js) for
-/// `title.side: 'top'`: `[0, _titleHeight]`.
-fn title_size(legend: &Legend, title_height: f64) -> (f64, f64) {
-    if legend.title_text.is_empty() {
-        // no title: side is still 'top', but _titleHeight is 0
-        (0.0, 0.0)
+/// Port of `getTitleSize` (src/components/legend/draw.js): `[w, h]`, the
+/// title width when `title.side` contains `left` and its height when it
+/// contains `top`.
+fn title_size(legend: &Legend, title_width: f64, title_height: f64) -> (f64, f64) {
+    let side = &legend.title_side;
+    let w = if side.contains("left") {
+        title_width
     } else {
-        (0.0, title_height)
-    }
+        0.0
+    };
+    let h = if side.contains("top") {
+        title_height
+    } else {
+        0.0
+    };
+    (w, h)
 }
 
-/// Port of `computeLegendDimensions` (src/components/legend/draw.js) for a
-/// vertical legend on a plot area of `size`, with the text measurement of
-/// `drawTexts` / `textLayout` / `computeTextDimensions` before it. A legend
-/// that would scroll (taller than `_maxHeight`, the plot area) is not
-/// eligible.
+/// Port of `getTraceWidth` (src/components/legend/draw.js): the room an
+/// entry takes in a horizontal legend.
+fn trace_width(
+    legend: &Legend,
+    item: &LegendItem,
+    trace_legendwidth: f64,
+    max_width: f64,
+    text_gap: f64,
+) -> f64 {
+    // `legendItem.trace.legendwidth || legendObj.entrywidth`
+    let w = if trace_legendwidth != 0.0 && !trace_legendwidth.is_nan() {
+        trace_legendwidth
+    } else {
+        legend.entrywidth
+    };
+    if legend.entrywidth_fraction {
+        return max_width * w;
+    }
+    // `textGap + (traceLegendWidth || legendWidth)`
+    text_gap
+        + if w != 0.0 && !w.is_nan() {
+            w
+        } else {
+            item.width
+        }
+}
+
+/// Port of `computeLegendDimensions` (src/components/legend/draw.js) on a
+/// plot area of `size`, with the text measurement of `drawTexts` /
+/// `textLayout` / `computeTextDimensions` before it and the title
+/// alignment of `horizontalAlignTitle` after it: vertical legends, and
+/// horizontal ones with their wrapping into rows (by entry, or by legend
+/// group when `traceorder` is grouped). The layout loop calls it in every
+/// pass, so the wrapping follows the plot width the margins leave, as it
+/// does in plotly.js. A legend that would scroll (taller than
+/// `_maxHeight`) is not eligible.
 pub fn measure(
     legend: &Legend,
     fig: &FullFigure,
@@ -347,6 +387,7 @@ pub fn measure(
     }
     let gs = size;
 
+    let is_vertical = !legend.horizontal;
     let bw = legend.borderwidth;
     let bw2 = 2.0 * bw;
     let item_gap = ITEM_GAP;
@@ -360,6 +401,10 @@ pub fn measure(
         let text = rich::admitted(&legend.title_text);
         ll.title_height = line_height * text.line_count() as f64;
         ll.title_width = text_width(&text, font, m);
+        if legend.title_side == "left" {
+            // add extra space between legend title and items
+            ll.title_width += ITEM_GAP * 2.0;
+        }
         // svgTextUtils.positionText(textEl, bw + titlePad, bw + lineHeight)
         ll.title_x = bw + TITLE_PAD;
         ll.title_y = bw + line_height;
@@ -368,8 +413,8 @@ pub fn measure(
     let yanchor = get_yanchor(legend);
     let is_below_plot_area = legend.y < 0.0 || (legend.y == 0.0 && yanchor == "top");
     let is_above_plot_area = legend.y > 1.0 || (legend.y == 1.0 && yanchor == "bottom");
-    // orientation 'v' and yref 'paper' (the gate allows nothing else)
-    let use_full_layout_height = is_below_plot_area || is_above_plot_area;
+    // yref 'paper' (the gate allows nothing else)
+    let use_full_layout_height = is_below_plot_area || is_above_plot_area || !is_vertical;
     // `maxheight ||= ...` (the gate rejects maxheight)
     let maxheight = if use_full_layout_height { 0.5 } else { 1.0 };
     let height_to_be_scaled = if use_full_layout_height {
@@ -384,38 +429,176 @@ pub fn measure(
     })
     .max(30.0);
 
-    let title_size = title_size(legend, ll.title_height);
+    let title_size = title_size(legend, ll.title_width, ll.title_height);
 
-    // isVertical
-    let mut width = 0.0_f64;
-    let mut height = 0.0_f64;
+    // drawTexts / computeTextDimensions for every entry
     for (gi, group) in data.iter().enumerate() {
         for &ti in group {
             let trace = &fig.traces[ti];
             let (w, line_height, h, text_y) = item_text_dimensions(trace.name(), &legend.font, m);
-            let item = LegendItem {
+            ll.items.push(LegendItem {
                 trace: ti,
                 group: gi,
                 name: trace.name().to_string(),
                 width: w,
                 line_height,
                 height: h,
-                x: bw + title_size.0,
-                y: bw + title_size.1 + height + h / 2.0 + item_gap,
+                x: 0.0,
+                y: 0.0,
                 text_x: item_gap * 2.0 + INDENTATION + legend.itemwidth,
                 text_y,
-            };
-            height += h;
-            width = width.max(w);
-            ll.items.push(item);
+                toggle_width: 0.0,
+            });
         }
     }
-    ll.toggle_width = text_gap + width;
-    width += item_gap + text_gap + bw2;
-    height += end_pad;
     ll.groups = data.len();
-    if legend.grouped {
-        height += (ll.groups as f64 - 1.0) * legend.tracegroupgap;
+    ll.group_translates = vec![None; ll.groups];
+
+    let mut width = 0.0_f64;
+    let mut height = 0.0_f64;
+    let mut toggle_rect_width = 0.0_f64;
+    // `legendGroupWidths[legendgroup]` (grouped horizontal legends)
+    let mut legend_group_widths: Vec<(String, f64)> = Vec::new();
+
+    if is_vertical {
+        for item in ll.items.iter_mut() {
+            let h = item.height;
+            item.x = bw + title_size.0;
+            item.y = bw + title_size.1 + height + h / 2.0 + item_gap;
+            height += h;
+            width = width.max(item.width);
+        }
+        toggle_rect_width = text_gap + width;
+        width += item_gap + text_gap + bw2;
+        height += end_pad;
+        if legend.grouped {
+            for (gi, t) in ll.group_translates.iter_mut().enumerate() {
+                *t = translate(0.0, gi as f64 * legend.tracegroupgap);
+            }
+            height += (ll.groups as f64 - 1.0) * legend.tracegroupgap;
+        }
+    } else {
+        let xanchor = get_xanchor(legend);
+        let is_left_of_plot_area = legend.x < 0.0 || (legend.x == 0.0 && xanchor == "right");
+        let is_right_of_plot_area = legend.x > 1.0 || (legend.x == 1.0 && xanchor == "left");
+        let is_beyond_plot_area_y = is_above_plot_area || is_below_plot_area;
+        let hw = fig.width / 2.0;
+
+        // - if placed within x-margins, extend the width of the plot area
+        // - else if below/above plot area and anchored in the margin, extend to opposite margin,
+        // - otherwise give it the maximum potential margin-push value
+        ll.max_width = (if is_left_of_plot_area {
+            if is_beyond_plot_area_y && xanchor == "left" {
+                gs.l + gs.w
+            } else {
+                hw
+            }
+        } else if is_right_of_plot_area {
+            if is_beyond_plot_area_y && xanchor == "right" {
+                gs.r + gs.w
+            } else {
+                hw
+            }
+        } else {
+            gs.w
+        })
+        .max(2.0 * text_gap);
+        let max_width = ll.max_width;
+
+        let tw = |item: &LegendItem| {
+            trace_width(
+                legend,
+                item,
+                fig.traces[item.trace].legendwidth(),
+                max_width,
+                text_gap,
+            )
+        };
+        let mut max_item_width = 0.0_f64;
+        let mut combined_item_width = 0.0_f64;
+        for item in &ll.items {
+            let w = tw(item);
+            max_item_width = max_item_width.max(w);
+            combined_item_width += w;
+        }
+
+        let mut max_row_width = 0.0_f64;
+        if legend.grouped {
+            let mut max_group_height_in_row = 0.0_f64;
+            let mut group_offset_x = 0.0_f64;
+            let mut group_offset_y = 0.0_f64;
+            for gi in 0..ll.groups {
+                let mut max_width_in_group = 0.0_f64;
+                let mut offset_y = 0.0_f64;
+                for k in 0..ll.items.len() {
+                    if ll.items[k].group != gi {
+                        continue;
+                    }
+                    let w = tw(&ll.items[k]);
+                    let item = &mut ll.items[k];
+                    let h = item.height;
+                    item.x = title_size.0;
+                    item.y = title_size.1 + bw + item_gap + h / 2.0 + offset_y;
+                    offset_y += h;
+                    max_width_in_group = max_width_in_group.max(w);
+                    let lg = fig.traces[item.trace].legendgroup().to_string();
+                    match legend_group_widths.iter_mut().find(|(g, _)| *g == lg) {
+                        Some(e) => e.1 = max_width_in_group,
+                        None => legend_group_widths.push((lg, max_width_in_group)),
+                    }
+                }
+                let next = max_width_in_group + item_gap;
+                // horizontal_wrapping
+                if group_offset_x > 0.0 && next + bw + group_offset_x > max_width {
+                    max_row_width = max_row_width.max(group_offset_x);
+                    group_offset_x = 0.0;
+                    group_offset_y += max_group_height_in_row + legend.tracegroupgap;
+                    max_group_height_in_row = offset_y;
+                } else {
+                    max_group_height_in_row = max_group_height_in_row.max(offset_y);
+                }
+                ll.group_translates[gi] = translate(group_offset_x, group_offset_y);
+                group_offset_x += next;
+            }
+            width = max_row_width.max(group_offset_x) + bw;
+            height = group_offset_y + max_group_height_in_row + end_pad;
+        } else {
+            let n_traces = ll.items.len() as f64;
+            let one_row_legend =
+                (combined_item_width + bw2 + (n_traces - 1.0) * item_gap) < max_width;
+            let mut max_item_height_in_row = 0.0_f64;
+            let mut offset_x = 0.0_f64;
+            let mut offset_y = 0.0_f64;
+            let mut row_width = 0.0_f64;
+            for k in 0..ll.items.len() {
+                let w = tw(&ll.items[k]);
+                let item = &mut ll.items[k];
+                let h = item.height;
+                let mut next = if one_row_legend { w } else { max_item_width };
+                if !legend.entrywidth_fraction {
+                    next += item_gap;
+                }
+                if (next + bw + offset_x - item_gap) >= max_width {
+                    max_row_width = max_row_width.max(row_width);
+                    offset_x = 0.0;
+                    offset_y += max_item_height_in_row;
+                    height += max_item_height_in_row;
+                    max_item_height_in_row = 0.0;
+                }
+                item.x = title_size.0 + bw + offset_x;
+                item.y = title_size.1 + bw + offset_y + h / 2.0 + item_gap;
+                row_width = offset_x + w + item_gap;
+                offset_x += next;
+                max_item_height_in_row = max_item_height_in_row.max(h);
+            }
+            if one_row_legend {
+                width = offset_x + bw2;
+                height = max_item_height_in_row + end_pad;
+            } else {
+                width = max_row_width.max(row_width) + bw2;
+                height += max_item_height_in_row + end_pad;
+            }
+        }
     }
 
     ll.width = (width + title_size.0)
@@ -425,6 +608,52 @@ pub fn measure(
         .max(ll.title_height + 2.0 * (bw + ITEM_GAP))
         .ceil();
     ll.eff_height = ll.height.min(ll.max_height);
+
+    // the toggle rectangles: `toggleRectWidth || traceWidth`, the group's
+    // widest entry for a grouped horizontal legend, plus itemGap / 2 for a
+    // horizontal legend in pixels
+    let max_width = ll.max_width;
+    for k in 0..ll.items.len() {
+        let item = &ll.items[k];
+        let mut trace_w = trace_width(
+            legend,
+            item,
+            fig.traces[item.trace].legendwidth(),
+            max_width,
+            text_gap,
+        );
+        let lg = fig.traces[item.trace].legendgroup();
+        if legend.grouped && !lg.is_empty() {
+            trace_w = legend_group_widths
+                .iter()
+                .find(|(g, _)| g == lg)
+                .map_or(f64::NAN, |e| e.1);
+        }
+        let mut w = if toggle_rect_width != 0.0 && !toggle_rect_width.is_nan() {
+            toggle_rect_width
+        } else {
+            trace_w
+        };
+        if !is_vertical && !legend.entrywidth_fraction {
+            w += item_gap / 2.0;
+        }
+        ll.items[k].toggle_width = w;
+    }
+
+    // horizontalAlignTitle
+    if !legend.title_text.is_empty()
+        && (legend.title_side == "top center" || legend.title_side == "top right")
+    {
+        let text = rich::admitted(&legend.title_text);
+        let w = text_width(&text, &legend.title_font, m);
+        let room = ll.width - 2.0 * bw - 2.0 * TITLE_PAD - w;
+        let offset = if legend.title_side == "top center" {
+            0.5 * room
+        } else {
+            room
+        };
+        ll.title_x = bw + TITLE_PAD + offset;
+    }
 
     // drawOne: `legendObj._height <= legendObj._maxHeight || staticPlot`.
     // The fallback renders with staticPlot (no scrollbar, the legend is
@@ -831,9 +1060,7 @@ pub fn draw(
 
     for gi in 0..ll.groups {
         let mut group = Group::new("groups", Vec::new());
-        if legend.grouped {
-            group.translate = translate(0.0, gi as f64 * legend.tracegroupgap);
-        }
+        group.translate = ll.group_translates.get(gi).copied().flatten();
         for item in ll.items.iter().filter(|it| it.group == gi) {
             let trace = &fig.traces[item.trace];
             let mut g = Group::new("traces", Vec::new());
@@ -858,13 +1085,8 @@ pub fn draw(
                 Trace::Scatter(s) => swatch(s, legend, item),
                 Trace::Bar(b) => bar_swatch(b, legend, item),
             });
-            // traceToggle: setRect(0, -h / 2, toggleRectWidth, h)
-            let w = if ll.toggle_width != 0.0 && !ll.toggle_width.is_nan() {
-                ll.toggle_width
-            } else {
-                // getTraceWidth: textGap + legendItem.width
-                INDENTATION + legend.itemwidth + ITEM_GAP * 2.0 + item.width
-            };
+            // traceToggle: setRect(0, -h / 2, w, h)
+            let w = item.toggle_width;
             g.children.push(Node::Rect(Rect {
                 class: "legendtoggle".into(),
                 x: 0.0,

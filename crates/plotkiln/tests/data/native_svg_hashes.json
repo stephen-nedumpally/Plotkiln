@@ -766,6 +766,222 @@
     "hash": "7e8c8b582550649a",
     "tags": []
   },
+  "fixtures/legend_h_border.json": {
+    "hash": "45a71cd8a624077a",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_center.json": {
+    "hash": "18b866e9706b09f6",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_default.json": {
+    "hash": "fd4c6cef72383a9c",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_entrywidth.json": {
+    "hash": "d2e00d979decf4ef",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_entrywidth_fraction.json": {
+    "hash": "156b667d8d7487ac",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_entrywidth_wrap.json": {
+    "hash": "98e461113a96ba94",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_fill_swatches.json": {
+    "hash": "120f6163a006da2a",
+    "tags": [
+      "marker_style",
+      "fill",
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_grouped_398.json": {
+    "hash": "79ffdab5b2f8cb5b",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_grouped_399.json": {
+    "hash": "de1a9b9f7176c525",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_grouped_519.json": {
+    "hash": "ab819acd9b3cda2f",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_grouped_520.json": {
+    "hash": "e5ebcd06f25a351c",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_legendwidth.json": {
+    "hash": "a1f7ef59b2258cdf",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_long_names.json": {
+    "hash": "aea60e26f24a5074",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_multiline.json": {
+    "hash": "3924af238b37b25c",
+    "tags": [
+      "rich_text",
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_stack_bars.json": {
+    "hash": "75e085913010fbfc",
+    "tags": [
+      "category_axis",
+      "bar",
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_title_left.json": {
+    "hash": "b232a7dc9aff2896",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_title_top.json": {
+    "hash": "74e35ec1d860703c",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_title_top_left_wrap.json": {
+    "hash": "3489edc62d7f5839",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_top_right.json": {
+    "hash": "db9b57080f0ed052",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_wrap_409.json": {
+    "hash": "03ff2d2b2e95e859",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_wrap_410.json": {
+    "hash": "9b572d2dd7e13d54",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_wrap_589.json": {
+    "hash": "daf09b9aeda5db4a",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_h_wrap_590.json": {
+    "hash": "e87d9b10d81a8857",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_auto_anchors.json": {
+    "hash": "db5754f3a3e73536",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_below.json": {
+    "hash": "161eff703ddd7ee2",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_bottom.json": {
+    "hash": "f4f5b88a7e4e838c",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_entrywidth.json": {
+    "hash": "b7be70c3ab78f257",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_inside.json": {
+    "hash": "05242eed04496bd4",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_itemwidth.json": {
+    "hash": "ff5a18ec195eecee",
+    "tags": [
+      "fill",
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_left.json": {
+    "hash": "ed4a8a2deb0951c4",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_left_right_anchor.json": {
+    "hash": "9f4ebea99c0dce96",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_title_center.json": {
+    "hash": "f7eb5a05fc7ce2e5",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_title_left.json": {
+    "hash": "75d19a88696b5280",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_title_right.json": {
+    "hash": "25decd40b3177c06",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "fixtures/legend_v_title_top_left.json": {
+    "hash": "9f35fe3f7053d44f",
+    "tags": [
+      "legend_position"
+    ]
+  },
   "fixtures/legendgroup.json": {
     "hash": "acde0b72d6e06c33",
     "tags": []
@@ -1456,14 +1672,113 @@
     "hash": "d0443fdcf20bceca",
     "tags": []
   },
+  "proxy/tmpl_legend-row-group-height.json": {
+    "hash": "46f928800ae8f62b",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_horizontal_bg_fit.json": {
+    "hash": "20454c52ceb84ad7",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_horizontal_one_row.json": {
+    "hash": "b04269e1bf797dc3",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_horizontal_testwrap.json": {
+    "hash": "7cc79087ea8c448b",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_horizontal_wrap-alll-lines.json": {
+    "hash": "90d4ef6b7bf6e3eb",
+    "tags": [
+      "rich_text",
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_inside.json": {
+    "hash": "5ad725e1b7878ed2",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_itemwidth_dashline.json": {
+    "hash": "d5e3ad0d0c2a7819",
+    "tags": [
+      "legend_position"
+    ]
+  },
   "proxy/tmpl_legend_labels.json": {
     "hash": "bc5adf1070508440",
     "tags": []
+  },
+  "proxy/tmpl_legend_large_margin.json": {
+    "hash": "fa66372bbac96143",
+    "tags": [
+      "category_axis",
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_negative_x.json": {
+    "hash": "914442e3bb7a8e55",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_negative_x2.json": {
+    "hash": "12c04375e15b9bd2",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_negative_y.json": {
+    "hash": "22945495eb53fd8e",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_outside.json": {
+    "hash": "84fdc24a2f01a553",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legend_style.json": {
+    "hash": "871e5cdbeb55402c",
+    "tags": [
+      "legend_position"
+    ]
   },
   "proxy/tmpl_legend_valign_middle.json": {
     "hash": "f1d8fb5400ac0cb0",
     "tags": [
       "rich_text"
+    ]
+  },
+  "proxy/tmpl_legend_x_push_margin_constrained.json": {
+    "hash": "680f4e8ef56c1033",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legendgroup_horizontal_bg_fit.json": {
+    "hash": "2802278d67b4ba7b",
+    "tags": [
+      "legend_position"
+    ]
+  },
+  "proxy/tmpl_legendgroup_horizontal_wrapping.json": {
+    "hash": "4f464156ded5723e",
+    "tags": [
+      "axis_range",
+      "legend_position"
     ]
   },
   "proxy/tmpl_line_grid_color.json": {
@@ -1570,6 +1885,12 @@
     "tags": [
       "axis_range",
       "fill"
+    ]
+  },
+  "proxy/tmpl_wrap_legend_horizontal_first-column.json": {
+    "hash": "c67dec48fe70c220",
+    "tags": [
+      "legend_position"
     ]
   },
   "realistic/area_gap_continent_pop.json": {
@@ -1696,6 +2017,15 @@
     "hash": "5223a7aeae8be41d",
     "tags": [
       "bar"
+    ]
+  },
+  "realistic/bar_go_bar_and_line.json": {
+    "hash": "0ecde2e5dbc43f30",
+    "tags": [
+      "rich_text",
+      "category_axis",
+      "bar",
+      "legend_position"
     ]
   },
   "realistic/bar_go_categories_colors.json": {
@@ -1916,6 +2246,13 @@
     "hash": "481a2dec79e15fc2",
     "tags": []
   },
+  "realistic/line_gap_continent_means.json": {
+    "hash": "ab3d3d9bb0a6920f",
+    "tags": [
+      "axis_range",
+      "legend_position"
+    ]
+  },
   "realistic/line_gap_gdp_canada_markers.json": {
     "hash": "54f4e641e471a287",
     "tags": []
@@ -1980,6 +2317,14 @@
     "tags": [
       "axis_range",
       "date_axis"
+    ]
+  },
+  "realistic/line_go_stocks_two.json": {
+    "hash": "3da9b6504366b6c7",
+    "tags": [
+      "axis_range",
+      "date_axis",
+      "legend_position"
     ]
   },
   "realistic/line_hourly_load.json": {
@@ -2079,6 +2424,13 @@
     "hash": "2bf1340da7809772",
     "tags": []
   },
+  "realistic/other_tips_ecdf.json": {
+    "hash": "fd7ed672940a9aad",
+    "tags": [
+      "line_shape",
+      "legend_position"
+    ]
+  },
   "realistic/scatter_election_coderre_bergeron.json": {
     "hash": "f02d71b0a72d9e87",
     "tags": []
@@ -2103,10 +2455,22 @@
       "rich_text"
     ]
   },
+  "realistic/scatter_gap_1952.json": {
+    "hash": "290bf9bada69d3c4",
+    "tags": [
+      "legend_position"
+    ]
+  },
   "realistic/scatter_gap_1977.json": {
     "hash": "0b546ab9458a69f4",
     "tags": [
       "axis_range"
+    ]
+  },
+  "realistic/scatter_gap_2007.json": {
+    "hash": "7a57d45fc42e8165",
+    "tags": [
+      "legend_position"
     ]
   },
   "realistic/scatter_go_carshare.json": {
@@ -2116,6 +2480,13 @@
   "realistic/scatter_go_election.json": {
     "hash": "e16139dfa0939550",
     "tags": []
+  },
+  "realistic/scatter_go_iris_by_species.json": {
+    "hash": "605fdd002c3b4b23",
+    "tags": [
+      "rich_text",
+      "legend_position"
+    ]
   },
   "realistic/scatter_go_iris_markers.json": {
     "hash": "d347bc9f18adaa43",
@@ -2144,6 +2515,12 @@
   "realistic/scatter_iris_sepal_width_petal_width.json": {
     "hash": "016314f136640ab6",
     "tags": []
+  },
+  "realistic/scatter_iris_sepal_width_petal_width_species.json": {
+    "hash": "321282f911db151a",
+    "tags": [
+      "legend_position"
+    ]
   },
   "realistic/scatter_iris_sepal_width_sepal_length.json": {
     "hash": "4ce4f5cb89f127c3",

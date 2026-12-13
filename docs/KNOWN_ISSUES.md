@@ -33,7 +33,8 @@ under `white-space: pre`. See `docs/reviews/week-01.md`.
 
 | Issue | Effect | Plan |
 |---|---|---|
-| The gate accepts 47 of the 224 proxy corpus figures (21%) | Most figures still go to the fallback even once `auto` uses native | Week 3 widens the gate from the refusal counts in `bench/results/week2/native-bench.md`: scatter features (marker colour arrays, symbols, text mode, fill), legend layouts, dates and categories, `<br>` in titles, explicit ranges |
+| The native route draws 100 of the 224 proxy corpus figures (44.6%) and 113 of the 200 realistic ones (56.5%) after week 3, D9 (week 2: 47 proxy) | The rest go to the fallback | Week 3 widened the gate (dates, categories, rich text, ranges, bars, scatter styles and fills, legend placement); the remaining refusal counts are in `bench/results/week3/native_diff_*_d9.md` |
+| Legends that plotly.js would scroll (taller than the plot), `legend.maxheight`, `itemheight`, `indentation`, `xref`/`yref: "container"`, legend group titles and a second legend are refused (week 3, D9) | Those figures go to the fallback (6 proxy, 3 realistic) | Port the scroll bar and group titles when the counts justify it |
 | `auto` never draws natively yet | All speed gains need `--route native` | Week 3 switches feature sets on under the rule in `docs/plan/week-02.md` |
 | `auto` runs the gate on every figure (about 0.3 ms) although no feature set is on | A small cost on every fallback figure | Kept on purpose: the report then says which figures would qualify (`auto_native_off`) |
 | A panic in the defaults pass is reported as `not_eligible` with reason `native_bailed`, not as kind `native` | Under `--route native` the error kind is less precise; under `auto` the fallback draws the figure as intended | Change the kind if callers need it |

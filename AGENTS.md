@@ -88,7 +88,9 @@ python3 bench/native_bench.py --skip-kaleido # speed, compression, memory
 
 A new figure in `crates/plotkiln/tests/figures/native/` needs its golden
 (`python3 tools/make_goldens.py`) and its expected scatter paths
-(`python3 crates/plotkiln/tests/data/scatter/make_expected.py`).
+(`python3 crates/plotkiln/tests/data/scatter/make_expected.py`). A figure
+with a legend also needs plotly.js's legend SVG
+(`python3 tools/legend_svg.py <figure.json>`; `--check` compares them all).
 
 Benchmark (see `docs/BENCHMARKS.md` for setup):
 
