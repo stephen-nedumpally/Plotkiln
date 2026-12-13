@@ -2008,7 +2008,7 @@ struct LineOpts {
 /// NaN coordinate (`NaN !== NaN`). When it is, plotly.js replaces every
 /// segment with its consecutive pairs, dropping one-point segments; usvg
 /// stops a path at its first NaN, so this decides which pieces are drawn
-/// (review, week 2).
+/// (review, phase 2).
 fn backoff_split(segments: Vec<Vec<Pt>>) -> Vec<Vec<Pt>> {
     let trimmed = segments
         .iter()
@@ -2393,7 +2393,7 @@ mod tests {
             .map(|(_, c)| if letter == "x" { &c.x } else { &c.y })
             .collect();
         let len = f.golden["axes"][letter]["_length"].as_f64().unwrap();
-        // This test's own port covers the week-2 axes; an explicit range,
+        // This test's own port covers the phase-2 axes; an explicit range,
         // `min`/`max` modes, allowed bounds or autorange options go
         // through the renderer's autorange.rs, which ports the rest.
         // Date axes write the range back as strings, also autorange.rs.

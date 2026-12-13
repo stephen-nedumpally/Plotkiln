@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "plotkiln/report-line.schema.json",
   "title": "plotkiln batch report line",
-  "description": "One JSON object per input figure, one per line, written by `plotkiln batch` to --report (or stdout). Lines come in completion order, not input order. Since 0.1.0 (week 1); the route, stage and memory fields were added in week 2.",
+  "description": "One JSON object per input figure, one per line, written by `plotkiln batch` to --report (or stdout). Lines come in completion order, not input order. Since 0.1.0 (phase 1); the route, stage and memory fields were added in phase 2.",
   "type": "object",
   "required": [
     "input",
@@ -102,7 +102,7 @@
         "native",
         "fallback"
       ],
-      "description": "What --route asked for (week 2)."
+      "description": "What --route asked for (phase 2)."
     },
     "route_reason": {
       "type": [
@@ -146,21 +146,21 @@
         "bar_feature",
         "tag_denied"
       ],
-      "description": "Why the route was chosen (router codes), or which gate rule refused the figure (gate codes, docs/api/cli.json gate_reasons). With --route auto the gate runs on every figure, so a fallback figure still says whether it would have qualified: auto_native_off means it passed the gate. Null when the figure failed before routing. Week 2."
+      "description": "Why the route was chosen (router codes), or which gate rule refused the figure (gate codes, docs/api/cli.json gate_reasons). With --route auto the gate runs on every figure, so a fallback figure still says whether it would have qualified: auto_native_off means it passed the gate. Null when the figure failed before routing. Phase 2."
     },
     "route_detail": {
       "type": [
         "string",
         "null"
       ],
-      "description": "What triggered a gate reason (usually an attribute path such as layout.xaxis.type), or the native error for native_bailed. Not stable: match on route_reason. Week 2. For route_reason auto_native_off: the feature tags not yet approved for auto, comma-separated (week 3)."
+      "description": "What triggered a gate reason (usually an attribute path such as layout.xaxis.type), or the native error for native_bailed. Not stable: match on route_reason. Phase 2. For route_reason auto_native_off: the feature tags not yet approved for auto, comma-separated (phase 3)."
     },
     "feature_set": {
       "type": [
         "string",
         "null"
       ],
-      "description": "Deprecated since week 3; read features. scatter_linear when the figure passed the native gate with no feature tags, tagged when it has some; null when the gate refused it or did not run. Week 2."
+      "description": "Deprecated since phase 3; read features. scatter_linear when the figure passed the native gate with no feature tags, tagged when it has some; null when the gate refused it or did not run. Phase 2."
     },
     "features": {
       "type": [
@@ -170,7 +170,7 @@
       "items": {
         "type": "string"
       },
-      "description": "The native feature tags (names from info's native_tags) when the figure passed the native gate, in a fixed order; an empty array for the week-2 base; null when the gate refused the figure or did not run. Week 3."
+      "description": "The native feature tags (names from info's native_tags) when the figure passed the native gate, in a fixed order; an empty array for the phase-2 base; null when the gate refused the figure or did not run. Phase 3."
     },
     "trace_types": {
       "type": "array",
@@ -182,7 +182,7 @@
     "ms_start": {
       "type": "number",
       "minimum": 0,
-      "description": "When this figure started, in ms since the batch process started (the font database loads first, so the first figure starts late). Lets a memory sampler place its samples. Week 2."
+      "description": "When this figure started, in ms since the batch process started (the font database loads first, so the first figure starts late). Lets a memory sampler place its samples. Phase 2."
     },
     "ms_total": {
       "type": "number",
@@ -210,7 +210,7 @@
         "null"
       ],
       "minimum": 0,
-      "description": "The native defaults pass, which is also the gate. Runs for --route auto too. Null when it did not run. Week 2."
+      "description": "The native defaults pass, which is also the gate. Runs for --route auto too. Null when it did not run. Phase 2."
     },
     "ms_native_layout": {
       "type": [
@@ -218,7 +218,7 @@
         "null"
       ],
       "minimum": 0,
-      "description": "Native calc, margins, autorange, ticks and the draw tree. Null on the fallback route. Week 2."
+      "description": "Native calc, margins, autorange, ticks and the draw tree. Null on the fallback route. Phase 2."
     },
     "ms_svg_write": {
       "type": [
@@ -226,7 +226,7 @@
         "null"
       ],
       "minimum": 0,
-      "description": "Native draw tree to SVG text. Null on the fallback route. Week 2."
+      "description": "Native draw tree to SVG text. Null on the fallback route. Phase 2."
     },
     "ms_engine_load": {
       "type": [
@@ -234,7 +234,7 @@
         "null"
       ],
       "minimum": 0,
-      "description": "Creating the QuickJS engine and loading plotly.js, when this figure did it (the first fallback figure of a worker, or the first after a recycle). Null otherwise. Week 2."
+      "description": "Creating the QuickJS engine and loading plotly.js, when this figure did it (the first fallback figure of a worker, or the first after a recycle). Null otherwise. Phase 2."
     },
     "ms_svg_parse": {
       "type": [
@@ -242,7 +242,7 @@
         "null"
       ],
       "minimum": 0,
-      "description": "usvg parse of the SVG (PNG and PDF). Week 2."
+      "description": "usvg parse of the SVG (PNG and PDF). Phase 2."
     },
     "ms_raster": {
       "type": [
@@ -250,7 +250,7 @@
         "null"
       ],
       "minimum": 0,
-      "description": "resvg rasterisation (PNG). Week 2."
+      "description": "resvg rasterisation (PNG). Phase 2."
     },
     "ms_png": {
       "type": [
@@ -258,7 +258,7 @@
         "null"
       ],
       "minimum": 0,
-      "description": "PNG encoding, including un-premultiplying the pixels. Week 2."
+      "description": "PNG encoding, including un-premultiplying the pixels. Phase 2."
     },
     "bytes": {
       "type": "integer",
@@ -284,7 +284,7 @@
         "null"
       ],
       "minimum": 0,
-      "description": "MB on the worker's JavaScript heap, read only when the memory budget acts (reading it walks the heap). Null otherwise. Week 2."
+      "description": "MB on the worker's JavaScript heap, read only when the memory budget acts (reading it walks the heap). Null otherwise. Phase 2."
     },
     "rss_mb": {
       "type": [
@@ -292,7 +292,7 @@
         "null"
       ],
       "minimum": 0,
-      "description": "Anonymous resident memory of the process after the figure and any memory action, in MB. Null when the budget is off (--engine-recycle-mb 0), the figure went native, the worker has no engine yet, or the platform is not Linux. Week 2."
+      "description": "Anonymous resident memory of the process after the figure and any memory action, in MB. Null when the budget is off (--engine-recycle-mb 0), the figure went native, the worker has no engine yet, or the platform is not Linux. Phase 2."
     },
     "memory_action": {
       "type": [
@@ -304,7 +304,7 @@
         "trim",
         "recycle"
       ],
-      "description": "What the memory budget did after this figure: trim (garbage collection and malloc_trim, engine kept) or recycle (engine dropped; the next fallback figure loads a new one). Null: nothing. Week 2."
+      "description": "What the memory budget did after this figure: trim (garbage collection and malloc_trim, engine kept) or recycle (engine dropped; the next fallback figure loads a new one). Null: nothing. Phase 2."
     }
   }
 }

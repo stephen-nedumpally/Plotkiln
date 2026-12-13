@@ -1,5 +1,5 @@
 //! Feature tags: the named parts of the native renderer that go beyond the
-//! week-2 base (scatter on one pair of linear axes, plain text).
+//! phase-2 base (scatter on one pair of linear axes, plain text).
 //!
 //! Every time the gate admits something outside the base it calls
 //! `Gate::feature` with a [`Tag`]. That one call both checks the tag is
@@ -12,38 +12,38 @@
 //!
 //! Tag names are stable: reports, the `info` command and the benchmark
 //! print them, and they never change meaning once released. Variants are
-//! declared for every feature planned in `docs/plan/week-03.md` so the
+//! declared for every feature planned in `docs/plan/phase-03.md` so the
 //! names are fixed early, but only the tags in [`TAGS`] can be recorded by
 //! this build; the others are refused under their old gate reasons until
 //! their feature lands.
 
 use std::fmt;
 
-/// One feature beyond the week-2 base.
+/// One feature beyond the phase-2 base.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Tag {
     /// Pseudo-HTML in text: `<br>`, `<b>`, `<i>`, `<sup>`, `<sub>`,
-    /// `<span style>` and entities (week 3, D3).
+    /// `<span style>` and entities (phase 3, D3).
     RichText,
-    /// An explicit axis `range` (week 3, D4).
+    /// An explicit axis `range` (phase 3, D4).
     AxisRange,
-    /// A category axis (week 3, D5).
+    /// A category axis (phase 3, D5).
     CategoryAxis,
-    /// A date axis (week 3, D6).
+    /// A date axis (phase 3, D6).
     DateAxis,
-    /// Bar traces (week 3, D7).
+    /// Bar traces (phase 3, D7).
     Bar,
-    /// Marker symbols, per-point marker arrays and `marker.line` (week 3,
+    /// Marker symbols, per-point marker arrays and `marker.line` (phase 3,
     /// D8).
     MarkerStyle,
-    /// `fill` and `stackgroup` on scatter traces (week 3, D8).
+    /// `fill` and `stackgroup` on scatter traces (phase 3, D8).
     Fill,
-    /// `line.shape` other than linear, and `line.simplify: false` (week 3,
+    /// `line.shape` other than linear, and `line.simplify: false` (phase 3,
     /// D8).
     LineShape,
-    /// A legend placed or shaped beyond the week-2 default: `orientation`,
+    /// A legend placed or shaped beyond the phase-2 default: `orientation`,
     /// `x`, `y`, anchors, `itemwidth`, `entrywidth`, a trace's
-    /// `legendwidth` or a `title.side` other than top (week 3, D9).
+    /// `legendwidth` or a `title.side` other than top (phase 3, D9).
     LegendPosition,
 }
 
@@ -116,7 +116,7 @@ pub const TAGS: &[Tag] = &[
 pub struct TagSet(u32);
 
 impl TagSet {
-    /// No tags: the week-2 base only.
+    /// No tags: the phase-2 base only.
     pub const fn empty() -> TagSet {
         TagSet(0)
     }

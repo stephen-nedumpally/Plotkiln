@@ -1,5 +1,5 @@
 //! The native SVG must not change unless a change means to change it
-//! (week 3, D0). Every figure in `tests/figures/native/`, the proxy corpus
+//! (phase 3, D0). Every figure in `tests/figures/native/`, the proxy corpus
 //! (`bench/corpus/proxy/`) and the realistic corpus
 //! (`bench/corpus/realistic/`, added at D2) that renders natively has the hash of its
 //! SVG recorded in `tests/data/native_svg_hashes.json`, together with the
@@ -10,10 +10,10 @@
 //! --test native_svg_hashes` and says why in its commit message; the diff
 //! of the JSON file shows which figures changed.
 //!
-//! The same file pins the feature tags of each figure (week 3, D1): every
+//! The same file pins the feature tags of each figure (phase 3, D1): every
 //! golden lists the tags it is expected to carry, so a feature cannot be
 //! admitted untagged without this test failing. Two more tests hold the gate
-//! to its tags: with no tags allowed it accepts exactly the week-2 set
+//! to its tags: with no tags allowed it accepts exactly the phase-2 set
 //! (`tests/data/native_base_set.json`, frozen), and disallowing any landed
 //! tag refuses every figure that carries it.
 //!
@@ -141,13 +141,13 @@ fn native_svg_hashes_are_unchanged() {
 }
 
 #[test]
-fn with_no_tags_allowed_the_gate_accepts_the_week_2_set() {
+fn with_no_tags_allowed_the_gate_accepts_the_phase_2_set() {
     // The gate set, not the rendered set: a few figures pass the gate and
     // are refused later (a legend taller than the plot, a tick overflow).
-    // `PLOTKILN_BLESS_BASE=1` wrote the list from the week-2 gate (at D1,
+    // `PLOTKILN_BLESS_BASE=1` wrote the list from the phase-2 gate (at D1,
     // and again at D2 to add the realistic corpus, before any tag landed);
     // it must not be blessed again. A new fixture that needs no tag is
-    // added by hand: week 3 D5 added category_numeric_strings_linear and
+    // added by hand: phase 3 D5 added category_numeric_strings_linear and
     // category_zero_length_autotype, which autotype linear.
     let want: Vec<String> =
         serde_json::from_str(&std::fs::read_to_string(data_path("native_base_set.json")).unwrap())

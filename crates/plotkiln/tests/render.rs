@@ -219,7 +219,7 @@ fn auto_records_the_gate_reason_and_draws_with_the_fallback() {
 
 #[test]
 fn auto_draws_the_untagged_base_natively_without_the_engine() {
-    // Week 3, D1: the week-2 base (no feature tags) is approved for auto.
+    // Phase 3, D1: the phase-2 base (no feature tags) is approved for auto.
     let mut r = Renderer::new(RendererConfig::default());
     let fig = r#"{"data": [{"y": [1, 3, 2]}]}"#;
     let out = r.render(fig, &opts(Format::Svg)).unwrap();

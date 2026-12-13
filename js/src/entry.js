@@ -229,7 +229,7 @@
         'zerolinecolor', 'zerolinewidth', 'showline', 'linecolor', 'linewidth',
         'mirror', 'automargin', 'side', 'anchor', 'domain', 'overlaying',
         'position', 'color', '_depth',
-        // week 3 (D10): categories, dates, explicit ranges
+        // phase 3 (D10): categories, dates, explicit ranges
         '_categories', '_tmin', '_tmax', 'categoryorder', 'categoryarray',
         'calendar', 'tickformat', 'ticklabelmode', 'autotypenumbers', '_r'
     ];
@@ -293,7 +293,7 @@
         'index', 'type', 'visible', 'mode', 'name', 'showlegend',
         'legendgroup', 'legendrank', 'opacity', 'connectgaps', 'xaxis',
         'yaxis', 'fill', 'cliponaxis', '_length',
-        // week 3 (D10): extremes, bars, stacking
+        // phase 3 (D10): extremes, bars, stacking
         '_extremes', 'orientation', 'offset', 'width', 'base', 'offsetgroup',
         'alignmentgroup', 'stackgroup', 'stackgaps', 'groupnorm', 'fillcolor'
     ];
@@ -361,7 +361,7 @@
         if (cart.length) plot = plots;
 
         // trace groups as drawn, in document order: <g class="trace scatter
-        // traceUID"> with its marker paths and line paths, and (week 3, D10)
+        // traceUID"> with its marker paths and line paths, and (phase 3, D10)
         // the drawn geometry: d and transform of points (markers and bars),
         // lines and fills, at most MAX_POINTS of each
         function geom(p) {

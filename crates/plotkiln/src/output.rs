@@ -59,14 +59,14 @@ impl std::str::FromStr for Format {
 }
 
 /// How hard the PNG encoder compresses. The pixels are the same; only file
-/// size and time change. Measured on a 700x500 scatter (week-2 plan review):
+/// size and time change. Measured on a 700x500 scatter (phase-2 plan review):
 /// fast 0.5 ms, balanced 3.2 ms.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PngCompression {
     /// zlib's fastest setting; larger files.
     Fast,
-    /// The png crate's default, and what week 1 produced.
+    /// The png crate's default, and what phase 1 produced.
     #[default]
     Balanced,
     /// Smallest files, slowest.
@@ -250,7 +250,7 @@ pub fn encode_rgba_png(w: u32, h: u32, rgba: &[u8]) -> Result<Vec<u8>, Error> {
 }
 
 /// Decodes a `data:image/png;base64,...` URI to RGBA8. Other image types
-/// return `None` for now (week 1: only PNG sources are supported in the
+/// return `None` for now (phase 1: only PNG sources are supported in the
 /// image trace's canvas path).
 pub fn decode_data_uri_rgba(uri: &str) -> Option<(u32, u32, Vec<u8>)> {
     let rest = uri.strip_prefix("data:")?;

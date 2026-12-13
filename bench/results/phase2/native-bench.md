@@ -2,7 +2,7 @@
 
 Machine: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs. One worker, PNG, `--no-write` for warm rows. Native set: 90/269 figures; native errors: 0.
 
-Share of the proxy corpus the gate accepts: 47/224 (21%). The week-5 target is 40%.
+Share of the proxy corpus the gate accepts: 47/224 (21%). The phase-5 target is 40%.
 
 ### Targets (judged on the proxy corpus)
 
@@ -47,7 +47,7 @@ The cold sample is spread evenly over the native set ordered by warm time. The p
 | plotkiln fallback (QuickJS + plotly.js) | 90 | 50.52 | 109.54 | 6.9x |
 | Kaleido (Chrome) | 90 | 99.98 | 131.63 | 13.6x |
 
-plotly-print is not installed (the owner is asked by week 4); its published warm time is 50 to 140 ms, which is 6.8x to 19.0x the native median above.
+plotly-print is not installed (the owner is asked by phase 4); its published warm time is 50 to 140 ms, which is 6.8x to 19.0x the native median above.
 
 ### Slowest warm figures, scale 1
 

@@ -2,13 +2,13 @@
 
 Each phase of Plotkiln is done by agents in these roles. A brief says what
 the role reads, what it does, what it must not do, and what it hands back.
-Start every agent by pointing it at `AGENTS.md`, the current week's plan and
+Start every agent by pointing it at `AGENTS.md`, the current phase's plan and
 its role file. Reviewers work read-only and report; the implementer fixes.
 
 | Role | File | When |
 |---|---|---|
-| Planner | `planner.md` | Start of each week |
-| Implementer | `implementer.md` | Building the week's deliverables and fixing review findings |
+| Planner | `planner.md` | Start of each phase |
+| Implementer | `implementer.md` | Building the phase's deliverables and fixing review findings |
 | Rust reviewer | `rust-reviewer.md` | After implementation, on `crates/` |
 | JavaScript reviewer | `js-reviewer.md` | After implementation, on `js/src/` |
 | Benchmark reviewer | `bench-reviewer.md` | After implementation, on `bench/` and the published numbers |

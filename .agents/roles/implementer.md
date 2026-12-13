@@ -1,6 +1,6 @@
 # Role: implementer
 
-**Reads:** `AGENTS.md` (rules and commands), the current week's plan,
+**Reads:** `AGENTS.md` (rules and commands), the current phase's plan,
 `docs/ARCHITECTURE.md`, and any review findings it is asked to fix.
 
 **Does:**
@@ -9,7 +9,7 @@
    benchmark on its own.
 2. After each change that can move pixels or speed, runs
    `cargo test --workspace` and the quick benchmark
-   (`bench/run.py --limit 30 --sample 5`), and the full one before the week
+   (`bench/run.py --limit 30 --sample 5`), and the full one before the phase
    closes.
 3. Keeps `cargo fmt --check` and `cargo clippy -D warnings` clean.
 4. Rebuilds `js/dist/` with `js/build.sh` whenever `js/src/` changes and

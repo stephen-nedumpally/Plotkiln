@@ -454,7 +454,7 @@ def write_summary(run_dir, s):
           row("Pixel-exact vs baseline", f"{pk['accuracy']['exact']}%", ka and f"{ka['accuracy']['exact']}%"),
           row("Within 0.1% of pixels", f"{pk['accuracy']['within_0_1pct']}%", ka and f"{ka['accuracy']['within_0_1pct']}%"),
           row("Within 1% of pixels", f"{pk['accuracy']['within_1pct']}%", ka and f"{ka['accuracy']['within_1pct']}%"),
-          row("Native share", "0% (week 1: fallback only)", None),
+          row("Native share", "0% (phase 1: fallback only)", None),
           "", "## How to read this", "",
           "- Accuracy compares against plotly.js's committed baselines, which upstream CI makes with Kaleido, "
           "a newer Chrome, MathJax and CI's fonts. Neither contender here has the same Chrome, fonts or MathJax, "

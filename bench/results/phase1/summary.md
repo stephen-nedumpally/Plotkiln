@@ -1,6 +1,6 @@
-# Benchmark run week1
+# Benchmark run phase1
 
-> WITHDRAWN in part (2026-12-13). This first run gave Kaleido a different plotly.js than Plotkiln and measured memory as RSS while timing. Its Kaleido accuracy and all memory numbers are not valid; see bench/results/week1-rerun and docs/reviews/week-01.md (B1 to B16). Kept as a record.
+> WITHDRAWN in part (2026-12-13). This first run gave Kaleido a different plotly.js than Plotkiln and measured memory as RSS while timing. Its Kaleido accuracy and all memory numbers are not valid; see bench/results/phase1-rerun and docs/reviews/phase-01.md (B1 to B16). Kept as a record.
 
 ```
 date: 2026-12-13T03:31:16+00:00
@@ -33,7 +33,7 @@ plotkiln commit: uncommitted
 | Pixel-exact vs baseline | 2.2% | 5.8% |
 | Within 0.1% of pixels | 80.8% | 94.7% |
 | Within 1% of pixels | 96.8% | 96.5% |
-| Native share | 0% (week 1: fallback only) | n/a |
+| Native share | 0% (phase 1: fallback only) | n/a |
 
 Accuracy compares against plotly.js's committed baselines (Kaleido 1.2 + Chrome in CI). Kaleido here is a newer version, so its own score shows how much the reference drifts between Chrome builds.
 

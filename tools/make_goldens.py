@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes plotly.js ground truth for the native renderer's tests (week 2, D9).
+"""Writes plotly.js ground truth for the native renderer's tests (phase 2, D9).
 
 For every figure in crates/plotkiln/tests/figures/native/*.json this runs
 

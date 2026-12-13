@@ -1,5 +1,5 @@
 {
-  "run": "week1",
+  "run": "phase1",
   "machine": "date: 2026-12-13T03:31:16+00:00\nplatform: Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39\npython: 3.13.18\ncpus: 4\ncpu: Intel(R) Xeon(R) Processor @ 2.30GHz\nmem: 16473228 kB\nplotkiln commit: uncommitted\n",
   "corpus": {
     "total_mocks": 1311,

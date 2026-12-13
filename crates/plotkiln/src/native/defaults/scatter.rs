@@ -1179,7 +1179,7 @@ fn marker_defaults(
     let size = co.coerce(gate, "marker.size", None);
     // Entries that plotly.js's drawing (`+v`) and its autorange padding
     // (`cleanNumber`) read differently: true, [25], "$60", "1,000"; not
-    // ported (review, week 2). Other strings ("x") are NaN to both.
+    // ported (review, phase 2). Other strings ("x") are NaN to both.
     if let Value::Array(a) = &size {
         let differs = |v: &Value| match v {
             Value::Bool(_) | Value::Array(_) | Value::Object(_) => true,

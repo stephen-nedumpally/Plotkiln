@@ -1,4 +1,4 @@
-//! The native route against the fallback route (week 2, D9): every figure
+//! The native route against the fallback route (phase 2, D9): every figure
 //! in `tests/figures/native/` that the gate accepts must render natively
 //! without starting the JavaScript engine, and its PNG must be the same
 //! bytes as the fallback's (both routes share the rasteriser and the PNG

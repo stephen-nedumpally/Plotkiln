@@ -954,7 +954,7 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str, kind: AxisType) -> Gated<
 }
 
 /// plotly.js keys its tick join by label and position, so a repeated tick
-/// value is drawn once; not ported (review, week 2): repeats are refused.
+/// value is drawn once; not ported (review, phase 2): repeats are refused.
 fn has_repeats(vals: &[f64]) -> bool {
     let mut seen: Vec<f64> = vals.iter().copied().filter(|v| !v.is_nan()).collect();
     seen.sort_by(f64::total_cmp);
@@ -1327,7 +1327,7 @@ fn range_number(
 /// set_convert.js) for a linear axis. `reverseDflt` is false: no trace the
 /// native route draws asks for a reversed y axis.
 ///
-/// Everything beyond the week-2 base (`autorange` `true` or `'reversed'`,
+/// Everything beyond the phase-2 base (`autorange` `true` or `'reversed'`,
 /// no `range`) is admitted under the `axis_range` tag. Refused:
 /// `insiderange` (it needs inside tick labels), ranges that are not two
 /// items, and range values that are not numbers. On a date axis the range

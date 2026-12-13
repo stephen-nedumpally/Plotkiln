@@ -33,7 +33,7 @@ pub const AXIS_EXTRA: &str = "axis_extra";
 /// `ticklabelposition`, `ticklabeloverflow`, `ticklabelstep`,
 /// `ticklabelindex`, `ticklabelshift`, `ticklabelstandoff`.
 pub const TICK_LABEL_STYLE: &str = "tick_label_style";
-/// `tickformat` (the d3-format subset arrives in week 3).
+/// `tickformat` (the d3-format subset arrives in phase 3).
 pub const TICKFORMAT: &str = "tickformat";
 /// `margin.pad` or `margin.autoexpand: false`.
 pub const MARGIN_OPTION: &str = "margin_option";

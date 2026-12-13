@@ -21,7 +21,7 @@ use crate::native::supply_defaults as supply;
 use crate::native::ticks::{ExponentFormat, ShowExponent, TickMode};
 
 /// Figures of the native set the gate rejects today, with the reason code.
-/// (none since rich text landed in week 3).
+/// (none since rich text landed in phase 3).
 const EXPECTED_INELIGIBLE: &[(&str, &str)] = &[];
 
 fn root() -> PathBuf {
@@ -803,7 +803,7 @@ fn gate_draws_category_axes_and_refuses_their_odd_corners() {
 }
 
 #[test]
-fn gate_closes_what_the_week_2_review_found() {
+fn gate_closes_what_the_phase_2_review_found() {
     let base = |layout: Value| json!({"data": [{"y": [1, 2, 3]}], "layout": layout});
     let trace = |t: Value| {
         let mut t = t;

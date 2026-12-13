@@ -7,12 +7,12 @@
 
 # Benchmark tooling and heavy outputs. Each run's summary, provenance and
 # per-figure results (*.jsonl) are committed so runs can be compared and
-# bench/by_trace.py rerun; PNGs, stderr logs and the withdrawn week1 run's
+# bench/by_trace.py rerun; PNGs, stderr logs and the withdrawn phase1 run's
 # per-figure files are not.
 /bench/.venv/
 /bench/node_modules/
 /bench/results/*/png/
-/bench/results/week1/*.jsonl
+/bench/results/phase1/*.jsonl
 /bench/results/*/corpus.txt
 __pycache__/
 

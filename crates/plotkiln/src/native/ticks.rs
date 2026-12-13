@@ -11,7 +11,7 @@
 //! Only what a cartesian axis with major ticks uses is ported: no minor
 //! ticks, rangebreaks, `ticklabelstep`, `ticklabelindex`, period labels,
 //! `tickformatstops` or `_minDtick` (bar traces), which the native gate
-//! rejects or which scatter traces do not set. Date axes (week 3, D6) use
+//! rejects or which scatter traces do not set. Date axes (phase 3, D6) use
 //! the gregorian calendar and the default locale.
 
 use super::dates::{

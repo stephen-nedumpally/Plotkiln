@@ -15,15 +15,15 @@ enough that nobody can tell.
 Two paths behind one router (details in `docs/ARCHITECTURE.md`):
 
 1. **Fallback:** plotly.js itself in embedded QuickJS with our DOM shim.
-   Covers every 2D trace type. Built in week 1.
+   Covers every 2D trace type. Built in phase 1.
 2. **Native:** plotly.js's own logic ported to Rust for the most common
    chart types, behind a gate that refuses what it does not draw
-   (`crates/plotkiln/src/native/`). Week 2 built scatter on linear axes;
-   `--route native` uses it, `auto` does not yet. Weeks 3 to 12 widen it.
+   (`crates/plotkiln/src/native/`). Phase 2 built scatter on linear axes;
+   `--route native` uses it, `auto` does not yet. Phases 3 to 12 widen it.
 
 ## Where things are
 
-- Plan for the current week: `docs/plan/week-NN.md`. Read the current one
+- Plan for the current phase: `docs/plan/phase-NN.md`. Read the current one
   before you start; it lists deliverables, exit criteria and work order.
 - Architecture: `docs/ARCHITECTURE.md`.
 - What is known to be wrong: `docs/KNOWN_ISSUES.md`. Check it before
@@ -31,9 +31,9 @@ Two paths behind one router (details in `docs/ARCHITECTURE.md`):
 - Benchmark method and latest numbers: `docs/BENCHMARKS.md`.
 - Agent role briefs: `.agents/roles/*.md`. If you are given a role, read
   its file; it says what to check and what to hand back.
-- Planned versus built, week by week: `docs/plan/STATUS.md`.
+- Planned versus built, phase by phase: `docs/plan/STATUS.md`.
 - What reviewers found and how each finding was settled:
-  `docs/reviews/week-NN.md` (finding ids like R3, J12, B7 are used in
+  `docs/reviews/phase-NN.md` (finding ids like R3, J12, B7 are used in
   commit messages and the changelog).
 - CLI contract: `docs/api/cli.json` (commands, options, exit codes, error
   kinds) and the JSON Schemas beside it for `--report` lines and
@@ -116,12 +116,12 @@ python3 bench/run.py --mocks ... --limit 30 --sample 5 --run quick   # fast chec
 5. **Errors have a stable kind.** New failure modes get a variant in
    `error.rs` with a `kind()` name; reports and tests key on it.
 6. **Native rendering ships per feature set** only when it meets the rule in
-   `docs/plan/week-02.md` (no anchor mismatches against plotly.js
+   `docs/plan/phase-02.md` (no anchor mismatches against plotly.js
    internals, pixel scores at least the fallback's), and the router records
    why each figure took its route.
 7. **Keep `js/src` free of dependencies.** Plain ES2020 that QuickJS runs.
 8. **Public API changes** in `crates/plotkiln/src/lib.rs` need doc comments
-   (`#![warn(missing_docs)]`) and an entry in the week's plan.
+   (`#![warn(missing_docs)]`) and an entry in the phase's plan.
 9. Do not install new tools or packages beyond those listed in
    `Cargo.toml`, `bench/package.json` and the benchmark setup without the
    owner's agreement. Do not publish to any registry.
@@ -146,7 +146,7 @@ python3 bench/run.py --mocks ... --limit 30 --sample 5 --run quick   # fast chec
 
 Each phase follows the same loop, so no work is repeated or missed:
 
-1. **Plan:** write or update `docs/plan/week-NN.md` (deliverables, decisions,
+1. **Plan:** write or update `docs/plan/phase-NN.md` (deliverables, decisions,
    exit criteria).
 2. **Implement** against the plan.
 3. **Review:** separate reviewer agents check the work, one per area (Rust,
@@ -154,14 +154,14 @@ Each phase follows the same loop, so no work is repeated or missed:
 4. **Fix** what they found, or record it in `docs/KNOWN_ISSUES.md` with the
    reason.
 5. **Benchmark** and record numbers in `docs/BENCHMARKS.md`.
-6. **Document:** record findings in `docs/reviews/week-NN.md`, update
+6. **Document:** record findings in `docs/reviews/phase-NN.md`, update
    `CHANGELOG.md`, `docs/plan/STATUS.md` and any page whose facts changed,
    then rebuild the site.
 7. **Commit** with a detailed message, then move to the next phase.
 
 A plan is itself reviewed before building starts: several reviewer agents
 read it from different angles (architecture, performance, correctness,
-scope), and the decisions go in `docs/reviews/week-NN-plan.md`.
+scope), and the decisions go in `docs/reviews/phase-NN-plan.md`.
 
-When you finish a session, update the current week's plan with its status so
+When you finish a session, update the current phase's plan with its status so
 the next agent starts from the files, not from memory.

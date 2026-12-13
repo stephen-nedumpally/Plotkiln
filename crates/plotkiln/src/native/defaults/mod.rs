@@ -257,7 +257,7 @@ impl Gate {
         }
     }
 
-    /// Admits a feature outside the week-2 base. Every such admission goes
+    /// Admits a feature outside the phase-2 base. Every such admission goes
     /// through here: it refuses with [`reason::TAG_DENIED`] when `tag` is
     /// not allowed, and otherwise records the tag on the figure. `path` is
     /// the user attribute that needed it (for the refusal's detail).
@@ -697,7 +697,7 @@ impl<'a> Co<'a> {
         let family = js_str(&fam);
         // A backslash, semicolon or control character in a family name is written
         // into the CSS of the text's style attribute, where it can end a
-        // quoted name early (review, week 2). No real font needs either.
+        // quoted name early (review, phase 2). No real font needs either.
         if family
             .chars()
             .any(|c| c == '\\' || c == ';' || c.is_control())
@@ -845,12 +845,12 @@ pub(crate) fn number(path: &'static str, min: f64, max: f64) -> Attr {
 }
 
 /// Shown text the native renderer can draw: plain text, or the rich text
-/// [`Rich::parse`] admits (week 3, D3), which records the `rich_text` tag
+/// [`Rich::parse`] admits (phase 3, D3), which records the `rich_text` tag
 /// when the markup changes what is drawn (tags, entities, newlines).
 pub(crate) fn check_text(gate: &mut Gate, text: &str, path: impl Fn() -> String) -> Gated<()> {
     // Characters XML 1.0 does not allow: the fallback's serialiser drops
     // them after plotly.js has measured the text with them, which the
-    // native route does not reproduce (review, week 2).
+    // native route does not reproduce (review, phase 2).
     if text.chars().any(|c| {
         (c.is_control() && !matches!(c, '\t' | '\n' | '\r')) || c == '\u{FFFE}' || c == '\u{FFFF}'
     }) {
@@ -898,7 +898,7 @@ pub(crate) const MAX_POINTS: usize = 100_000;
 /// non-empty string `name` in a template's layout array (annotations,
 /// shapes, ...) to the figure even when the user gave none
 /// (`array_container_defaults.js`). The native route draws none of those
-/// components, so such a template is refused (review, week 2).
+/// components, so such a template is refused (review, phase 2).
 fn template_items(tmpl_layout: Option<&Value>) -> Gated<()> {
     let Some(Value::Object(t)) = tmpl_layout else {
         return Ok(());

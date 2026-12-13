@@ -202,7 +202,7 @@ pub(crate) fn legend(
         }
     }
 
-    // Anything beyond the week-2 legend (vertical, x 1.02, y 1, xanchor
+    // Anything beyond the phase-2 legend (vertical, x 1.02, y 1, xanchor
     // left, yanchor auto, itemwidth 30, no entrywidth, title on top).
     let beyond_base = [
         (horizontal, "orientation"),

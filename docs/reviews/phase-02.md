@@ -1,6 +1,6 @@
-# Week 2 review: findings and fixes
+# Phase 2 review: findings and fixes
 
-Three reviewer agents checked the week-2 build independently on 2026-12-13,
+Three reviewer agents checked the phase-2 build independently on 2026-12-13,
 after the native route, the benchmark and the memory budget were committed
 (`3ec835d`). Each had one area: the Rust code (safety, error handling,
 public API), parity with plotly.js (does the native route draw what
@@ -8,11 +8,11 @@ plotly.js draws), and the benchmark (is each number what it says it is).
 Each reproduced what it reported; scripts stayed in the reviewers' scratch
 directories.
 
-Status values as in week 1: **fixed** (code changed and checked),
+Status values as in phase 1: **fixed** (code changed and checked),
 **documented** (kept, written down in `docs/KNOWN_ISSUES.md` with the
-reason), **deferred** (planned for a named week). Code fixes are in commit
-"Fix the week-2 review findings in the native route and the memory budget";
-benchmark fixes and docs are in the commit that closes week 2.
+reason), **deferred** (planned for a named phase). Code fixes are in commit
+"Fix the phase-2 review findings in the native route and the memory budget";
+benchmark fixes and docs are in the commit that closes phase 2.
 
 ## What the reviewers ran
 
@@ -30,7 +30,7 @@ benchmark fixes and docs are in the commit that closes week 2.
 
 | ID | Sev. | Finding | Status | What was done |
 |---|---|---|---|---|
-| R1 | high | `svg::escape` let XML-invalid characters (C0 controls, U+FFFE, U+FFFF) through, so a title with such a character made an SVG that usvg refuses | fixed | `escape` drops them (tab, newline and carriage return stay). The gate also refuses text with them (`unsupported_value`), so native never draws something plotly.js would draw differently. Test `gate_closes_what_the_week_2_review_found` |
+| R1 | high | `svg::escape` let XML-invalid characters (C0 controls, U+FFFE, U+FFFF) through, so a title with such a character made an SVG that usvg refuses | fixed | `escape` drops them (tab, newline and carriage return stay). The gate also refuses text with them (`unsupported_value`), so native never draws something plotly.js would draw differently. Test `gate_closes_what_the_phase_2_review_found` |
 | R2 | high | A font family containing a backslash broke out of the CSS string in `font-family` (native `css_family` and the fallback's `normalizeFontFamily` in `js/src/dom.js`) | fixed | Native escapes `\` before `'` and the gate refuses families with `\`, `;` or control characters (`font_feature`). The fallback drops such family names. Escaping alone was not enough: usvg splits the style attribute at every `;`, even inside quotes |
 | R3 | high | plotly.js's `linePoints` splits a line at a NaN point when `line.backoff` is set; the port did not, so the line was drawn through the gap | fixed | `scatter::backoff_split` ports the split; new test figure `line_nan_pixels.json` |
 | R4 | high | No limit on text length or point count in the gate, so a figure could make usvg's text layout (superlinear in length) or the node count very slow | fixed | Gate limits: text over 1,000 characters is `unsupported_value`; over 100,000 points in total is `trace_feature`. The fallback still draws such figures, with its `--timeout` |
@@ -41,10 +41,10 @@ benchmark fixes and docs are in the commit that closes week 2.
 | R9 | med | `native_eligibility` did not check the size, so it could call a figure eligible that `render` then refuses | fixed | It checks the options and the effective size, as `render` does |
 | R10 | med | Reading the engine heap after every fallback figure cost about 4 ms a figure (it walks the heap) | fixed | Read only when the budget acts |
 | R11 | med | Every native submodule was public API | fixed | Hidden from the docs (`#[doc(hidden)]`); the module doc lists the public interface: `supply_defaults`, `render`, `NotEligible`, `Failure`, `NATIVE_TRACES`, `FEATURE_SETS`, `reason` |
-| R12 | med | `docs/api/report-line.schema.json` and `docs/api/cli.json` still described week 1 (no route fields, no stage times, no `not_eligible`) | fixed | Both schemas, `info.schema.json` and the CLI spec now list every week-2 field, option, error kind, gate reason and route reason; checked against real report lines from all three routes |
-| R13 | low | New public API (`engine_created`, `engine_heap`, `collect_garbage`, `recycle_engine`, `inspect_fallback`, `native_eligibility`, the `prepare` signature) was not recorded | fixed | `CHANGELOG.md` and `docs/plan/week-02.md` |
+| R12 | med | `docs/api/report-line.schema.json` and `docs/api/cli.json` still described phase 1 (no route fields, no stage times, no `not_eligible`) | fixed | Both schemas, `info.schema.json` and the CLI spec now list every phase-2 field, option, error kind, gate reason and route reason; checked against real report lines from all three routes |
+| R13 | low | New public API (`engine_created`, `engine_heap`, `collect_garbage`, `recycle_engine`, `inspect_fallback`, `native_eligibility`, the `prepare` signature) was not recorded | fixed | `CHANGELOG.md` and `docs/plan/phase-02.md` |
 | R14 | low | A panic in the defaults pass is reported as `not_eligible` with reason `native_bailed`, not as error kind `native` | documented | Under `auto` the fallback draws the figure, which is the point. Under `--route native` the kind is less precise than it could be |
-| R15 | low | `auto` runs the gate on every figure although no feature set is on for `auto` yet, costing about 0.3 ms a figure | documented | Kept on purpose: reports say which figures would qualify, which is how week 3 picks what to switch on |
+| R15 | low | `auto` runs the gate on every figure although no feature set is on for `auto` yet, costing about 0.3 ms a figure | documented | Kept on purpose: reports say which figures would qualify, which is how phase 3 picks what to switch on |
 | R16 | low | Dead fields and parameters (`Pass.xl`/`yl` in `plot.rs`, unused parameters in `axes.rs`) | fixed | Removed |
 
 ## Parity with plotly.js (native route)
@@ -70,14 +70,14 @@ benchmark fixes and docs are in the commit that closes week 2.
 | B6 | med | D13 measured native memory as three separate processes, which cannot show growth across passes | fixed | One process over the list three times, peaks per pass |
 | B7 | med | The cold sample (15 figures, every nth) was biased toward small figures and its p90 noisy | fixed | 30 figures spread evenly over the native set ordered by warm time; the report says the page cache is warm |
 | B8 | low | The p90 used a rounding rule that differs from the usual nearest rank | fixed | Nearest rank (ceil(q n)) |
-| B9 | low | `pixels-test-figures.md` was stale (116 figures) and the reports had no provenance | fixed | All pixel reports regenerated; `bench/results/week2/provenance.json` records the commit, binary hash and commands |
+| B9 | low | `pixels-test-figures.md` was stale (116 figures) and the reports had no provenance | fixed | All pixel reports regenerated; `bench/results/phase2/provenance.json` records the commit, binary hash and commands |
 | B10 | low | Edge cases: an empty native set, no Kaleido, a failing cold render or batch aborted the run with a traceback | fixed | Each is reported in the output instead |
-| B11 | low | The pixel reports use different denominators (1,311 mock files versus the 963-figure corpus) without saying so | fixed | `bench/results/week2/README.md` explains each denominator |
+| B11 | low | The pixel reports use different denominators (1,311 mock files versus the 963-figure corpus) without saying so | fixed | `bench/results/phase2/README.md` explains each denominator |
 | B12 | low | No noise statement: run-to-run differences of up to about 10% were read as changes | fixed | Each report says so |
 
 ## Not changed
 
-- The proxy corpus share (47/224, 21%) is below the 40% the week-5 rule
-  asks for. This is a planning fact, not a bug: week 3 widens the gate
+- The proxy corpus share (47/224, 21%) is below the 40% the phase-5 rule
+  asks for. This is a planning fact, not a bug: phase 3 widens the gate
   (explicit axis ranges, `<br>` in titles, horizontal legends, marker
   symbols), chosen from the refusal counts.

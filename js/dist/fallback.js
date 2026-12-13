@@ -465,7 +465,7 @@
             // A name with a semicolon, backslash or control character is no
             // installed font, and usvg's style parser ends the declaration
             // at a semicolon even inside quotes, so such a name could set
-            // other properties (review, week 2). A browser would skip it as
+            // other properties (review, phase 2). A browser would skip it as
             // an unknown family; dropping it has the same effect.
             if (/[;\\\u0000-\u001f\u007f]/.test(name)) return null;
             if (GENERIC_FAMILIES[name.toLowerCase()]) return name.toLowerCase();
@@ -2618,7 +2618,7 @@ return Plotly;
         'zerolinecolor', 'zerolinewidth', 'showline', 'linecolor', 'linewidth',
         'mirror', 'automargin', 'side', 'anchor', 'domain', 'overlaying',
         'position', 'color', '_depth',
-        // week 3 (D10): categories, dates, explicit ranges
+        // phase 3 (D10): categories, dates, explicit ranges
         '_categories', '_tmin', '_tmax', 'categoryorder', 'categoryarray',
         'calendar', 'tickformat', 'ticklabelmode', 'autotypenumbers', '_r'
     ];
@@ -2682,7 +2682,7 @@ return Plotly;
         'index', 'type', 'visible', 'mode', 'name', 'showlegend',
         'legendgroup', 'legendrank', 'opacity', 'connectgaps', 'xaxis',
         'yaxis', 'fill', 'cliponaxis', '_length',
-        // week 3 (D10): extremes, bars, stacking
+        // phase 3 (D10): extremes, bars, stacking
         '_extremes', 'orientation', 'offset', 'width', 'base', 'offsetgroup',
         'alignmentgroup', 'stackgroup', 'stackgaps', 'groupnorm', 'fillcolor'
     ];
@@ -2750,7 +2750,7 @@ return Plotly;
         if (cart.length) plot = plots;
 
         // trace groups as drawn, in document order: <g class="trace scatter
-        // traceUID"> with its marker paths and line paths, and (week 3, D10)
+        // traceUID"> with its marker paths and line paths, and (phase 3, D10)
         // the drawn geometry: d and transform of points (markers and bars),
         // lines and fills, at most MAX_POINTS of each
         function geom(p) {

@@ -1,13 +1,13 @@
-# Week 2 plan: the native lane, first slice
+# Phase 2 plan: the native lane, first slice
 
 Status: reviewed, v2 (2026-12-13). Building.
 v1 was reviewed by four agents (architecture, performance, fidelity, scope);
 their 45 findings and what was decided about each are in
-`docs/reviews/week-02-plan.md`. This version replaces v1.
+`docs/reviews/phase-02-plan.md`. This version replaces v1.
 
-## Where week 1 left us
+## Where phase 1 left us
 
-From `bench/results/week1-rerun` (details in `docs/BENCHMARKS.md`):
+From `bench/results/phase1-rerun` (details in `docs/BENCHMARKS.md`):
 
 - The fallback renders 100% of the 963-figure corpus; 97.1% are within 1%
   of the baselines and 81.0% within 0.1% (Kaleido on this machine: 99.0%
@@ -19,15 +19,15 @@ From `bench/results/week1-rerun` (details in `docs/BENCHMARKS.md`):
 
 ## Goal
 
-By the end of week 2, a figure made of scatter traces on one pair of linear
+By the end of phase 2, a figure made of scatter traces on one pair of linear
 axes, with the default look or plotly.py's default template, renders through
 Rust alone when asked (`--route native`), and the benchmark says exactly
 where it matches plotly.js and where it does not. `auto` routing does not
-send anything to native this week; that decision is made in week 3 from the
-week-2 numbers.
+send anything to native this phase; that decision is made in phase 3 from the
+phase-2 numbers.
 
 The work is mostly shared machinery that bar, histogram, box, pie and
-heatmap reuse in weeks 3 to 8: defaults with templates, the margin and
+heatmap reuse in phases 3 to 8: defaults with templates, the margin and
 autorange loop, ticks, number formatting, text, legend, a draw tree and its
 SVG writer.
 
@@ -73,7 +73,7 @@ with the plotly.js MIT notice.
 | D1 | Typed route control and a lazy engine | must | `RenderOptions.route: Route {Auto, Native, Fallback}`; CLI `--route`; env `PLOTKILN_ROUTE` as a kill switch; report fields `route_requested`, `route`, `route_reason` (stable code), `route_detail`, `feature_set`; new error kind `not_eligible` for `--route native` on an ineligible figure; in `auto`, a native failure retries on the fallback with reason `native_bailed`; QuickJS is created only when a figure takes the fallback (a test proves a native render never builds the engine; `engine_load_ms` is null); `cargo build --no-default-features` compiles and runs native |
 | D2 | Defaults with templates, and the gate inside them | must | Ports of `lib/coerce.js` `coerce` (template lookup, invalid value falls back to template then default), `plot_template.js` `traceTemplater` and `newContainer`, `plots.js` `supplyDefaults` order, `cleanLayout` aliases; hand-ported `scatter/defaults.js`, `marker_defaults.js`, `line_defaults.js`, `axis_defaults.js`, `line_grid_defaults.js`, `tick_*_defaults.js`, `range_defaults.js`, `type_defaults.js` with `axis_autotype.js`, `legend/defaults.js`, `layout_attributes` globals. Every user key consumed is recorded; a user key not consumed and not on an audited ignore list gives `unsupported_key`, a resolved value outside the supported set gives `unsupported_value`. Template keys are read only when coerced, so unused template sections do not block |
 | D3 | Static leaf defaults generated from the schema | must | `tools/gen_schema.py` writes `native/schema.rs` (valType, `dflt`, enum values, min/max) from the pinned `plot-schema.json`; a test fails when stale. Computed defaults stay in D2's hand ports |
-| D4 | Axes, ticks and number formatting | must | `set_convert` for linear axes behind an axis-type enum (date, log, category become later cases); `scatter/calc.js` axis expansion (`calcMarkerSize`, ppad = max(size/1.6, 3)); `autorange.js` `getAutoRange` with padding, rangemode, reversed; `prepTicks`/`autoTicks`/`tickFirst`/`calcTicks` for linear; `tickText`/`numFormat` with exponentformat, showexponent, separatethousands, U+2212 minus, `separators`; `fixLabelOverlaps` auto-angle for x; `jsnum.rs` helpers that reproduce JavaScript `Math.round`, `toFixed`, `String(number)` and `log(x)/LN10`. `tickformat` is a gate reason this week |
+| D4 | Axes, ticks and number formatting | must | `set_convert` for linear axes behind an axis-type enum (date, log, category become later cases); `scatter/calc.js` axis expansion (`calcMarkerSize`, ppad = max(size/1.6, 3)); `autorange.js` `getAutoRange` with padding, rangemode, reversed; `prepTicks`/`autoTicks`/`tickFirst`/`calcTicks` for linear; `tickText`/`numFormat` with exponentformat, showexponent, separatethousands, U+2212 minus, `separators`; `fixLabelOverlaps` auto-angle for x; `jsnum.rs` helpers that reproduce JavaScript `Math.round`, `toFixed`, `String(number)` and `log(x)/LN10`. `tickformat` is a gate reason this phase |
 | D5 | Margins | must | `margins.rs` ports `Plots.autoMargin` / `doAutoMargin` (push sources, pairwise solve, rounding, overflow revert, iteration cap); legend is a push source; axis automargin (tick labels and titles) is a push source as a should-have, otherwise `automargin_would_push` is a gate reason when it would change a margin |
 | D6 | Scatter | must | modes lines, markers, lines+markers, none (default mode from point count); marker size (scalar and array via `makeBubbleSizeFn`), scalar colour, opacity, `circle` symbol; line colour, width, dash (scaled by max(width, 3)), linear shape, `connectgaps`, simplification as `line_points.js`; trace opacity as group opacity; `visible` incl. `legendonly`; colorway cycling as `supplyDataDefaults` counts; clip to the plot area |
 | D7 | Layout and text | must | paper and plot backgrounds, axis lines, grid and zeroline with plotly.js's rules and layer order, ticks, tick labels, axis titles and standoff, figure title, fonts; the default look and plotly.py's `plotly` template look; text positioned with the same constants (MID_SHIFT, CAP_SHIFT, LINE_SPACING) and the same `fonts.rs` measurement as the shim; plain text only (any `<`, `&`, `$` or `%{` in shown text is a gate reason) |
@@ -81,7 +81,7 @@ with the plotly.js MIT notice.
 | D9 | Ground truth and comparison | must | `__plotkiln_inspect` in `entry.js` dumps plotly.js internals after a fallback render (`_size`, per-axis range, dtick, tick0, tick values and labels, tick angle, legend box); `tools/make_goldens.py` writes them as JSON fixtures for unit tests; `bench/native_diff.py` compares native with fallback on every eligible figure: exact tick values and labels, plot rectangle and legend box within 0.5 px, pixel scores against the fallback and the baseline |
 | D10 | Benchmark for native | must | Per-stage times in the report (`prepare`, `defaults`, `layout`, `svg_write`, `svg_parse`, `raster`, `png`); native rows for warm and cold at 700x500 scale 1; separate rows for scale 2 and for 150 / 1k / 5k / 20k markers; PNG bytes beside time; counts as k/n, not only percentages; gate reason histogram on the mocks and on the proxy corpus |
 | D11 | Template proxy corpus | must | `bench/corpus/make_proxy.py` writes, with no pandas and no network: the eligible mocks with plotly.py's default template applied, and about 30 hand-built figures in the shape plotly.express produces (legend groups, `bdata` arrays, hovertemplates, legend titles); native share is reported on it |
-| D12 | PNG compression option | should | `--png-compression fast\|balanced\|high`, default unchanged this week (balanced); the benchmark reports both, and the default is decided with the numbers |
+| D12 | PNG compression option | should | `--png-compression fast\|balanced\|high`, default unchanged this phase (balanced); the benchmark reports both, and the default is decided with the numbers |
 | D13 | Fallback memory over long runs | should | per-50-figure PSS series for one worker over the corpus; engine recycling at a PSS threshold (default 256 MB, option to change), after trying `malloc_trim`; the native batch over the corpus three times must stay within 10% |
 | D14 | Docs | must | ARCHITECTURE native section, CLI spec and both schemas (new fields and error kind), KNOWN_ISSUES, STATUS, CHANGELOG, THIRD_PARTY (ported plotly.js code), review log, site rebuilt |
 
@@ -102,12 +102,12 @@ with the plotly.js MIT notice.
    tree; only `svg.rs` serialises. Parse costs about 0.5 ms on typical
    figures (measured); a direct usvg backend is added when figures with more
    than about 1k markers become common.
-5. **`auto` stays on the fallback all week.** Week 3 turns on native for a
+5. **`auto` stays on the fallback all phase.** Phase 3 turns on native for a
    feature set only when, on that set, native has zero tick, label, plot
    rectangle or legend mismatches against plotly.js internals and a pixel
    score against the baselines at least equal to the fallback's (both
    shares, counted k/n).
-6. **No new runtime dependencies.** No pandas this week.
+6. **No new runtime dependencies.** No pandas this phase.
 
 ## Gate reasons (stable codes; `route_detail` carries the path)
 
@@ -162,31 +162,31 @@ when not referenced, `config`, `frames`.
 - Native batch memory over the corpus three times stays within 10%.
 - fmt, clippy and tests pass; review findings fixed or recorded.
 
-## The week-5 rule, written so it can be measured
+## The phase-5 rule, written so it can be measured
 
 On this machine, on the native-eligible set: native warm median at most
 10 ms including PNG; Kaleido warm on the same set as the same-machine
 comparison; plotly-print compared on its published 50 to 140 ms unless the
-owner agrees to install it (to be asked by week 4); native within 1% of the
+owner agrees to install it (to be asked by phase 4); native within 1% of the
 baselines on at least the fallback's share; and a coverage floor, native
-share on the proxy corpus [target: at least 40% by week 5].
+share on the proxy corpus [target: at least 40% by phase 5].
 
-## Moved to week 3 or later
+## Moved to phase 3 or later
 
-Bar (week 3, on the same base), the d3-format subset and `tickformat`, the
+Bar (phase 3, on the same base), the d3-format subset and `tickformat`, the
 realistic corpus from plotly.express with pandas and Kaleido references,
 full SVG structure parity, turning on `auto`, the text-accuracy study and
 profiling the slowest fallback figures, a direct usvg backend, a shared
 CJK and emoji font index for cold starts.
 
-## Outcome (recorded when the week closed)
+## Outcome (recorded when the phase closed)
 
 Built as planned; the deliverable-by-deliverable record and the exit
-criteria are in [STATUS.md](STATUS.md#week-2-2026-12-13), the numbers in
-[Benchmarks](../BENCHMARKS.md#native-route-week-2) and the build review in
-[week-02 review](../reviews/week-02.md).
+criteria are in [STATUS.md](STATUS.md#phase-2-2026-12-13), the numbers in
+[Benchmarks](../BENCHMARKS.md#native-route-phase-2) and the build review in
+[phase-02 review](../reviews/phase-02.md).
 
-### Public API added this week
+### Public API added this phase
 
 Recorded here because the plan did not name every item (review R13):
 
@@ -214,7 +214,7 @@ Recorded here because the plan did not name every item (review R13):
   worker. It costs no measurable time; over the 963-figure corpus it ends a
   run at 165 MB instead of 345 MB, though a single heavy figure can still
   peak above it.
-- **Week 3 starts from coverage.** The proxy share is 47/224 (21%) against
-  the 40% target for week 5; the refusal counts (scatter features 65,
+- **Phase 3 starts from coverage.** The proxy share is 47/224 (21%) against
+  the 40% target for phase 5; the refusal counts (scatter features 65,
   axis types 28, rich text 20, legend layouts 20, explicit ranges 17) set
   the order.

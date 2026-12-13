@@ -6,7 +6,7 @@
 //! renderer runs the native gate (the defaults pass in [`crate::native`])
 //! and records the outcome as a [`Decision`] with a stable reason code.
 //!
-//! In week 2, `auto` still draws everything with the fallback;
+//! In phase 2, `auto` still draws everything with the fallback;
 //! `--route native` draws gate-eligible figures natively.
 
 use serde_json::Value;
@@ -72,7 +72,7 @@ impl Route {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum RouteRequest {
-    /// Let the router choose. In week 2 this always draws with the fallback
+    /// Let the router choose. In phase 2 this always draws with the fallback
     /// (no native feature set is switched on for `auto` yet), but the native
     /// gate still runs so reports can say which figures would qualify.
     #[default]
@@ -168,7 +168,7 @@ pub mod reason {
     /// those tags, comma-separated.
     pub const AUTO_NATIVE_OFF: &str = "auto_native_off";
     /// `auto`: the figure passed the gate and every one of its feature tags
-    /// is approved (the week-2 base, with no tags, is approved).
+    /// is approved (the phase-2 base, with no tags, is approved).
     pub const AUTO_NATIVE: &str = "auto_native";
     /// `auto`: the native renderer failed, so the fallback drew it.
     pub const NATIVE_BAILED: &str = "native_bailed";
@@ -178,12 +178,12 @@ pub mod reason {
 
 /// Feature tags approved for `auto`: a figure that passed the native gate
 /// goes native under `auto` when every one of its tags is listed here. A
-/// figure with no tags (the week-2 base) is always approved. A tag is added
-/// only when it meets the rule in `docs/plan/week-03.md` ("Decisions",
+/// figure with no tags (the phase-2 base) is always approved. A tag is added
+/// only when it meets the rule in `docs/plan/phase-03.md` ("Decisions",
 /// item 1), measured in `bench/results/`.
 pub const AUTO_NATIVE_TAGS: &[Tag] = &[];
 
-/// Deprecated since week 3: feature-set names `auto` sends native. Only the
+/// Deprecated since phase 3: feature-set names `auto` sends native. Only the
 /// base, `scatter_linear`, is on; routing now goes by [`AUTO_NATIVE_TAGS`].
 pub const AUTO_NATIVE_FEATURE_SETS: &[&str] = &[crate::native::model::FEATURE_SCATTER_LINEAR];
 
@@ -212,7 +212,7 @@ pub struct Decision {
     /// `tagged`), when the figure passed the gate. Read `features`.
     pub feature_set: Option<&'static str>,
     /// The figure's native feature tags when it passed the gate (empty for
-    /// the week-2 base); `None` when the gate refused it or did not run.
+    /// the phase-2 base); `None` when the gate refused it or did not run.
     pub features: Option<TagSet>,
 }
 

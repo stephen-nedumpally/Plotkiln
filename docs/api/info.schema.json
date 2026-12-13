@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "plotkiln/info.schema.json",
   "title": "plotkiln info output",
-  "description": "Pretty-printed JSON object written to stdout by `plotkiln info`. Since 0.1.0 (week 1); the native fields were added in week 2.",
+  "description": "Pretty-printed JSON object written to stdout by `plotkiln info`. Since 0.1.0 (phase 1); the native fields were added in phase 2.",
   "type": "object",
   "required": [
     "plotkiln",
@@ -55,42 +55,42 @@
       "items": {
         "type": "string"
       },
-      "description": "Trace types the native renderer draws in some configurations (week 2: scatter). Week 2."
+      "description": "Trace types the native renderer draws in some configurations (phase 2: scatter). Phase 2."
     },
     "native_tags": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Feature tags the native gate of this build can admit beyond the week-2 base (scatter on linear axes, plain text). Tag names are stable. Week 3."
+      "description": "Feature tags the native gate of this build can admit beyond the phase-2 base (scatter on linear axes, plain text). Tag names are stable. Phase 3."
     },
     "auto_native_tags": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Feature tags approved for --route auto: a figure that passed the gate goes native when all its tags are listed here. A figure with no tags (the base) always is. Week 3."
+      "description": "Feature tags approved for --route auto: a figure that passed the gate goes native when all its tags are listed here. A figure with no tags (the base) always is. Phase 3."
     },
     "native_feature_sets": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Deprecated since week 3; read native_tags. Always [scatter_linear, tagged]. Week 2."
+      "description": "Deprecated since phase 3; read native_tags. Always [scatter_linear, tagged]. Phase 2."
     },
     "auto_native_feature_sets": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Deprecated since week 3; read auto_native_tags. [scatter_linear]: the base goes native under auto. Week 2."
+      "description": "Deprecated since phase 3; read auto_native_tags. [scatter_linear]: the base goes native under auto. Phase 2."
     },
     "gate_reasons": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Every gate reason code the native gate can report (route_reason in batch reports). Week 2."
+      "description": "Every gate reason code the native gate can report (route_reason in batch reports). Phase 2."
     }
   }
 }

@@ -6,7 +6,7 @@
 //! Two routes draw figures. The *fallback* runs plotly.js itself inside
 //! embedded QuickJS with a purpose-built headless DOM and draws every 2D
 //! trace type. The *native* route ([`native`]) is plotly.js's logic ported
-//! to Rust for the common cases; from week 2 it draws scatter traces on one
+//! to Rust for the common cases; from phase 2 it draws scatter traces on one
 //! pair of linear axes when asked (`route: RouteRequest::Native`). The
 //! [`router`] records which route drew each figure and why.
 //!
@@ -441,7 +441,7 @@ impl Renderer {
     /// dtick, tick0, tick values and labels, the tick angle used, drawn
     /// label and title positions), the legend settings and drawn box, and
     /// each full trace. This is the ground truth the native renderer is
-    /// tested against (week-2 plan, D9); the shape is defined by
+    /// tested against (phase-2 plan, D9); the shape is defined by
     /// `__plotkiln_inspect` in `js/src/entry.js`.
     ///
     /// Uses the same size rule as [`Renderer::render`]; `opts.format`,
@@ -530,7 +530,7 @@ pub fn trace_types_of(figure_json: &str) -> Option<Vec<String>> {
 
 /// Runs only the native gate (the defaults pass) on a figure and says
 /// whether `--route native` would accept it: `Ok(feature_set)` or the
-/// `not_eligible` error. Deprecated since week 3 in favour of
+/// `not_eligible` error. Deprecated since phase 3 in favour of
 /// [`native_features`]; the feature set is `scatter_linear` for a figure
 /// with no tags and `tagged` otherwise.
 pub fn native_eligibility(figure_json: &str, opts: &RenderOptions) -> Result<&'static str, Error> {
@@ -539,7 +539,7 @@ pub fn native_eligibility(figure_json: &str, opts: &RenderOptions) -> Result<&'s
 
 /// Runs only the native gate (the defaults pass) on a figure and says
 /// whether `--route native` would accept it: `Ok` with the figure's feature
-/// tags (empty for the week-2 base), or the `not_eligible` error. Uses the
+/// tags (empty for the phase-2 base), or the `not_eligible` error. Uses the
 /// same size rule as [`Renderer::render`] and honours
 /// [`router::ENV_NATIVE_DENY`]. Whether `auto` would draw it natively is
 /// `router::unapproved(tags).is_empty()`.

@@ -6,8 +6,8 @@
 <div class="foot">Generated from the repository's Markdown by <code>docs/site/build.py</code>. Edit the sources, not this page.<br><a href="https://github.com/stephen-nedumpally/Plotkiln">Repository</a></div></nav>
 <main>
 <h1 id="agent-roles">Agent roles</h1>
-<p>Each phase of Plotkiln is done by agents in these roles. A brief says what the role reads, what it does, what it must not do, and what it hands back. Start every agent by pointing it at <code>AGENTS.md</code>, the current week's plan and its role file. Reviewers work read-only and report; the implementer fixes.</p>
-<table><thead><tr><th>Role</th><th>File</th><th>When</th></tr></thead><tbody><tr><td>Planner</td><td><code>planner.md</code></td><td>Start of each week</td></tr><tr><td>Implementer</td><td><code>implementer.md</code></td><td>Building the week's deliverables and fixing review findings</td></tr><tr><td>Rust reviewer</td><td><code>rust-reviewer.md</code></td><td>After implementation, on <code>crates/</code></td></tr><tr><td>JavaScript reviewer</td><td><code>js-reviewer.md</code></td><td>After implementation, on <code>js/src/</code></td></tr><tr><td>Benchmark reviewer</td><td><code>bench-reviewer.md</code></td><td>After implementation, on <code>bench/</code> and the published numbers</td></tr></tbody></table>
+<p>Each phase of Plotkiln is done by agents in these roles. A brief says what the role reads, what it does, what it must not do, and what it hands back. Start every agent by pointing it at <code>AGENTS.md</code>, the current phase's plan and its role file. Reviewers work read-only and report; the implementer fixes.</p>
+<table><thead><tr><th>Role</th><th>File</th><th>When</th></tr></thead><tbody><tr><td>Planner</td><td><code>planner.md</code></td><td>Start of each phase</td></tr><tr><td>Implementer</td><td><code>implementer.md</code></td><td>Building the phase's deliverables and fixing review findings</td></tr><tr><td>Rust reviewer</td><td><code>rust-reviewer.md</code></td><td>After implementation, on <code>crates/</code></td></tr><tr><td>JavaScript reviewer</td><td><code>js-reviewer.md</code></td><td>After implementation, on <code>js/src/</code></td></tr><tr><td>Benchmark reviewer</td><td><code>bench-reviewer.md</code></td><td>After implementation, on <code>bench/</code> and the published numbers</td></tr></tbody></table>
 <p>Findings format, shared by all reviewers (one block per finding):</p>
 <pre><code>[severity: high|medium|low] path:line  short title
 What is wrong, and the input that shows it (a mock name, a figure, a command).
@@ -17,18 +17,18 @@ Suggested fix, in one or two sentences.</code></pre>
 <hr class="sep">
 <div class="src">Source: <a href="https://github.com/stephen-nedumpally/Plotkiln/blob/main/.agents/roles/planner.md">.agents/roles/planner.md</a></div>
 <h1 id="role-planner">Role: planner</h1>
-<p><strong>Reads:</strong> <code>AGENTS.md</code>, <code>docs/ARCHITECTURE.md</code>, the previous week's plan and its status, <code>docs/KNOWN_ISSUES.md</code>, the latest <code>docs/BENCHMARKS.md</code>.</p>
-<p><strong>Does:</strong> writes <code>docs/plan/week-NN.md</code> with:</p>
+<p><strong>Reads:</strong> <code>AGENTS.md</code>, <code>docs/ARCHITECTURE.md</code>, the previous phase's plan and its status, <code>docs/KNOWN_ISSUES.md</code>, the latest <code>docs/BENCHMARKS.md</code>.</p>
+<p><strong>Does:</strong> writes <code>docs/plan/phase-NN.md</code> with:</p>
 <ul><li>the goal in two or three sentences;</li><li>a deliverables table (number, deliverable, path, "done when");</li><li>design decisions with the reason for each;</li><li>the benchmark changes, if any;</li><li>a work order;</li><li>exit criteria that can be checked by running something;</li><li>what is out of scope.</li></ul>
-<p>Carry over unfinished items from the previous week explicitly, and name the known issues the week will close.</p>
+<p>Carry over unfinished items from the previous phase explicitly, and name the known issues the phase will close.</p>
 <p><strong>Must not:</strong> change code; promise numbers that were not measured (mark targets as targets).</p>
 <p><strong>Hands back:</strong> the plan file and a five-line summary of what changed from the previous plan.</p>
 <hr class="sep">
 <div class="src">Source: <a href="https://github.com/stephen-nedumpally/Plotkiln/blob/main/.agents/roles/implementer.md">.agents/roles/implementer.md</a></div>
 <h1 id="role-implementer">Role: implementer</h1>
-<p><strong>Reads:</strong> <code>AGENTS.md</code> (rules and commands), the current week's plan, <code>docs/ARCHITECTURE.md</code>, and any review findings it is asked to fix.</p>
+<p><strong>Reads:</strong> <code>AGENTS.md</code> (rules and commands), the current phase's plan, <code>docs/ARCHITECTURE.md</code>, and any review findings it is asked to fix.</p>
 <p><strong>Does:</strong></p>
-<ol><li>Works through the plan's work order. Keeps each change small enough to benchmark on its own.</li><li>After each change that can move pixels or speed, runs <code>cargo test --workspace</code> and the quick benchmark (<code>bench/run.py --limit 30 --sample 5</code>), and the full one before the week closes.</li><li>Keeps <code>cargo fmt --check</code> and <code>cargo clippy -D warnings</code> clean.</li><li>Rebuilds <code>js/dist/</code> with <code>js/build.sh</code> whenever <code>js/src/</code> changes and commits both together.</li><li>Updates <code>docs/ARCHITECTURE.md</code> when structure changes, and <code>docs/KNOWN_ISSUES.md</code> when it finds or closes an issue.</li><li>Updates the plan's status line at the end of the session.</li></ol>
+<ol><li>Works through the plan's work order. Keeps each change small enough to benchmark on its own.</li><li>After each change that can move pixels or speed, runs <code>cargo test --workspace</code> and the quick benchmark (<code>bench/run.py --limit 30 --sample 5</code>), and the full one before the phase closes.</li><li>Keeps <code>cargo fmt --check</code> and <code>cargo clippy -D warnings</code> clean.</li><li>Rebuilds <code>js/dist/</code> with <code>js/build.sh</code> whenever <code>js/src/</code> changes and commits both together.</li><li>Updates <code>docs/ARCHITECTURE.md</code> when structure changes, and <code>docs/KNOWN_ISSUES.md</code> when it finds or closes an issue.</li><li>Updates the plan's status line at the end of the session.</li></ol>
 <p><strong>Must not:</strong> patch plotly.js, add network access at render time, add dependencies outside the plan without the owner's agreement, or publish anything.</p>
 <p><strong>Hands back:</strong> what was done, test and benchmark results with numbers, and anything left open.</p>
 <hr class="sep">

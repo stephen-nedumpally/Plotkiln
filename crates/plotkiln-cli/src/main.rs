@@ -380,7 +380,7 @@ struct ReportLine<'a> {
     /// Deprecated: `scatter_linear` or `tagged`; read `features`.
     feature_set: Option<&'static str>,
     /// The native feature tags when the figure passed the native gate (an
-    /// empty list for the week-2 base); null when the gate refused it or
+    /// empty list for the phase-2 base); null when the gate refused it or
     /// did not run.
     features: Option<plotkiln::native::TagSet>,
     trace_types: Vec<String>,
@@ -450,7 +450,7 @@ impl ReportLine<'static> {
     }
 }
 
-/// The per-worker memory budget of `batch --engine-recycle-mb` (week 2, D13).
+/// The per-worker memory budget of `batch --engine-recycle-mb` (phase 2, D13).
 ///
 /// A QuickJS engine that has rendered hundreds of figures holds more memory
 /// than a new one: its own heap grows, and the C allocator keeps pages that

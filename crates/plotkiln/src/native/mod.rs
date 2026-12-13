@@ -1,7 +1,7 @@
 //! The native renderer: plotly.js's own logic for the common chart types,
 //! ported to Rust.
 //!
-//! Pipeline (see `docs/plan/week-02.md` and `docs/ARCHITECTURE.md`):
+//! Pipeline (see `docs/plan/phase-02.md` and `docs/ARCHITECTURE.md`):
 //!
 //! ```text
 //! figure JSON (serde_json::Value)
@@ -58,7 +58,7 @@ pub mod numfmt;
 #[doc(hidden)]
 pub mod plot;
 pub mod reason;
-/// Rich text: the pseudo-HTML parser and text layout (week 3, D3).
+/// Rich text: the pseudo-HTML parser and text layout (phase 3, D3).
 pub mod rich;
 #[doc(hidden)]
 pub mod scatter;
@@ -66,7 +66,7 @@ pub mod scatter;
 pub mod schema;
 #[doc(hidden)]
 pub mod svg;
-/// Marker symbols (week 3, D8).
+/// Marker symbols (phase 3, D8).
 #[doc(hidden)]
 pub mod symbols;
 pub mod tags;
@@ -88,7 +88,7 @@ pub use tags::{Tag, TagSet, TAGS};
 /// Trace types the native renderer can draw (in some configurations).
 pub const NATIVE_TRACES: &[&str] = &["scatter"];
 
-/// Deprecated since week 3: feature-set names. A figure reports
+/// Deprecated since phase 3: feature-set names. A figure reports
 /// `scatter_linear` when it has no feature tags and `tagged` otherwise;
 /// routing now goes by [`Tag`] (see [`crate::router::AUTO_NATIVE_TAGS`]).
 pub const FEATURE_SETS: &[&str] = &[model::FEATURE_SCATTER_LINEAR, model::FEATURE_TAGGED];

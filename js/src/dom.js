@@ -85,7 +85,7 @@
             // A name with a semicolon, backslash or control character is no
             // installed font, and usvg's style parser ends the declaration
             // at a semicolon even inside quotes, so such a name could set
-            // other properties (review, week 2). A browser would skip it as
+            // other properties (review, phase 2). A browser would skip it as
             // an unknown family; dropping it has the same effect.
             if (/[;\\\u0000-\u001f\u007f]/.test(name)) return null;
             if (GENERIC_FAMILIES[name.toLowerCase()]) return name.toLowerCase();

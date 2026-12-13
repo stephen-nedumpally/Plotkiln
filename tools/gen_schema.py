@@ -20,7 +20,7 @@ Tables written (attribute paths are dotted, e.g. `marker.line.width`):
                   leaves (autoshift, shift); x and y agree on every shared leaf
 - Legend:         layout.layoutAttributes.legend
 - Scatter:        traces.scatter.attributes
-- Bar:            traces.bar.attributes (week 3, D7)
+- Bar:            traces.bar.attributes (phase 3, D7)
 - BarLayout:      traces.bar.layoutAttributes (barmode, bargap, ...)
 
 Component arrays inside a table (rangebreaks, tickformatstops, ...) are

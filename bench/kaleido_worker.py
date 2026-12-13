@@ -6,7 +6,7 @@ Three modes. bench/run.py calls the first two in a fresh process:
         other; prints one JSON line per figure with its render time.
   one:  renders a single figure and exits (the cold-start measurement:
         Python start, Kaleido import, Chrome launch, render).
-  refs: writes reference images for a corpus (week 3, D2): <name>.png and
+  refs: writes reference images for a corpus (phase 3, D2): <name>.png and
         <name>.svg for every figure in --list, then --manifest, a JSON file
         with the sha256 of each image (an SVG hashed with plotly.js's random
         plot and trace ids replaced) and the Kaleido and plotly.js versions, so a regenerated set can be compared with the committed

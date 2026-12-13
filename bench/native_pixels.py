@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixel parity of the native route against the fallback route (week 2, D9).
+"""Pixel parity of the native route against the fallback route (phase 2, D9).
 
 For every figure: render a PNG with `--route native`; if the gate accepts
 it, render the same figure with `--route fallback` and compare the two with

@@ -1,4 +1,4 @@
-//! `PLOTKILN_NATIVE_DENY` (week 3, D1). One test function, because it sets
+//! `PLOTKILN_NATIVE_DENY` (phase 3, D1). One test function, because it sets
 //! a process environment variable and tests in a binary run in parallel.
 
 use plotkiln::native::{Tag, TagSet, TAGS};

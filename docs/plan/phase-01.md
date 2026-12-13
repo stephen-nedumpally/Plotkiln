@@ -1,4 +1,4 @@
-# Week 1 plan: benchmark harness and fallback renderer
+# Phase 1 plan: benchmark harness and fallback renderer
 
 Status: done (2026-12-13). What was built against this plan: `docs/plan/STATUS.md`. Results: `docs/BENCHMARKS.md`.
 Project name: Plotkiln (crate, CLI and package name `plotkiln`; see
@@ -6,14 +6,14 @@ Project name: Plotkiln (crate, CLI and package name `plotkiln`; see
 
 ## Goal
 
-By the end of week 1 the project can turn any 2D Plotly figure (JSON) into
+By the end of phase 1 the project can turn any 2D Plotly figure (JSON) into
 SVG, PNG or PDF from one command, with no browser and no Node, and a
 repeatable benchmark says how fast and how accurate that is against Kaleido
 (Plotly's official Chrome-based exporter).
 
-Week 1 builds only the **fallback path** from `docs/ARCHITECTURE.md`:
+Phase 1 builds only the **fallback path** from `docs/ARCHITECTURE.md`:
 plotly.js itself, running inside an embedded QuickJS engine. The native Rust
-path starts in week 2. Everything week 2 onward is measured with the harness
+path starts in phase 2. Everything phase 2 onward is measured with the harness
 built here.
 
 ## Deliverables
@@ -26,12 +26,12 @@ built here.
 | D4 | Rust fallback engine (rquickjs) | `crates/plotkiln/src/fallback.rs` | one engine renders many figures without reloading plotly.js |
 | D5 | Text measurement in Rust | `crates/plotkiln/src/fonts.rs` | widths come from the same font files that draw the PNG |
 | D6 | Output: SVG, PNG (resvg), PDF (svg2pdf) | `crates/plotkiln/src/output.rs` | all three formats from one call |
-| D7 | Router (records route; everything goes to fallback this week) | `crates/plotkiln/src/router.rs` | each render reports `route: fallback` and why |
+| D7 | Router (records route; everything goes to fallback this phase) | `crates/plotkiln/src/router.rs` | each render reports `route: fallback` and why |
 | D8 | CLI with batch mode and JSON-lines report | `crates/plotkiln-cli` | `plotkiln render` and `plotkiln batch` work |
 | D9 | Benchmark harness | `bench/` | one command produces `bench/results/<run>/summary.md` |
-| D10 | Docs and agent guidance | `README.md`, `docs/`, `AGENTS.md`, `CLAUDE.md`, `.agents/roles/` | a new agent can continue week 2 from the files alone |
+| D10 | Docs and agent guidance | `README.md`, `docs/`, `AGENTS.md`, `CLAUDE.md`, `.agents/roles/` | a new agent can continue phase 2 from the files alone |
 
-## Design decisions for week 1
+## Design decisions for phase 1
 
 1. **Bundle.** Built with plotly.js's own `custom-bundle` task from tag-equivalent
    commit `86000aab` (package version 4.3.1), with the 31 SVG trace types:
@@ -64,12 +64,12 @@ built here.
   to figures whose trace types are all in the bundle and that are not on
   upstream's own `disallow` list. Reference images: upstream
   `test/image/baselines/*.png`, which plotly.js CI makes with Kaleido and Chrome.
-- **Contenders this week:** `plotkiln` (cold CLI per figure; warm batch) and
+- **Contenders this phase:** `plotkiln` (cold CLI per figure; warm batch) and
   Kaleido 1.5.2 with Chrome (cold and warm). plotly-print is compared on its
   published numbers until we have a yes to install it.
 - **Metrics:** cold time, warm median time, batch throughput, peak RSS, install
   size, success rate, pixel match (share of mocks whose differing-pixel share
-  is at most 1% against the baseline), native share (0% this week by design).
+  is at most 1% against the baseline), native share (0% this phase by design).
 - **Output:** `bench/results/<date>-<sha>/` with `results.jsonl`,
   `summary.md`, `summary.json` and the machine description.
 
@@ -82,17 +82,17 @@ built here.
 5. CLI (D8).
 6. Harness (D9) and the first full run.
 7. Review: separate agents review Rust, JavaScript and benchmark code for bugs;
-   fixes go in before the week closes.
+   fixes go in before the phase closes.
 8. Final benchmark run, results recorded in `docs/BENCHMARKS.md`.
 
 ## Exit criteria
 
 - At least 90% of corpus figures render without an error [target].
-- The pixel-match share is measured and recorded (no target in week 1).
+- The pixel-match share is measured and recorded (no target in phase 1).
 - Cold and warm times are measured for us and for Kaleido on the same machine.
 - `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test` pass.
 - Review findings are fixed or written down as known issues.
 
-## Out of scope for week 1
+## Out of scope for phase 1
 
 Native rendering, Python wheel, WASM, MCP server, MathJax, WebGL, maps.

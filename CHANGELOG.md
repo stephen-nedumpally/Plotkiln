@@ -3,10 +3,10 @@
 All notable changes, newest first. Dates are UTC. The project follows
 semantic versioning once it publishes a release; nothing is published yet.
 
-## [Unreleased] - week 3 (in progress)
+## [Unreleased] - phase 3 (in progress)
 
-Entries are added as each deliverable of `docs/plan/week-03.md` lands; the
-summary is written when the week closes.
+Entries are added as each deliverable of `docs/plan/phase-03.md` lands; the
+summary is written when the phase closes.
 
 ### Fixed
 
@@ -20,7 +20,7 @@ summary is written when the week closes.
   `plotkiln inspect` dump went through the same parser, so the goldens
   under `tests/goldens`, `tests/data/axes` and `tests/data/scatter` were
   written again; the `tests/data/axes` goldens also gained the keys the
-  dump has carried since week 2 (`_categories`, `_r`, `autotypenumbers`
+  dump has carried since phase 2 (`_categories`, `_r`, `autotypenumbers`
   and others). The rewrite showed that three small `dtick`s differ from
   the goldens in the last digit (`1.9999999999999998e-5` against `2e-5`):
   the native route takes `Math.pow(10, k)` as V8 computes it, and the
@@ -64,7 +64,7 @@ summary is written when the week closes.
   `top center`, `top right`, `top left`). Ported from `legend/draw.js`
   (`computeLegendDimensions`, `getTraceWidth`, `horizontalAlignTitle`,
   `getTitleSize`) and `legend/defaults.js`. The tag is recorded only when
-  a shown legend differs from the week-2 one (vertical at x 1.02, y 1,
+  a shown legend differs from the phase-2 one (vertical at x 1.02, y 1,
   `itemwidth` 30, title on top), so figures native before keep no tag.
   Still refused: legends taller than the plot (plotly.js would scroll),
   `maxheight`, `itemheight`, `indentation`, `xref`/`yref: "container"`,
@@ -202,10 +202,10 @@ summary is written when the week closes.
   inside an open tag's attribute) is refused too.
 - `exponentformat: 'power'` is native under `rich_text`; it was refused with
   `tick_label_style`.
-- **`auto` now draws the week-2 base natively** (D1): a figure that passes
+- **`auto` now draws the phase-2 base natively** (D1): a figure that passes
   the native gate with no feature tags goes native with reason
   `auto_native`. Every such figure was checked identical to plotly.js in
-  week 2. `PLOTKILN_ROUTE=fallback` still sends everything to the fallback.
+  phase 2. `PLOTKILN_ROUTE=fallback` still sends everything to the fallback.
 - **Routing is by feature tag** (D1). Each feature beyond the base is a
   `native::Tag` with a stable name, recorded by the one gate call that
   admits it. `auto` goes native only when every tag of the figure is in
@@ -213,7 +213,7 @@ summary is written when the week closes.
   unapproved tags in `route_detail`.
 - Internal structure (D0): traces are `native::model::Trace`, axes carry
   `AxisType`, columns stay raw until calc (`convert.rs`, `calc.rs`,
-  `autorange.rs`). Native SVG output is byte-identical to week 2 on all 90
+  `autorange.rs`). Native SVG output is byte-identical to phase 2 on all 90
   native figures, pinned by `tests/native_svg_hashes.rs`.
 
 ### Added
@@ -280,7 +280,7 @@ summary is written when the week closes.
   `router::{AUTO_NATIVE_TAGS, ENV_NATIVE_DENY, allowed_tags, unapproved}`,
   `native_features`, `native_features_with`, `Decision::features`.
 - Tests: the tags of every native golden are pinned; with no tags allowed
-  the gate accepts exactly the 92 week-2 gate figures
+  the gate accepts exactly the 92 phase-2 gate figures
   (`tests/data/native_base_set.json`); disallowing a landed tag refuses
   every figure carrying it.
 - Realistic corpus (D2): 200 plotly.py figures in `bench/corpus/realistic/`
@@ -307,13 +307,13 @@ summary is written when the week closes.
   release says otherwise; `feature_set` is now `scatter_linear` (no tags) or
   `tagged`.
 
-## [Unreleased] - week 2 (2026-12-13)
+## [Unreleased] - phase 2 (2026-12-13)
 
 A native renderer for scatter figures on linear axes: plotly.js's own
 defaults, layout and drawing ported to Rust, behind a gate that refuses
 anything it does not draw. About 7x faster than the fallback and 14x faster
 than Kaleido on the same figures, and identical to plotly.js at every
-checked anchor and pixel. `auto` still uses the fallback this week.
+checked anchor and pixel. `auto` still uses the fallback this phase.
 
 ### Added
 
@@ -356,9 +356,9 @@ checked anchor and pixel. `auto` still uses the fallback this week.
 - **Benchmark**: `bench/native_bench.py`, `native_diff.py`,
   `native_pixels.py` (with `--baselines`), `fallback_memory.py`, and the
   224-figure proxy corpus (`bench/corpus/`). Results in
-  `bench/results/week2/` with provenance.
+  `bench/results/phase2/` with provenance.
 - **Docs**: native section in the architecture page, CLI reference and
-  schemas for every new field, week-2 review log, benchmarks, status.
+  schemas for every new field, phase-2 review log, benchmarks, status.
 
 ### Changed
 
@@ -368,12 +368,12 @@ checked anchor and pixel. `auto` still uses the fallback this week.
 - `js/src/dom.js`: font family names with `;`, `\` or control characters
   are dropped (they could break out of the CSS string).
 
-### Fixed (week-2 review)
+### Fixed (phase-2 review)
 
 - 16 Rust findings, 6 parity gaps and 12 benchmark findings; each is listed
-  with what was done in `docs/reviews/week-02.md`.
+  with what was done in `docs/reviews/phase-02.md`.
 
-## [Unreleased] - week 1 (2026-12-13)
+## [Unreleased] - phase 1 (2026-12-13)
 
 First working version: the fallback path (plotly.js inside QuickJS) behind a
 router, a CLI, a benchmark against Kaleido, and the project's docs.
@@ -409,12 +409,12 @@ router, a CLI, a benchmark against Kaleido, and the project's docs.
 - **Tests**: unit tests in the library, nine end-to-end tests
   (`crates/plotkiln/tests/render.rs`) over the figures in `tests/figures/`.
 - **Docs**: `AGENTS.md`, `CLAUDE.md`, `.agents/roles/`, architecture,
-  week-1 plan, review log, known issues, benchmarks, naming, CLI reference
+  phase-1 plan, review log, known issues, benchmarks, naming, CLI reference
   with JSON schemas (`docs/api/`), and the HTML site (`docs/index.html`).
 
-### Fixed during the week-1 review
+### Fixed during the phase-1 review
 
-Details and checks for each item are in `docs/reviews/week-01.md`.
+Details and checks for each item are in `docs/reviews/phase-01.md`.
 
 - Process crash on deeply recursive figures (64 MiB engine thread stacks).
 - `javascript:` links passing plotly.js's link filter (shim had no
@@ -441,11 +441,11 @@ Details and checks for each item are in `docs/reviews/week-01.md`.
   reference from `docs/api/cli.json`, planned vs built, reviews, benchmarks,
   known issues, changelog, agent roles), generated by `docs/site/build.py`
   with the Python standard library and servable by GitHub Pages.
-- `docs/plan/STATUS.md`: planned versus built, week by week.
+- `docs/plan/STATUS.md`: planned versus built, phase by phase.
 
 ### Withdrawn numbers
 
-- The first benchmark run (`bench/results/week1`) is kept for the record,
+- The first benchmark run (`bench/results/phase1`) is kept for the record,
   but its Kaleido accuracy figures and all its memory figures are wrong for
-  the reasons above. Use `bench/results/week1-rerun` (see
+  the reasons above. Use `bench/results/phase1-rerun` (see
   `docs/BENCHMARKS.md`).

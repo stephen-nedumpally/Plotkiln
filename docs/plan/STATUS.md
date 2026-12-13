@@ -1,25 +1,25 @@
 # Planned vs built
 
-One section per week: what the plan said, what was built, and where they
-differ. The detailed plans are `docs/plan/week-NN.md`; what reviewers found
-is in `docs/reviews/`. Update this file when a week closes.
+One section per phase: what the plan said, what was built, and where they
+differ. The detailed plans are `docs/plan/phase-NN.md`; what reviewers found
+is in `docs/reviews/`. Update this file when a phase closes.
 
-## Twelve-week outline
+## Twelve-phase outline
 
-| Week | Focus | Status |
+| Phase | Focus | Status |
 |---|---|---|
 | 1 | Benchmark harness and fallback renderer (plotly.js in QuickJS) | done 2026-12-13 |
 | 2 | Native lane, first slice: scatter on linear axes, shared machinery | done 2026-12-13 |
 | 3 | Native coverage on real figures: structure, tags and `auto`, realistic corpus, dates, categories, bar, scatter styles | building (plan reviewed 2026-12-13) |
 | 4 to 12 | More native trace types, Python package, agent interfaces, release | not started |
 
-The outline for weeks 3 to 12 is in the renderer design document and is
-refined one week at a time; each week's plan is reviewed before building
+The outline for phases 3 to 12 is in the renderer design document and is
+refined one phase at a time; each phase's plan is reviewed before building
 starts.
 
-## Week 1 (2026-12-13)
+## Phase 1 (2026-12-13)
 
-Plan: [week-01.md](week-01.md). Review: [week-01 review](../reviews/week-01.md).
+Plan: [phase-01.md](phase-01.md). Review: [phase-01 review](../reviews/phase-01.md).
 
 ### Deliverables
 
@@ -31,7 +31,7 @@ Plan: [week-01.md](week-01.md). Review: [week-01 review](../reviews/week-01.md).
 | D4 | Rust fallback engine | yes | rquickjs 0.15, one engine per thread, 64 MiB stack, reset between figures, seeded `Math.random`. |
 | D5 | Text measured in Rust | yes | `fonts.rs` with fontdb and rustybuzz; same fonts as the PNG. |
 | D6 | SVG, PNG, PDF output | yes | resvg 0.51 for PNG, svg2pdf 0.13 for PDF (text as outlines, 1 px = 1 pt). |
-| D7 | Router | yes | Every figure goes to the fallback this week; the report records the route. |
+| D7 | Router | yes | Every figure goes to the fallback this phase; the report records the route. |
 | D8 | CLI with batch and JSON-lines report | yes | `render`, `batch`, `info`; contract in `docs/api/cli.json`. |
 | D9 | Benchmark harness | yes, rebuilt after review | The first version had four high-severity faults (B1 to B4); the rerun is the first valid comparison. |
 | D10 | Docs and agent guidance | yes, expanded | Added the docs website, CLI spec and schemas, review log, changelog and this page, at the owner's request. |
@@ -55,7 +55,7 @@ Plan: [week-01.md](week-01.md). Review: [week-01 review](../reviews/week-01.md).
 | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` pass | met: 24 tests pass |
 | Review findings fixed or written down | met: 57 findings, each fixed, documented or deferred with a reason |
 
-### What week 1 taught us (carried into week 2)
+### What phase 1 taught us (carried into phase 2)
 
 1. **Plotly.js in QuickJS is the speed limit.** 63 of the 73 ms median is
    JavaScript layout, and the p90 is worse than Chrome's. Shim tuning will not
@@ -71,19 +71,19 @@ Plan: [week-01.md](week-01.md). Review: [week-01 review](../reviews/week-01.md).
    workers over the corpus). Measure growth over a run before calling it a
    leak.
 
-## Week 2 (2026-12-13)
+## Phase 2 (2026-12-13)
 
-Plan: [week-02.md](week-02.md), v2 after review. Review and decisions:
-[week-02 plan review](../reviews/week-02-plan.md).
+Plan: [phase-02.md](phase-02.md), v2 after review. Review and decisions:
+[phase-02 plan review](../reviews/phase-02-plan.md).
 
 The review changed the plan in five ways: defaults and the gate become one
 ported pass with plotly.js's template rules; the margin solver comes in now
 because the default legend needs it; tests compare against plotly.js's own
-internal numbers; `auto` routing stays off until week 3; the realistic
-corpus waits for week 3, with a template proxy corpus now.
+internal numbers; `auto` routing stays off until phase 3; the realistic
+corpus waits for phase 3, with a template proxy corpus now.
 
-Build review: [week-02 review](../reviews/week-02.md). Numbers:
-[Benchmarks](../BENCHMARKS.md#native-route-week-2).
+Build review: [phase-02 review](../reviews/phase-02.md). Numbers:
+[Benchmarks](../BENCHMARKS.md#native-route-phase-2).
 
 ### Deliverables
 
@@ -96,7 +96,7 @@ Build review: [week-02 review](../reviews/week-02.md). Numbers:
 | D5 | Margins | yes | `margins.rs` ports `autoMargin` / `doAutoMargin`; legend and axis automargin (tick labels and titles) are push sources. Only `title.automargin` on the figure title is still a gate reason |
 | D6 | Scatter | yes | All planned modes and styles, `connectgaps`, line simplification, and the NaN split under `line.backoff` (found by the review) |
 | D7 | Layout and text | yes | Default look and plotly.py's template look; plain text only |
-| D8 | Legend | yes, plus the should-have | Vertical legend, grouping, legend title and `itemsizing: constant` (pulled in mid-week: they unlocked most plotly express figures) |
+| D8 | Legend | yes, plus the should-have | Vertical legend, grouping, legend title and `itemsizing: constant` (pulled in mid-phase: they unlocked most plotly express figures) |
 | D9 | Ground truth and comparison | yes | `plotkiln inspect`, 45 test figures with goldens, `bench/native_diff.py`: 90/90 eligible figures identical at every anchor |
 | D10 | Benchmark for native | yes, reworked after review | Targets judged on the proxy corpus, not the test figures (review B1) |
 | D11 | Template proxy corpus | yes | 224 figures: 188 from plotly.py templates over the mocks, 36 in plotly express's shape |
@@ -126,7 +126,7 @@ Build review: [week-02 review](../reviews/week-02.md). Numbers:
 - Gate limits for safety and speed: text length, point count, unsafe font
   names.
 
-### What week 2 taught us (carried into week 3)
+### What phase 2 taught us (carried into phase 3)
 
 1. **Porting beats imitating.** Every number matched once the plotly.js
    function was ported line by line, including JavaScript's float
@@ -138,19 +138,19 @@ Build review: [week-02 review](../reviews/week-02.md). Numbers:
 3. **Coverage is the limit now, not speed.** The native route is about 7x
    faster than the fallback and 14x faster than Kaleido on the same
    figures, but it accepts 21% of the proxy corpus against the 40% the
-   week-5 rule asks for. The refusal counts say where to widen first.
+   phase-5 rule asks for. The refusal counts say where to widen first.
 4. **Raster time dominates.** At scale 1, rasterising and PNG encoding are
    about 6 of the 7.4 ms; at many markers, SVG parsing joins them. A
    direct drawing backend would help large figures, not typical ones.
 
-## Week 3 (in progress)
+## Phase 3 (in progress)
 
-Plan: [week-03.md](week-03.md), reviewed v2. Plan review:
-[week-03 plan review](../reviews/week-03-plan.md) (46 findings).
+Plan: [phase-03.md](phase-03.md), reviewed v2. Plan review:
+[phase-03 plan review](../reviews/phase-03-plan.md) (46 findings).
 
-The review found one gap in week 2's record: the week-2 plan review had
+The review found one gap in phase 2's record: the phase-2 plan review had
 adopted a trace-module structure and an axis-type enum (A5 in that
 review), and neither was built; scatter is wired directly into the model,
-`plot.rs` and the legend. Week 2's section above says "built as planned";
-that is corrected here, and week 3's D0 builds the structure before any
+`plot.rs` and the legend. Phase 2's section above says "built as planned";
+that is corrected here, and phase 3's D0 builds the structure before any
 new feature.

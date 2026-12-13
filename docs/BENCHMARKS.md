@@ -1,20 +1,20 @@
 # Benchmarks
 
-Two sets of numbers live here. The native route (week 2) is measured on the
-figures its gate accepts; the fallback route (week 1) on the whole corpus.
-Raw files: `bench/results/week2/` and `bench/results/week1-rerun/`; each
+Two sets of numbers live here. The native route (phase 2) is measured on the
+figures its gate accepts; the fallback route (phase 1) on the whole corpus.
+Raw files: `bench/results/phase2/` and `bench/results/phase1-rerun/`; each
 directory has a `provenance.json` (commit, binary hash, commands).
 
-## Native route (week 2)
+## Native route (phase 2)
 
 Run 2026-12-13 on the same 4-core machine, one worker, PNG at the default
-`balanced` compression. Source: `bench/results/week2/native-bench.md`. The
+`balanced` compression. Source: `bench/results/phase2/native-bench.md`. The
 input is the 45 native test figures plus the 224-figure proxy corpus (made
 from plotly.py's templates and plotly express); 90 of the 269 pass the
 gate, 47 of them from the proxy corpus. Run-to-run noise is up to about
 10%.
 
-### Against the week-2 targets (proxy corpus, up to 1,000 points)
+### Against the phase-2 targets (proxy corpus, up to 1,000 points)
 
 | Target | Result |
 |---|---|
@@ -59,7 +59,7 @@ larger, and `high` is slower with no gain.
 ### Fallback memory over a long run (decision D13)
 
 One fallback worker over the 963-figure corpus, PSS sampled every 10 ms.
-Source: `bench/results/week2/fallback-memory.md`.
+Source: `bench/results/phase2/fallback-memory.md`.
 
 | `--engine-recycle-mb` | Wall s | Engine loads | Trims | Recycles | Peak PSS MB | PSS at the end MB |
 |---|---|---|---|---|---|---|
@@ -71,10 +71,10 @@ The budget costs no measurable time and keeps a long run from growing, but
 it acts between figures: one heavy figure near the end of the corpus still
 takes the process above the budget while it renders.
 
-## Fallback route (week 1)
+## Fallback route (phase 1)
 
-Latest run: `week1-rerun`, 2026-12-13, Plotkiln 0.1.0 (week 1, fallback
-route only) against Kaleido 1.5.2. Raw files: `bench/results/week1-rerun/`
+Latest run: `phase1-rerun`, 2026-12-13, Plotkiln 0.1.0 (phase 1, fallback
+route only) against Kaleido 1.5.2. Raw files: `bench/results/phase1-rerun/`
 (`summary.md`, `summary.json`, `provenance.json`, `by_trace.md`).
 
 ### Headline
@@ -104,7 +104,7 @@ What this says, plainly:
   tail**. Almost all of Plotkiln's time is plotly.js running in QuickJS: of
   the 72.5 ms median, 62.8 ms is layout (JavaScript) and 8.6 ms is PNG
   encoding. QuickJS is an interpreter; Chrome's V8 has a JIT. The native Rust
-  route (week 2 onward) is how this gets faster.
+  route (phase 2 onward) is how this gets faster.
 - Accuracy is close at the 1% level and behind at the 0.1% level. Most of
   the 0.1% gap is text: glyph edges and anti-aliasing from our font
   rasteriser against Chrome's, and fractional width differences that move a
@@ -113,7 +113,7 @@ What this says, plainly:
 - Memory over a long parallel run is the number to watch: 4 workers over the
   whole corpus peaked at 469 MB PSS, against 56 MB for one worker over 40
   figures. Some of that is four engines and large figures; how much is
-  growth over the run is not yet measured (planned for week 2).
+  growth over the run is not yet measured (planned for phase 2).
 
 ### By trace type
 
@@ -221,22 +221,22 @@ unless the network blocks it.
 
 ## Rerun it
 
-Native route (week 2), after `cargo build --release -p plotkiln-cli`:
+Native route (phase 2), after `cargo build --release -p plotkiln-cli`:
 
 ```sh
-python3 bench/native_bench.py --md bench/results/week2/native-bench.md --json bench/results/week2/native-bench.json
+python3 bench/native_bench.py --md bench/results/phase2/native-bench.md --json bench/results/phase2/native-bench.json
 python3 bench/native_diff.py crates/plotkiln/tests/figures/native --list bench/corpus/proxy.txt \
-    --md bench/results/week2/native-diff.md --json bench/results/week2/native-diff.json
+    --md bench/results/phase2/native-diff.md --json bench/results/phase2/native-diff.json
 python3 bench/native_pixels.py /path/to/plotly.js/test/image/mocks --threshold 0 \
-    --baselines /path/to/plotly.js/test/image/baselines --md bench/results/week2/pixels-mocks.md
-python3 bench/fallback_memory.py --list bench/results/week1/corpus.txt --setting "--engine-recycle-mb 0" \
-    --setting "--engine-recycle-mb 256" --setting "--engine-recycle-mb 128" --md bench/results/week2/fallback-memory.md
+    --baselines /path/to/plotly.js/test/image/baselines --md bench/results/phase2/pixels-mocks.md
+python3 bench/fallback_memory.py --list bench/results/phase1/corpus.txt --setting "--engine-recycle-mb 0" \
+    --setting "--engine-recycle-mb 256" --setting "--engine-recycle-mb 128" --md bench/results/phase2/fallback-memory.md
 ```
 
 The full list, with every option used, is in
-`bench/results/week2/provenance.json`.
+`bench/results/phase2/provenance.json`.
 
-Fallback route (week 1):
+Fallback route (phase 1):
 
 ```sh
 cargo build --release
@@ -255,6 +255,6 @@ machine above.
 
 | Run | Date | Notes |
 |---|---|---|
-| `week2` | 2026-12-13 | Native route: speed, accuracy, compression, memory; fallback memory budget. Reworked after the week-2 review (B1 to B12 in `docs/reviews/week-02.md`): targets judged on the proxy corpus, not on the test figures. |
-| `week1-rerun` | 2026-12-13 | First valid comparison. Same plotly.js for both, PSS memory, separate timing and memory passes. |
-| `week1` | 2026-12-13 | **Withdrawn in part.** Kaleido loaded a different plotly.js than Plotkiln (so its accuracy is not comparable), and memory was RSS measured during the timing passes (Chrome's shared memory counted once per process). Plotkiln's own accuracy numbers from it were close to the rerun's. Review findings B1 to B16 in `docs/reviews/week-01.md`. |
+| `phase2` | 2026-12-13 | Native route: speed, accuracy, compression, memory; fallback memory budget. Reworked after the phase-2 review (B1 to B12 in `docs/reviews/phase-02.md`): targets judged on the proxy corpus, not on the test figures. |
+| `phase1-rerun` | 2026-12-13 | First valid comparison. Same plotly.js for both, PSS memory, separate timing and memory passes. |
+| `phase1` | 2026-12-13 | **Withdrawn in part.** Kaleido loaded a different plotly.js than Plotkiln (so its accuracy is not comparable), and memory was RSS measured during the timing passes (Chrome's shared memory counted once per process). Plotkiln's own accuracy numbers from it were close to the rerun's. Review findings B1 to B16 in `docs/reviews/phase-01.md`. |

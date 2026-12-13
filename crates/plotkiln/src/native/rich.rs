@@ -1,4 +1,4 @@
-//! Rich text on the native route (week 3, D3): plotly.js's pseudo-HTML in
+//! Rich text on the native route (phase 3, D3): plotly.js's pseudo-HTML in
 //! titles, tick labels and legend text, parsed once and shared by the gate,
 //! text measurement and drawing.
 //!

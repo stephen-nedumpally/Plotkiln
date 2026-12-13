@@ -1,15 +1,15 @@
-# Week 3 results
+# Phase 3 results
 
-Filled in as the deliverables of `docs/plan/week-03.md` land; D11 adds the
+Filled in as the deliverables of `docs/plan/phase-03.md` land; D11 adds the
 benchmark run itself.
 
-## Before any week-3 feature (measured 2026-12-13, after D1)
+## Before any phase-3 feature (measured 2026-12-13, after D1)
 
-The week-2 gate on the realistic corpus (`bench/corpus/realistic/`, 200
+The phase-2 gate on the realistic corpus (`bench/corpus/realistic/`, 200
 figures, D2), with the corpus frozen before any feature landed:
 
 - gate-eligible: **28 of 200 (14.0%)**; full census in
-  `realistic_gate_week2.txt` and per figure in `realistic_gate_week2.tsv`.
+  `realistic_gate_phase2.txt` and per figure in `realistic_gate_phase2.tsv`.
 - `auto` routed natively: **27 of 200 (13.5%)** (one eligible figure is
   refused after layout); `plotkiln batch --list bench/corpus/realistic.txt
   -j 4`.
@@ -17,7 +17,7 @@ figures, D2), with the corpus frozen before any feature landed:
   subplot 9, axis_range_explicit 7, legend_layout 3, and 4 figures with
   trace types no route in this build draws (scattergl, splom, parcoords).
 
-On the proxy corpus (224 figures) the same gate takes 47 (21.0%). Week-3
+On the proxy corpus (224 figures) the same gate takes 47 (21.0%). Phase-3
 targets: proxy at least 40%, realistic auto-routed at least 35%.
 
 ## Ground truth for the new parts (D10, measured 2026-12-13)
@@ -71,7 +71,7 @@ cannot foresee, so those figures stay refused after layout
   figures, largest 0.485 px, none over 0.5 px.
 - No hash of an earlier native figure changed; 12 entries were added to
   `tests/data/native_svg_hashes.json`.
-- The 20 realistic figures week 2 refused for `rich_text` mostly carry
+- The 20 realistic figures phase 2 refused for `rich_text` mostly carry
   other refusals too (category or date axes, subplots, bar traces); they
   now stop at those, which D4 to D9 address.
 
@@ -345,7 +345,7 @@ every `title.side`.
   from the corpus) identical at every anchor; `native_diff_proxy_d9.md`,
   `native_diff_realistic_d9.md`. Pixels at threshold 0: fixtures 238/238,
   proxy corpus 100/100, realistic corpus 113/113.
-- Share drawn natively: proxy 100 of 224 (44.6%, was 37.1%; the week-3
+- Share drawn natively: proxy 100 of 224 (44.6%, was 37.1%; the phase-3
   target is 40%), realistic 113 of 200 (56.5%, was 52.5%).
 - `legend_layout` refusals: proxy 23 to 6 (three legends taller than the
   plot, two with group titles, one with a second legend), realistic 11 to

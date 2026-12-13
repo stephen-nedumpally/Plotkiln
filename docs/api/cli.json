@@ -3,24 +3,24 @@
   "info": {
     "title": "plotkiln command-line interface",
     "version": "0.1.0",
-    "status": "week 2: fallback route (plotly.js in QuickJS) and native route for scatter on linear axes (--route native); auto still uses the fallback",
+    "status": "phase 2: fallback route (plotly.js in QuickJS) and native route for scatter on linear axes (--route native); auto still uses the fallback",
     "description": "Renders Plotly figure JSON to SVG, PNG or PDF without a browser. This file is the machine-readable reference for the CLI, in the spirit of an OpenAPI document: every command, argument, default, output and exit code. The HTML page docs/cli.html is generated from it by docs/site/build.py. Keep it in step with crates/plotkiln-cli/src/main.rs."
   },
   "interfaces": [
     {
       "name": "CLI",
-      "status": "built (week 1)",
+      "status": "built (phase 1)",
       "reference": "this file"
     },
     {
       "name": "Rust library (crate plotkiln)",
-      "status": "built (week 1)",
+      "status": "built (phase 1)",
       "reference": "docs/ARCHITECTURE.md#public-api-rust and `cargo doc`"
     },
     {
       "name": "Python package",
       "status": "planned, not built",
-      "reference": "docs/plan/ (not before week 4)"
+      "reference": "docs/plan/ (not before phase 4)"
     },
     {
       "name": "MCP server for agents",
@@ -87,13 +87,13 @@
       "name": "--route",
       "value": "auto|native|fallback",
       "default": "auto",
-      "description": "Renderer. native: draw in Rust or fail with error kind not_eligible (the gate reason is in the message and in the report's route_reason). fallback: plotly.js in QuickJS. auto: the router runs the native gate and draws natively when the figure passed it and every one of its feature tags is approved (info's auto_native_tags; the week-2 base, with no tags, is approved since week 3); otherwise the fallback draws it. The environment variable PLOTKILN_ROUTE (auto, native or fallback) fixes what auto means, as a kill switch; it does not override an explicit --route native or fallback. PLOTKILN_NATIVE_DENY=<tag,...> refuses the listed native tags on every route (gate reason tag_denied); an unknown tag name is an options error. Week 3."
+      "description": "Renderer. native: draw in Rust or fail with error kind not_eligible (the gate reason is in the message and in the report's route_reason). fallback: plotly.js in QuickJS. auto: the router runs the native gate and draws natively when the figure passed it and every one of its feature tags is approved (info's auto_native_tags; the phase-2 base, with no tags, is approved since phase 3); otherwise the fallback draws it. The environment variable PLOTKILN_ROUTE (auto, native or fallback) fixes what auto means, as a kill switch; it does not override an explicit --route native or fallback. PLOTKILN_NATIVE_DENY=<tag,...> refuses the listed native tags on every route (gate reason tag_denied); an unknown tag name is an options error. Phase 3."
     },
     {
       "name": "--png-compression",
       "value": "fast|balanced|high",
       "default": "balanced",
-      "description": "PNG compression level. Measured on the native set (bench/results/week2/native-bench.md): fast is about 35% quicker and about 80% larger than balanced; high is about 50% slower for no smaller files. Ignored for SVG and PDF."
+      "description": "PNG compression level. Measured on the native set (bench/results/phase2/native-bench.md): fast is about 35% quicker and about 80% larger than balanced; high is about 50% slower for no smaller files. Ignored for SVG and PDF."
     }
   ],
   "commands": [
@@ -232,7 +232,7 @@
     },
     {
       "name": "inspect",
-      "summary": "Render one figure with the fallback and print plotly.js's internal state as JSON: subplot rectangles, each axis's range, ticks, tick label and title positions, the legend settings and drawn box, and each full trace. The ground truth the native renderer is tested against (tools/make_goldens.py, bench/native_diff.py). Week 2.",
+      "summary": "Render one figure with the fallback and print plotly.js's internal state as JSON: subplot rectangles, each axis's range, ticks, tick label and title positions, the legend settings and drawn box, and each full trace. The ground truth the native renderer is tested against (tools/make_goldens.py, bench/native_diff.py). Phase 2.",
       "usage": "plotkiln inspect [OPTIONS] <INPUT>",
       "arguments": [
         {
@@ -258,7 +258,7 @@
           "ref": "common_options"
         }
       ],
-      "stdout": "Pretty-printed JSON. Its shape is defined by __plotkiln_inspect in js/src/entry.js and may change between weeks; it is a test tool, not a stable interface.",
+      "stdout": "Pretty-printed JSON. Its shape is defined by __plotkiln_inspect in js/src/entry.js and may change between phases; it is a test tool, not a stable interface.",
       "stderr": "Errors only.",
       "exit_codes": {
         "0": "printed",
@@ -323,12 +323,12 @@
     {
       "kind": "not_eligible",
       "source": "library",
-      "meaning": "--route native was asked for and the native gate refused the figure. The gate reason is in the message and in the report's route_reason, the attribute in route_detail. Week 2."
+      "meaning": "--route native was asked for and the native gate refused the figure. The gate reason is in the message and in the report's route_reason, the attribute in route_detail. Phase 2."
     },
     {
       "kind": "native",
       "source": "library",
-      "meaning": "The native renderer failed on a figure that passed its gate (a bug; panics inside it are caught and reported this way). Under --route auto the fallback draws the figure instead (route_reason native_bailed). Week 2."
+      "meaning": "The native renderer failed on a figure that passed its gate (a bug; panics inside it are caught and reported this way). Under --route auto the fallback draws the figure instead (route_reason native_bailed). Phase 2."
     },
     {
       "kind": "io",
@@ -342,11 +342,11 @@
     }
   ],
   "gate_reasons": {
-    "description": "Stable codes for why the native gate refused a figure (report field route_reason, error message of not_eligible). The list is also printed by `plotkiln info` (gate_reasons). Week 2. The text of each code is taken from crates/plotkiln/src/native/reason.rs.",
+    "description": "Stable codes for why the native gate refused a figure (report field route_reason, error message of not_eligible). The list is also printed by `plotkiln info` (gate_reasons). Phase 2. The text of each code is taken from crates/plotkiln/src/native/reason.rs.",
     "codes": {
       "trace_type": "A trace type the native renderer does not draw.",
       "subplot": "More than one pair of cartesian axes, or traces on axes other than x/y.",
-      "axis_type": "An axis type other than linear, category or date (log and other unported types), or a value the axis type cannot draw (a non-number on a linear axis). Narrowed in week 3: category axes (D5) and date axes (D6) are native.",
+      "axis_type": "An axis type other than linear, category or date (log and other unported types), or a value the axis type cannot draw (a non-number on a linear axis). Narrowed in phase 3: category axes (D5) and date axes (D6) are native.",
       "unsupported_key": "A user attribute the defaults pass did not consume and that is not on the audited ignore list.",
       "unsupported_value": "A consumed attribute whose value the native renderer does not draw.",
       "axis_range_explicit": "range given explicitly on an axis.",
@@ -356,7 +356,7 @@
       "axis_position": "side, anchor, position, overlaying, mirror.",
       "axis_extra": "Range sliders, rangebreaks, minor ticks, tickson, griddash, labelalias, layer.",
       "tick_label_style": "ticklabelposition, ticklabeloverflow, ticklabelstep, ticklabelindex, ticklabelshift, ticklabelstandoff.",
-      "tickformat": "tickformat (the d3-format subset arrives in week 3).",
+      "tickformat": "tickformat (the d3-format subset arrives in phase 3).",
       "margin_option": "margin.pad or margin.autoexpand: false.",
       "automargin_would_push": "Axis automargin would move a margin (only while that is unported).",
       "legend_layout": "Legend placement or styling the native legend does not draw.",
@@ -368,19 +368,19 @@
       "separators": "separators other than the default.",
       "no_visible_data": "Nothing visible to draw (no traces, or all hidden); plotly.js then draws an empty plot area with different defaults.",
       "layout_component": "A layout component that is not drawn natively (shapes, annotations, images, sliders, updatemenus, colorbars, ...).",
-      "category_feature": "A category-axis feature not drawn natively: multicategory, by-value categoryorder (total, sum, min, max, mean, median, geometric mean), tickson: boundaries, x0/dx steps on a category axis, booleans, objects or Object.prototype names as category values, or a sorted order with a trace that has no array on that axis (plotly.js throws). Week 3.",
-      "date_feature": "A date-axis feature not drawn natively: non-gregorian calendars (axis calendar or layout.calendar), ticklabelmode: period, rangebreaks, a range selector, tickformatstops, a tickformat plotly.js's d3 cannot read, minallowed/maxallowed or partial autorange on a date axis, numeric (millisecond) range ends, tick0, tickvals or data values (plotly.js reads them in the local time zone), two-digit years (their century depends on the clock), implicit x0/dx steps on a date axis (an explicit string x0 still stops at axis_type), or a data value that is not a date string or null. Week 3.",
-      "bar_feature": "A bar-trace feature not drawn natively: text drawn on the bars (any text or a texttemplate when textposition is inside, outside or auto; textposition: none is drawn), rounded corners (marker.cornerradius, barcornerradius), barnorm, base, offset or width given as arrays, textposition as an array, marker.color as an array that is shorter than the trace or holds a non-colour, colour scales on the marker or its line, marker.line.color, marker.line.width or marker.opacity as arrays, patterns, and error bars. Week 3.",
-      "tag_denied": "A feature tag the figure needs is refused for this run (PLOTKILN_NATIVE_DENY); the detail names the tag and the path. Week 3."
+      "category_feature": "A category-axis feature not drawn natively: multicategory, by-value categoryorder (total, sum, min, max, mean, median, geometric mean), tickson: boundaries, x0/dx steps on a category axis, booleans, objects or Object.prototype names as category values, or a sorted order with a trace that has no array on that axis (plotly.js throws). Phase 3.",
+      "date_feature": "A date-axis feature not drawn natively: non-gregorian calendars (axis calendar or layout.calendar), ticklabelmode: period, rangebreaks, a range selector, tickformatstops, a tickformat plotly.js's d3 cannot read, minallowed/maxallowed or partial autorange on a date axis, numeric (millisecond) range ends, tick0, tickvals or data values (plotly.js reads them in the local time zone), two-digit years (their century depends on the clock), implicit x0/dx steps on a date axis (an explicit string x0 still stops at axis_type), or a data value that is not a date string or null. Phase 3.",
+      "bar_feature": "A bar-trace feature not drawn natively: text drawn on the bars (any text or a texttemplate when textposition is inside, outside or auto; textposition: none is drawn), rounded corners (marker.cornerradius, barcornerradius), barnorm, base, offset or width given as arrays, textposition as an array, marker.color as an array that is shorter than the trace or holds a non-colour, colour scales on the marker or its line, marker.line.color, marker.line.width or marker.opacity as arrays, patterns, and error bars. Phase 3.",
+      "tag_denied": "A feature tag the figure needs is refused for this run (PLOTKILN_NATIVE_DENY); the detail names the tag and the path. Phase 3."
     }
   },
   "route_reasons": {
-    "description": "Router codes in route_reason when the figure was not refused by the gate. Week 2.",
+    "description": "Router codes in route_reason when the figure was not refused by the gate. Phase 2.",
     "codes": {
       "requested": "the caller asked for this route explicitly",
       "env": "auto was resolved by PLOTKILN_ROUTE",
-      "auto_native_off": "auto: the figure passed the gate, but one or more of its feature tags is not approved for auto yet; route_detail lists them, comma-separated (week 3; in week 2 every gate-passing figure)",
-      "auto_native": "auto: the figure passed the gate and all its feature tags are approved (the base, with no tags, since week 3)",
+      "auto_native_off": "auto: the figure passed the gate, but one or more of its feature tags is not approved for auto yet; route_detail lists them, comma-separated (phase 3; in phase 2 every gate-passing figure)",
+      "auto_native": "auto: the figure passed the gate and all its feature tags are approved (the base, with no tags, since phase 3)",
       "native_bailed": "auto: the native renderer failed, so the fallback drew it",
       "no_fallback": "auto in a build without the fallback: native is the only route"
     }

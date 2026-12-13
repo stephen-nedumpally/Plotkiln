@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the template proxy corpus (week 2, D11).
+"""Writes the template proxy corpus (phase 2, D11).
 
 Real plotly.py figures differ from plotly.js's image-test mocks in two ways
 that matter to the native route: they always carry `layout.template`

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compares the native renderer with plotly.js's own internals (week 2, D9).
+"""Compares the native renderer with plotly.js's own internals (phase 2, D9).
 
 For every figure:
 
@@ -9,7 +9,7 @@ For every figure:
   candidate  `plotkiln batch --route native -f svg`, then the same anchors
              read back from the SVG text
 
-and compares the anchors (week-2 plan, decision 3):
+and compares the anchors (phase-2 plan, decision 3):
 
   plot     plot rectangle of each subplot: overplot group translate plus
            its <clipPath class="plotclip"> rect, against the axes' _offset
@@ -23,9 +23,9 @@ and compares the anchors (week-2 plan, decision 3):
            position inside the legend
   traces   trace groups in document order: type, number of marker paths
            and line paths
-  layers   (week 3) trace layers of each subplot in drawing order
+  layers   (phase 3) trace layers of each subplot in drawing order
            ("barlayer mlayer", "scatterlayer mlayer", ...)
-  geometry (week 3) per trace group, every fill, line and point path (a
+  geometry (phase 3) per trace group, every fill, line and point path (a
            marker or a bar): the transform and d, compared as path
            strings whose commands must match exactly and whose numbers
            must agree within --geom-tol px (default 0.01)
@@ -33,7 +33,7 @@ and compares the anchors (week-2 plan, decision 3):
 Strings must match exactly; numbers within --tol px (default 0.5);
 geometry within --geom-tol px.
 
-With --kaleido DIR (week 3, D10), the text anchors of each native SVG are
+With --kaleido DIR (phase 3, D10), the text anchors of each native SVG are
 also read against Kaleido's SVG of the same figure (DIR/<name>.svg, as
 written by `bench/kaleido_worker.py refs`): Chrome measures text with its
 own font stack, so this is reported (largest delta, anchors over 0.5 px and
@@ -233,7 +233,7 @@ def anchors_from_inspect(d):
         out["layers/%s" % sp] = " ; ".join(layers)
     for i, t in enumerate(d.get("drawn_traces") or []):
         g = t.get("geometry")
-        if g is None:  # a dump from before week 3
+        if g is None:  # a dump from before phase 3
             continue
         for kind in GEOMETRY_KINDS:
             put_geometry(out, i, kind, g.get(kind) or [])

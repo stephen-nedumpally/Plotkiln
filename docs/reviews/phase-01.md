@@ -1,6 +1,6 @@
-# Week 1 review: findings and fixes
+# Phase 1 review: findings and fixes
 
-Three reviewer agents checked the week-1 work independently on 2026-12-13,
+Three reviewer agents checked the phase-1 work independently on 2026-12-13,
 each with a role brief from `.agents/roles/`: Rust (`rust-reviewer.md`),
 JavaScript shim (`js-reviewer.md`) and benchmark (`bench-reviewer.md`).
 Each reproduced what it reported (scripts and outputs stayed in the
@@ -10,7 +10,7 @@ reported 61 findings, 15 of them high severity.
 This page lists every finding that changed code or docs, what was done, and
 how it was checked. Status values: **fixed** (code changed and checked),
 **documented** (behaviour kept, written down in `KNOWN_ISSUES.md` with the
-reason), **deferred** (planned for a named week).
+reason), **deferred** (planned for a named phase).
 
 ## Rust (crates/plotkiln, crates/plotkiln-cli)
 
@@ -60,7 +60,7 @@ reason), **deferred** (planned for a named week).
 | J17 | low | Arc flags written without separators (`A5 5 0 015 5`) parsed wrongly | fixed | `nextFlag()` reads single-digit flags |
 | J18 | low | `getComputedTextLength` on a tspan laid out the whole text first | fixed | Only the tspan's own text |
 | J19 | low | `insertBefore(node, node)` threw | fixed | Treated as insert before the next sibling |
-| J20 | low | `tspan` bounding boxes approximate | deferred | Week 2, with text layout work |
+| J20 | low | `tspan` bounding boxes approximate | deferred | Phase 2, with text layout work |
 | J21 | info | Pixel losses in `font-weight-*`, `font-textshadow-*`, `font-variant-*` come mostly from this machine having Inter installed while upstream CI fell back to serif | documented | `KNOWN_ISSUES.md`; the accuracy setup should use CI's font set |
 
 ## Benchmark (bench/)
@@ -68,8 +68,8 @@ reason), **deferred** (planned for a named week).
 | ID | Sev. | Finding | Status | What was done |
 |---|---|---|---|---|
 | B1 | high | Kaleido used plotly.py's bundled plotly.js 3.x while plotkiln ran 4.3.1 | fixed | Kaleido gets the pinned commit's `dist/plotly.min.js`; the run stops if versions differ; versions and sha256 recorded |
-| B2 | high | The summary's explanation of Kaleido's accuracy was wrong (baselines come from Kaleido 1.2, Chrome 154, MathJax v4 and CI fonts; here Chrome 142, no MathJax) | fixed | Text corrected in the summary and `BENCHMARKS.md`; week-1 Kaleido accuracy numbers withdrawn |
-| B3 | high | Memory was RSS summed over Chrome's processes, counting shared pages many times | fixed | PSS from `smaps_rollup` over the process tree; `memory_metric: "pss"` in the summary; week-1 memory numbers withdrawn |
+| B2 | high | The summary's explanation of Kaleido's accuracy was wrong (baselines come from Kaleido 1.2, Chrome 154, MathJax v4 and CI fonts; here Chrome 142, no MathJax) | fixed | Text corrected in the summary and `BENCHMARKS.md`; phase-1 Kaleido accuracy numbers withdrawn |
+| B3 | high | Memory was RSS summed over Chrome's processes, counting shared pages many times | fixed | PSS from `smaps_rollup` over the process tree; `memory_metric: "pss"` in the summary; phase-1 memory numbers withdrawn |
 | B4 | high | An existing run directory reused stale PNGs | fixed | Existing run directory refused unless `--force`, which clears it |
 | B5 | med | Polling `/proc` every 5 ms slowed the measured process (Kaleido about 9%) | fixed | Separate timing passes (no polling) and memory passes |
 | B6 | med | No provenance | fixed | `provenance.json`: argv, start and end time, binary sha256, plotly.js file and sha256, tool versions |
@@ -86,11 +86,11 @@ reason), **deferred** (planned for a named week).
 
 ## What the review changed in the numbers
 
-See `docs/BENCHMARKS.md`: the week-1 run (`bench/results/week1`) is kept for
+See `docs/BENCHMARKS.md`: the phase-1 run (`bench/results/phase1`) is kept for
 the record, but its Kaleido accuracy and all memory figures are withdrawn.
-The rerun (`week1-rerun`) uses the fixed harness and the fixed shim.
+The rerun (`phase1-rerun`) uses the fixed harness and the fixed shim.
 
-| Measure | week1 (withdrawn in part) | week1-rerun |
+| Measure | phase1 (withdrawn in part) | phase1-rerun |
 |---|---|---|
 | Kaleido within 0.1% of baseline | 94.7% (different plotly.js) | 98.4% |
 | Kaleido within 1% | 96.5% | 99.0% |

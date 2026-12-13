@@ -18,7 +18,7 @@ native gate                native::supply_defaults: plotly.js's defaults pass, p
 (native/defaults)          refuses anything the native route does not draw, with a reason
    │
    ▼
-router   (router.rs)       --route native | fallback | auto. Week 2: auto always picks
+router   (router.rs)       --route native | fallback | auto. Phase 2: auto always picks
    │                       the fallback (no feature set is switched on for auto yet)
    ├─────────────► native   (native/)   plotly.js's layout and drawing for scatter on
    │                                    linear axes, ported to Rust → SVG text
@@ -33,7 +33,7 @@ SVG string
 output   (output.rs)       SVG as is │ PNG via resvg (three compression levels) │ PDF via svg2pdf
 ```
 
-The native path, the 12-week plan and the landscape behind these choices are
+The native path, the 12-phase plan and the landscape behind these choices are
 in the design document "Native Plotly renderer in Rust: landscape and
 architecture" (kept outside the repository). This file describes what is in
 the code now.
@@ -47,7 +47,7 @@ the code now.
 | `crates/plotkiln/src/fallback.rs` | QuickJS engine: loads `js/dist/fallback.js` once, runs renders, owns the event loop and limits. Behind the default `fallback` feature. |
 | `crates/plotkiln/src/fonts.rs` | Font database, CSS family resolution, per-character fallback, text measurement (rustybuzz), and the `usvg::FontResolver` that resvg draws with. |
 | `crates/plotkiln/src/router.rs` | Trace types per route, `RouteRequest` (`auto`, `native`, `fallback`), the `PLOTKILN_ROUTE` kill switch, route reason codes, and the decision for a figure. |
-| `crates/plotkiln/src/native/` | The native renderer (week 2). See "The native route in detail" below. |
+| `crates/plotkiln/src/native/` | The native renderer (phase 2). See "The native route in detail" below. |
 | `crates/plotkiln/tests/figures/native/` | 45 test figures for the native route, each with a `.golden.json` (plotly.js's internal state from `plotkiln inspect`). |
 | `crates/plotkiln/tests/data/scatter/` | Expected scatter SVG paths from plotly.js, per test figure (`make_expected.py`). |
 | `crates/plotkiln/src/typed_arrays.rs` | Decodes plotly.py's `{"dtype","bdata","shape"}` arrays to plain JSON arrays. |
@@ -60,7 +60,7 @@ the code now.
 | `js/src/entry.js` | The functions Rust calls: `__plotkiln_start`, `__plotkiln_poll`, `__plotkiln_reset`, `__plotkiln_version`. |
 | `js/build.sh` | Builds the pinned plotly.js bundle and concatenates `js/dist/fallback.js`. |
 | `js/dist/` | Committed build output and `MANIFEST.txt` with SHA-256 hashes, so `cargo build` needs no Node. |
-| `bench/` | Benchmark harness: `run.py`, `kaleido_worker.py`, `compare.mjs`; week 2 adds `native_bench.py`, `native_diff.py`, `native_pixels.py`, `fallback_memory.py` and the proxy corpus `bench/corpus/`. Results per week in `bench/results/`. |
+| `bench/` | Benchmark harness: `run.py`, `kaleido_worker.py`, `compare.mjs`; phase 2 adds `native_bench.py`, `native_diff.py`, `native_pixels.py`, `fallback_memory.py` and the proxy corpus `bench/corpus/`. Results per phase in `bench/results/`. |
 | `tools/` | `make_goldens.py` (goldens from `plotkiln inspect`), golden generators for ticks and colours, `gen_schema.py`. |
 | `docs/` | This file, plans, reviews, benchmarks, naming, known issues, the CLI reference (`docs/api/`) and the HTML site (`docs/*.html`, built by `docs/site/build.py`). |
 | `.agents/roles/` | Briefs for the agent roles that build and review the project. |
@@ -116,7 +116,7 @@ differs from the stamp file next to it, never moves a checkout passed in
   - `__plotkiln_encode_png(w, h, Uint8Array)` returns base64 PNG (canvas
     `toDataURL`).
   - `__plotkiln_decode_image(dataUri)` returns `[w, h, Uint8Array]` or `null`.
-    PNG data URIs only in week 1.
+    PNG data URIs only in phase 1.
 
 ### DOM shim (dom.js)
 
@@ -178,7 +178,7 @@ face.
 - **PDF:** usvg 0.51 converts text to outlines, the tree is written back to
   SVG, and svg2pdf 0.13 makes the PDF. This avoids loading a second font
   database (svg2pdf uses an older usvg). Text in PDFs is therefore not
-  selectable in week 1.
+  selectable in phase 1.
 
 ### Sizes
 
@@ -193,13 +193,13 @@ pixels after `scale`.
 
 Every failure has a stable kind, used in batch reports and tests:
 `figure`, `unsupported`, `plotly`, `js`, `timeout`, `memory`, `fonts`, `svg`,
-`options`, `not_available`, and from week 2 `not_eligible` (the gate refused
+`options`, `not_available`, and from phase 2 `not_eligible` (the gate refused
 a figure under `--route native`) and `native` (the native renderer failed)
 from the library, plus `io` and `panic` from the CLI. The CLI reference (`docs/api/`) describes each.
 
 ## The native route in detail
 
-Week 2 built the first slice: `scatter` traces on one pair of linear axes,
+Phase 2 built the first slice: `scatter` traces on one pair of linear axes,
 with titles, tick labels, the legend and automargin. Everything is ported
 from plotly.js 4.3.1 at commit `86000aab`, function by function, and each
 ported function names its source file and function in a comment.
@@ -237,11 +237,11 @@ limit).
    native model with them field by field.
 2. **At SVG anchors.** `bench/native_diff.py` compares native SVG with
    plotly.js's internal state at the plot rectangle, every tick label, the
-   titles, the legend and the trace groups (tolerance 0.5 px). Week 2: 90/90
+   titles, the legend and the trace groups (tolerance 0.5 px). Phase 2: 90/90
    eligible figures identical at every anchor.
 3. **In pixels.** `bench/native_pixels.py` renders both routes and compares
    PNGs with pixelmatch; with `--baselines` it also scores both against
-   plotly.js's own baseline images. Week 2: every eligible figure is
+   plotly.js's own baseline images. Phase 2: every eligible figure is
    pixel-identical to the fallback.
 
 ### Routing
@@ -249,7 +249,7 @@ limit).
 `RouteRequest::Auto` runs the gate on every figure and records whether the
 figure would qualify (`auto_native_off`), but draws with the fallback until
 a feature set is listed in `router::AUTO_NATIVE_FEATURE_SETS`. The rule for
-switching a set on is in `docs/plan/week-02.md` ("The week-5 rule").
+switching a set on is in `docs/plan/phase-02.md` ("The phase-5 rule").
 `PLOTKILN_ROUTE=fallback` (or `native`) fixes what `auto` means without
 overriding an explicit `--route`.
 
@@ -262,7 +262,7 @@ native. Over budget per worker, the worker runs the engine's garbage
 collector and `malloc_trim`; if that is not enough it drops the engine and
 the next fallback figure loads a new one (about 180 ms). This bounds memory
 between figures, not the peak inside one. Measured over the 963-figure
-corpus in `bench/results/week2/fallback-memory.md`.
+corpus in `bench/results/phase2/fallback-memory.md`.
 
 ## Public API (Rust)
 
@@ -279,7 +279,7 @@ println!("{:?} via {:?}", out.timings, out.decision.route);
 per thread. `Fonts` is shared across threads through `Arc` with
 `Renderer::with_fonts`.
 
-Week 2 added `RenderOptions::route` and `png_compression`, per-stage
+Phase 2 added `RenderOptions::route` and `png_compression`, per-stage
 `Timings`, `Decision::{requested, reason, detail, feature_set}`, and these
 functions:
 

@@ -5,7 +5,7 @@
 //! (v4.3.1), from `src/lib/dates.js` (`DATETIME_REGEXP`, `dateTime2ms` for
 //! the gregorian calendar and `isDateTime`).
 //!
-//! The native route draws no date axes yet (week 3, D6). Autotype still has
+//! The native route draws no date axes yet (phase 3, D6). Autotype still has
 //! to know whether a value is a date, because `moreDates` decides between a
 //! date axis, which the gate refuses, and a category or linear axis, which
 //! it draws.
@@ -483,7 +483,7 @@ pub fn round_trip(v: f64) -> Option<f64> {
     }
 }
 
-/// `dateTick0(calendar, dayOfWeek)` in ms: 2000-01-01, or with
+/// `dateTick0(calendar, dayOfPhase)` in ms: 2000-01-01, or with
 /// `day_of_week` 1 the Sunday 2000-01-02, 2 the Monday after it.
 pub fn date_tick0(day_of_week: u32) -> f64 {
     let base = (days_from_civil(2000, 1, 1) * ONEDAY_I) as f64;

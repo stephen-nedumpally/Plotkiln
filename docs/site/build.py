@@ -33,11 +33,11 @@ PAGES = [
     ("architecture.html", "Architecture", ["docs/ARCHITECTURE.md"], "Architecture"),
     ("cli.html", "CLI reference", None, "CLI reference"),
     ("plan.html", "Planned vs built", ["docs/plan/STATUS.md"], "Planned vs built"),
-    ("plan-week-01.html", "Week 1 plan", ["docs/plan/week-01.md"], None),
-    ("plan-week-02.html", "Week 2 plan", ["docs/plan/week-02.md"], None),
-    ("plan-week-03.html", "Week 3 plan", ["docs/plan/week-03.md"], None),
-    ("reviews.html", "Reviews: findings and fixes", ["docs/reviews/week-01.md", "docs/reviews/week-02-plan.md",
-                                                                    "docs/reviews/week-02.md", "docs/reviews/week-03-plan.md"],
+    ("plan-phase-01.html", "Phase 1 plan", ["docs/plan/phase-01.md"], None),
+    ("plan-phase-02.html", "Phase 2 plan", ["docs/plan/phase-02.md"], None),
+    ("plan-phase-03.html", "Phase 3 plan", ["docs/plan/phase-03.md"], None),
+    ("reviews.html", "Reviews: findings and fixes", ["docs/reviews/phase-01.md", "docs/reviews/phase-02-plan.md",
+                                                                    "docs/reviews/phase-02.md", "docs/reviews/phase-03-plan.md"],
      "Reviews"),
     ("benchmarks.html", "Benchmarks", ["docs/BENCHMARKS.md"], "Benchmarks"),
     ("known-issues.html", "Known issues", ["docs/KNOWN_ISSUES.md"], "Known issues"),
@@ -52,10 +52,10 @@ PAGES = [
 SITE_LINKS = {
     "AGENTS.md": "index.html", "docs/ARCHITECTURE.md": "architecture.html", "docs/BENCHMARKS.md": "benchmarks.html",
     "docs/KNOWN_ISSUES.md": "known-issues.html", "CHANGELOG.md": "changelog.html", "docs/NAMING.md": "naming.html",
-    "docs/plan/STATUS.md": "plan.html", "docs/plan/week-01.md": "plan-week-01.html",
-    "docs/plan/week-02.md": "plan-week-02.html", "docs/plan/week-03.md": "plan-week-03.html",
-    "docs/reviews/week-01.md": "reviews.html", "docs/reviews/week-03-plan.md": "reviews.html",
-    "docs/reviews/week-02-plan.md": "reviews.html", "docs/reviews/week-02.md": "reviews.html",
+    "docs/plan/STATUS.md": "plan.html", "docs/plan/phase-01.md": "plan-phase-01.html",
+    "docs/plan/phase-02.md": "plan-phase-02.html", "docs/plan/phase-03.md": "plan-phase-03.html",
+    "docs/reviews/phase-01.md": "reviews.html", "docs/reviews/phase-03-plan.md": "reviews.html",
+    "docs/reviews/phase-02-plan.md": "reviews.html", "docs/reviews/phase-02.md": "reviews.html",
     "docs/api/cli.json": "cli.html",
 }
 
@@ -213,7 +213,7 @@ def parse_list(lines, i, page_dir_rel):
 
 
 def available():
-    """Pages whose sources exist (a week's plan appears once it is written)."""
+    """Pages whose sources exist (a phase's plan appears once it is written)."""
     return [p for p in PAGES if p[2] is None or any(os.path.exists(os.path.join(ROOT, r)) for r in p[2])]
 
 

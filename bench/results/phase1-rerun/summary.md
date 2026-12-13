@@ -1,4 +1,4 @@
-# Benchmark run week1-rerun
+# Benchmark run phase1-rerun
 
 ```
 platform: Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39
@@ -37,7 +37,7 @@ versions: node v22.23.5, pixelmatch 7.2.0, kaleido 1.5.2, choreographer 1.4.0, p
 | Pixel-exact vs baseline | 2.2% | 5.8% |
 | Within 0.1% of pixels | 81.0% | 98.4% |
 | Within 1% of pixels | 97.1% | 99.0% |
-| Native share | 0% (week 1: fallback only) | n/a |
+| Native share | 0% (phase 1: fallback only) | n/a |
 
 ## How to read this
 

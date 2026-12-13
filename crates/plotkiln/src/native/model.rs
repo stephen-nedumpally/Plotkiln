@@ -11,7 +11,7 @@ use serde_json::Value;
 use super::tags::TagSet;
 use super::ticks::{TickFormat, TickMode};
 
-/// Deprecated feature-set name: a figure with no feature tags (the week-2
+/// Deprecated feature-set name: a figure with no feature tags (the phase-2
 /// base, scatter traces on one pair of linear axes).
 pub const FEATURE_SCATTER_LINEAR: &str = "scatter_linear";
 /// Deprecated feature-set name: a figure with one or more feature tags.
@@ -779,7 +779,7 @@ pub struct FullFigure {
     pub bar: Option<BarLayout>,
     /// Traces with `visible` true or `'legendonly'`, in `data` order.
     pub traces: Vec<Trace>,
-    /// The feature tags the gate admitted (empty for the week-2 base).
+    /// The feature tags the gate admitted (empty for the phase-2 base).
     pub features: TagSet,
 }
 
@@ -790,7 +790,7 @@ pub struct FullFigure {
 pub enum Trace {
     /// `type: 'scatter'`.
     Scatter(Scatter),
-    /// `type: 'bar'` (week 3, D7).
+    /// `type: 'bar'` (phase 3, D7).
     Bar(Bar),
 }
 

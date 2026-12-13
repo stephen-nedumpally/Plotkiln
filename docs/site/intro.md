@@ -16,8 +16,8 @@ says which file it came from.
 | work on the code as an agent or a new contributor | the agent guide below (it is `AGENTS.md`) |
 | understand how a figure becomes an image | [Architecture](../ARCHITECTURE.md) |
 | call the CLI or parse its reports | [CLI reference](../api/cli.json) |
-| see what each week planned and what was built | [Planned vs built](../plan/STATUS.md) |
-| see what reviewers found and how it was fixed | [Reviews](../reviews/week-02.md) |
+| see what each phase planned and what was built | [Planned vs built](../plan/STATUS.md) |
+| see what reviewers found and how it was fixed | [Reviews](../reviews/phase-02.md) |
 | check speed, memory and accuracy against Kaleido | [Benchmarks](../BENCHMARKS.md) |
 | know what is still wrong before you "fix" it | [Known issues](../KNOWN_ISSUES.md) |
 | see what changed, release by release | [Changelog](../../CHANGELOG.md) |
@@ -26,6 +26,6 @@ says which file it came from.
 
 | Interface | Status |
 |---|---|
-| CLI: `plotkiln render`, `plotkiln batch`, `plotkiln info` | built (week 1); `--route`, `--png-compression`, `--engine-recycle-mb`, `plotkiln inspect` added in week 2 |
-| Rust library: `plotkiln::Renderer` | built (week 1); native route for scatter on linear axes in week 2 |
+| CLI: `plotkiln render`, `plotkiln batch`, `plotkiln info` | built (phase 1); `--route`, `--png-compression`, `--engine-recycle-mb`, `plotkiln inspect` added in phase 2 |
+| Rust library: `plotkiln::Renderer` | built (phase 1); native route for scatter on linear axes in phase 2 |
 | Python package, MCP server, HTTP service | planned, not built |

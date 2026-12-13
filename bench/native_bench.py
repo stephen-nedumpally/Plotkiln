@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Speed, size and memory of the native route (week 2, D10, D12, D13).
+"""Speed, size and memory of the native route (phase 2, D10, D12, D13).
 
     cargo build --release -p plotkiln-cli
-    python3 bench/native_bench.py --md bench/results/week2/native-bench.md \\
-        --json bench/results/week2/native-bench.json
+    python3 bench/native_bench.py --md bench/results/phase2/native-bench.md \\
+        --json bench/results/phase2/native-bench.json
 
 What it measures, all on this machine, one worker, PNG output:
 
@@ -19,7 +19,7 @@ What it measures, all on this machine, one worker, PNG output:
 * Sets: the warm rows are reported for the whole native set and for each
   part of it: the native test figures (written for the gate, so they flatter
   it), the proxy corpus figures made from plotly.py templates (`tmpl_`) and
-  those made with plotly express (`px_`). The week targets are judged on the
+  those made with plotly express (`px_`). The phase targets are judged on the
   proxy corpus, and only for figures with up to 1,000 points, which is what
   the target says.
 * Cold: `plotkiln render` as a new process for `--cold-sample` figures spread
@@ -351,7 +351,7 @@ def md(res):
         "",
         "Share of the proxy corpus the gate accepts: "
         f"{e['proxy_native']}/{e['proxy']} ({100 * e['proxy_native'] / max(1, e['proxy']):.0f}%). "
-        "The week-5 target is 40%.",
+        "The phase-5 target is 40%.",
     ]
     if not e["native"]:
         lines += ["", "The gate accepted no figure, so there is nothing to time."]
@@ -425,7 +425,7 @@ def md(res):
             up = w["median_ms"] / ss["native"]["median_ms"]
             lines.append(f"| {name} | {w['figures']} | {w['median_ms']:.2f} | {w['p90_ms']:.2f} | {up:.1f}x |")
     if ss["native"]:
-        lines += ["", "plotly-print is not installed (the owner is asked by week 4); its published warm time is "
+        lines += ["", "plotly-print is not installed (the owner is asked by phase 4); its published warm time is "
                   f"50 to 140 ms, which is {50 / ss['native']['median_ms']:.1f}x to "
                   f"{140 / ss['native']['median_ms']:.1f}x the native median above."]
     lines += ["", "### Slowest warm figures, scale 1", "", "| Figure | ms | svg_parse | raster | png |", "|---|---|---|---|---|"]

@@ -31,7 +31,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 NATIVE = os.path.join(ROOT, "crates", "plotkiln", "tests", "figures", "native")
 EXTRA = os.path.join(HERE, "figures")
 BINARY = os.path.join(ROOT, "target", "release", "plotkiln")
-SKIP = set()  # every native fixture is eligible since week 3 (D3)
+SKIP = set()  # every native fixture is eligible since phase 3 (D3)
 
 
 def trace_groups(svg, kind="scatter"):
@@ -83,7 +83,7 @@ def main():
                 svg = fh.read()
             groups = trace_groups(svg)
             expected = {"traces": groups}
-            # the bar layer, for the bar module's tests (week 3, D7)
+            # the bar layer, for the bar module's tests (phase 3, D7)
             bars = trace_groups(svg, "bars")
             if bars:
                 expected["bars"] = bars

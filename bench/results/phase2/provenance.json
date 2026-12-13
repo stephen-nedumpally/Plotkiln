@@ -1,0 +1,39 @@
+{
+ "run": "phase2",
+ "date": "2026-12-13",
+ "source": "working tree on top of commit 40207a5, committed unchanged in the commit that closes phase 2 (the benchmark scripts and the ms_start report field are part of that commit)",
+ "binary": {
+  "path": "target/release/plotkiln",
+  "sha256": "7a84fff5d674e4129cc7ae7b1dae1a684cebd9f5ece6e2e9bf4f8f8485a1dfdb",
+  "bytes": 11716760,
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+  "build": "cargo build --release -p plotkiln-cli"
+ },
+ "plotly_js": {
+  "version": "4.3.1",
+  "commit": "86000aab7b90ac1a6855ba09bbfe26551fc8c712"
+ },
+ "kaleido": {
+  "version": "1.5.2",
+  "plotly_py": "6.6.0",
+  "plotly_js_loaded": "dist/plotly.min.js built from the pinned commit"
+ },
+ "node": "v22.23.5",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpus": 4,
+  "kernel": "6.18.44-fc-v1607"
+ },
+ "commands": [
+  "python3 bench/native_bench.py --md bench/results/phase2/native-bench.md --json bench/results/phase2/native-bench.json",
+  "python3 bench/native_diff.py crates/plotkiln/tests/figures/native --list bench/corpus/proxy.txt --json bench/results/phase2/native-diff.json --md bench/results/phase2/native-diff.md",
+  "python3 bench/native_pixels.py --threshold 0 --md bench/results/phase2/pixels-test-figures.md --json bench/results/phase2/pixels-test-figures.json",
+  "python3 bench/native_pixels.py --list bench/corpus/proxy.txt --threshold 0 --md bench/results/phase2/pixels-proxy-corpus.md --json bench/results/phase2/pixels-proxy-corpus.json",
+  "python3 bench/native_pixels.py $PLOTLY/test/image/mocks --threshold 0 --baselines $PLOTLY/test/image/baselines --md bench/results/phase2/pixels-mocks.md --json bench/results/phase2/pixels-mocks.json",
+  "python3 bench/fallback_memory.py --list bench/results/phase1/corpus.txt --setting '--engine-recycle-mb 0' --setting '--engine-recycle-mb 256' --setting '--engine-recycle-mb 128' --md bench/results/phase2/fallback-memory.md --json bench/results/phase2/fallback-memory.json"
+ ],
+ "notes": [
+  "$PLOTLY is a plotly.js checkout at the pinned commit.",
+  "Kaleido's Chrome tried to reach www.google.com during the run; the sandbox proxy refused it. No render failed."
+ ]
+}

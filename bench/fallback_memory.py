@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Memory of one fallback worker over a long run (week 2, D13).
+"""Memory of one fallback worker over a long run (phase 2, D13).
 
-    python3 bench/fallback_memory.py --list bench/results/week1/corpus.txt \\
-        --md bench/results/week2/fallback-memory.md
+    python3 bench/fallback_memory.py --list bench/results/phase1/corpus.txt \\
+        --md bench/results/phase2/fallback-memory.md
 
 One `plotkiln batch` process with one worker renders every figure of the
 list with `--route fallback` (one QuickJS engine, reused). The process's
