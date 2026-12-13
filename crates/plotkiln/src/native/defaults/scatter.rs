@@ -18,7 +18,7 @@ use crate::native::color;
 use crate::native::convert::clean_junk;
 use crate::native::dates::{date_time_2ms, DateMs};
 use crate::native::model::{
-    AxisType, Column, MarkerSize, Mode, Orientation, Scatter, Trace, Visible,
+    AxisType, Column, LineShape, MarkerSize, Mode, Orientation, Scatter, Trace, Visible,
 };
 use crate::native::reason;
 use crate::native::schema::Table;
@@ -270,6 +270,9 @@ fn trace_defaults<'a>(
             line_color: sd.line_color,
             line_width: sd.line_width,
             line_dash: sd.line_dash,
+            line_shape: sd.line_shape,
+            line_smoothing: sd.line_smoothing,
+            line_simplify: sd.line_simplify,
             connectgaps: sd.connectgaps,
         }),
     });
@@ -339,6 +342,9 @@ struct ScatterDefaults {
     line_color: String,
     line_width: f64,
     line_dash: String,
+    line_shape: LineShape,
+    line_smoothing: f64,
+    line_simplify: bool,
     connectgaps: bool,
 }
 
@@ -519,6 +525,9 @@ fn scatter_defaults<'a>(
         line_color: String::new(),
         line_width: 2.0,
         line_dash: "solid".into(),
+        line_shape: LineShape::Linear,
+        line_smoothing: 1.0,
+        line_simplify: true,
         connectgaps: false,
     };
 
@@ -530,15 +539,24 @@ fn scatter_defaults<'a>(
 
     if has_lines {
         line_defaults(gate, co, default_color, &mut s)?;
+        // line_shape_defaults.js
         let shape = js_str(&co.coerce(gate, "line.shape", None));
-        if shape != "linear" {
+        let Some(shape) = LineShape::parse(&shape) else {
             return fail(reason::TRACE_FEATURE, co.path("line.shape"));
+        };
+        s.line_shape = shape;
+        if shape != LineShape::Linear {
+            gate.feature(Tag::LineShape, &co.path("line.shape"))?;
         }
-        co.skip(gate, "line.smoothing");
+        if shape == LineShape::Spline {
+            s.line_smoothing = num(&co.coerce(gate, "line.smoothing", None));
+        } else {
+            co.skip(gate, "line.smoothing");
+        }
         s.connectgaps = truthy(&co.coerce(gate, "connectgaps", None));
-        let simplify = co.coerce(gate, "line.simplify", None);
-        if !truthy(&simplify) {
-            return fail(reason::TRACE_FEATURE, co.path("line.simplify"));
+        s.line_simplify = truthy(&co.coerce(gate, "line.simplify", None));
+        if !s.line_simplify {
+            gate.feature(Tag::LineShape, &co.path("line.simplify"))?;
         }
     } else {
         co.skip(gate, "line");

@@ -445,6 +445,18 @@ fn trace(d: &mut Diff, t: &Scatter, g: &Value) {
         d.eq(&p("line.width"), json!(t.line_width), gl.get("width"));
         d.eq(&p("line.dash"), json!(t.line_dash), gl.get("dash"));
         d.eq(
+            &p("line.shape"),
+            json!(t.line_shape.as_str()),
+            gl.get("shape"),
+        );
+        // `line.smoothing` is not in the inspect dump; the spline paths in
+        // scatter.rs's tests check it.
+        d.eq(
+            &p("line.simplify"),
+            json!(t.line_simplify),
+            gl.get("simplify"),
+        );
+        d.eq(
             &p("connectgaps"),
             json!(t.connectgaps),
             g.get("connectgaps"),

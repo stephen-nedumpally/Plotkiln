@@ -387,6 +387,50 @@ pub enum Visible {
     LegendOnly,
 }
 
+/// `line.shape` of a scatter trace.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LineShape {
+    /// `'linear'`: straight lines between points.
+    Linear,
+    /// `'spline'`: a Catmull-Rom spline (`line.smoothing`).
+    Spline,
+    /// `'hv'`: horizontal, then vertical.
+    Hv,
+    /// `'vh'`: vertical, then horizontal.
+    Vh,
+    /// `'hvh'`: horizontal to the midpoint, vertical, horizontal.
+    Hvh,
+    /// `'vhv'`: vertical to the midpoint, horizontal, vertical.
+    Vhv,
+}
+
+impl LineShape {
+    /// The attribute value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            LineShape::Linear => "linear",
+            LineShape::Spline => "spline",
+            LineShape::Hv => "hv",
+            LineShape::Vh => "vh",
+            LineShape::Hvh => "hvh",
+            LineShape::Vhv => "vhv",
+        }
+    }
+
+    /// The shape for an attribute value; `None` for an unknown one.
+    pub fn parse(s: &str) -> Option<LineShape> {
+        Some(match s {
+            "linear" => LineShape::Linear,
+            "spline" => LineShape::Spline,
+            "hv" => LineShape::Hv,
+            "vh" => LineShape::Vh,
+            "hvh" => LineShape::Hvh,
+            "vhv" => LineShape::Vhv,
+            _ => return None,
+        })
+    }
+}
+
 /// `marker.size`: one size or one per point.
 #[derive(Clone, Debug, PartialEq)]
 pub enum MarkerSize {
@@ -460,6 +504,12 @@ pub struct Scatter {
     pub line_width: f64,
     /// `line.dash`: a named dash or a dash list in px.
     pub line_dash: String,
+    /// `line.shape`.
+    pub line_shape: LineShape,
+    /// `line.smoothing` (read only for the spline shape; 1 otherwise).
+    pub line_smoothing: f64,
+    /// `line.simplify`.
+    pub line_simplify: bool,
     /// `connectgaps`.
     pub connectgaps: bool,
 }

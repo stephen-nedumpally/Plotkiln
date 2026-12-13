@@ -38,7 +38,8 @@ pub enum Tag {
     MarkerStyle,
     /// `fill` and `stackgroup` on scatter traces (week 3, D8).
     Fill,
-    /// `line.shape` other than linear, and `line.dash` (week 3, D8).
+    /// `line.shape` other than linear, and `line.simplify: false` (week 3,
+    /// D8).
     LineShape,
     /// A legend placed by `x`, `y`, anchors or `orientation` (week 3, D9).
     LegendPosition,
@@ -102,6 +103,7 @@ pub const TAGS: &[Tag] = &[
     Tag::CategoryAxis,
     Tag::DateAxis,
     Tag::Bar,
+    Tag::LineShape,
 ];
 
 /// A set of tags.

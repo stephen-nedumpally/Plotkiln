@@ -1,0 +1,1 @@
+{"data": [{"type": "scatter", "mode": "lines", "name": "loop", "x": [0, 1, 2, 1, 0], "y": [0, -1, 0, 1, 0], "line": {"shape": "spline"}}, {"type": "scatter", "mode": "lines+markers", "name": "gap", "x": [0, 1, 2, 3, 4, 5, 6], "y": [2, 3, null, 2.5, 3.5, 2, 3], "line": {"shape": "spline", "smoothing": 0.8}}], "layout": {"showlegend": false}}

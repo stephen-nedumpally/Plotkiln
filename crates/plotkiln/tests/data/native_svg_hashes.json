@@ -688,6 +688,30 @@
     "hash": "4e35d4362c4e4774",
     "tags": []
   },
+  "fixtures/line_shape_spline.json": {
+    "hash": "a12d097f073abdbc",
+    "tags": [
+      "line_shape"
+    ]
+  },
+  "fixtures/line_shape_spline_loop.json": {
+    "hash": "3b1675dbd42d2808",
+    "tags": [
+      "line_shape"
+    ]
+  },
+  "fixtures/line_shape_steps.json": {
+    "hash": "1fa24d1644a0613a",
+    "tags": [
+      "line_shape"
+    ]
+  },
+  "fixtures/line_simplify_false.json": {
+    "hash": "cf02773b50d54177",
+    "tags": [
+      "line_shape"
+    ]
+  },
   "fixtures/lines_markers_single.json": {
     "hash": "74138206e64105a7",
     "tags": []
@@ -1280,6 +1304,12 @@
       "axis_range"
     ]
   },
+  "proxy/tmpl_tick_prefix_suffix.json": {
+    "hash": "080d23c01e7625ac",
+    "tags": [
+      "line_shape"
+    ]
+  },
   "proxy/tmpl_tick_prefix_suffix_exponent.json": {
     "hash": "016243a8dec6bd50",
     "tags": []
@@ -1701,6 +1731,13 @@
       "date_axis"
     ]
   },
+  "realistic/line_stocks_hv.json": {
+    "hash": "796972402f600e90",
+    "tags": [
+      "date_axis",
+      "line_shape"
+    ]
+  },
   "realistic/line_stocks_long_color.json": {
     "hash": "e3cde44f33d27282",
     "tags": [
@@ -1717,6 +1754,13 @@
     "hash": "8fc62134324d2ac2",
     "tags": [
       "date_axis"
+    ]
+  },
+  "realistic/line_stocks_spline.json": {
+    "hash": "17b16f078d40666b",
+    "tags": [
+      "date_axis",
+      "line_shape"
     ]
   },
   "realistic/line_stocks_wide.json": {

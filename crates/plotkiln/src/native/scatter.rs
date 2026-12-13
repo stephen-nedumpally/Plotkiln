@@ -34,7 +34,7 @@ use crate::native::convert::make_calcdata;
 use crate::native::draw::{num, Group, Node, Path, Style};
 use crate::native::geom::{AxisGeom, Bound, Extremes};
 use crate::native::jsnum::js_round;
-use crate::native::model::{Axis, MarkerSize, Scatter, Visible};
+use crate::native::model::{Axis, LineShape, MarkerSize, Scatter, Visible};
 
 /// `FP_SAFE` in src/constants/numerical.ts: `Number.MAX_VALUE * 1e-4`.
 const FP_SAFE: f64 = f64::MAX * 1e-4;
@@ -69,6 +69,15 @@ pub struct TraceCalc {
     /// it from `Lib.randstr`, so the figure code that knows the random
     /// sequence fills it in.
     pub uid: String,
+}
+
+/// Port of `Lib.constrain` (src/lib/index.js), NaN as JavaScript has it.
+fn constrain(v: f64, v0: f64, v1: f64) -> f64 {
+    if v0 > v1 {
+        js_max(v1, js_min(v0, v))
+    } else {
+        js_max(v0, js_min(v1, v))
+    }
 }
 
 /// JavaScript truthiness of a number.
@@ -417,16 +426,21 @@ pub fn draw(trace: &Scatter, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom) -> 
             &calc.points,
             xa,
             ya,
-            trace.connectgaps,
-            // `Math.max(line.width || 1, 3) / 4`
-            js_max(or(trace.line_width, 1.0), 3.0) / 4.0,
+            &LineOpts {
+                connect_gaps: trace.connectgaps,
+                // `Math.max(line.width || 1, 3) / 4`
+                base_tolerance: js_max(or(trace.line_width, 1.0), 3.0) / 4.0,
+                shape: trace.line_shape,
+                simplify: trace.line_simplify,
+                fill: false,
+            },
         );
         let style = line_group_style(trace);
         for seg in &segments {
             lines.push(Node::Path(Path {
                 transform_last: false,
                 class: "js-line".into(),
-                d: path_linear(seg),
+                d: line_path(trace.line_shape, trace.line_smoothing, seg),
                 translate: None,
                 style: style.clone(),
             }));
@@ -495,6 +509,143 @@ fn str_translate(x: f64, y: f64) -> Option<(f64, f64)> {
     } else {
         None
     }
+}
+
+/// `pathfn` of plot.js for a line shape: `Drawing.steps` for the step
+/// shapes, `smoothopen` (or `smoothclosed` when the first and last points
+/// are the same) for the spline, `'M' + pts.join('L')` otherwise.
+fn line_path(shape: LineShape, smoothing: f64, pts: &[Pt]) -> String {
+    match shape {
+        LineShape::Linear => path_linear(pts),
+        LineShape::Spline => {
+            let last = pts[pts.len() - 1];
+            if pts.len() > 1 && pts[0].x == last.x && pts[0].y == last.y {
+                smooth_closed(&pts[1..], smoothing)
+            } else {
+                smooth_open(pts, smoothing)
+            }
+        }
+        _ => steps(shape, pts),
+    }
+}
+
+/// `d3.round(p, 2)`.
+fn round2(p: f64) -> f64 {
+    js_round(p * 100.0) / 100.0
+}
+
+/// A point as JavaScript prints `[x, y]`.
+fn pair(x: f64, y: f64) -> String {
+    format!("{},{}", num(x), num(y))
+}
+
+/// Port of src/components/drawing/index.js `steps(shape)` applied to the
+/// points. `applyBackoff` on the last point moves nothing here (see the
+/// module notes).
+fn steps(shape: LineShape, pts: &[Pt]) -> String {
+    let r = |v: f64| num(round2(v));
+    let mut path = format!("M{},{}", r(pts[0].x), r(pts[0].y));
+    for w in pts.windows(2) {
+        let (p0, p1) = (w[0], w[1]);
+        match shape {
+            LineShape::Hv => path += &format!("H{}V{}", r(p1.x), r(p1.y)),
+            LineShape::Vh => path += &format!("V{}H{}", r(p1.y), r(p1.x)),
+            LineShape::Hvh => {
+                path += &format!("H{}V{}H{}", r((p0.x + p1.x) / 2.0), r(p1.y), r(p1.x))
+            }
+            LineShape::Vhv => {
+                path += &format!("V{}H{}V{}", r((p0.y + p1.y) / 2.0), r(p1.x), r(p1.y))
+            }
+            // STEPLINEAR
+            _ => path += &format!("L{},{}", r(p1.x), r(p1.y)),
+        }
+    }
+    path
+}
+
+/// `CatmullRomExp` in src/components/drawing/index.js.
+const CATMULL_ROM_EXP: f64 = 0.5;
+
+/// Port of src/components/drawing/index.js `makeTangent`: the two control
+/// points around `this`, rounded to 2 decimals.
+fn make_tangent(prev: Pt, this: Pt, next: Pt, smoothness: f64) -> [(f64, f64); 2] {
+    let d1x = prev.x - this.x;
+    let d1y = prev.y - this.y;
+    let d2x = next.x - this.x;
+    let d2y = next.y - this.y;
+    let d1a = (d1x * d1x + d1y * d1y).powf(CATMULL_ROM_EXP / 2.0);
+    let d2a = (d2x * d2x + d2y * d2y).powf(CATMULL_ROM_EXP / 2.0);
+    let numx = (d2a * d2a * d1x - d1a * d1a * d2x) * smoothness;
+    let numy = (d2a * d2a * d1y - d1a * d1a * d2y) * smoothness;
+    let denom1 = 3.0 * d2a * (d1a + d2a);
+    let denom2 = 3.0 * d1a * (d1a + d2a);
+    // `denom && num / denom`: 0 (or NaN) when the denominator is falsy.
+    let q = |n: f64, d: f64| if truthy(d) { n / d } else { d };
+    [
+        (
+            round2(this.x + q(numx, denom1)),
+            round2(this.y + q(numy, denom1)),
+        ),
+        (
+            round2(this.x - q(numx, denom2)),
+            round2(this.y - q(numy, denom2)),
+        ),
+    ]
+}
+
+/// Port of src/components/drawing/index.js `smoothopen`.
+fn smooth_open(pts: &[Pt], smoothness: f64) -> String {
+    if pts.len() < 3 {
+        return path_linear(pts);
+    }
+    let n = pts.len();
+    let tangents: Vec<_> = (1..n - 1)
+        .map(|i| make_tangent(pts[i - 1], pts[i], pts[i + 1], smoothness))
+        .collect();
+    let p = |pt: Pt| pair(pt.x, pt.y);
+    let t = |c: (f64, f64)| pair(c.0, c.1);
+    let mut path = format!("M{}Q{} {}", p(pts[0]), t(tangents[0][0]), p(pts[1]));
+    for i in 2..n - 1 {
+        path += &format!(
+            "C{} {} {}",
+            t(tangents[i - 2][1]),
+            t(tangents[i - 1][0]),
+            p(pts[i])
+        );
+    }
+    path += &format!("Q{} {}", t(tangents[n - 3][1]), p(pts[n - 1]));
+    path
+}
+
+/// Port of src/components/drawing/index.js `smoothclosed`.
+fn smooth_closed(pts: &[Pt], smoothness: f64) -> String {
+    if pts.len() < 3 {
+        return path_linear(pts) + "Z";
+    }
+    let last = pts.len() - 1;
+    let mut tangents = vec![make_tangent(pts[last], pts[0], pts[1], smoothness)];
+    for i in 1..last {
+        tangents.push(make_tangent(pts[i - 1], pts[i], pts[i + 1], smoothness));
+    }
+    tangents.push(make_tangent(pts[last - 1], pts[last], pts[0], smoothness));
+    let p = |pt: Pt| pair(pt.x, pt.y);
+    let t = |c: (f64, f64)| pair(c.0, c.1);
+    let mut path = format!("M{}", p(pts[0]));
+    for i in 1..=last {
+        path += &format!(
+            "C{} {} {}",
+            t(tangents[i - 1][1]),
+            t(tangents[i][0]),
+            p(pts[i])
+        );
+    }
+    path += &format!(
+        "C{} {} {}Z",
+        t(tangents[last][1]),
+        t(tangents[0][0]),
+        p(pts[0])
+    );
+    path
 }
 
 /// The line path of plot.js for the linear shape: `'M' + pts.join('L')`.
@@ -652,6 +803,7 @@ struct LinePoints<'a> {
     x_len: f64,
     y_len: f64,
     base_tolerance: f64,
+    shape: LineShape,
     x_edge0: f64,
     x_edge1: f64,
     y_edge0: f64,
@@ -728,8 +880,105 @@ impl LinePoints<'_> {
         (1.0 + TOLERANCE_GROWTH * off) * self.base_tolerance
     }
 
-    /// `getLinearEdgeIntersections`.
+    /// `getEdgeIntersections`: the function `linePoints` picks for the
+    /// line shape.
     fn edge_intersections(&mut self, pt1: Pt, pt2: Pt) -> Vec<Pt> {
+        match self.shape {
+            LineShape::Linear | LineShape::Spline => self.linear_edge_intersections(pt1, pt2),
+            LineShape::Hv | LineShape::Vh => self.hv_edge_intersections(pt1, pt2),
+            LineShape::Hvh => self.aba_edge_intersections(0, pt1, pt2),
+            LineShape::Vhv => self.aba_edge_intersections(1, pt1, pt2),
+        }
+    }
+
+    /// `onlyConstrainedPoint`: the point moved onto the clipping box, or
+    /// `None` when it is inside.
+    fn only_constrained_point(&self, pt: Pt) -> Option<(f64, f64)> {
+        if pt.x < self.x_edge0 || pt.x > self.x_edge1 || pt.y < self.y_edge0 || pt.y > self.y_edge1
+        {
+            Some((
+                constrain(pt.x, self.x_edge0, self.x_edge1),
+                constrain(pt.y, self.y_edge0, self.y_edge1),
+            ))
+        } else {
+            None
+        }
+    }
+
+    /// `sameEdge`.
+    fn same_edge(&self, p1: (f64, f64), p2: (f64, f64)) -> bool {
+        (p1.0 == p2.0 && (p1.0 == self.x_edge0 || p1.0 == self.x_edge1))
+            || (p1.1 == p2.1 && (p1.1 == self.y_edge0 || p1.1 == self.y_edge1))
+    }
+
+    /// `getHVEdgeIntersections`: for the hv and vh shapes each dimension
+    /// is constrained on its own.
+    fn hv_edge_intersections(&mut self, pt1: Pt, pt2: Pt) -> Vec<Pt> {
+        let p1 = self.only_constrained_point(pt1);
+        let p2 = self.only_constrained_point(pt2);
+        if let (Some(a), Some(b)) = (p1, p2) {
+            if self.same_edge(a, b) {
+                return Vec::new();
+            }
+        }
+        [p1, p2]
+            .into_iter()
+            .flatten()
+            .map(|(x, y)| self.new_pt(x, y))
+            .collect()
+    }
+
+    /// `getABAEdgeIntersections(dim, limit0, limit1)`: for hvh and vhv one
+    /// intersection point may move beyond the clipping box (by at most a
+    /// factor of 2) so the midpoint line stays in place.
+    fn aba_edge_intersections(&mut self, dim: usize, pt1: Pt, pt2: Pt) -> Vec<Pt> {
+        let (limit0, limit1) = if dim == 0 {
+            (self.x_edge0, self.x_edge1)
+        } else {
+            (self.y_edge0, self.y_edge1)
+        };
+        let mut p1 = self.only_constrained_point(pt1);
+        let mut p2 = self.only_constrained_point(pt2);
+        if let (Some(a), Some(b)) = (p1, p2) {
+            if self.same_edge(a, b) {
+                return Vec::new();
+            }
+        }
+        let get = |p: (f64, f64)| if dim == 0 { p.0 } else { p.1 };
+        let raw1 = (pt1.x, pt1.y);
+        let raw2 = (pt2.x, pt2.y);
+        let mid_shift = 2.0 * constrain((get(raw1) + get(raw2)) / 2.0, limit0, limit1)
+            - (get(p1.unwrap_or(raw1)) + get(p2.unwrap_or(raw2)));
+        if truthy(mid_shift) {
+            let shift = |p: &mut (f64, f64)| {
+                if dim == 0 {
+                    p.0 += mid_shift;
+                } else {
+                    p.1 += mid_shift;
+                }
+            };
+            match (&mut p1, &mut p2) {
+                (Some(a), Some(b)) => {
+                    // `(midShift > 0 === ptInt1[dim] > ptInt2[dim]) ? ptInt1 : ptInt2`
+                    if (mid_shift > 0.0) == (get(*a) > get(*b)) {
+                        shift(a);
+                    } else {
+                        shift(b);
+                    }
+                }
+                (Some(a), None) | (None, Some(a)) => shift(a),
+                (None, None) => {}
+            }
+        }
+        [p1, p2]
+            .into_iter()
+            .flatten()
+            .map(|(x, y)| self.new_pt(x, y))
+            .collect()
+    }
+
+    /// `getLinearEdgeIntersections` (also used for the spline shape).
+    fn linear_edge_intersections(&mut self, pt1: Pt, pt2: Pt) -> Vec<Pt> {
         let mut out: Vec<Pt> = Vec::new();
         for edge in self.edges {
             let Some((ix, iy)) = segments_intersect(
@@ -905,19 +1154,19 @@ fn pt_dist(p1: Pt, p2: Pt) -> f64 {
     (dx * dx + dy * dy).sqrt()
 }
 
-/// Port of src/traces/scatter/line_points.js `linePoints` for the linear
-/// shape with `simplify: true` and no fill on linear axes (the default
-/// `backoff: 'auto'` step is [`backoff_split`]): the
-/// line segments in pixels, with clusters of nearly collinear points
-/// reduced to their extremes and lines far off screen clipped to a box
-/// `maxScreensAway` plot sizes around the plot.
+/// Port of src/traces/scatter/line_points.js `linePoints` on linear and
+/// date axes (the default `backoff: 'auto'` step is [`backoff_split`]):
+/// the line segments in pixels, with clusters of nearly collinear points
+/// reduced to their extremes (linear shape with `simplify` only) and lines
+/// far off screen clipped to a box `maxScreensAway` plot sizes around the
+/// plot.
 fn line_points(
     d: &[Option<(f64, f64)>],
     xa: &AxisGeom,
     ya: &AxisGeom,
-    connect_gaps: bool,
-    base_tolerance: f64,
+    opts: &LineOpts,
 ) -> Vec<Vec<Pt>> {
+    let connect_gaps = opts.connect_gaps;
     let x_len = xa.length;
     let y_len = ya.length;
     let len = d.len();
@@ -931,7 +1180,8 @@ fn line_points(
         ya,
         x_len,
         y_len,
-        base_tolerance,
+        base_tolerance: opts.base_tolerance,
+        shape: opts.shape,
         x_edge0,
         x_edge1,
         y_edge0,
@@ -973,10 +1223,18 @@ fn line_points(
                 }
                 break;
             };
+            // No decimation for a nonlinear shape or without `simplify`.
+            if opts.shape != LineShape::Linear || !opts.simplify {
+                lp.add_pt(cluster_high);
+                i += 1;
+                continue;
+            }
             let mut next_pt = lp.get_pt(i + 1);
             let cluster_ref_dist = pt_dist(cluster_high, cluster_start);
-            // (`fill` is none, so the first and last points are not forced.)
-            if cluster_ref_dist < lp.get_tolerance(cluster_high, next_pt) * MIN_TOLERANCE {
+            // #3147: the very first and last points always stay for fills.
+            if !(opts.fill && (lp.pti == 0 || lp.pti == len - 1))
+                && cluster_ref_dist < lp.get_tolerance(cluster_high, next_pt) * MIN_TOLERANCE
+            {
                 i += 1;
                 continue;
             }
@@ -1057,7 +1315,22 @@ fn line_points(
         segments.push(lp.pts[..lp.pti].to_vec());
         i += 1;
     }
-    backoff_split(segments)
+    // The backoff pass runs for shapes that do not end in h or v.
+    if matches!(opts.shape, LineShape::Linear | LineShape::Spline) {
+        backoff_split(segments)
+    } else {
+        segments
+    }
+}
+
+/// The options plot.js passes to `linePoints`.
+struct LineOpts {
+    connect_gaps: bool,
+    base_tolerance: f64,
+    shape: LineShape,
+    simplify: bool,
+    /// `trace.fill && trace.fill !== 'none'`.
+    fill: bool,
 }
 
 /// The end of `linePoints` for `line.backoff: 'auto'` (scatter's default)
