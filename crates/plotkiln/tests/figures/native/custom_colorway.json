@@ -1,0 +1,27 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "mode": "lines+markers",
+      "y": [0, 0, 3]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines+markers",
+      "y": [1, 2, 4]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines+markers",
+      "y": [2, 4, 5]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines+markers",
+      "y": [3, 6, 6]
+    }
+  ],
+  "layout": {
+    "colorway": ["#e41a1c", "#377eb8", "#4daf4a"]
+  }
+}

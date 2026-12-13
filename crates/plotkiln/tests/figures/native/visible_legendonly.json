@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "name": "drawn",
+      "y": [1, 2, 3]
+    },
+    {
+      "type": "scatter",
+      "name": "legend only",
+      "visible": "legendonly",
+      "y": [30, 20, 10]
+    }
+  ],
+  "layout": {}
+}

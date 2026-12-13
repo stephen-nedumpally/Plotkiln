@@ -10,8 +10,14 @@ rust-version.workspace = true
 name = "plotkiln"
 path = "src/main.rs"
 
+[features]
+default = ["fallback"]
+# The plotly.js fallback route (embedded QuickJS). Without it the CLI draws
+# only what the native renderer accepts.
+fallback = ["plotkiln/fallback"]
+
 [dependencies]
-plotkiln.workspace = true
+plotkiln = { workspace = true, default-features = false }
 clap.workspace = true
 anyhow.workspace = true
 serde.workspace = true

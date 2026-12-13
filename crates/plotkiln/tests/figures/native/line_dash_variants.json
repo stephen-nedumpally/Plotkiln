@@ -1,0 +1,65 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "name": "solid",
+      "y": [0, 1, 0.5, 2],
+      "line": {
+        "dash": "solid",
+        "width": 1
+      }
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "name": "dot",
+      "y": [1, 2, 1.5, 3],
+      "line": {
+        "dash": "dot",
+        "width": 2
+      }
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "name": "dash",
+      "y": [2, 3, 2.5, 4],
+      "line": {
+        "dash": "dash",
+        "width": 3
+      }
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "name": "longdash",
+      "y": [3, 4, 3.5, 5],
+      "line": {
+        "dash": "longdash",
+        "width": 2
+      }
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "name": "dashdot",
+      "y": [4, 5, 4.5, 6],
+      "line": {
+        "dash": "dashdot",
+        "width": 2
+      }
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "name": "5px,10px,2px",
+      "y": [5, 6, 5.5, 7],
+      "line": {
+        "dash": "5px,10px,2px",
+        "width": 3
+      }
+    }
+  ],
+  "layout": {}
+}

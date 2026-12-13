@@ -1,0 +1,12 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "y": [1, 4, 9, 16, 25]
+    }
+  ],
+  "layout": {
+    "width": 300,
+    "height": 300
+  }
+}

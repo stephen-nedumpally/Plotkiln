@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "name": "one",
+      "legendgroup": "g",
+      "y": [1, 2, 3]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "name": "two",
+      "legendgroup": "g",
+      "showlegend": false,
+      "y": [3, 2, 1]
+    }
+  ],
+  "layout": {}
+}

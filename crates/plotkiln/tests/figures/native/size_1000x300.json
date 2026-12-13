@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "mode": "markers",
+      "x": [-2, -1, 0, 1, 2],
+      "y": [4, 1, 0, 1, 4]
+    }
+  ],
+  "layout": {
+    "width": 1000,
+    "height": 300
+  }
+}

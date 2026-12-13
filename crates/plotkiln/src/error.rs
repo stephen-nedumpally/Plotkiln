@@ -35,6 +35,20 @@ pub enum Error {
     /// This build was compiled without the needed feature.
     #[error("not available in this build: {0}")]
     NotAvailable(&'static str),
+    /// The native route was requested, but the figure uses something the
+    /// native renderer does not draw yet. `reason` is a stable code from
+    /// [`crate::native::reason`]; `detail` names the attribute.
+    #[error("not eligible for the native renderer: {reason} ({detail})")]
+    NotEligible {
+        /// Stable reason code, for example `trace_type` or `unsupported_key`.
+        reason: &'static str,
+        /// What triggered it, usually an attribute path such as
+        /// `data[0].fill` or `layout.xaxis.type=log`.
+        detail: String,
+    },
+    /// The native renderer failed on a figure it had accepted (a bug).
+    #[error("native renderer error: {0}")]
+    Native(String),
 }
 
 impl Error {
@@ -51,6 +65,8 @@ impl Error {
             Error::Svg(_) => "svg",
             Error::Options(_) => "options",
             Error::NotAvailable(_) => "not_available",
+            Error::NotEligible { .. } => "not_eligible",
+            Error::Native(_) => "native",
         }
     }
 }

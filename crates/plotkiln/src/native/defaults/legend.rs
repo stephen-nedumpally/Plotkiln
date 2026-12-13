@@ -1,0 +1,193 @@
+//! Legend defaults: a port of src/components/legend/defaults.js
+//! (`groupDefaults` for the one legend `legend`), with the gate for the
+//! legend layouts the native renderer does not draw yet.
+//!
+//! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
+//! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
+
+use serde_json::Value;
+
+use super::layout::Globals;
+use super::scatter::TraceOut;
+use super::{check_plain_text, fail, js_str, num, number, truthy, Co, FontDflt, Gate, Gated};
+use crate::native::jsnum::js_round;
+use crate::native::model::{Font, Legend};
+use crate::native::reason;
+use crate::native::schema::Table;
+
+/// Returns the legend when it is shown.
+pub(crate) fn legend(
+    gate: &mut Gate,
+    layout_in: &Value,
+    tmpl_layout: Option<&Value>,
+    globals: &Globals,
+    traces: &[TraceOut],
+) -> Gated<Option<Legend>> {
+    let lay = Co::new(layout_in, tmpl_layout, Table::Layout, "layout");
+    let input = match layout_in.get("legend") {
+        Some(v @ Value::Object(_)) => v,
+        Some(Value::Null) | None => &super::NULL,
+        Some(_) => return fail(reason::UNSUPPORTED_VALUE, "layout.legend"),
+    };
+    let tmpl = tmpl_layout
+        .and_then(|t| t.get("legend"))
+        .filter(|v| v.is_object());
+    let co = Co::new(input, tmpl, Table::Legend, "layout.legend");
+
+    let item_font = co.font(gate, "font", Some(&FontDflt::from_font(&globals.font)))?;
+    let bgcolor = js_str(&co.coerce(
+        gate,
+        "bgcolor",
+        Some(Value::from(globals.paper_bgcolor.clone())),
+    ));
+    let bordercolor = js_str(&co.coerce(gate, "bordercolor", None));
+
+    let visible = truthy(&co.coerce(gate, "visible", None));
+    if !visible {
+        co.consume_all(gate);
+        lay.skip(gate, "showlegend");
+        return Ok(None);
+    }
+    // grouptitlefont: drawn only with group titles, which the gate rejects.
+    co.skip(gate, "grouptitlefont");
+
+    let mut count = 0usize;
+    let mut really_has_trace = false;
+    let mut grouped = false;
+    for t in traces.iter().filter(|t| t.visible) {
+        // Every scatter trace has `_dfltShowLegend`, and the scatter module's
+        // `showlegend` default is true, so a visible trace always counts.
+        count += 1;
+        if t.showlegend {
+            really_has_trace = true;
+            if t.input_showlegend_true {
+                count += 1;
+            }
+        }
+        if !t.legendgroup.is_empty() {
+            grouped = true;
+        }
+    }
+
+    let showlegend = truthy(&lay.coerce(
+        gate,
+        "showlegend",
+        Some(Value::Bool(really_has_trace && count > 1)),
+    ));
+    if !showlegend {
+        co.consume_all(gate);
+        return Ok(None);
+    }
+    co.skip(gate, "uirevision");
+
+    let borderwidth = num(&co.coerce(gate, "borderwidth", None));
+    let orientation = js_str(&co.coerce(gate, "orientation", None));
+    if orientation != "v" {
+        return fail(reason::LEGEND_LAYOUT, co.path("orientation"));
+    }
+    let yref = js_str(&co.coerce(gate, "yref", None));
+    let xref = js_str(&co.coerce(gate, "xref", None));
+    if yref != "paper" {
+        return fail(reason::LEGEND_LAYOUT, co.path("yref"));
+    }
+    if xref != "paper" {
+        return fail(reason::LEGEND_LAYOUT, co.path("xref"));
+    }
+    // Vertical legend on paper refs: x 1.02, y 1, xanchor left, yanchor auto.
+    let x = num(&co.coerce_with(gate, &number("x", -2.0, 3.0), "x", Some(Value::from(1.02))));
+    let y = num(&co.coerce_with(gate, &number("y", -2.0, 3.0), "y", Some(Value::from(1))));
+    if x != 1.02 {
+        return fail(reason::LEGEND_LAYOUT, co.path("x"));
+    }
+    if y != 1.0 {
+        return fail(reason::LEGEND_LAYOUT, co.path("y"));
+    }
+
+    let traceorder = js_str(&co.coerce(
+        gate,
+        "traceorder",
+        Some(Value::from(if grouped { "grouped" } else { "normal" })),
+    ));
+    let flags: Vec<&str> = traceorder.split('+').collect();
+    let is_grouped = flags.contains(&"grouped");
+    let reversed = flags.contains(&"reversed");
+    if reversed {
+        return fail(reason::LEGEND_LAYOUT, co.path("traceorder"));
+    }
+    let tracegroupgap = if is_grouped {
+        num(&co.coerce(gate, "tracegroupgap", None))
+    } else {
+        co.skip(gate, "tracegroupgap");
+        0.0
+    };
+
+    let entrywidth = co.coerce(gate, "entrywidth", None);
+    if co.peek("entrywidth").is_some() && num(&entrywidth) != 0.0 {
+        return fail(reason::LEGEND_LAYOUT, co.path("entrywidth"));
+    }
+    co.coerce(gate, "entrywidthmode", None);
+    if num(&co.coerce(gate, "indentation", None)) != 0.0 {
+        return fail(reason::LEGEND_LAYOUT, co.path("indentation"));
+    }
+    if js_str(&co.coerce(gate, "itemsizing", None)) != "trace" {
+        return fail(reason::LEGEND_LAYOUT, co.path("itemsizing"));
+    }
+    let itemwidth = num(&co.coerce(gate, "itemwidth", None));
+    if itemwidth != 30.0 {
+        return fail(reason::LEGEND_LAYOUT, co.path("itemwidth"));
+    }
+    if co.peek("itemheight").is_some() {
+        return fail(reason::LEGEND_LAYOUT, co.path("itemheight"));
+    }
+    co.skip(gate, "itemheight");
+
+    let xanchor = js_str(&co.coerce(gate, "xanchor", Some(Value::from("left"))));
+    let yanchor = js_str(&co.coerce(gate, "yanchor", Some(Value::from("auto"))));
+    if xanchor != "left" {
+        return fail(reason::LEGEND_LAYOUT, co.path("xanchor"));
+    }
+    if yanchor != "auto" {
+        return fail(reason::LEGEND_LAYOUT, co.path("yanchor"));
+    }
+    if co.peek("maxheight").is_some() {
+        return fail(reason::LEGEND_LAYOUT, co.path("maxheight"));
+    }
+    co.skip(gate, "maxheight");
+    let valign = js_str(&co.coerce(gate, "valign", None));
+
+    let title_text = js_str(&co.coerce(gate, "title.text", None));
+    if !title_text.is_empty() {
+        return fail(reason::LEGEND_LAYOUT, co.path("title.text"));
+    }
+    co.skip(gate, "title");
+
+    // Shown entries: names are drawn as text.
+    for t in traces.iter().filter(|t| t.visible && t.showlegend) {
+        if let Some(s) = &t.drawn {
+            check_plain_text(&s.name, || format!("data[{}].name", t.index))?;
+        }
+    }
+
+    // Lib.bigFont(itemFont.size): used only when a title is drawn.
+    let title_font = Font {
+        size: js_round(1.2 * item_font.size),
+        ..item_font.clone()
+    };
+    Ok(Some(Legend {
+        font: item_font,
+        bgcolor,
+        bordercolor,
+        borderwidth,
+        x,
+        y,
+        xanchor,
+        yanchor,
+        grouped: is_grouped,
+        reversed,
+        tracegroupgap,
+        valign,
+        itemwidth,
+        title_text,
+        title_font,
+    }))
+}

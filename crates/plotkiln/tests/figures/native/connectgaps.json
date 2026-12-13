@@ -1,0 +1,18 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "mode": "lines+markers",
+      "name": "gaps",
+      "y": [1, 2, null, 4, 5, null, 3]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines+markers",
+      "name": "connected",
+      "connectgaps": true,
+      "y": [2, 3, null, 5, 6, null, 4]
+    }
+  ],
+  "layout": {}
+}

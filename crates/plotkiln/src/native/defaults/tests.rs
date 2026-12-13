@@ -1,0 +1,544 @@
+//! The native defaults against plotly.js: every figure in
+//! `tests/figures/native` goes through [`supply`], and the result is
+//! compared field by field with the `_fullLayout` / `_fullData` values that
+//! plotly.js produced for the same figure (`tests/goldens/<name>.json`,
+//! written by `tools/make_goldens.py` from the fallback route's inspect
+//! dump). Figures the gate turns away are listed in `EXPECTED_INELIGIBLE`
+//! with their reason, so a change in the gate shows up here too.
+
+use std::path::PathBuf;
+
+use serde_json::{json, Value};
+
+use super::{supply, Co, Gate};
+use crate::native::model::{Axis, Font, FullFigure, Legend, MarkerSize, Scatter, TickSide};
+use crate::native::reason;
+use crate::native::schema::Table;
+use crate::native::ticks::{ExponentFormat, ShowExponent, TickMode};
+
+/// Figures of the native set the gate rejects today, with the reason code.
+const EXPECTED_INELIGIBLE: &[(&str, &str)] = &[
+    // `exponentformat: 'power'` labels need <sup>.
+    ("exponent_power", reason::TICK_LABEL_STYLE),
+];
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests")
+}
+
+fn load(p: PathBuf) -> Value {
+    let s = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
+    serde_json::from_str(&s).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+/// Collects mismatches as `name: path: native != plotly.js`.
+struct Diff<'a> {
+    name: &'a str,
+    out: &'a mut Vec<String>,
+}
+
+impl Diff<'_> {
+    fn eq(&mut self, path: &str, native: Value, golden: Option<&Value>) {
+        let golden = golden.cloned().unwrap_or(Value::Null);
+        if !same(&native, &golden) {
+            self.out.push(format!(
+                "{}: {path}: native {native} != plotly.js {golden}",
+                self.name
+            ));
+        }
+    }
+
+    fn font(&mut self, path: &str, f: &Font, g: Option<&Value>) {
+        let g = g.cloned().unwrap_or(Value::Null);
+        self.eq(&format!("{path}.family"), json!(f.family), g.get("family"));
+        self.eq(&format!("{path}.size"), json!(f.size), g.get("size"));
+        self.eq(&format!("{path}.color"), json!(f.color), g.get("color"));
+        self.eq(&format!("{path}.weight"), json!(f.weight), g.get("weight"));
+        self.eq(&format!("{path}.style"), json!(f.style), g.get("style"));
+    }
+}
+
+/// Numbers compare as numbers (12 == 12.0); weights compare as text
+/// (`"700"` == 700).
+fn same(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
+        (Value::String(s), Value::Number(n)) | (Value::Number(n), Value::String(s)) => {
+            n.as_f64().map(|v| v.to_string()) == Some(s.clone())
+        }
+        (Value::Array(x), Value::Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same(p, q))
+        }
+        _ => a == b,
+    }
+}
+
+fn no_placeholder(v: Option<&Value>, placeholder: &str) -> Value {
+    match v {
+        Some(Value::String(s)) if s == placeholder => json!(""),
+        Some(v) => v.clone(),
+        None => json!(""),
+    }
+}
+
+fn compare(name: &str, f: &FullFigure, g: &Value, out: &mut Vec<String>) {
+    let mut d = Diff { name, out };
+    let gf = &g["figure"];
+    d.eq("width", json!(f.width), gf.get("width"));
+    d.eq("height", json!(f.height), gf.get("height"));
+    d.font("font", &f.font, gf.get("font"));
+    d.eq(
+        "paper_bgcolor",
+        json!(f.paper_bgcolor),
+        gf.get("paper_bgcolor"),
+    );
+    d.eq(
+        "plot_bgcolor",
+        json!(f.plot_bgcolor),
+        gf.get("plot_bgcolor"),
+    );
+    d.eq("separators", json!(f.separators), gf.get("separators"));
+    d.eq("showlegend", json!(f.showlegend), gf.get("showlegend"));
+    for (k, v) in [
+        ("l", f.margin.l),
+        ("r", f.margin.r),
+        ("t", f.margin.t),
+        ("b", f.margin.b),
+    ] {
+        d.eq(&format!("margin.{k}"), json!(v), gf["margin"].get(k));
+    }
+    let gt = &gf["title"];
+    d.eq(
+        "title.text",
+        json!(f.title.text),
+        Some(&no_placeholder(
+            gt.get("text"),
+            super::layout::PLACEHOLDER_PLOT,
+        )),
+    );
+    d.font("title.font", &f.title.font, gt.get("font"));
+    d.eq("title.x", json!(f.title.x), gt.get("x"));
+    d.eq("title.xanchor", json!(f.title.xanchor), gt.get("xanchor"));
+    d.eq("title.yanchor", json!(f.title.yanchor), gt.get("yanchor"));
+    d.eq("title.xref", json!(f.title.xref), gt.get("xref"));
+    d.eq("title.yref", json!(f.title.yref), gt.get("yref"));
+    // `y: 'auto'` stays a string in _fullLayout.
+    let gy = gt.get("y").cloned().unwrap_or(Value::Null);
+    let ny = f.title.y.map_or(json!("auto"), |y| json!(y));
+    d.eq("title.y", ny, Some(&gy));
+
+    axis(&mut d, "xaxis", &f.xaxis, &g["axes"]["x"]);
+    axis(&mut d, "yaxis", &f.yaxis, &g["axes"]["y"]);
+
+    match (&f.legend, g.get("legend").filter(|v| !v.is_null())) {
+        (Some(l), Some(gl)) if f.showlegend => legend(&mut d, l, gl),
+        (None, _) if !f.showlegend => {}
+        (Some(_), _) if !f.showlegend => {}
+        (l, gl) => d.out.push(format!(
+            "{name}: legend: native {} != plotly.js {}",
+            l.is_some(),
+            gl.is_some()
+        )),
+    }
+
+    let gtraces: Vec<&Value> = g["traces"]
+        .as_array()
+        .map(|a| a.iter().filter(|t| t["visible"] != json!(false)).collect())
+        .unwrap_or_default();
+    d.eq(
+        "traces.len",
+        json!(f.traces.len()),
+        Some(&json!(gtraces.len())),
+    );
+    for (t, gt) in f.traces.iter().zip(gtraces) {
+        trace(&mut d, t, gt);
+    }
+}
+
+fn axis(d: &mut Diff, p: &str, a: &Axis, g: &Value) {
+    let ax = |k: &str| format!("{p}.{k}");
+    d.eq(&ax("type"), json!("linear"), g.get("type"));
+    let autorange = if a.reversed {
+        json!("reversed")
+    } else {
+        json!(true)
+    };
+    d.eq(&ax("autorange"), autorange, g.get("autorange"));
+    let rangemode = match a.rangemode {
+        crate::native::model::RangeMode::Normal => "normal",
+        crate::native::model::RangeMode::ToZero => "tozero",
+        crate::native::model::RangeMode::NonNegative => "nonnegative",
+    };
+    d.eq(&ax("rangemode"), json!(rangemode), g.get("rangemode"));
+    let tickmode = match a.tickmode {
+        TickMode::Auto => "auto",
+        TickMode::Linear => "linear",
+        TickMode::Array => "array",
+    };
+    d.eq(&ax("tickmode"), json!(tickmode), g.get("tickmode"));
+    if a.tickmode == TickMode::Auto {
+        d.eq(&ax("nticks"), json!(a.nticks), g.get("nticks"));
+    }
+    let ticks = match a.ticks {
+        TickSide::None => "",
+        TickSide::Outside => "outside",
+        TickSide::Inside => "inside",
+    };
+    d.eq(&ax("ticks"), json!(ticks), g.get("ticks"));
+    if a.ticks != TickSide::None {
+        d.eq(&ax("ticklen"), json!(a.ticklen), g.get("ticklen"));
+        d.eq(&ax("tickwidth"), json!(a.tickwidth), g.get("tickwidth"));
+        d.eq(&ax("tickcolor"), json!(a.tickcolor), g.get("tickcolor"));
+    }
+    d.eq(
+        &ax("showticklabels"),
+        json!(a.showticklabels),
+        g.get("showticklabels"),
+    );
+    if a.showticklabels {
+        d.font(&ax("tickfont"), &a.tickfont, g.get("tickfont"));
+        let ta = a.tickangle.map_or(json!("auto"), |v| json!(v));
+        d.eq(&ax("tickangle"), ta, g.get("tickangle"));
+        let ef = match a.format.exponentformat {
+            ExponentFormat::None => "none",
+            ExponentFormat::LowerE => "e",
+            ExponentFormat::UpperE => "E",
+            ExponentFormat::Power => "power",
+            ExponentFormat::SI => "SI",
+            ExponentFormat::B => "B",
+            ExponentFormat::SIExtended => "SI extended",
+        };
+        d.eq(&ax("exponentformat"), json!(ef), g.get("exponentformat"));
+        let se = match a.format.showexponent {
+            ShowExponent::All => "all",
+            ShowExponent::First => "first",
+            ShowExponent::Last => "last",
+            ShowExponent::None => "none",
+        };
+        d.eq(&ax("showexponent"), json!(se), g.get("showexponent"));
+        d.eq(
+            &ax("separatethousands"),
+            json!(a.format.separatethousands),
+            g.get("separatethousands"),
+        );
+        d.eq(
+            &ax("tickprefix"),
+            json!(a.format.tickprefix),
+            g.get("tickprefix"),
+        );
+        d.eq(
+            &ax("ticksuffix"),
+            json!(a.format.ticksuffix),
+            g.get("ticksuffix"),
+        );
+    }
+    d.eq(&ax("color"), json!(a.color), g.get("color"));
+    d.eq(&ax("showline"), json!(a.showline), g.get("showline"));
+    if a.showline {
+        d.eq(&ax("linecolor"), json!(a.linecolor), g.get("linecolor"));
+        d.eq(&ax("linewidth"), json!(a.linewidth), g.get("linewidth"));
+    }
+    d.eq(&ax("showgrid"), json!(a.showgrid), g.get("showgrid"));
+    if a.showgrid {
+        d.eq(&ax("gridcolor"), json!(a.gridcolor), g.get("gridcolor"));
+        d.eq(&ax("gridwidth"), json!(a.gridwidth), g.get("gridwidth"));
+    }
+    d.eq(&ax("zeroline"), json!(a.zeroline), g.get("zeroline"));
+    if a.zeroline {
+        d.eq(
+            &ax("zerolinecolor"),
+            json!(a.zerolinecolor),
+            g.get("zerolinecolor"),
+        );
+        d.eq(
+            &ax("zerolinewidth"),
+            json!(a.zerolinewidth),
+            g.get("zerolinewidth"),
+        );
+    }
+    let gam = g.get("automargin").cloned().unwrap_or(Value::Null);
+    let gam_flags = super::axis::automargin_flags(&gam);
+    d.eq(
+        &ax("automargin"),
+        json!(a.automargin),
+        Some(&json!(gam_flags)),
+    );
+    let placeholder = if a.letter == 'x' {
+        super::axis::PLACEHOLDER_X
+    } else {
+        super::axis::PLACEHOLDER_Y
+    };
+    let gtitle = &g["title"];
+    d.eq(
+        &ax("title.text"),
+        json!(a.title_text),
+        Some(&no_placeholder(gtitle.get("text"), placeholder)),
+    );
+    d.font(&ax("title.font"), &a.title_font, gtitle.get("font"));
+}
+
+fn legend(d: &mut Diff, l: &Legend, g: &Value) {
+    d.font("legend.font", &l.font, g.get("font"));
+    d.eq("legend.bgcolor", json!(l.bgcolor), g.get("bgcolor"));
+    d.eq(
+        "legend.bordercolor",
+        json!(l.bordercolor),
+        g.get("bordercolor"),
+    );
+    d.eq(
+        "legend.borderwidth",
+        json!(l.borderwidth),
+        g.get("borderwidth"),
+    );
+    d.eq("legend.x", json!(l.x), g.get("x"));
+    d.eq("legend.y", json!(l.y), g.get("y"));
+    d.eq("legend.xanchor", json!(l.xanchor), g.get("xanchor"));
+    d.eq("legend.yanchor", json!(l.yanchor), g.get("yanchor"));
+    let order = match (l.grouped, l.reversed) {
+        (false, false) => "normal",
+        (true, false) => "grouped",
+        (false, true) => "reversed",
+        (true, true) => "reversed+grouped",
+    };
+    d.eq("legend.traceorder", json!(order), g.get("traceorder"));
+    if l.grouped {
+        d.eq(
+            "legend.tracegroupgap",
+            json!(l.tracegroupgap),
+            g.get("tracegroupgap"),
+        );
+    }
+    d.eq("legend.valign", json!(l.valign), g.get("valign"));
+    d.eq("legend.itemwidth", json!(l.itemwidth), g.get("itemwidth"));
+}
+
+fn trace(d: &mut Diff, t: &Scatter, g: &Value) {
+    let p = |k: &str| format!("data[{}].{k}", t.index);
+    d.eq(&p("index"), json!(t.index), g.get("index"));
+    let vis = match t.visible {
+        crate::native::model::Visible::Yes => json!(true),
+        crate::native::model::Visible::LegendOnly => json!("legendonly"),
+    };
+    d.eq(&p("visible"), vis, g.get("visible"));
+    d.eq(&p("name"), json!(t.name), g.get("name"));
+    d.eq(&p("showlegend"), json!(t.showlegend), g.get("showlegend"));
+    d.eq(
+        &p("legendgroup"),
+        json!(t.legendgroup),
+        g.get("legendgroup"),
+    );
+    d.eq(&p("legendrank"), json!(t.legendrank), g.get("legendrank"));
+    d.eq(&p("opacity"), json!(t.opacity), g.get("opacity"));
+    d.eq(
+        &p("_length"),
+        json!(t.x.len().min(t.y.len())),
+        g.get("_length"),
+    );
+    let mode = match (t.mode.lines, t.mode.markers) {
+        (true, true) => "lines+markers",
+        (true, false) => "lines",
+        (false, true) => "markers",
+        (false, false) => "none",
+    };
+    d.eq(&p("mode"), json!(mode), g.get("mode"));
+    if t.mode.lines {
+        let gl = &g["line"];
+        d.eq(&p("line.color"), json!(t.line_color), gl.get("color"));
+        d.eq(&p("line.width"), json!(t.line_width), gl.get("width"));
+        d.eq(&p("line.dash"), json!(t.line_dash), gl.get("dash"));
+        d.eq(
+            &p("connectgaps"),
+            json!(t.connectgaps),
+            g.get("connectgaps"),
+        );
+    }
+    if t.mode.markers {
+        let gm = &g["marker"];
+        d.eq(&p("marker.color"), json!(t.marker_color), gm.get("color"));
+        d.eq(
+            &p("marker.opacity"),
+            json!(t.marker_opacity),
+            gm.get("opacity"),
+        );
+        let size = match &t.marker_size {
+            MarkerSize::Scalar(s) => json!(s),
+            MarkerSize::Array(a) => json!(a),
+        };
+        d.eq(&p("marker.size"), size, gm.get("size"));
+        if matches!(t.marker_size, MarkerSize::Array(_)) {
+            d.eq(
+                &p("marker.sizeref"),
+                json!(t.marker_sizeref),
+                gm.get("sizeref"),
+            );
+            d.eq(
+                &p("marker.sizemin"),
+                json!(t.marker_sizemin),
+                gm.get("sizemin"),
+            );
+            let mode = if t.marker_sizemode_area {
+                "area"
+            } else {
+                "diameter"
+            };
+            d.eq(&p("marker.sizemode"), json!(mode), gm.get("sizemode"));
+        }
+        let gml = &gm["line"];
+        d.eq(
+            &p("marker.line.width"),
+            json!(t.marker_line_width),
+            gml.get("width"),
+        );
+        if t.marker_line_width > 0.0 {
+            d.eq(
+                &p("marker.line.color"),
+                json!(t.marker_line_color),
+                gml.get("color"),
+            );
+        }
+    }
+}
+
+#[test]
+fn native_figures_match_plotly_defaults() {
+    let dir = root().join("figures/native");
+    let mut names: Vec<String> = std::fs::read_dir(&dir)
+        .expect("tests/figures/native")
+        .filter_map(|e| {
+            let p = e.ok()?.path();
+            if p.extension()? != "json" {
+                return None;
+            }
+            Some(p.file_stem()?.to_string_lossy().into_owned())
+        })
+        .collect();
+    names.sort();
+    assert!(names.len() >= 40, "only {} native figures", names.len());
+
+    let mut mismatches = Vec::new();
+    let mut checked = 0;
+    for name in &names {
+        let fig = load(dir.join(format!("{name}.json")));
+        let golden = load(root().join(format!("goldens/{name}.json")));
+        let w = golden["figure"]["width"].as_f64().unwrap();
+        let h = golden["figure"]["height"].as_f64().unwrap();
+        let expected = EXPECTED_INELIGIBLE.iter().find(|(n, _)| n == name);
+        match (supply(&fig, w, h), expected) {
+            (Ok(f), None) => {
+                compare(name, &f, &golden, &mut mismatches);
+                checked += 1;
+            }
+            (Err(e), Some((_, code))) => {
+                assert_eq!(e.reason, *code, "{name}: {e:?}");
+            }
+            (Ok(_), Some(_)) => mismatches.push(format!("{name}: expected not eligible")),
+            (Err(e), None) => mismatches.push(format!("{name}: not eligible: {e:?}")),
+        }
+    }
+    assert!(
+        mismatches.is_empty(),
+        "{} mismatches over {checked} figures:\n{}",
+        mismatches.len(),
+        mismatches.join("\n")
+    );
+}
+
+fn gate_reason(fig: Value) -> Option<&'static str> {
+    supply(&fig, 700.0, 500.0).err().map(|e| e.reason)
+}
+
+#[test]
+fn gate_rejects_what_is_not_drawn() {
+    let base = |layout: Value| json!({"data": [{"y": [1, 2, 3]}], "layout": layout});
+    assert_eq!(gate_reason(base(json!({}))), None);
+    assert_eq!(
+        gate_reason(json!({"data": [{"type": "bar", "y": [1]}]})),
+        Some(reason::TRACE_TYPE)
+    );
+    assert_eq!(
+        gate_reason(base(json!({"annotations": [{"text": "a"}]}))),
+        Some(reason::LAYOUT_COMPONENT)
+    );
+    assert_eq!(
+        gate_reason(base(json!({"xaxis2": {}}))),
+        Some(reason::SUBPLOT)
+    );
+    assert_eq!(
+        gate_reason(base(json!({"xaxis": {"range": [0, 1]}}))),
+        Some(reason::AXIS_RANGE_EXPLICIT)
+    );
+    assert_eq!(
+        gate_reason(base(json!({"xaxis": {"type": "log"}}))),
+        Some(reason::AXIS_TYPE)
+    );
+    assert_eq!(
+        gate_reason(base(json!({"title": {"text": "<b>x</b>"}}))),
+        Some(reason::RICH_TEXT)
+    );
+    assert_eq!(
+        gate_reason(base(json!({"margin": {"pad": 4}}))),
+        Some(reason::MARGIN_OPTION)
+    );
+    assert_eq!(
+        gate_reason(base(
+            json!({"legend": {"orientation": "h"}, "showlegend": true})
+        )),
+        Some(reason::LEGEND_LAYOUT)
+    );
+    assert_eq!(
+        gate_reason(base(json!({"foo": 1}))),
+        Some(reason::UNSUPPORTED_KEY)
+    );
+    // Keys plotly.js ignores for a hidden legend are not held against it.
+    assert_eq!(
+        gate_reason(base(json!({"legend": {"orientation": "h"}}))),
+        None
+    );
+    // Hover and interaction keys never change the image.
+    assert_eq!(
+        gate_reason(base(json!({"hovermode": "x", "dragmode": "pan"}))),
+        None,
+        "hovermode is a hover key"
+    );
+    assert_eq!(
+        gate_reason(json!({"data": [{"y": [1, 2], "fill": "tozeroy"}]})),
+        Some(reason::TRACE_FEATURE)
+    );
+    assert_eq!(
+        gate_reason(json!({"data": [{"y": [1, 2], "visible": false}]})),
+        Some(reason::NO_VISIBLE_DATA)
+    );
+    // An invisible trace's other keys are not read, so not held against it.
+    assert_eq!(
+        gate_reason(json!({"data": [{"y": [1, 2]}, {"y": [1], "visible": false, "fill": "x"}]})),
+        None
+    );
+}
+
+#[test]
+fn template_values_fill_in_and_cycle() {
+    let fig = json!({
+        "data": [{"y": [1, 2]}, {"y": [2, 1]}, {"y": [3, 3]}],
+        "layout": {"template": {
+            "layout": {"paper_bgcolor": "#eee", "xaxis": {"showgrid": false}},
+            "data": {"scatter": [{"line": {"width": 5}}, {"line": {"width": 1}}]}
+        }}
+    });
+    let f = supply(&fig, 700.0, 500.0).expect("eligible");
+    assert_eq!(f.paper_bgcolor, "#eee");
+    assert!(!f.xaxis.showgrid);
+    assert!(f.yaxis.showgrid);
+    let widths: Vec<f64> = f.traces.iter().map(|t| t.line_width).collect();
+    assert_eq!(widths, [5.0, 1.0, 5.0]);
+}
+
+#[test]
+fn coerce_records_what_it_reads() {
+    let input = json!({"font": {"size": 20}, "junk": 1});
+    let co = Co::new(&input, None, Table::Layout, "layout");
+    let mut gate = Gate::default();
+    let v = co.coerce(&mut gate, "font.size", None);
+    assert_eq!(v, json!(20));
+    assert!(gate.is_consumed("layout.font.size"));
+    assert!(!gate.is_consumed("layout.junk"));
+}

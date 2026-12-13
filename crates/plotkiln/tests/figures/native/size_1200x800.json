@@ -1,0 +1,18 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "name": "wide one",
+      "y": [1, 4, 9, 16, 25]
+    },
+    {
+      "type": "scatter",
+      "name": "wide two",
+      "y": [25, 16, 9, 4, 1]
+    }
+  ],
+  "layout": {
+    "width": 1200,
+    "height": 800
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "name": "a",
+      "y": [1, 2, 3]
+    },
+    {
+      "type": "scatter",
+      "name": "b",
+      "y": [3, 2, 1]
+    }
+  ],
+  "layout": {
+    "showlegend": false
+  }
+}

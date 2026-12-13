@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "x": [1, 2, 3, 4, 5],
+      "y": [2e-05, 7e-05, 3e-05, 9e-05, 1e-05]
+    }
+  ],
+  "layout": {
+    "yaxis": {
+      "exponentformat": "e"
+    }
+  }
+}

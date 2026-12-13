@@ -1,0 +1,21 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "name": "shown",
+      "y": [1, 2, 3]
+    },
+    {
+      "type": "scatter",
+      "name": "hidden from legend",
+      "showlegend": false,
+      "y": [2, 1, 2]
+    },
+    {
+      "type": "scatter",
+      "name": "also shown",
+      "y": [3, 3, 1]
+    }
+  ],
+  "layout": {}
+}

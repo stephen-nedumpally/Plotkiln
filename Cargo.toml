@@ -10,7 +10,7 @@ repository = "https://github.com/stephen-nedumpally/Plotkiln"
 rust-version = "1.80"
 
 [workspace.dependencies]
-plotkiln = { path = "crates/plotkiln" }
+plotkiln = { path = "crates/plotkiln", default-features = false }
 rquickjs = { version = "0.15", default-features = false, features = ["std"] }
 resvg = { version = "0.51", default-features = false, features = ["text", "raster-images", "system-fonts", "memmap-fonts"] }
 svg2pdf = { version = "0.13", default-features = false, features = ["image"] }

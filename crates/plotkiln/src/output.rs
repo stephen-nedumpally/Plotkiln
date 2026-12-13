@@ -58,6 +58,57 @@ impl std::str::FromStr for Format {
     }
 }
 
+/// How hard the PNG encoder compresses. The pixels are the same; only file
+/// size and time change. Measured on a 700x500 scatter (week-2 plan review):
+/// fast 0.5 ms, balanced 3.2 ms.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PngCompression {
+    /// zlib's fastest setting; larger files.
+    Fast,
+    /// The png crate's default, and what week 1 produced.
+    #[default]
+    Balanced,
+    /// Smallest files, slowest.
+    High,
+}
+
+impl PngCompression {
+    /// Lowercase name, as in reports.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            PngCompression::Fast => "fast",
+            PngCompression::Balanced => "balanced",
+            PngCompression::High => "high",
+        }
+    }
+}
+
+impl std::str::FromStr for PngCompression {
+    type Err = Error;
+    fn from_str(s: &str) -> Result<Self, Error> {
+        match s.to_ascii_lowercase().as_str() {
+            "fast" => Ok(PngCompression::Fast),
+            "balanced" | "default" => Ok(PngCompression::Balanced),
+            "high" | "best" => Ok(PngCompression::High),
+            _ => Err(Error::Options(format!(
+                "unknown PNG compression '{s}' (fast, balanced, high)"
+            ))),
+        }
+    }
+}
+
+/// Time spent in each step of [`svg_to_png_timed`].
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PngTimings {
+    /// usvg parse (includes text layout and font lookups).
+    pub parse: std::time::Duration,
+    /// resvg rasterisation.
+    pub raster: std::time::Duration,
+    /// Un-premultiplying and PNG encoding.
+    pub png: std::time::Duration,
+}
+
 fn parse_tree(svg: &str, fonts: &Arc<Fonts>) -> Result<usvg::Tree, Error> {
     let opts = usvg::Options {
         font_family: fonts.config().sans_serif.clone(),
@@ -77,12 +128,25 @@ pub const MAX_PNG_PIXELS: u64 = 1 << 28;
 /// Rasterises an SVG. `scale` multiplies the SVG's own size (2.0 for a
 /// "retina" image).
 pub fn svg_to_png(svg: &str, scale: f32, fonts: &Arc<Fonts>) -> Result<Vec<u8>, Error> {
+    svg_to_png_timed(svg, scale, fonts, PngCompression::default()).map(|(b, _)| b)
+}
+
+/// [`svg_to_png`] with a compression level, returning the time of each step.
+pub fn svg_to_png_timed(
+    svg: &str,
+    scale: f32,
+    fonts: &Arc<Fonts>,
+    compression: PngCompression,
+) -> Result<(Vec<u8>, PngTimings), Error> {
+    use std::time::Instant;
     if !(scale.is_finite() && scale > 0.0) {
         return Err(Error::Options(format!(
             "scale must be a positive number, got {scale}"
         )));
     }
+    let t0 = Instant::now();
     let tree = parse_tree(svg, fonts)?;
+    let parse = t0.elapsed();
     let size = tree.size();
     let (wf, hf) = (
         (size.width() * scale).ceil() as f64,
@@ -94,6 +158,7 @@ pub fn svg_to_png(svg: &str, scale: f32, fonts: &Arc<Fonts>) -> Result<Vec<u8>, 
         )));
     }
     let (w, h) = (wf as u32, hf as u32);
+    let t1 = Instant::now();
     let mut pixmap = tiny_skia::Pixmap::new(w.max(1), h.max(1))
         .ok_or_else(|| Error::Svg(format!("cannot allocate a {w}x{h} image")))?;
     resvg::render(
@@ -101,9 +166,48 @@ pub fn svg_to_png(svg: &str, scale: f32, fonts: &Arc<Fonts>) -> Result<Vec<u8>, 
         tiny_skia::Transform::from_scale(scale, scale),
         &mut pixmap.as_mut(),
     );
-    pixmap
-        .encode_png()
-        .map_err(|e| Error::Svg(format!("png encoding: {e}")))
+    let raster = t1.elapsed();
+    let t2 = Instant::now();
+    let bytes = encode_pixmap(&pixmap, compression)?;
+    Ok((
+        bytes,
+        PngTimings {
+            parse,
+            raster,
+            png: t2.elapsed(),
+        },
+    ))
+}
+
+/// Encodes a premultiplied pixmap as an 8-bit RGBA PNG, as
+/// `tiny_skia::Pixmap::encode_png` does, but with a chosen compression.
+fn encode_pixmap(
+    pixmap: &tiny_skia::Pixmap,
+    compression: PngCompression,
+) -> Result<Vec<u8>, Error> {
+    let mut rgba = Vec::with_capacity(pixmap.data().len());
+    for p in pixmap.pixels() {
+        let c = p.demultiply();
+        rgba.extend_from_slice(&[c.red(), c.green(), c.blue(), c.alpha()]);
+    }
+    let mut out = Vec::new();
+    {
+        let mut enc = png::Encoder::new(&mut out, pixmap.width(), pixmap.height());
+        enc.set_color(png::ColorType::Rgba);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.set_compression(match compression {
+            PngCompression::Fast => png::Compression::Fast,
+            PngCompression::Balanced => png::Compression::Balanced,
+            PngCompression::High => png::Compression::High,
+        });
+        let mut writer = enc
+            .write_header()
+            .map_err(|e| Error::Svg(format!("png encoding: {e}")))?;
+        writer
+            .write_image_data(&rgba)
+            .map_err(|e| Error::Svg(format!("png encoding: {e}")))?;
+    }
+    Ok(out)
 }
 
 /// Converts an SVG to a single-page PDF. The page is the SVG size with

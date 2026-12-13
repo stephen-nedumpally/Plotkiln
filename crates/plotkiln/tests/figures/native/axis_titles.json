@@ -1,0 +1,21 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "x": [1, 2, 3, 4, 5],
+      "y": [10, 30, 20, 40, 30]
+    }
+  ],
+  "layout": {
+    "xaxis": {
+      "title": {
+        "text": "Time (s)"
+      }
+    },
+    "yaxis": {
+      "title": {
+        "text": "Amplitude"
+      }
+    }
+  }
+}

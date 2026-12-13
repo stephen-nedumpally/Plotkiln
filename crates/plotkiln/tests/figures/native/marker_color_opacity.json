@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "mode": "markers",
+      "x": [1, 2, 3, 4, 5],
+      "y": [5, 4, 3, 2, 1],
+      "marker": {
+        "size": 18,
+        "color": "rgb(44, 160, 44)",
+        "opacity": 0.6
+      }
+    }
+  ],
+  "layout": {}
+}

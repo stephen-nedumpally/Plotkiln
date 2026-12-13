@@ -1,0 +1,89 @@
+//! Stable gate reason codes: why a figure cannot take the native route.
+//!
+//! Reports, the benchmark's reason histogram and the `not_eligible` error
+//! all use these strings, so they never change meaning once released. The
+//! detail that goes with a reason (an attribute path such as
+//! `data[1].fill` or `layout.xaxis.type=log`) is free text.
+
+/// A trace type the native renderer does not draw.
+pub const TRACE_TYPE: &str = "trace_type";
+/// More than one pair of cartesian axes, or traces on axes other than
+/// `x`/`y`.
+pub const SUBPLOT: &str = "subplot";
+/// An axis type other than linear.
+pub const AXIS_TYPE: &str = "axis_type";
+/// A user attribute the defaults pass did not consume and that is not on
+/// the audited ignore list.
+pub const UNSUPPORTED_KEY: &str = "unsupported_key";
+/// A consumed attribute whose value the native renderer does not draw.
+pub const UNSUPPORTED_VALUE: &str = "unsupported_value";
+/// `range` given explicitly on an axis.
+pub const AXIS_RANGE_EXPLICIT: &str = "axis_range_explicit";
+/// `autorange` other than `true` (reversed, min/max variants).
+pub const AXIS_AUTORANGE_MODE: &str = "axis_autorange_mode";
+/// `constrain`, `scaleanchor`, `matches`.
+pub const AXIS_CONSTRAINT: &str = "axis_constraint";
+/// An axis `domain` other than `[0, 1]`.
+pub const AXIS_DOMAIN: &str = "axis_domain";
+/// `side`, `anchor`, `position`, `overlaying`, `mirror`.
+pub const AXIS_POSITION: &str = "axis_position";
+/// Range sliders, rangebreaks, minor ticks, `tickson`, `griddash`,
+/// `labelalias`, `layer`.
+pub const AXIS_EXTRA: &str = "axis_extra";
+/// `ticklabelposition`, `ticklabeloverflow`, `ticklabelstep`,
+/// `ticklabelindex`, `ticklabelshift`, `ticklabelstandoff`.
+pub const TICK_LABEL_STYLE: &str = "tick_label_style";
+/// `tickformat` (the d3-format subset arrives in week 3).
+pub const TICKFORMAT: &str = "tickformat";
+/// `margin.pad` or `margin.autoexpand: false`.
+pub const MARGIN_OPTION: &str = "margin_option";
+/// Axis automargin would move a margin (only while that is unported).
+pub const AUTOMARGIN_WOULD_PUSH: &str = "automargin_would_push";
+/// Legend placement or styling the native legend does not draw.
+pub const LEGEND_LAYOUT: &str = "legend_layout";
+/// Shown text containing markup, entities, LaTeX or a template.
+pub const RICH_TEXT: &str = "rich_text";
+/// A font feature (variant, shadow, textcase, unusual weight).
+pub const FONT_FEATURE: &str = "font_feature";
+/// A scatter feature not drawn yet (fill, error bars, text mode, ...).
+pub const TRACE_FEATURE: &str = "trace_feature";
+/// `scattermode: group`.
+pub const SCATTERMODE: &str = "scattermode";
+/// `autotypenumbers: strict`.
+pub const AUTOTYPENUMBERS: &str = "autotypenumbers";
+/// `separators` other than the default.
+pub const SEPARATORS: &str = "separators";
+/// Nothing visible to draw (no traces, or all hidden); plotly.js then draws
+/// an empty plot area with different defaults.
+pub const NO_VISIBLE_DATA: &str = "no_visible_data";
+/// A layout component that is not drawn natively (shapes, annotations,
+/// images, sliders, updatemenus, colorbars, ...).
+pub const LAYOUT_COMPONENT: &str = "layout_component";
+
+/// Every gate reason, for docs and the benchmark.
+pub const ALL: &[&str] = &[
+    TRACE_TYPE,
+    SUBPLOT,
+    AXIS_TYPE,
+    UNSUPPORTED_KEY,
+    UNSUPPORTED_VALUE,
+    AXIS_RANGE_EXPLICIT,
+    AXIS_AUTORANGE_MODE,
+    AXIS_CONSTRAINT,
+    AXIS_DOMAIN,
+    AXIS_POSITION,
+    AXIS_EXTRA,
+    TICK_LABEL_STYLE,
+    TICKFORMAT,
+    MARGIN_OPTION,
+    AUTOMARGIN_WOULD_PUSH,
+    LEGEND_LAYOUT,
+    RICH_TEXT,
+    FONT_FEATURE,
+    TRACE_FEATURE,
+    SCATTERMODE,
+    AUTOTYPENUMBERS,
+    SEPARATORS,
+    NO_VISIBLE_DATA,
+    LAYOUT_COMPONENT,
+];

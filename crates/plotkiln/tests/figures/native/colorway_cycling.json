@@ -1,0 +1,65 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [0, 1, 0]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [1, 2, 1]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [2, 3, 2]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [3, 4, 3]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [4, 5, 4]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [5, 6, 5]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [6, 7, 6]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [7, 8, 7]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [8, 9, 8]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [9, 10, 9]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [10, 11, 10]
+    },
+    {
+      "type": "scatter",
+      "mode": "lines",
+      "y": [11, 12, 11]
+    }
+  ],
+  "layout": {}
+}

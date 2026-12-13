@@ -226,11 +226,58 @@ impl Engine {
         width: Option<f64>,
         height: Option<f64>,
     ) -> Result<String, Error> {
+        self.run(figure_json, width, height, false)
+            .map(|(svg, _)| svg)
+    }
+
+    /// Renders a figure like [`Engine::render_svg`] and returns plotly.js's
+    /// internal state after the render (`__plotkiln_inspect` in
+    /// `js/src/entry.js`): figure size and margins, every cartesian axis
+    /// with its ticks and drawn labels, the legend box and the full traces.
+    /// Ground truth for the native renderer.
+    pub(crate) fn inspect(
+        &mut self,
+        figure_json: &str,
+        width: Option<f64>,
+        height: Option<f64>,
+    ) -> Result<serde_json::Value, Error> {
+        let (_, dump) = self.run(figure_json, width, height, true)?;
+        let dump = dump.ok_or_else(|| {
+            Error::Js("inspect: the render finished without recording plotly.js state".into())
+        })?;
+        let value: serde_json::Value =
+            serde_json::from_str(&dump).map_err(|e| Error::Js(format!("inspect output: {e}")))?;
+        if let Some(err) = value.get("error").and_then(|e| e.as_str()) {
+            return Err(Error::Js(format!("inspect: {err}")));
+        }
+        Ok(value)
+    }
+
+    /// One render, then (when `inspect` is set) the inspect dump, then the
+    /// reset that leaves the document clean for the next figure.
+    fn run(
+        &mut self,
+        figure_json: &str,
+        width: Option<f64>,
+        height: Option<f64>,
+        inspect: bool,
+    ) -> Result<(String, Option<String>), Error> {
         self.renders += 1;
         // a timeout too large to represent means "no deadline"
         self.deadline
             .set(Instant::now().checked_add(self.limits.timeout));
-        let result = self.render_inner(figure_json, width, height);
+        let result = self
+            .render_inner(figure_json, width, height, inspect)
+            .and_then(|svg| {
+                if !inspect {
+                    return Ok((svg, None));
+                }
+                let dump = self.ctx.with(|ctx| {
+                    ctx.eval::<Option<String>, _>("__plotkiln_inspect()")
+                        .map_err(|e| js_error(&ctx, e, "inspect"))
+                });
+                dump.map(|d| (svg, d)).map_err(|e| self.classify(e))
+            });
         self.deadline.set(None);
         // always leave the document clean for the next figure
         let reset = self.ctx.with(|ctx| {
@@ -238,7 +285,7 @@ impl Engine {
                 .map_err(|e| js_error(&ctx, e, "reset"))
         });
         match (result, reset) {
-            (Ok(svg), Ok(())) => Ok(svg),
+            (Ok(out), Ok(())) => Ok(out),
             (Err(e), _) => Err(e),
             (Ok(_), Err(e)) => Err(e),
         }
@@ -249,8 +296,13 @@ impl Engine {
         figure_json: &str,
         width: Option<f64>,
         height: Option<f64>,
+        inspect: bool,
     ) -> Result<String, Error> {
-        let opts = serde_json::json!({ "width": width, "height": height }).to_string();
+        let mut opts = serde_json::json!({ "width": width, "height": height });
+        if inspect {
+            opts["inspect"] = serde_json::Value::Bool(true);
+        }
+        let opts = opts.to_string();
         self.ctx
             .with(|ctx| -> Result<(), Error> {
                 let start: Function = ctx

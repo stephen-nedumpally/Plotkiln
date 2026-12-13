@@ -3,10 +3,12 @@
 //! Renders Plotly figures (the JSON that plotly.py, plotly.js and Plotly.NET
 //! produce) to SVG, PNG and PDF without a browser.
 //!
-//! Week 1 status: every figure is drawn by the *fallback* route, which runs
-//! plotly.js itself inside embedded QuickJS with a purpose-built headless DOM.
-//! A native Rust renderer for the most common chart types arrives from week
-//! 2; the [`router`] already records which route drew each figure.
+//! Two routes draw figures. The *fallback* runs plotly.js itself inside
+//! embedded QuickJS with a purpose-built headless DOM and draws every 2D
+//! trace type. The *native* route ([`native`]) is plotly.js's logic ported
+//! to Rust for the common cases; from week 2 it draws scatter traces on one
+//! pair of linear axes when asked (`route: RouteRequest::Native`). The
+//! [`router`] records which route drew each figure and why.
 //!
 //! ```no_run
 //! use plotkiln::{Renderer, RendererConfig, RenderOptions, Format};
@@ -17,8 +19,8 @@
 //! std::fs::write("bar.png", &out.bytes).unwrap();
 //! ```
 //!
-//! A [`Renderer`] owns one JavaScript engine and is not `Send`; create one per
-//! thread. Fonts ([`Fonts`]) are loaded once and can be shared between
+//! A [`Renderer`] owns at most one JavaScript engine, created on the first
+//! figure that takes the fallback, and is not `Send`; create one per thread. Fonts ([`Fonts`]) are loaded once and can be shared between
 //! renderers with [`Renderer::with_fonts`].
 
 #![warn(missing_docs)]
@@ -27,6 +29,7 @@ pub mod error;
 #[cfg(feature = "fallback")]
 pub mod fallback;
 pub mod fonts;
+pub mod native;
 pub mod output;
 pub mod router;
 pub mod typed_arrays;
@@ -36,8 +39,8 @@ use std::time::{Duration, Instant};
 
 pub use error::Error;
 pub use fonts::{FontConfig, Fonts, TextMetrics};
-pub use output::Format;
-pub use router::{Decision, Route};
+pub use output::{Format, PngCompression};
+pub use router::{Decision, Route, RouteRequest};
 
 /// How the renderer is set up. Built once, used for many figures.
 #[derive(Clone, Debug, Default)]
@@ -62,6 +65,11 @@ pub struct RenderOptions {
     /// Pixel multiplier for PNG (2.0 doubles the resolution). Ignored for SVG
     /// and PDF, which are vector.
     pub scale: f32,
+    /// Which renderer to use. `Auto` is resolved by `PLOTKILN_ROUTE` when
+    /// that is set, else by the router.
+    pub route: RouteRequest,
+    /// zlib effort for PNG output.
+    pub png_compression: PngCompression,
 }
 
 impl Default for RenderOptions {
@@ -71,19 +79,41 @@ impl Default for RenderOptions {
             width: None,
             height: None,
             scale: 1.0,
+            route: RouteRequest::Auto,
+            png_compression: PngCompression::default(),
         }
     }
 }
 
-/// Where the time went for one render.
+/// Where the time went for one render. `prepare`, `layout` and `encode`
+/// always add up to about the whole render; the `Option` fields split them
+/// further where the stage ran.
 #[derive(Clone, Copy, Debug, Default, serde::Serialize)]
 pub struct Timings {
     /// Parsing and normalising the figure JSON (typed arrays, routing).
     pub prepare: Duration,
-    /// Producing the SVG (plotly.js in the fallback route).
+    /// Producing the SVG: plotly.js in the fallback route; defaults, layout
+    /// and the SVG writer in the native route. Includes `defaults`,
+    /// `native_layout`, `svg_write` and `engine_load`.
     pub layout: Duration,
-    /// SVG to PNG or PDF.
+    /// SVG to PNG or PDF. Includes `svg_parse`, `raster` and `png`.
     pub encode: Duration,
+    /// The native defaults pass, which is also the gate. Runs in `auto` too,
+    /// so reports can say which figures would go native.
+    pub defaults: Option<Duration>,
+    /// Native calc, margins, autorange, ticks and the draw tree.
+    pub native_layout: Option<Duration>,
+    /// Native draw tree to SVG text.
+    pub svg_write: Option<Duration>,
+    /// Creating the QuickJS engine and loading plotly.js, when this render
+    /// did it (the first fallback figure on a renderer).
+    pub engine_load: Option<Duration>,
+    /// usvg parse of the SVG (PNG and PDF).
+    pub svg_parse: Option<Duration>,
+    /// resvg rasterisation (PNG).
+    pub raster: Option<Duration>,
+    /// PNG encoding, including un-premultiplying the pixels.
+    pub png: Option<Duration>,
 }
 
 /// The result of one render.
@@ -156,6 +186,28 @@ impl Renderer {
         }
     }
 
+    /// Whether this renderer has created its JavaScript engine. A renderer
+    /// that has drawn only native figures has not.
+    pub fn engine_created(&self) -> bool {
+        #[cfg(feature = "fallback")]
+        {
+            self.engine.is_some()
+        }
+        #[cfg(not(feature = "fallback"))]
+        {
+            false
+        }
+    }
+
+    /// Drops the JavaScript engine, returning its memory to the allocator.
+    /// The next fallback figure creates a new one (about 180 ms).
+    pub fn recycle_engine(&mut self) {
+        #[cfg(feature = "fallback")]
+        {
+            self.engine = None;
+        }
+    }
+
     #[cfg(feature = "fallback")]
     fn engine(&mut self) -> Result<&mut fallback::Engine, Error> {
         if self.engine.is_none() {
@@ -181,6 +233,12 @@ impl Renderer {
     }
 
     /// Renders one figure given as JSON text.
+    ///
+    /// Routing: `opts.route` (or, for `Auto`, `PLOTKILN_ROUTE`) picks the
+    /// renderer. The native gate runs for `Auto` and `Native`. `Native` on
+    /// a figure the gate rejects returns [`Error::NotEligible`]. `Auto`
+    /// retries on the fallback when the native renderer fails
+    /// (`native_bailed`).
     pub fn render(&mut self, figure_json: &str, opts: &RenderOptions) -> Result<Rendered, Error> {
         check_size("width", opts.width)?;
         check_size("height", opts.height)?;
@@ -190,49 +248,193 @@ impl Renderer {
                 opts.scale
             )));
         }
-        if opts.format != Format::Svg && self.fonts.face_count() == 0 {
-            return Err(Error::Fonts(
-                "no font files were found, so text would be missing; install fonts or pass --font-dir"
-                    .into(),
-            ));
-        }
         let t0 = Instant::now();
-        let (value, decision) = prepare_value(figure_json)?;
+        let (value, trace_types) = prepare_value(figure_json)?;
+        let (width, height) = effective_size(&value, opts);
+        check_size("width", Some(width))?;
+        check_size("height", Some(height))?;
+
+        // what the caller asked for, with PLOTKILN_ROUTE resolving auto
+        let (requested, env_route) = match opts.route {
+            RouteRequest::Auto => match RouteRequest::from_env()? {
+                Some(r) => (RouteRequest::Auto, Some(r)),
+                None => (RouteRequest::Auto, None),
+            },
+            r => (r, None),
+        };
+        let wants = env_route.unwrap_or(requested);
+        let mut decision = Decision {
+            route: Route::Fallback,
+            requested,
+            trace_types,
+            reason: router::reason::REQUESTED,
+            detail: None,
+            feature_set: None,
+        };
+        let prepare_time = t0.elapsed();
+        let mut timings = Timings {
+            prepare: prepare_time,
+            ..Default::default()
+        };
+
+        let t1 = Instant::now();
+        // the gate is the native defaults pass
+        let gated = if wants == RouteRequest::Fallback {
+            None
+        } else {
+            let td = Instant::now();
+            let g = native::supply_defaults(&value, width, height);
+            timings.defaults = Some(td.elapsed());
+            Some(g)
+        };
+        let native_first = match (&gated, wants) {
+            (None, _) => false,
+            (Some(Err(ne)), RouteRequest::Native) => {
+                return Err(Error::NotEligible {
+                    reason: ne.reason,
+                    detail: ne.detail.clone(),
+                })
+            }
+            (Some(Err(ne)), _) => {
+                if !cfg!(feature = "fallback") {
+                    return Err(Error::NotEligible {
+                        reason: ne.reason,
+                        detail: ne.detail.clone(),
+                    });
+                }
+                decision.reason = ne.reason;
+                decision.detail = Some(ne.detail.clone());
+                false
+            }
+            (Some(Ok(full)), RouteRequest::Native) => {
+                decision.feature_set = Some(full.feature_set());
+                true
+            }
+            (Some(Ok(full)), _) => {
+                let set = full.feature_set();
+                decision.feature_set = Some(set);
+                if !cfg!(feature = "fallback") {
+                    decision.reason = router::reason::NO_FALLBACK;
+                    true
+                } else if router::AUTO_NATIVE_FEATURE_SETS.contains(&set) {
+                    decision.reason = router::reason::AUTO_NATIVE;
+                    true
+                } else {
+                    decision.reason = router::reason::AUTO_NATIVE_OFF;
+                    false
+                }
+            }
+        };
+        if env_route.is_some() && wants != RouteRequest::Auto {
+            decision.reason = router::reason::ENV;
+        }
+
+        if opts.format != Format::Svg || native_first {
+            // native measures text itself, so it needs fonts even for SVG
+            if self.fonts.face_count() == 0 {
+                return Err(Error::Fonts(
+                    "no font files were found, so text would be missing; install fonts or pass --font-dir"
+                        .into(),
+                ));
+            }
+        }
+
+        let mut svg = None;
+        if native_first {
+            let full = match gated {
+                Some(Ok(full)) => full,
+                _ => unreachable!("native_first implies an eligible figure"),
+            };
+            match native::render(full, &self.fonts) {
+                Ok(out) => {
+                    timings.native_layout = Some(out.layout);
+                    timings.svg_write = Some(out.svg_write);
+                    decision.route = Route::Native;
+                    svg = Some(out.svg);
+                }
+                Err(e) if wants == RouteRequest::Native || !cfg!(feature = "fallback") => {
+                    return Err(e.into_error())
+                }
+                Err(e) => {
+                    let (code, detail) = e.reason_and_detail();
+                    decision.reason = code;
+                    decision.detail = Some(detail);
+                }
+            }
+        }
+        let svg = match svg {
+            Some(s) => s,
+            None => {
+                #[cfg(feature = "fallback")]
+                {
+                    let figure = value.to_string();
+                    drop(value);
+                    let fresh = self.engine.is_none();
+                    let tl = Instant::now();
+                    self.engine()?;
+                    if fresh {
+                        timings.engine_load = Some(tl.elapsed());
+                    }
+                    decision.route = Route::Fallback;
+                    self.engine()?
+                        .render_svg(&figure, Some(width), Some(height))?
+                }
+                #[cfg(not(feature = "fallback"))]
+                {
+                    return Err(Error::NotAvailable("fallback renderer"));
+                }
+            }
+        };
+        timings.layout = t1.elapsed();
+
+        let t2 = Instant::now();
+        let bytes = match opts.format {
+            Format::Svg => svg.into_bytes(),
+            Format::Png => {
+                let (bytes, st) =
+                    output::svg_to_png_timed(&svg, opts.scale, &self.fonts, opts.png_compression)?;
+                timings.svg_parse = Some(st.parse);
+                timings.raster = Some(st.raster);
+                timings.png = Some(st.png);
+                bytes
+            }
+            Format::Pdf => output::svg_to_pdf(&svg, &self.fonts)?,
+        };
+        timings.encode = t2.elapsed();
+        Ok(Rendered {
+            bytes,
+            format: opts.format,
+            decision,
+            timings,
+        })
+    }
+
+    /// Renders a figure through the fallback (plotly.js) and returns
+    /// plotly.js's internal state after the render, as JSON: figure size and
+    /// margins (`figure._size`), every cartesian axis (range, `_m`/`_b`,
+    /// dtick, tick0, tick values and labels, the tick angle used, drawn
+    /// label and title positions), the legend settings and drawn box, and
+    /// each full trace. This is the ground truth the native renderer is
+    /// tested against (week-2 plan, D9); the shape is defined by
+    /// `__plotkiln_inspect` in `js/src/entry.js`.
+    ///
+    /// Uses the same size rule as [`Renderer::render`]; `opts.format`,
+    /// `opts.scale`, `opts.route` and `opts.png_compression` are ignored.
+    #[cfg(feature = "fallback")]
+    pub fn inspect_fallback(
+        &mut self,
+        figure_json: &str,
+        opts: &RenderOptions,
+    ) -> Result<serde_json::Value, Error> {
+        check_size("width", opts.width)?;
+        check_size("height", opts.height)?;
+        let (value, _) = prepare_value(figure_json)?;
         let (width, height) = effective_size(&value, opts);
         check_size("width", Some(width))?;
         check_size("height", Some(height))?;
         let figure = value.to_string();
         drop(value);
-        let prepare_time = t0.elapsed();
-
-        let t1 = Instant::now();
-        let svg = match decision.route {
-            #[cfg(feature = "fallback")]
-            Route::Fallback => self
-                .engine()?
-                .render_svg(&figure, Some(width), Some(height))?,
-            #[cfg(not(feature = "fallback"))]
-            Route::Fallback => return Err(Error::NotAvailable("fallback renderer")),
-            Route::Native => return Err(Error::NotAvailable("native renderer")),
-        };
-        let layout_time = t1.elapsed();
-
-        let t2 = Instant::now();
-        let bytes = match opts.format {
-            Format::Svg => svg.into_bytes(),
-            Format::Png => output::svg_to_png(&svg, opts.scale, &self.fonts)?,
-            Format::Pdf => output::svg_to_pdf(&svg, &self.fonts)?,
-        };
-        Ok(Rendered {
-            bytes,
-            format: opts.format,
-            decision,
-            timings: Timings {
-                prepare: prepare_time,
-                layout: layout_time,
-                encode: t2.elapsed(),
-            },
-        })
+        self.engine()?.inspect(&figure, Some(width), Some(height))
     }
 }
 
@@ -280,11 +482,13 @@ pub fn effective_size(figure: &serde_json::Value, opts: &RenderOptions) -> (f64,
     )
 }
 
-/// Parses figure JSON, unwraps known envelopes, decodes typed arrays and
-/// routes it. Returns the normalised JSON text for the engine.
-pub fn prepare(figure_json: &str) -> Result<(String, Decision), Error> {
-    let (v, decision) = prepare_value(figure_json)?;
-    Ok((v.to_string(), decision))
+/// Parses figure JSON, unwraps known envelopes and decodes typed arrays.
+/// Returns the normalised JSON text (what the fallback engine receives) and
+/// the trace types. Fails with [`Error::Unsupported`] when a trace type has
+/// no route in this build.
+pub fn prepare(figure_json: &str) -> Result<(String, Vec<String>), Error> {
+    let (v, types) = prepare_value(figure_json)?;
+    Ok((v.to_string(), types))
 }
 
 /// Lists the trace types in a figure without rendering it (missing types
@@ -298,7 +502,21 @@ pub fn trace_types_of(figure_json: &str) -> Option<Vec<String>> {
     v.is_object().then(|| router::trace_types(&v))
 }
 
-fn prepare_value(figure_json: &str) -> Result<(serde_json::Value, Decision), Error> {
+/// Runs only the native gate (the defaults pass) on a figure and says
+/// whether `--route native` would accept it: `Ok(feature_set)` or the
+/// `not_eligible` error. Uses the same size rule as [`Renderer::render`].
+pub fn native_eligibility(figure_json: &str, opts: &RenderOptions) -> Result<&'static str, Error> {
+    let (value, _) = prepare_value(figure_json)?;
+    let (w, h) = effective_size(&value, opts);
+    native::supply_defaults(&value, w, h)
+        .map(|full| full.feature_set())
+        .map_err(|ne| Error::NotEligible {
+            reason: ne.reason,
+            detail: ne.detail,
+        })
+}
+
+fn prepare_value(figure_json: &str) -> Result<(serde_json::Value, Vec<String>), Error> {
     let mut v: serde_json::Value =
         serde_json::from_str(figure_json).map_err(|e| Error::Figure(e.to_string()))?;
     // Jupyter / plotly.io MIME bundle
@@ -316,6 +534,10 @@ fn prepare_value(figure_json: &str) -> Result<(serde_json::Value, Decision), Err
         }
     }
     typed_arrays::decode_in_place(&mut v);
-    let decision = router::decide(&v).map_err(Error::Unsupported)?;
-    Ok((v, decision))
+    let types = router::trace_types(&v);
+    let missing = router::undrawable(&types);
+    if !missing.is_empty() {
+        return Err(Error::Unsupported(missing));
+    }
+    Ok((v, types))
 }

@@ -1,0 +1,785 @@
+//! The defaults pass, and the gate inside it.
+//!
+//! Fills in every attribute the native renderer reads, in plotly.js's
+//! order (`plots.supplyDefaults`: layout globals, then traces, then the
+//! cartesian axes, then the legend), with the user value, then the
+//! template value, then the default, as `Lib.coerce` does. While it does
+//! so it rejects the figure at the first thing the native renderer cannot
+//! draw, with a stable reason code (`native/reason.rs`) and the attribute
+//! path.
+//!
+//! Every user key that a coerce reads is recorded. When the pass is done,
+//! [`Gate::unconsumed`] walks the user's figure: a leaf that no coerce read
+//! and that is not on the audited ignore list ([`ignored`]) gives
+//! `unsupported_key`. Template keys are read only when coerced, so unused
+//! template sections never block a figure.
+//!
+//! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
+//! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`:
+//! `src/lib/coerce.js` (`coerce`, `coerce2`, `coerceFont`),
+//! `src/plot_api/plot_template.js` (`newContainer`, `traceTemplater`),
+//! `src/plot_api/helpers.js` (`cleanLayout`, parts) and
+//! `src/plots/plots.js` (`supplyDefaults` order).
+
+mod axis;
+mod layout;
+mod legend;
+mod scatter;
+
+use std::collections::HashSet;
+
+use serde_json::{Map, Value};
+
+use super::coerce::{coerce_leaf, js_number_to_string, validate};
+use super::model::{Font, FullFigure};
+use super::reason;
+use super::schema::{self, Attr, Dimensions, Items, Lit, Table, ValType};
+use super::NotEligible;
+
+/// Result type of the pass: the first reason wins.
+pub(crate) type Gated<T> = Result<T, NotEligible>;
+
+/// Shorthand for a gate failure.
+pub(crate) fn fail<T>(code: &'static str, detail: impl Into<String>) -> Gated<T> {
+    Err(NotEligible::new(code, detail))
+}
+
+/// Fills in the full figure or says why the native renderer cannot draw it.
+/// `figure` is the prepared figure (typed arrays decoded); `width` and
+/// `height` are the figure size in CSS px.
+pub fn supply(figure: &Value, width: f64, height: f64) -> Result<FullFigure, NotEligible> {
+    let empty = Value::Object(Map::new());
+    let data: &[Value] = match figure.get("data") {
+        Some(Value::Array(a)) => a,
+        _ => &[],
+    };
+    // cleanLayout works on a copy: the input is not modified.
+    let mut layout_in = match figure.get("layout") {
+        Some(v @ Value::Object(_)) => v.clone(),
+        _ => empty.clone(),
+    };
+    clean_layout(&mut layout_in)?;
+    let mut template = match layout_in.get("template") {
+        Some(Value::Object(t)) => Some(Value::Object(t.clone())),
+        _ => None,
+    };
+    if let Some(Value::Object(t)) = template.as_mut() {
+        if let Some(l @ Value::Object(_)) = t.get_mut("layout") {
+            clean_layout(l)?;
+        }
+    }
+
+    let mut gate = Gate::default();
+    // `layout.template` is read as a whole by supplyLayoutGlobalDefaults.
+    gate.consume("layout.template");
+
+    let tmpl_layout = template
+        .as_ref()
+        .and_then(|t| t.get("layout"))
+        .filter(|v| v.is_object());
+    let tmpl_data = template
+        .as_ref()
+        .and_then(|t| t.get("data"))
+        .filter(|v| v.is_object());
+
+    let lay = Co::new(&layout_in, tmpl_layout, Table::Layout, "layout");
+    let mut globals = layout::globals(&mut gate, &lay, width, height)?;
+
+    // The user paths `data[i]`, kept here because the traces borrow them.
+    let bases: Vec<String> = (0..data.len()).map(|i| format!("data[{i}]")).collect();
+    let traces = scatter::data(&mut gate, data, tmpl_data, &bases, &globals)?;
+
+    let (xaxis, yaxis, plot_bgcolor) =
+        axis::axes(&mut gate, &layout_in, tmpl_layout, &globals, &traces)?;
+    globals.plot_bgcolor = plot_bgcolor;
+
+    let legend = legend::legend(&mut gate, &layout_in, tmpl_layout, &globals, &traces)?;
+    globals.showlegend = legend.is_some();
+
+    gate.unconsumed(&layout_in, data)?;
+
+    let traces: Vec<_> = traces.into_iter().filter_map(|t| t.drawn).collect();
+    if !traces
+        .iter()
+        .any(|t| t.visible == super::model::Visible::Yes)
+    {
+        return fail(reason::NO_VISIBLE_DATA, "data");
+    }
+
+    Ok(FullFigure {
+        width,
+        height,
+        font: globals.font,
+        title: globals.title,
+        margin: globals.margin,
+        paper_bgcolor: globals.paper_bgcolor,
+        plot_bgcolor: globals.plot_bgcolor,
+        minreducedwidth: globals.minreducedwidth,
+        minreducedheight: globals.minreducedheight,
+        separators: globals.separators,
+        showlegend: globals.showlegend,
+        legend,
+        xaxis,
+        yaxis,
+        traces,
+    })
+}
+
+/// Port of the parts of `src/plot_api/helpers.js` `cleanLayout` that touch
+/// what the native renderer reads. Parts that only matter to features the
+/// gate rejects anyway (annotations, shapes, images, scenes) are left out.
+fn clean_layout(layout: &mut Value) -> Gated<()> {
+    let Value::Object(map) = layout else {
+        return Ok(());
+    };
+    for (old, new) in [("xaxis1", "xaxis"), ("yaxis1", "yaxis")] {
+        if let Some(v) = map.remove(old) {
+            if !map.contains_key(new) && truthy(&v) {
+                map.insert(new.into(), v);
+            }
+        }
+    }
+    for key in ["xaxis", "yaxis"] {
+        let Some(Value::Object(ax)) = map.get_mut(key) else {
+            continue;
+        };
+        if !ax.get("type").map(truthy).unwrap_or(false) {
+            let isdate = ax.get("isdate").cloned().unwrap_or(Value::Null);
+            let islog = ax.get("islog").cloned().unwrap_or(Value::Null);
+            if truthy(&isdate) {
+                ax.insert("type".into(), Value::String("date".into()));
+            } else if truthy(&islog) {
+                ax.insert("type".into(), Value::String("log".into()));
+            } else if isdate == Value::Bool(false) && islog == Value::Bool(false) {
+                ax.insert("type".into(), Value::String("linear".into()));
+            }
+        }
+        if let Some(Value::String(a)) = ax.get("autorange") {
+            if a == "withzero" || a == "tozero" {
+                ax.insert("autorange".into(), Value::Bool(true));
+                ax.insert("rangemode".into(), Value::String("tozero".into()));
+            }
+        }
+        if ax.get("insiderange").map(truthy).unwrap_or(false) {
+            ax.remove("range");
+        }
+        ax.remove("islog");
+        ax.remove("isdate");
+        ax.remove("categories");
+        if let Some(Value::Array(d)) = ax.get("domain") {
+            if d.is_empty() {
+                ax.remove("domain");
+            }
+        }
+    }
+    if let Some(Value::Object(legend)) = map.get_mut("legend") {
+        let num = |v: Option<&Value>| v.and_then(Value::as_f64);
+        if let Some(x) = num(legend.get("x")) {
+            if x > 3.0 {
+                legend.insert("x".into(), Value::from(1.02));
+                legend.insert("xanchor".into(), Value::from("left"));
+            } else if x < -2.0 {
+                legend.insert("x".into(), Value::from(-0.02));
+                legend.insert("xanchor".into(), Value::from("right"));
+            }
+        }
+        if let Some(y) = num(legend.get("y")) {
+            if y > 3.0 {
+                legend.insert("y".into(), Value::from(1.02));
+                legend.insert("yanchor".into(), Value::from("bottom"));
+            } else if y < -2.0 {
+                legend.insert("y".into(), Value::from(-0.02));
+                legend.insert("yanchor".into(), Value::from("top"));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The record of which user keys a coerce read.
+#[derive(Default, Debug)]
+pub(crate) struct Gate {
+    consumed: HashSet<String>,
+}
+
+impl Gate {
+    /// Records a user path (`layout.xaxis.title.text`, `data[0].marker`)
+    /// as read. A path covers everything under it.
+    pub(crate) fn consume(&mut self, path: impl Into<String>) {
+        self.consumed.insert(path.into());
+    }
+
+    fn is_consumed(&self, path: &str) -> bool {
+        if self.consumed.contains(path) {
+            return true;
+        }
+        // Ancestors: cut at each '.' and '['.
+        for (i, c) in path.char_indices().rev() {
+            if (c == '.' || c == '[') && self.consumed.contains(&path[..i]) {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Walks the user's layout and traces; the first leaf that no coerce
+    /// read and that is not ignored gives a reason.
+    fn unconsumed(&self, layout: &Value, data: &[Value]) -> Gated<()> {
+        // An extra cartesian axis is drawn even when it is empty and no
+        // trace uses it: cartesian supplyLayoutDefaults also takes the axis
+        // names it finds among the layout keys.
+        if let Value::Object(m) = layout {
+            for k in m.keys() {
+                let extra_axis = (k.starts_with("xaxis") || k.starts_with("yaxis"))
+                    && k.len() > 5
+                    && k[5..].bytes().all(|b| b.is_ascii_digit());
+                if extra_axis && !m[k].is_null() {
+                    return fail(reason::SUBPLOT, format!("layout.{k}"));
+                }
+            }
+        }
+        let mut leaves = Vec::new();
+        collect_leaves(layout, "layout".to_string(), &mut leaves);
+        for (i, t) in data.iter().enumerate() {
+            collect_leaves(t, format!("data[{i}]"), &mut leaves);
+        }
+        for path in leaves {
+            if self.is_consumed(&path) || ignored(&path) {
+                continue;
+            }
+            return fail(unconsumed_reason(&path), path);
+        }
+        Ok(())
+    }
+}
+
+/// Every leaf under `v`: non-object values (arrays included). Empty
+/// objects have no leaves. JSON `null` is plotly.js's "unset" and is
+/// skipped.
+fn collect_leaves(v: &Value, path: String, out: &mut Vec<String>) {
+    match v {
+        Value::Object(m) => {
+            for (k, child) in m {
+                collect_leaves(child, format!("{path}.{k}"), out);
+            }
+        }
+        Value::Null => {}
+        _ => out.push(path),
+    }
+}
+
+/// Top-level layout keys of components the native renderer does not draw.
+const LAYOUT_COMPONENTS: &[&str] = &[
+    "annotations",
+    "shapes",
+    "images",
+    "sliders",
+    "updatemenus",
+    "selections",
+    "grid",
+    "coloraxis",
+    "colorscale",
+];
+
+/// Subplot containers other than the one xy pair.
+const SUBPLOT_PREFIXES: &[&str] = &[
+    "xaxis", "yaxis", "polar", "geo", "scene", "ternary", "mapbox", "map", "smith",
+];
+
+fn unconsumed_reason(path: &str) -> &'static str {
+    if let Some(rest) = path.strip_prefix("layout.") {
+        let top = rest.split(['.', '[']).next().unwrap_or("");
+        if LAYOUT_COMPONENTS
+            .iter()
+            .any(|c| top == *c || top.starts_with("coloraxis"))
+        {
+            return reason::LAYOUT_COMPONENT;
+        }
+        for p in SUBPLOT_PREFIXES {
+            if let Some(n) = top.strip_prefix(p) {
+                if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) {
+                    return reason::SUBPLOT;
+                }
+                if n.is_empty() && *p != "xaxis" && *p != "yaxis" {
+                    return reason::SUBPLOT;
+                }
+            }
+        }
+    }
+    reason::UNSUPPORTED_KEY
+}
+
+/// Keys that cannot change a static image, audited against plotly.js:
+/// interaction and hover settings, ids, revision counters, and layout
+/// settings that only other trace types read. Matched on any path
+/// component (array indices stripped).
+const IGNORED_KEYS: &[&str] = &[
+    // interaction and hover
+    "hoverinfo",
+    "hoverlabel",
+    "hovertemplate",
+    "hovertemplatefallback",
+    "hovertext",
+    "hoveron",
+    "hovermode",
+    "hoverdistance",
+    "hoversubplots",
+    "hoversort",
+    "hoveranywhere",
+    "hoverformat",
+    "xhoverformat",
+    "yhoverformat",
+    "unifiedhovertitle",
+    "clickmode",
+    "clickanywhere",
+    "dragmode",
+    "selectdirection",
+    "spikedistance",
+    "showspikes",
+    "spikecolor",
+    "spikethickness",
+    "spikedash",
+    "spikemode",
+    "spikesnap",
+    "modebar",
+    "modebardisable",
+    "fixedrange",
+    "newshape",
+    "activeshape",
+    "newselection",
+    "activeselection",
+    "selected",
+    "unselected",
+    "itemclick",
+    "itemdoubleclick",
+    "groupclick",
+    "groupdoubleclick",
+    "titleclick",
+    "titledoubleclick",
+    "transition",
+    // ids and revisions
+    "uid",
+    "ids",
+    "customdata",
+    "meta",
+    "uirevision",
+    "datarevision",
+    "editrevision",
+    "selectionrevision",
+    "computed",
+    "legendrank",
+    // other trace types' layout settings (read only when such traces exist)
+    "barmode",
+    "bargap",
+    "bargroupgap",
+    "barnorm",
+    "barcornerradius",
+    "boxmode",
+    "boxgap",
+    "boxgroupgap",
+    "violinmode",
+    "violingap",
+    "violingroupgap",
+    "waterfallmode",
+    "waterfallgap",
+    "waterfallgroupgap",
+    "funnelmode",
+    "funnelgap",
+    "funnelgroupgap",
+    "piecolorway",
+    "extendpiecolors",
+    "sunburstcolorway",
+    "extendsunburstcolors",
+    "treemapcolorway",
+    "extendtreemapcolors",
+    "iciclecolorway",
+    "extendiciclecolors",
+    "funnelareacolorway",
+    "extendfunnelareacolors",
+    "hiddenlabels",
+    // used only with date axes (the gate rejects those)
+    "calendar",
+    // text settings when used only for hover
+    "uniformtext",
+];
+
+/// Whether a user path is on the audited ignore list.
+pub(crate) fn ignored(path: &str) -> bool {
+    path.split('.').any(|comp| {
+        let name = comp.split('[').next().unwrap_or(comp);
+        IGNORED_KEYS.contains(&name)
+    })
+}
+
+// ---------------------------------------------------------------------
+// Containers and coerce
+// ---------------------------------------------------------------------
+
+/// One input container with its template part: the `containerIn` and
+/// `containerOut._template` of a plotly.js coerce call.
+#[derive(Clone, Copy)]
+pub(crate) struct Co<'a> {
+    input: &'a Value,
+    template: Option<&'a Value>,
+    table: Table,
+    base: &'a str,
+}
+
+impl<'a> Co<'a> {
+    pub(crate) fn new(
+        input: &'a Value,
+        template: Option<&'a Value>,
+        table: Table,
+        base: &'a str,
+    ) -> Co<'a> {
+        Co {
+            input,
+            template: template.filter(|t| t.is_object()),
+            table,
+            base,
+        }
+    }
+
+    /// The user path of an attribute (for the consumed set and reasons).
+    pub(crate) fn path(&self, attr: &str) -> String {
+        format!("{}.{}", self.base, attr)
+    }
+
+    /// The raw user value at `attr` (dotted), without recording it.
+    pub(crate) fn peek(&self, attr: &str) -> Option<&'a Value> {
+        nested_get(self.input, attr)
+    }
+
+    /// The raw template value at `attr`.
+    pub(crate) fn peek_template(&self, attr: &str) -> Option<&'a Value> {
+        self.template.and_then(|t| nested_get(t, attr))
+    }
+
+    /// Records `attr` as read, also when an object was expected on its path
+    /// and the user gave something else (plotly.js's `nestedProperty` then
+    /// returns `undefined`, so the value is ignored by plotly.js too).
+    pub(crate) fn mark_read(&self, gate: &mut Gate, attr: &str) {
+        let parts: Vec<&str> = attr.split('.').collect();
+        let mut cur = self.input;
+        for (i, part) in parts.iter().enumerate() {
+            match cur {
+                Value::Object(m) => match m.get(*part) {
+                    Some(v) => cur = v,
+                    None => return,
+                },
+                Value::Null => return,
+                _ => {
+                    // A non-object on the way: plotly.js ignores it.
+                    gate.consume(self.path(&parts[..i].join(".")));
+                    return;
+                }
+            }
+        }
+        if !cur.is_null() {
+            gate.consume(self.path(attr));
+        }
+    }
+
+    /// Marks everything under `attr` as read without reading it: plotly.js
+    /// skips it under the same condition (for example `marker.*` when the
+    /// mode has no markers).
+    pub(crate) fn skip(&self, gate: &mut Gate, attr: &str) {
+        gate.consume(self.path(attr));
+    }
+
+    /// The schema entry for `attr`.
+    pub(crate) fn attr(&self, attr: &str) -> &'static Attr {
+        schema::lookup(self.table, attr)
+            .unwrap_or_else(|| panic!("no schema entry for {:?}.{attr}", self.table))
+    }
+
+    /// Port of `Lib.coerce` with the schema entry of `attr`.
+    pub(crate) fn coerce(&self, gate: &mut Gate, attr: &str, dflt: Option<Value>) -> Value {
+        let a = self.attr(attr);
+        self.coerce_with(gate, a, attr, dflt)
+    }
+
+    /// Port of `Lib.coerce` (src/lib/coerce.js `exports.coerce`) with an
+    /// explicit attribute definition. `None` as `dflt` means plotly.js's
+    /// `undefined`: the schema default is used.
+    pub(crate) fn coerce_with(
+        &self,
+        gate: &mut Gate,
+        a: &Attr,
+        attr: &str,
+        dflt: Option<Value>,
+    ) -> Value {
+        let dflt = dflt.unwrap_or_else(|| a.dflt_value());
+        self.mark_read(gate, attr);
+        let user = nested_get(self.input, attr);
+        let mut template_live = self.template.is_some();
+        let v = match user {
+            Some(v) => v.clone(),
+            None => {
+                // "already used the template value, so short-circuit the
+                // second check"
+                template_live = false;
+                self.peek_template(attr).cloned().unwrap_or(Value::Null)
+            }
+        };
+        let out = coerce_leaf(a, &v, &dflt);
+        // "in case v was provided but invalid, try the template again so
+        // it still overrides the regular default"
+        if template_live && !validate(a, &v) {
+            let t = self.peek_template(attr).cloned().unwrap_or(Value::Null);
+            return coerce_leaf(a, &t, &dflt);
+        }
+        out
+    }
+
+    /// Port of `Lib.coerce2`: the coerced value, and whether the user gave
+    /// one (not `null`). plotly.js returns `false` in place of the value
+    /// when the user gave none; callers use the flag for that.
+    pub(crate) fn coerce2(
+        &self,
+        gate: &mut Gate,
+        attr: &str,
+        dflt: Option<Value>,
+    ) -> (Value, bool) {
+        let given = self.peek(attr).is_some();
+        let out = self.coerce(gate, attr, dflt);
+        (out, given)
+    }
+
+    /// Records the whole container as read (plotly.js ignores the rest of
+    /// it, for example an invisible trace).
+    pub(crate) fn consume_all(&self, gate: &mut Gate) {
+        gate.consume(self.base.to_string());
+    }
+
+    /// Port of `Lib.coerceFont` with every option on: coerces
+    /// `family size color weight style variant lineposition textcase
+    /// shadow` under `prefix`, with `dflt` as the default object.
+    /// Features the native renderer cannot draw are gate reasons.
+    pub(crate) fn font(
+        &self,
+        gate: &mut Gate,
+        prefix: &str,
+        dflt: Option<&FontDflt>,
+    ) -> Gated<Font> {
+        let d = |v: Option<Value>| v;
+        let fam = self.coerce(
+            gate,
+            &format!("{prefix}.family"),
+            d(dflt.map(|f| Value::from(f.family.clone()))),
+        );
+        let size = self.coerce(
+            gate,
+            &format!("{prefix}.size"),
+            d(dflt.map(|f| num_value(f.size))),
+        );
+        let color = self.coerce(
+            gate,
+            &format!("{prefix}.color"),
+            d(dflt.map(|f| Value::from(f.color.clone()))),
+        );
+        let weight = self.coerce(
+            gate,
+            &format!("{prefix}.weight"),
+            d(dflt.map(|f| f.weight.clone())),
+        );
+        let style = self.coerce(
+            gate,
+            &format!("{prefix}.style"),
+            d(dflt.map(|f| Value::from(f.style.clone()))),
+        );
+        let variant = self.coerce(
+            gate,
+            &format!("{prefix}.variant"),
+            d(dflt.map(|f| Value::from(f.variant.clone()))),
+        );
+        let linepos = self.coerce(
+            gate,
+            &format!("{prefix}.lineposition"),
+            d(dflt.map(|f| Value::from(f.lineposition.clone()))),
+        );
+        let textcase = self.coerce(
+            gate,
+            &format!("{prefix}.textcase"),
+            d(dflt.map(|f| Value::from(f.textcase.clone()))),
+        );
+        let shadow = self.coerce(
+            gate,
+            &format!("{prefix}.shadow"),
+            d(dflt.map(|f| Value::from(f.shadow.clone()))),
+        );
+
+        let checks: [(&str, &Value, &[&str]); 4] = [
+            ("variant", &variant, &["normal"]),
+            ("lineposition", &linepos, &["none"]),
+            ("textcase", &textcase, &["normal"]),
+            ("shadow", &shadow, &["none"]),
+        ];
+        for (name, v, ok) in checks {
+            if !ok.contains(&js_str(v).as_str()) {
+                return fail(reason::FONT_FEATURE, self.path(&format!("{prefix}.{name}")));
+            }
+        }
+        let weight_s = js_str(&weight);
+        if !matches!(weight_s.as_str(), "normal" | "bold" | "400" | "700") {
+            return fail(reason::FONT_FEATURE, self.path(&format!("{prefix}.weight")));
+        }
+        let style_s = js_str(&style);
+        if style_s != "normal" {
+            return fail(reason::FONT_FEATURE, self.path(&format!("{prefix}.style")));
+        }
+        Ok(Font {
+            family: js_str(&fam),
+            size: num(&size),
+            color: js_str(&color),
+            weight: weight_s,
+            style: style_s,
+        })
+    }
+}
+
+/// A font as a default object for [`Co::font`] (`dfltObj` in
+/// `coerceFont`), with the fields the model drops.
+#[derive(Clone, Debug)]
+pub(crate) struct FontDflt {
+    pub family: String,
+    pub size: f64,
+    pub color: String,
+    pub weight: Value,
+    pub style: String,
+    pub variant: String,
+    pub lineposition: String,
+    pub textcase: String,
+    pub shadow: String,
+}
+
+impl FontDflt {
+    /// The default object from a coerced font (all features at their
+    /// plain values, since [`Co::font`] rejected anything else).
+    pub(crate) fn from_font(f: &Font) -> FontDflt {
+        FontDflt {
+            family: f.family.clone(),
+            size: f.size,
+            color: f.color.clone(),
+            weight: weight_value(&f.weight),
+            style: f.style.clone(),
+            variant: "normal".into(),
+            lineposition: "none".into(),
+            textcase: "normal".into(),
+            shadow: "none".into(),
+        }
+    }
+
+    /// `extendFlat(dfltObj, overrideDflt)` for size and colour.
+    pub(crate) fn with(mut self, size: Option<f64>, color: Option<String>) -> FontDflt {
+        if let Some(s) = size {
+            self.size = s;
+        }
+        if let Some(c) = color {
+            self.color = c;
+        }
+        self
+    }
+}
+
+fn weight_value(w: &str) -> Value {
+    match w.parse::<f64>() {
+        Ok(n) => num_value(n),
+        Err(_) => Value::from(w),
+    }
+}
+
+pub(crate) static NULL: Value = Value::Null;
+
+/// `nestedProperty(container, path).get()` for a dotted path of object
+/// keys: `None` for a missing key, a JSON `null`, or a non-object on the
+/// way.
+pub(crate) fn nested_get<'v>(v: &'v Value, path: &str) -> Option<&'v Value> {
+    let mut cur = v;
+    for part in path.split('.') {
+        cur = cur.as_object()?.get(part)?;
+    }
+    (!cur.is_null()).then_some(cur)
+}
+
+/// A number from a coerced value (NaN when not a number).
+pub(crate) fn num(v: &Value) -> f64 {
+    v.as_f64().unwrap_or(f64::NAN)
+}
+
+/// A JSON number for `x` (integers stay integers, as `coerce.rs` does).
+pub(crate) fn num_value(x: f64) -> Value {
+    super::coerce::num_value(x)
+}
+
+/// `String(v)` for a coerced scalar; `''` for undefined.
+pub(crate) fn js_str(v: &Value) -> String {
+    match v {
+        Value::Null => String::new(),
+        Value::String(s) => s.clone(),
+        Value::Bool(b) => b.to_string(),
+        Value::Number(n) => js_number_to_string(n.as_f64().unwrap_or(f64::NAN)),
+        Value::Array(a) => a.iter().map(js_str).collect::<Vec<_>>().join(","),
+        Value::Object(_) => "[object Object]".into(),
+    }
+}
+
+/// JavaScript truthiness of a JSON value (`Null` is `undefined`).
+pub(crate) fn truthy(v: &Value) -> bool {
+    match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_f64().map(|x| x != 0.0 && !x.is_nan()).unwrap_or(false),
+        Value::String(s) => !s.is_empty(),
+        Value::Array(_) | Value::Object(_) => true,
+    }
+}
+
+/// An ad-hoc enumerated attribute, for the definitions plotly.js builds
+/// inline (`anchor`, `side`, `ticklabelposition`, `scattermode`, ...).
+pub(crate) fn enumerated(path: &'static str, values: &'static [Lit]) -> Attr {
+    Attr {
+        path,
+        val_type: ValType::Enumerated,
+        dflt: None,
+        values,
+        min: None,
+        max: None,
+        array_ok: false,
+        no_blank: false,
+        strict: false,
+        coerce_number: false,
+        flags: &[],
+        extras: &[],
+        items: Items::None,
+        free_length: false,
+        dimensions: Dimensions::One,
+        regex: None,
+    }
+}
+
+/// An ad-hoc number attribute with bounds (legend `x` and `y`).
+pub(crate) fn number(path: &'static str, min: f64, max: f64) -> Attr {
+    Attr {
+        val_type: ValType::Number,
+        min: Some(min),
+        max: Some(max),
+        ..enumerated(path, &[])
+    }
+}
+
+/// Shown text the native renderer can draw: plain text only. plotly.js
+/// treats `<` (tags), `&` (entities), a leading/trailing `$` (MathJax) and
+/// `%{` (templates) specially.
+pub(crate) fn check_plain_text(text: &str, path: impl FnOnce() -> String) -> Gated<()> {
+    if text.contains('<') || text.contains('&') || text.contains('$') || text.contains("%{") {
+        return fail(reason::RICH_TEXT, path());
+    }
+    if text.contains('\n') || text.contains('\r') {
+        return fail(reason::RICH_TEXT, path());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;

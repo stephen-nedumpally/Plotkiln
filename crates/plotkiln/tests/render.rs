@@ -1,7 +1,7 @@
 //! End-to-end tests: figure JSON in, SVG / PNG / PDF out, through the
 //! fallback engine. Figures live in `tests/figures/` at the repository root.
 
-use plotkiln::{Format, RenderOptions, Renderer, RendererConfig};
+use plotkiln::{Format, RenderOptions, Renderer, RendererConfig, Route, RouteRequest};
 
 fn figure(name: &str) -> String {
     let path = format!("{}/../../tests/figures/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -86,6 +86,7 @@ fn scale_and_explicit_size() {
                 width: Some(300.0),
                 height: Some(200.0),
                 scale: 2.0,
+                ..RenderOptions::default()
             },
         )
         .unwrap();
@@ -173,4 +174,41 @@ fn text_decoration_and_preserved_spaces_are_serialised() {
         svg.contains("xml:space=\"preserve\""),
         "no xml:space on text"
     );
+}
+
+#[test]
+fn route_native_rejects_ineligible_figures_without_loading_the_engine() {
+    let mut r = Renderer::new(RendererConfig::default());
+    let native = RenderOptions {
+        route: RouteRequest::Native,
+        ..opts(Format::Svg)
+    };
+    let err = r.render(&figure("bar.json"), &native).unwrap_err();
+    assert_eq!(err.kind(), "not_eligible");
+    match err {
+        plotkiln::Error::NotEligible { reason, .. } => assert_eq!(reason, "trace_type"),
+        other => panic!("unexpected {other:?}"),
+    }
+    assert!(!r.engine_created());
+}
+
+#[test]
+fn auto_records_the_gate_reason_and_draws_with_the_fallback() {
+    let mut r = Renderer::new(RendererConfig::default());
+    let out = r.render(&figure("bar.json"), &opts(Format::Svg)).unwrap();
+    assert_eq!(out.decision.route, Route::Fallback);
+    assert_eq!(out.decision.requested, RouteRequest::Auto);
+    assert_eq!(out.decision.reason, "trace_type");
+    assert!(out.timings.engine_load.is_some());
+    assert!(r.engine_created());
+    // the second fallback figure reuses the engine
+    let again = r.render(&figure("bar.json"), &opts(Format::Svg)).unwrap();
+    assert!(again.timings.engine_load.is_none());
+    let forced = RenderOptions {
+        route: RouteRequest::Fallback,
+        ..opts(Format::Svg)
+    };
+    let out = r.render(&figure("bar.json"), &forced).unwrap();
+    assert_eq!(out.decision.reason, "requested");
+    assert!(out.timings.defaults.is_none());
 }

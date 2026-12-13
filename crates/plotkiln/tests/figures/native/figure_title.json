@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "type": "scatter",
+      "x": [1, 2, 3, 4, 5],
+      "y": [10, 30, 20, 40, 30]
+    }
+  ],
+  "layout": {
+    "title": {
+      "text": "A figure title"
+    }
+  }
+}

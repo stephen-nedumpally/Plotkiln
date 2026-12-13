@@ -16,6 +16,12 @@
     'use strict';
 
     var state = { done: true, svg: null, error: null };
+    // Inspect support: when a render is started with {inspect: true}, the
+    // first SVG serialisation of the render (plotly.js's toSVG, which runs
+    // just before toImage purges its graph div) also records plotly.js's
+    // internal state. __plotkiln_inspect() returns it; reset clears it.
+    var inspectArmed = false;
+    var inspectDump = null;
     // Each render gets a generation number. A promise from an earlier render
     // that settles late (after a timeout or a reset) checks it and leaves
     // the current render's state alone.
@@ -58,6 +64,8 @@
         var gen = ++generation;
         rngState = SEED;
         state = { done: false, svg: null, error: null };
+        inspectArmed = false;
+        inspectDump = null;
         var fig, opts;
         try {
             fig = typeof figureJson === 'string' ? JSON.parse(figureJson) : figureJson;
@@ -74,6 +82,7 @@
         var layout = fig.layout || {};
         var config = fig.config || {};
         var size = defaultSize(layout);
+        inspectArmed = !!opts.inspect;
         try {
             g.Plotly.toImage({ data: data, layout: layout, config: config }, {
                 format: 'svg',
@@ -107,6 +116,268 @@
         // plotly.js injects a <style> for its CSS rules once; keep it
         void head;
         state = { done: true, svg: null, error: null };
+        inspectArmed = false;
+        inspectDump = null;
+    };
+
+    // ---- inspect -------------------------------------------------------
+    //
+    // A dump of plotly.js internals (gd._fullLayout, gd._fullData) and of a
+    // few DOM anchors, used as ground truth for the native renderer.
+    // Read-only: nothing here changes the figure or the SVG.
+
+    // Plain JSON copy with sorted keys. Keys starting with '_' are dropped
+    // unless listed in `keep`; functions and DOM nodes are dropped;
+    // non-finite numbers become null.
+    function plain(v, keep, depth) {
+        depth = depth || 0;
+        if (v === null || v === undefined) return null;
+        var t = typeof v;
+        if (t === 'number') return isFinite(v) ? v : null;
+        if (t === 'string' || t === 'boolean') return v;
+        if (t !== 'object' || depth > 8) return null;
+        if (v.nodeType || typeof v.node === 'function') return null;
+        if (Array.isArray(v) || ArrayBuffer.isView(v)) {
+            var arr = [];
+            for (var i = 0; i < v.length; i++) arr.push(plain(v[i], null, depth + 1));
+            return arr;
+        }
+        var out = {};
+        Object.keys(v).sort().forEach(function (k) {
+            if (k.charAt(0) === '_' && !(keep && keep.indexOf(k) !== -1)) return;
+            var x = v[k];
+            if (typeof x === 'function' || x === undefined) return;
+            if (x && typeof x === 'object' && (x.nodeType || typeof x.node === 'function')) return;
+            out[k] = plain(x, null, depth + 1);
+        });
+        return out;
+    }
+
+    // Picks keys (in sorted order) from an object; missing keys are left out.
+    function pick(obj, keys) {
+        var out = {};
+        if (!obj) return out;
+        keys.slice().sort().forEach(function (k) {
+            if (obj[k] !== undefined && typeof obj[k] !== 'function') out[k] = plain(obj[k]);
+        });
+        return out;
+    }
+
+    function sortKeys(v) {
+        if (Array.isArray(v)) return v.map(sortKeys);
+        if (v && typeof v === 'object') {
+            var out = {};
+            Object.keys(v).sort().forEach(function (k) { out[k] = sortKeys(v[k]); });
+            return out;
+        }
+        return v;
+    }
+
+    function hasClass(el, cls) {
+        var c = el.getAttribute && el.getAttribute('class');
+        return !!c && (' ' + c + ' ').indexOf(' ' + cls + ' ') !== -1;
+    }
+
+    // Elements under `root` (document order) with the tag and class given.
+    function findAll(root, tag, cls) {
+        var out = [];
+        (function walk(n) {
+            var kids = n.childNodes || [];
+            for (var i = 0; i < kids.length; i++) {
+                var c = kids[i];
+                if (c.nodeType !== 1) continue;
+                if ((!tag || c.localName === tag) && (!cls || hasClass(c, cls))) out.push(c);
+                walk(c);
+            }
+        })(root);
+        return out;
+    }
+
+    function numAttr(el, name) {
+        var v = el.getAttribute(name);
+        if (v === null || v === undefined || v === '') return null;
+        var n = Number(v);
+        return isFinite(n) ? n : v;
+    }
+
+    function strAttr(el, name) {
+        var v = el.getAttribute(name);
+        return v === null || v === undefined ? null : String(v);
+    }
+
+    // Where a <text> element was drawn: its own x, y, anchor and
+    // transform as plotly.js set them (attribute values are parsed to
+    // numbers when they are numbers; transforms stay strings).
+    function textPos(el) {
+        return {
+            anchor: strAttr(el, 'text-anchor'),
+            dy: strAttr(el, 'dy'),
+            text: el.textContent,
+            transform: strAttr(el, 'transform'),
+            x: numAttr(el, 'x'),
+            y: numAttr(el, 'y')
+        };
+    }
+
+    var AXIS_KEYS = [
+        '_id', 'type', 'range', 'autorange', 'rangemode', '_length', '_offset',
+        '_m', '_b', '_rl', 'dtick', 'tick0', '_tickround', '_tickexponent',
+        'nticks', 'tickmode', 'tickangle', 'autotickangles', 'ticklen',
+        'tickwidth', 'tickcolor', 'ticks', 'ticklabelposition', 'showticklabels',
+        'tickfont', 'tickprefix', 'ticksuffix', 'exponentformat', 'showexponent',
+        'separatethousands', 'showgrid', 'gridcolor', 'gridwidth', 'zeroline',
+        'zerolinecolor', 'zerolinewidth', 'showline', 'linecolor', 'linewidth',
+        'mirror', 'automargin', 'side', 'anchor', 'domain', 'overlaying',
+        'position', 'color', '_depth'
+    ];
+
+    function inspectAxis(ax, svgNode) {
+        var out = pick(ax, AXIS_KEYS);
+        var cls = ax._id + 'tick';
+        // the angle fixLabelOverlaps settled on ('auto' resolved), saved by
+        // axes.drawLabels in ax._tickAngles[axId + 'tick']
+        out.tickangle_used = ax._tickAngles && ax._tickAngles[cls] !== undefined ?
+            plain(ax._tickAngles[cls]) : null;
+        out.title = ax.title ? pick(ax.title, ['text', 'font', 'standoff']) : null;
+        // major ticks only: calcTicks returns minor ticks in the same list
+        out.vals = (ax._vals || []).filter(function (d) { return !d.minor; }).map(function (d) {
+            return { text: d.text === undefined ? null : String(d.text), x: plain(d.x) };
+        });
+        var letter = ax._id.charAt(0);
+        // tick labels as drawn: <g class="xtick"><text .../></g>, in the
+        // axis layers of this axis's subplots
+        out.ticklabels = findAll(svgNode, 'g', cls).map(function (gEl) {
+            var t = findAll(gEl, 'text')[0];
+            if (!t) return null;
+            var p = textPos(t);
+            p.group_transform = strAttr(gEl, 'transform');
+            return p;
+        }).filter(function (p) { return p !== null; });
+        var titleEl = findAll(svgNode, 'text', ax._id + 'title')[0] ||
+            (ax._id.length === 1 ? findAll(svgNode, 'text', letter + 'title')[0] : null);
+        out.title_drawn = titleEl ? textPos(titleEl) : null;
+        return out;
+    }
+
+    function inspectLegend(fullLayout, svgNode) {
+        var leg = fullLayout.legend;
+        if (!leg) return null;
+        var out = plain(leg, ['_width', '_height', '_effHeight']);
+        var gEl = findAll(svgNode, 'g', 'legend')[0];
+        if (!gEl) {
+            out.drawn = null;
+            return out;
+        }
+        var bg = findAll(gEl, 'rect', 'bg')[0];
+        out.drawn = {
+            transform: strAttr(gEl, 'transform'),
+            bg: bg ? {
+                height: numAttr(bg, 'height'), width: numAttr(bg, 'width'),
+                x: numAttr(bg, 'x'), y: numAttr(bg, 'y')
+            } : null,
+            items: findAll(gEl, 'g', 'traces').map(function (item) {
+                var t = findAll(item, 'text', 'legendtext')[0];
+                return {
+                    text: t ? textPos(t) : null,
+                    transform: strAttr(item, 'transform')
+                };
+            })
+        };
+        return out;
+    }
+
+    var TRACE_KEYS = [
+        'index', 'type', 'visible', 'mode', 'name', 'showlegend',
+        'legendgroup', 'legendrank', 'opacity', 'connectgaps', 'xaxis',
+        'yaxis', 'fill', 'cliponaxis', '_length'
+    ];
+
+    function inspectTrace(tr) {
+        var out = pick(tr, TRACE_KEYS);
+        if (tr.marker) {
+            out.marker = pick(tr.marker, ['size', 'color', 'opacity', 'symbol',
+                'sizeref', 'sizemode', 'sizemin']);
+            out.marker.line = tr.marker.line ? pick(tr.marker.line, ['width', 'color']) : null;
+        } else {
+            out.marker = null;
+        }
+        out.line = tr.line ? pick(tr.line, ['color', 'width', 'dash', 'shape', 'simplify']) : null;
+        return out;
+    }
+
+    function inspect(gd, svgNode) {
+        var fl = gd._fullLayout;
+        var fig = pick(fl, ['width', 'height', '_size', 'margin', 'paper_bgcolor',
+            'plot_bgcolor', 'font', 'colorway', 'separators', 'showlegend']);
+        fig.title = fl.title ? pick(fl.title, ['text', 'x', 'y', 'xref', 'yref',
+            'xanchor', 'yanchor', 'pad', 'font', 'automargin']) : null;
+        var gt = findAll(svgNode, 'text', 'gtitle')[0];
+        fig.title_drawn = gt ? textPos(gt) : null;
+
+        var axisNames = Object.keys(fl).filter(function (k) {
+            return /^[xy]axis\d*$/.test(k) && fl[k] && fl[k]._id;
+        }).sort();
+        var axes = {};
+        axisNames.forEach(function (k) { axes[fl[k]._id] = inspectAxis(fl[k], svgNode); });
+
+        var plot = null;
+        var cart = (fl._subplots && fl._subplots.cartesian) || [];
+        var plots = {};
+        cart.forEach(function (id) {
+            var p = fl._plots && fl._plots[id];
+            if (!p || !p.xaxis || !p.yaxis) return;
+            plots[id] = {
+                h: p.yaxis._length, w: p.xaxis._length,
+                x: p.xaxis._offset, y: p.yaxis._offset
+            };
+        });
+        if (cart.length) plot = plots;
+
+        // trace groups as drawn, in document order: <g class="trace scatter
+        // traceUID"> with its marker paths and line paths
+        var drawnTraces = findAll(svgNode, 'g', 'trace').map(function (gEl) {
+            var cls = (gEl.getAttribute('class') || '').split(/\s+/);
+            return {
+                lines: findAll(gEl, 'path', 'js-line').length,
+                points: findAll(gEl, 'path', 'point').length,
+                type: cls[1] || null
+            };
+        });
+
+        return sortKeys({
+            axes: axes,
+            drawn_traces: drawnTraces,
+            figure: fig,
+            legend: inspectLegend(fl, svgNode),
+            plotly_version: g.Plotly.version,
+            subplots: plot,
+            traces: (gd._fullData || []).map(inspectTrace)
+        });
+    }
+
+    // Hook plotly.js's single call to XMLSerializer in toSVG: at that point
+    // the plot is complete and gd still has its _fullLayout.
+    var serialize = g.XMLSerializer.prototype.serializeToString;
+    g.XMLSerializer.prototype.serializeToString = function (node) {
+        if (inspectArmed) {
+            inspectArmed = false;
+            try {
+                var gd = node;
+                while (gd && !gd._fullLayout) gd = gd.parentNode;
+                inspectDump = gd ? JSON.stringify(inspect(gd, node)) :
+                    JSON.stringify({ error: 'graph div not found' });
+            } catch (e) {
+                inspectDump = JSON.stringify({ error: 'inspect failed: ' + errorText(e) });
+            }
+        }
+        return serialize.call(this, node);
+    };
+
+    // Returns the inspect dump (a JSON string) of the last render started
+    // with {inspect: true}, or null. Call after __plotkiln_poll() reports
+    // done and before __plotkiln_reset().
+    g.__plotkiln_inspect = function () {
+        return inspectDump;
     };
 
     g.__plotkiln_version = function () {

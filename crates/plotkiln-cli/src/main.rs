@@ -18,7 +18,10 @@ use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context, Result};
 use clap::{Args, Parser, Subcommand};
-use plotkiln::{FontConfig, Fonts, Format, RenderOptions, Renderer, RendererConfig};
+use plotkiln::{
+    FontConfig, Fonts, Format, PngCompression, RenderOptions, Renderer, RendererConfig,
+    RouteRequest,
+};
 
 #[derive(Parser)]
 #[command(
@@ -39,6 +42,63 @@ enum Command {
     Batch(BatchArgs),
     /// Print versions, font count and supported trace types.
     Info(CommonArgs),
+    /// Print plotly.js's internal state after a fallback render, as JSON
+    /// (ground truth for the native renderer; used by tools/make_goldens.py).
+    #[command(hide = true)]
+    Inspect(InspectArgs),
+}
+
+#[derive(Args)]
+struct InspectArgs {
+    /// Figure JSON file, or - for stdin.
+    input: String,
+    /// Width in CSS px (default: layout.width when autosize is off, else 700).
+    #[arg(long)]
+    width: Option<f64>,
+    /// Height in CSS px (default: layout.height when autosize is off, else 500).
+    #[arg(long)]
+    height: Option<f64>,
+    #[command(flatten)]
+    common: CommonArgs,
+}
+
+fn cmd_inspect(a: InspectArgs) -> Result<()> {
+    check_common(&a.common)?;
+    std::thread::Builder::new()
+        .name("inspect".into())
+        .stack_size(ENGINE_STACK)
+        .spawn(move || -> Result<()> {
+            let input = if a.input == "-" {
+                let mut s = String::new();
+                std::io::stdin().read_to_string(&mut s)?;
+                s
+            } else {
+                std::fs::read_to_string(&a.input).with_context(|| format!("reading {}", a.input))?
+            };
+            #[cfg(feature = "fallback")]
+            {
+                let opts = RenderOptions {
+                    width: a.width,
+                    height: a.height,
+                    ..RenderOptions::default()
+                };
+                let mut r = Renderer::new(renderer_config(&a.common));
+                let dump = r.inspect_fallback(&input, &opts)?;
+                let mut out = std::io::stdout().lock();
+                match writeln!(out, "{}", serde_json::to_string_pretty(&dump)?) {
+                    Err(e) if e.kind() == std::io::ErrorKind::BrokenPipe => Ok(()),
+                    other => Ok(other?),
+                }
+            }
+            #[cfg(not(feature = "fallback"))]
+            {
+                let _ = (input, a.width, a.height);
+                bail!("inspect needs the fallback renderer, which this build leaves out")
+            }
+        })
+        .context("starting the inspect thread")?
+        .join()
+        .map_err(|_| anyhow::anyhow!("inspect crashed (internal error)"))?
 }
 
 #[derive(Args, Clone)]
@@ -68,6 +128,21 @@ struct SizeArgs {
     /// PNG pixel multiplier.
     #[arg(long, default_value_t = 1.0)]
     scale: f32,
+    /// Renderer: auto, native or fallback. `auto` can be fixed with the
+    /// PLOTKILN_ROUTE environment variable (a kill switch).
+    #[arg(long, default_value = "auto", value_parser = parse_route)]
+    route: RouteRequest,
+    /// PNG compression: fast, balanced or high.
+    #[arg(long = "png-compression", default_value = "balanced", value_parser = parse_compression)]
+    png_compression: PngCompression,
+}
+
+fn parse_route(s: &str) -> Result<RouteRequest, String> {
+    s.parse().map_err(|e: plotkiln::Error| e.to_string())
+}
+
+fn parse_compression(s: &str) -> Result<PngCompression, String> {
+    s.parse().map_err(|e: plotkiln::Error| e.to_string())
 }
 
 #[derive(Args)]
@@ -112,6 +187,7 @@ struct BatchArgs {
 }
 
 fn renderer_config(c: &CommonArgs) -> RendererConfig {
+    #[allow(unused_mut)] // mutated only with the fallback feature
     let mut cfg = RendererConfig {
         fonts: FontConfig {
             system_fonts: !c.no_system_fonts,
@@ -120,7 +196,10 @@ fn renderer_config(c: &CommonArgs) -> RendererConfig {
         },
         ..RendererConfig::default()
     };
-    cfg.limits.timeout = Duration::from_secs_f64(c.timeout);
+    #[cfg(feature = "fallback")]
+    {
+        cfg.limits.timeout = Duration::from_secs_f64(c.timeout);
+    }
     cfg
 }
 
@@ -134,9 +213,12 @@ fn check_common(c: &CommonArgs) -> Result<()> {
     Ok(())
 }
 
-/// Native stack for threads that run the JavaScript engine (see
+/// Native stack for threads that may run the JavaScript engine (see
 /// plotkiln::fallback docs: it must be larger than the QuickJS stack limit).
+#[cfg(feature = "fallback")]
 const ENGINE_STACK: usize = plotkiln::fallback::RECOMMENDED_THREAD_STACK;
+#[cfg(not(feature = "fallback"))]
+const ENGINE_STACK: usize = 8 << 20;
 
 fn options(size: &SizeArgs, output: Option<&str>) -> Result<RenderOptions> {
     let ext = output
@@ -158,6 +240,8 @@ fn options(size: &SizeArgs, output: Option<&str>) -> Result<RenderOptions> {
         width: size.width,
         height: size.height,
         scale: size.scale,
+        route: size.route,
+        png_compression: size.png_compression,
     })
 }
 
@@ -188,7 +272,6 @@ fn render_on_thread(a: RenderArgs) -> Result<()> {
     let opts = options(&a.size, Some(&a.output))?;
     let mut r = Renderer::new(renderer_config(&a.common));
     let fonts_time = t0.elapsed();
-    let load = r.warm_up()?;
     let out = r.render(&input, &opts)?;
     if a.output == "-" {
         std::io::stdout().write_all(&out.bytes)?;
@@ -196,15 +279,34 @@ fn render_on_thread(a: RenderArgs) -> Result<()> {
         std::fs::write(&a.output, &out.bytes).with_context(|| format!("writing {}", a.output))?;
     }
     if a.verbose {
+        let d = &out.decision;
+        let t = &out.timings;
+        let opt = |v: Option<Duration>| v.map_or("-".to_string(), |v| format!("{:.1}ms", ms(v)));
         eprintln!(
-            "route={:?} traces={} fonts={:.1}ms load={:.1}ms prepare={:.1}ms layout={:.1}ms encode={:.1}ms total={:.1}ms",
-            out.decision.route,
-            out.decision.trace_types.join(","),
+            "route={} requested={} reason={}{} feature_set={} traces={}",
+            d.route.as_str(),
+            d.requested,
+            d.reason,
+            d.detail
+                .as_deref()
+                .map(|x| format!(" ({x})"))
+                .unwrap_or_default(),
+            d.feature_set.unwrap_or("-"),
+            d.trace_types.join(","),
+        );
+        eprintln!(
+            "fonts={:.1}ms engine_load={} prepare={:.1}ms defaults={} layout={:.1}ms native_layout={} svg_write={} encode={:.1}ms svg_parse={} raster={} png={} total={:.1}ms",
             ms(fonts_time),
-            ms(load),
-            ms(out.timings.prepare),
-            ms(out.timings.layout),
-            ms(out.timings.encode),
+            opt(t.engine_load),
+            ms(t.prepare),
+            opt(t.defaults),
+            ms(t.layout),
+            opt(t.native_layout),
+            opt(t.svg_write),
+            ms(t.encode),
+            opt(t.svg_parse),
+            opt(t.raster),
+            opt(t.png),
             ms(t0.elapsed())
         );
     }
@@ -255,11 +357,22 @@ struct ReportLine<'a> {
     error_kind: Option<&'static str>,
     error: Option<String>,
     route: Option<plotkiln::Route>,
+    route_requested: RouteRequest,
+    route_reason: Option<&'static str>,
+    route_detail: Option<String>,
+    feature_set: Option<&'static str>,
     trace_types: Vec<String>,
     ms_total: f64,
     ms_prepare: f64,
     ms_layout: f64,
     ms_encode: f64,
+    ms_defaults: Option<f64>,
+    ms_native_layout: Option<f64>,
+    ms_svg_write: Option<f64>,
+    ms_engine_load: Option<f64>,
+    ms_svg_parse: Option<f64>,
+    ms_raster: Option<f64>,
+    ms_png: Option<f64>,
     bytes: usize,
     worker: usize,
     format: &'a str,
@@ -274,11 +387,22 @@ impl ReportLine<'static> {
             error_kind: None,
             error: None,
             route: None,
+            route_requested: opts.route,
+            route_reason: None,
+            route_detail: None,
+            feature_set: None,
             trace_types: Vec::new(),
             ms_total: 0.0,
             ms_prepare: 0.0,
             ms_layout: 0.0,
             ms_encode: 0.0,
+            ms_defaults: None,
+            ms_native_layout: None,
+            ms_svg_write: None,
+            ms_engine_load: None,
+            ms_svg_parse: None,
+            ms_raster: None,
+            ms_png: None,
             bytes: 0,
             worker,
             format: opts.format.extension(),
@@ -313,11 +437,24 @@ fn render_one(
     match r.render(&text, opts) {
         Ok(out) => {
             line.ok = true;
-            line.route = Some(out.decision.route);
-            line.trace_types = out.decision.trace_types.clone();
-            line.ms_prepare = ms(out.timings.prepare);
-            line.ms_layout = ms(out.timings.layout);
-            line.ms_encode = ms(out.timings.encode);
+            let d = &out.decision;
+            let t = &out.timings;
+            line.route = Some(d.route);
+            line.route_requested = d.requested;
+            line.route_reason = Some(d.reason);
+            line.route_detail = d.detail.clone();
+            line.feature_set = d.feature_set;
+            line.trace_types = d.trace_types.clone();
+            line.ms_prepare = ms(t.prepare);
+            line.ms_layout = ms(t.layout);
+            line.ms_encode = ms(t.encode);
+            line.ms_defaults = t.defaults.map(ms);
+            line.ms_native_layout = t.native_layout.map(ms);
+            line.ms_svg_write = t.svg_write.map(ms);
+            line.ms_engine_load = t.engine_load.map(ms);
+            line.ms_svg_parse = t.svg_parse.map(ms);
+            line.ms_raster = t.raster.map(ms);
+            line.ms_png = t.png.map(ms);
             line.bytes = out.bytes.len();
             if let (Some(dir), false) = (out_dir, no_write) {
                 let dest = dir.join(format!("{}.{}", output_stem(path), out.format.extension()));
@@ -341,14 +478,12 @@ fn render_one(
                     .collect::<Vec<_>>()
                     .join(" | "),
             );
-            // describe the figure even though it failed, for per-trace statistics
-            match plotkiln::prepare(&text) {
-                Ok((_, d)) => {
-                    line.route = Some(d.route);
-                    line.trace_types = d.trace_types;
-                }
-                Err(_) => line.trace_types = plotkiln::trace_types_of(&text).unwrap_or_default(),
+            if let plotkiln::Error::NotEligible { reason, detail } = &e {
+                line.route_reason = Some(reason);
+                line.route_detail = Some(detail.clone());
             }
+            // describe the figure even though it failed, for per-trace statistics
+            line.trace_types = plotkiln::trace_types_of(&text).unwrap_or_default();
         }
     }
     line
@@ -407,14 +542,9 @@ fn cmd_batch(a: BatchArgs) -> Result<i32> {
                 .name(format!("worker-{worker}"))
                 .stack_size(ENGINE_STACK)
                 .spawn_scoped(s, move || {
-                    let new_renderer = || {
-                        let mut r = Renderer::with_fonts(fonts.clone(), cfg.clone());
-                        match r.warm_up() {
-                            Ok(d) => load_times.lock().unwrap().push(d),
-                            Err(e) => eprintln!("worker {worker}: engine failed to start: {e}"),
-                        }
-                        r
-                    };
+                    // the JavaScript engine is created by the first figure that
+                    // takes the fallback, so native-only batches never load it
+                    let new_renderer = || Renderer::with_fonts(fonts.clone(), cfg.clone());
                     let mut r = new_renderer();
                     loop {
                         let Some(path) = queue.lock().unwrap().pop_front() else {
@@ -441,6 +571,9 @@ fn cmd_batch(a: BatchArgs) -> Result<i32> {
                             }
                         };
                         line.ms_total = ms(t.elapsed());
+                        if let Some(l) = line.ms_engine_load {
+                            load_times.lock().unwrap().push(l);
+                        }
                         if !line.ok {
                             failed.fetch_add(1, Ordering::Relaxed);
                         }
@@ -457,18 +590,21 @@ fn cmd_batch(a: BatchArgs) -> Result<i32> {
     let elapsed = t0.elapsed();
     let failed = failed.load(Ordering::Relaxed);
     let loads = load_times.lock().unwrap();
-    let mean_load = if loads.is_empty() {
-        0.0
+    let load = if loads.is_empty() {
+        "not loaded".to_string()
     } else {
-        loads.iter().map(|d| ms(*d)).sum::<f64>() / loads.len() as f64
+        format!(
+            "{:.0}ms x{}",
+            loads.iter().sum::<f64>() / loads.len() as f64,
+            loads.len()
+        )
     };
     eprintln!(
-        "plotkiln batch: {} of {total} ok, {failed} failed, {jobs} worker(s), {:.2}s total, {:.1} figures/s, fonts {:.0}ms, engine load {:.0}ms",
+        "plotkiln batch: {} of {total} ok, {failed} failed, {jobs} worker(s), {:.2}s total, {:.1} figures/s, fonts {:.0}ms, engine load {load}",
         total - failed,
         elapsed.as_secs_f64(),
         total as f64 / elapsed.as_secs_f64(),
         ms(fonts_time),
-        mean_load
     );
     Ok(if failed > 0 { 2 } else { 0 })
 }
@@ -479,13 +615,22 @@ fn cmd_info(c: CommonArgs) -> Result<()> {
         .stack_size(ENGINE_STACK)
         .spawn(move || -> Result<()> {
             let mut r = Renderer::new(renderer_config(&c));
-            let load = r.warm_up()?;
+            // info is the one command that loads the engine on purpose
+            let (plotly, load) = match r.warm_up() {
+                Ok(load) => (Some(r.plotly_version()?), Some(ms(load))),
+                Err(plotkiln::Error::NotAvailable(_)) => (None, None),
+                Err(e) => return Err(e.into()),
+            };
             let info = serde_json::json!({
                 "plotkiln": env!("CARGO_PKG_VERSION"),
-                "plotly_js": r.plotly_version()?,
+                "plotly_js": plotly,
                 "font_faces": r.fonts().face_count(),
-                "engine_load_ms": ms(load),
+                "engine_load_ms": load,
                 "fallback_traces": plotkiln::router::FALLBACK_TRACES,
+                "native_traces": plotkiln::native::NATIVE_TRACES,
+                "native_feature_sets": plotkiln::native::FEATURE_SETS,
+                "auto_native_feature_sets": plotkiln::router::AUTO_NATIVE_FEATURE_SETS,
+                "gate_reasons": plotkiln::native::reason::ALL,
             });
             let mut out = std::io::stdout().lock();
             match writeln!(out, "{}", serde_json::to_string_pretty(&info)?) {
@@ -503,6 +648,7 @@ fn main() {
         Command::Render(a) => cmd_render(a).map(|_| 0),
         Command::Batch(a) => cmd_batch(a),
         Command::Info(c) => cmd_info(c).map(|_| 0),
+        Command::Inspect(a) => cmd_inspect(a).map(|_| 0),
     };
     match code {
         Ok(c) => std::process::exit(c),
