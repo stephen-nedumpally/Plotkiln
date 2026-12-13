@@ -1,0 +1,5 @@
+{
+"traces": [
+"<g class=\"trace scatter trace41ea15\" style=\"stroke-miterlimit: 2; opacity: 1;\"><g class=\"fills\"/><g class=\"errorbars\"/><g class=\"lines\"><path class=\"js-line\" d=\"M0,304L15.72,260.82L30.42,217.64L46.14,276.5L61.35,233.32L77.07,190.14L92.28,248.8L123.72,162.44L138.93,221.31L154.65,178.13L169.86,236.79L201.3,150.43L215.49,209.29L246.42,122.93L262.14,181.59L293.07,95.23L308.79,154.09L324,110.91L339.72,169.57L370.65,83.21L386.37,142.08L400.56,98.9L416.28,55.72L431.49,114.38L447.21,71.2L462.42,28.02L478.14,86.88L493.86,43.7L509.07,102.36L540,16\" style=\"vector-effect: none; fill: none; stroke: rgb(31, 119, 180); stroke-opacity: 1; stroke-width: 2px; opacity: 1;\"/></g><g class=\"points\"/><g class=\"text\"/></g>"
+]
+}

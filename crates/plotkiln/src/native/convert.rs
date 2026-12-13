@@ -10,6 +10,7 @@ use serde_json::Value;
 
 use crate::native::autorange::FP_SAFE;
 use crate::native::coerce::{is_js_space, is_numeric, js_to_number};
+use crate::native::dates::{clean_date_range, date_time_2ms, DateMs};
 use crate::native::geom::AxisGeom;
 use crate::native::jsnum::{js_round, js_string, math_max as js_max, math_min as js_min};
 use crate::native::model::{Axis, AxisType, Column, RangeMode};
@@ -27,8 +28,8 @@ fn d3_round(x: f64, n: i32) -> f64 {
 
 /// Port of `ax.d2c` for one value: `None` where plotly.js gives `BADNUM`.
 ///
-/// Linear: `cleanNumber`. Category: the index of the value's category,
-/// which the defaults pass has already added (see
+/// Linear: `cleanNumber`. Date: `dateTime2ms`. Category: the index of the
+/// value's category, which the defaults pass has already added (see
 /// [`Categories`](crate::native::model::Categories)); null has none.
 pub fn d2c(ax: &Axis, v: &Value) -> Option<f64> {
     match ax.kind {
@@ -36,7 +37,11 @@ pub fn d2c(ax: &Axis, v: &Value) -> Option<f64> {
         AxisType::Category => category_key(v)
             .and_then(|k| ax.categories.get(&k))
             .map(|i| i as f64),
-        AxisType::Date => unreachable!("gate admits linear and category axes only"),
+        // dt2ms; the gate admits date strings and nulls only.
+        AxisType::Date => match date_time_2ms(v) {
+            DateMs::Ms(x) => Some(x),
+            _ => None,
+        },
     }
 }
 
@@ -181,8 +186,12 @@ pub fn limit_range(
 }
 
 /// What `setScale` does to `ax.range` before using it: `cleanRange`
-/// (`_cleanRange`, then `limitRange`).
+/// (`_cleanRange`, then `limitRange`). Date axes have no `minallowed` or
+/// `maxallowed` on the native route.
 pub fn set_scale_range(axis: &Axis, range: [f64; 2]) -> [f64; 2] {
+    if axis.kind == AxisType::Date {
+        return clean_date_range(range);
+    }
     limit_range(clean_range(range), axis.minallowed, axis.maxallowed)
 }
 

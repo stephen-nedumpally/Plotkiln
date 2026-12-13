@@ -29,6 +29,33 @@ summary is written when the week closes.
 
 ### Changed
 
+- **Date axes are native** (D6) under the new tag `date_axis`, on x and y:
+  `type: 'date'` and autotyped date-string columns, date `range` strings,
+  automatic ticks from milliseconds to years (day, week, month and year
+  steps, `M<n>` month `dtick`s, millisecond `dtick`s, `tick0` defaults of
+  2000-01-01 or the Sunday 2000-01-02 for week steps), the two-line date
+  labels with their `<br>` head (year or date changes), `tickformat` in the
+  d3-time-format subset plotly.js uses (`%Y %b %d %H:%M:%S`, `%L` and
+  plotly.js's own `%f`, `%<n>f` and `%h`, among others), `tickvals`/`ticktext` as date strings,
+  reversed and explicit ranges, equal range ends (split by one second, as
+  `_cleanRange` does), `null` gaps, years before 1970 and negative years,
+  prefix and suffix, rotated labels. 22 corpus figures (4 proxy, 18
+  realistic) and 35 new `date_*` fixtures now draw natively, each identical
+  to plotly.js at every anchor and pixel-identical to the fallback.
+- New gate reason `date_feature` (27 codes in all): non-gregorian
+  calendars (on the axis or `layout.calendar`), `ticklabelmode: 'period'`,
+  `rangebreaks`, a range selector, `tickformatstops`, a `tickformat`
+  outside the ported subset, `minallowed`/`maxallowed`, `autorangeoptions`
+  and the partial autorange modes on a date axis; dates given as numbers
+  (range ends, `tick0`, `tickvals`, data), because plotly.js reads those in
+  the browser's local time zone; two-digit years, whose century plotly.js
+  takes from the clock; strings that are not dates; implicit `x0`/`dx`
+  steps on a date axis. `axis_type` now means log and other unported
+  types, or a value the axis type cannot draw.
+- `layout.calendar` is read (it was ignored before) and the zero line is
+  drawn on linear axes only, as plotly.js does; neither changes an earlier
+  native figure.
+
 - **Category axes are native** (D5) under the new tag `category_axis`, on
   x and y: `type: 'category'` and autotyped string columns,
   `categoryorder` `trace`, `category ascending`/`category descending`
@@ -103,6 +130,17 @@ summary is written when the week closes.
 
 ### Added
 
+- Date axes (D6): `native/dates.rs` ports plotly.js's `lib/dates.js`
+  (`dateTime2ms`, `ms2DateTime`, `isDateTime`, `dateTick0`, `dfltRange`,
+  `incrementMonth`, `formatDate`) and the parts of d3-time-format that
+  plotly.js's date labels use; `ticks.rs` gains the date branches of
+  `autoTicks`, `tickFirst`, `tickIncrement`, `calcTicks` and
+  `formatDate` (with the `<br>` head); the date paths of
+  `cleanTicks.dtick`/`tick0`, `_cleanRange`, `getAutoRange` and `d2c` are
+  in `defaults/axis.rs`, `convert.rs` and `autorange.rs`. The date library
+  is pinned by `tests/data/dates/dates_golden.json`, more than 4,400 cases
+  written by plotly.js 4.3.1's own `lib/dates.js` under Node
+  (`tests/data/dates/make_golden.cjs`).
 - Category axes (D5): ports of `setCategoryIndex`, `getCategoryPosition`
   (`d2l_noadd`), `category_order_defaults.js`, the category branches of
   `autoType` (`category()`, `moreDates`, sampling), `prepTicks`,

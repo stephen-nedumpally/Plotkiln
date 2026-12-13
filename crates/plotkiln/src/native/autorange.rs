@@ -6,9 +6,10 @@
 //! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
 
 use crate::native::convert::set_scale_range;
+use crate::native::dates::{date_time_2ms, dflt_range, round_trip, DateMs};
 use crate::native::geom::{Bound, Extremes};
 use crate::native::jsnum::{math_max as js_max, math_min as js_min};
-use crate::native::model::{AutoRange, AutoRangeOptions, Axis, RangeMode};
+use crate::native::model::{AutoRange, AutoRangeOptions, Axis, AxisType, RangeMode};
 
 /// `FP_SAFE` (src/constants/numerical.ts): `Number.MAX_VALUE * 1e-4`.
 pub const FP_SAFE: f64 = f64::MAX * 1e-4;
@@ -121,7 +122,37 @@ pub fn autorange_from(
     if axis.autorange == AutoRange::Off {
         return set_scale_range(axis, axis.range);
     }
+    if axis.kind == AxisType::Date {
+        return set_scale_range(axis, date_auto_range(axis, extremes, length, prev));
+    }
     set_scale_range(axis, get_auto_range(axis, extremes, length, prev))
+}
+
+/// `getAutoRange` on a date axis, up to the `cleanRange` of the next
+/// `setScale`. With extremes, the range goes back to `ax.range` as date
+/// strings (`l2r`, i.e. `ms2DateTime(v, 0)`) and is read again (`r2l`); an
+/// end `ms2DateTime` cannot write (out of the date range) makes
+/// `cleanRange` take the default range. With none, plotly.js leaves the
+/// range as numbers (`simpleMap(ax.range, ax.r2l)`), and `cleanRange`
+/// then reads each number as a date string: most ms values are not dates
+/// (default range); a two- or four-digit one is a year.
+fn date_auto_range(axis: &Axis, extremes: &[&Extremes], length: f64, prev: [f64; 2]) -> [f64; 2] {
+    let ext = concat_extremes(extremes);
+    if ext.min.is_empty() || ext.max.is_empty() {
+        let mut out = [0.0; 2];
+        for (o, v) in out.iter_mut().zip(prev) {
+            match date_time_2ms(&serde_json::json!(v)) {
+                DateMs::Ms(x) => *o = x,
+                _ => return dflt_range(),
+            }
+        }
+        return out;
+    }
+    let r = get_auto_range(axis, extremes, length, prev);
+    match (round_trip(r[0]), round_trip(r[1])) {
+        (Some(a), Some(b)) => [a, b],
+        _ => dflt_range(),
+    }
 }
 
 /// Port of `getAutoRange` proper.

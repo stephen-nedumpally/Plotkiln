@@ -206,7 +206,7 @@ pub struct LinearAxis<'a> {
 }
 
 /// Port of `isHidden` inside axes.js `tickText` (with `hover` false).
-fn is_hidden(show: ShowExponent, first: bool, last: bool) -> bool {
+pub(crate) fn is_hidden(show: ShowExponent, first: bool, last: bool) -> bool {
     match show {
         ShowExponent::All => false,
         ShowExponent::First => !first,

@@ -246,10 +246,17 @@ pub struct Axis {
     pub tickmode: TickMode,
     /// `nticks` (auto mode).
     pub nticks: u32,
-    /// `tick0` (linear mode, after `cleanTicks.tick0`).
+    /// `tick0` (linear mode, after `cleanTicks.tick0`). Date axes: in ms.
     pub tick0: f64,
-    /// `dtick` (linear mode, after `cleanTicks.dtick`).
+    /// `dtick` (linear mode, after `cleanTicks.dtick`). Date axes: in ms,
+    /// unless `dtick_months` is set.
     pub dtick: f64,
+    /// Date axes in linear mode: `dtick` `'M<n>'` as `n` (ticks every `n`
+    /// months). `None` otherwise.
+    pub dtick_months: Option<f64>,
+    /// Date axes: `tickformat` (the ported subset of d3-time-format,
+    /// checked by the defaults pass). Empty otherwise.
+    pub tickformat: String,
     /// `tickvals` (array mode), in linear values (category axes:
     /// `d2l_noadd`, NaN where plotly.js gets `undefined`).
     pub tickvals: Vec<f64>,

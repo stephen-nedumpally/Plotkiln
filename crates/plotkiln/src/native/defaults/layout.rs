@@ -29,6 +29,9 @@ pub(crate) struct Globals {
     pub separators: String,
     pub colorway: Vec<String>,
     pub autotypenumbers: String,
+    /// `calendar` (the calendars component), the default of a date axis's
+    /// own `calendar`.
+    pub calendar: String,
     pub showlegend: bool,
     pub minreducedwidth: f64,
     pub minreducedheight: f64,
@@ -41,6 +44,7 @@ static SCATTERMODE: &[Lit] = &[Lit::Str("group"), Lit::Str("overlay")];
 /// `Plotly.toImage` writes into `layout.width` and `layout.height`.
 pub(crate) fn globals(gate: &mut Gate, co: &Co, width: f64, height: f64) -> Gated<Globals> {
     let autotypenumbers = js_str(&co.coerce(gate, "autotypenumbers", None));
+    let calendar = js_str(&co.coerce(gate, "calendar", None));
 
     let font = co.font(gate, "font", None)?;
     let font_dflt = FontDflt::from_font(&font);
@@ -156,6 +160,7 @@ pub(crate) fn globals(gate: &mut Gate, co: &Co, width: f64, height: f64) -> Gate
         separators,
         colorway,
         autotypenumbers,
+        calendar,
         showlegend: false,
         minreducedwidth,
         minreducedheight,

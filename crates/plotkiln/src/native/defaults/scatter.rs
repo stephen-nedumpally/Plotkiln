@@ -16,6 +16,7 @@ use super::{fail, js_str, num, truthy, Co, Gate, Gated};
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
 use crate::native::convert::clean_junk;
+use crate::native::dates::{date_time_2ms, DateMs};
 use crate::native::model::{AxisType, Column, MarkerSize, Mode, Scatter, Trace, Visible};
 use crate::native::reason;
 use crate::native::schema::Table;
@@ -589,7 +590,32 @@ pub(crate) fn check_columns(traces: &[TraceOut], x: AxisType, y: AxisType) -> Ga
                         }
                     }
                 }
-                AxisType::Date => unreachable!("date axes are refused by the axis defaults"),
+                AxisType::Date => {
+                    // d2c = dt2ms: a date string, or BADNUM (a gap) for
+                    // null. Numbers and numeric strings are read as local
+                    // ms, other strings are BADNUM too; both refused, as
+                    // are two-digit years and `x0`/`dx` steps.
+                    let a = match drawn_col {
+                        None => continue,
+                        Some(Column::Values(a)) => a,
+                        Some(Column::Steps { .. }) => {
+                            return fail(
+                                reason::DATE_FEATURE,
+                                format!("data[{}].{letter}0", t.index),
+                            );
+                        }
+                    };
+                    for (i, v) in a.iter().enumerate() {
+                        let ok = match v {
+                            Value::Null => true,
+                            Value::String(_) => matches!(date_time_2ms(v), DateMs::Ms(_)),
+                            _ => false,
+                        };
+                        if !ok {
+                            return fail(reason::DATE_FEATURE, format!("{path}[{i}]"));
+                        }
+                    }
+                }
             }
         }
     }

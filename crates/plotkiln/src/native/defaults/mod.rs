@@ -446,8 +446,6 @@ const IGNORED_KEYS: &[&str] = &[
     "funnelareacolorway",
     "extendfunnelareacolors",
     "hiddenlabels",
-    // used only with date axes (the gate rejects those)
-    "calendar",
     // text settings when used only for hover
     "uniformtext",
 ];

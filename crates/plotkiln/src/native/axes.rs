@@ -50,7 +50,7 @@ use crate::native::reason;
 use crate::native::rich::{self, Rich, TBox};
 use crate::native::tags::Tag;
 use crate::native::text::{Measurer, CAP_SHIFT, LINE_SPACING, MID_SHIFT};
-use crate::native::ticks::{calc_ticks, TickSpec, Ticks};
+use crate::native::ticks::{calc_ticks, DateSpec, TickSpec, Ticks};
 use crate::native::NotEligible;
 
 /// `FP_SAFE` (src/constants/numerical.ts): `Number.MAX_VALUE * 1e-4`.
@@ -816,6 +816,10 @@ fn tick_spec(ax: &Axis, geom: &AxisGeom) -> TickSpec {
         format: ax.format.clone(),
         categories: (ax.kind == AxisType::Category).then(|| ax.categories.names.clone()),
         tickfont_size: ax.showticklabels.then_some(ax.tickfont.size),
+        date: (ax.kind == AxisType::Date).then(|| DateSpec {
+            months: ax.dtick_months,
+            tickformat: ax.tickformat.clone(),
+        }),
     }
 }
 
@@ -868,9 +872,11 @@ pub fn layout_redraw(
     // the figure rich_text for it. 'B' past 1e15 and 'SI' past 1e24 write
     // the same markup, which the gate cannot foresee: those figures carry no
     // rich_text tag, so they stay refused here.
+    // Date labels put the date's head on a second line with <br>.
     let rich_ok = fig.features.contains(Tag::RichText);
     for (_, t) in &vals {
-        if t.contains('<') && !(rich_ok && Rich::parse(t).is_ok()) {
+        let date_head = axis.kind == AxisType::Date && !t.replace("<br>", "").contains('<');
+        if t.contains('<') && !((rich_ok || date_head) && Rich::parse(t).is_ok()) {
             return Err(NotEligible::new(
                 reason::TICK_LABEL_STYLE,
                 format!("{}axis tick label {t:?} needs <sup>", axis.letter),
@@ -1910,6 +1916,23 @@ mod tests {
         }
     }
 
+    /// A golden date (string, or a number `r2l` reads as a date string) in
+    /// ms, as [`n`] writes it.
+    fn date_ms(v: Option<&Value>) -> String {
+        // load_quoted keeps numbers as NUM-prefixed strings
+        let v2 = match v {
+            Some(Value::String(s)) => match s.strip_prefix(NUM) {
+                Some(num) => serde_json::from_str::<Value>(num).ok(),
+                None => v.cloned(),
+            },
+            _ => v.cloned(),
+        };
+        match v2.as_ref().map(crate::native::dates::date_time_2ms) {
+            Some(crate::native::dates::DateMs::Ms(x)) => n(x),
+            _ => format!("not a date: {}", text(v)),
+        }
+    }
+
     fn number(v: Option<&Value>) -> Option<f64> {
         match v {
             Some(Value::String(s)) => s.strip_prefix(NUM).map(|n| n.parse().unwrap()),
@@ -2290,14 +2313,26 @@ mod tests {
                 ("_b", n(al.geom.b), text(g.get("_b"))),
             ],
         );
-        r.check(
-            "dtick, tick0",
-            ctx,
-            &[
-                ("dtick", n(al.ticks.dtick), text(g.get("dtick"))),
-                ("tick0", n(al.ticks.tick0), text(g.get("tick0"))),
-            ],
-        );
+        if ax.kind == AxisType::Date {
+            // dtick is ms or 'M<n>'; tick0 a date string
+            r.check(
+                "dtick, tick0",
+                ctx,
+                &[
+                    ("dtick", al.ticks.dtick_js(), text(g.get("dtick"))),
+                    ("tick0", n(al.ticks.tick0), date_ms(g.get("tick0"))),
+                ],
+            );
+        } else {
+            r.check(
+                "dtick, tick0",
+                ctx,
+                &[
+                    ("dtick", n(al.ticks.dtick), text(g.get("dtick"))),
+                    ("tick0", n(al.ticks.tick0), text(g.get("tick0"))),
+                ],
+            );
+        }
         let gv = g["vals"].as_array().cloned().unwrap_or_default();
         let ours: Vec<String> = al
             .ticks
@@ -2643,12 +2678,20 @@ mod tests {
                 let len = number(ga.get("_length")).unwrap();
                 let rng = autorange(ax, &ex, len);
                 let gr = ga["range"].as_array().unwrap();
+                // a date range is date strings: read them back (r2l)
+                let end = |v: Option<&Value>| {
+                    if ax.kind == AxisType::Date {
+                        date_ms(v)
+                    } else {
+                        text(v)
+                    }
+                };
                 r.check(
                     "autorange",
                     &format!("{ctx} {letter}"),
                     &[
-                        ("range[0]", n(rng[0]), text(gr.first())),
-                        ("range[1]", n(rng[1]), text(gr.get(1))),
+                        ("range[0]", n(rng[0]), end(gr.first())),
+                        ("range[1]", n(rng[1]), end(gr.get(1))),
                     ],
                 );
             }

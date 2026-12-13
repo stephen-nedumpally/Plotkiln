@@ -182,6 +182,219 @@
     "hash": "ae007741c9d8f73d",
     "tags": []
   },
+  "fixtures/date_both_axes.json": {
+    "hash": "e62af369c2057c62",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_calendar_gregorian.json": {
+    "hash": "e505a762645698fb",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_days.json": {
+    "hash": "e505a762645698fb",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_dtick_hours_ms.json": {
+    "hash": "138d5da989d142ed",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_dtick_m12_default_tick0.json": {
+    "hash": "7fb72e0aa73cc9e9",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_dtick_m3.json": {
+    "hash": "18822c7e93d0533a",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_dtick_week_ms.json": {
+    "hash": "b10d8718ccc8e004",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_equal_range.json": {
+    "hash": "52b1382a64eedfc1",
+    "tags": [
+      "axis_range",
+      "date_axis"
+    ]
+  },
+  "fixtures/date_explicit_range.json": {
+    "hash": "2738e7413520d2bb",
+    "tags": [
+      "axis_range",
+      "date_axis"
+    ]
+  },
+  "fixtures/date_head_year_change.json": {
+    "hash": "0913ea7b620c5734",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_hours.json": {
+    "hash": "a2eec34ac00e8add",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_iso_t.json": {
+    "hash": "406034d6a1c2502c",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_milliseconds.json": {
+    "hash": "9ec5aba568efe6e9",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_minutes.json": {
+    "hash": "eebef934acb5bf61",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_months.json": {
+    "hash": "8cee9e4e8f90250f",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_negative_years.json": {
+    "hash": "b1a81dc413220bfa",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_nulls.json": {
+    "hash": "dda263d23d903983",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_old_years.json": {
+    "hash": "07f5c62e642de2f8",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_prefix_suffix.json": {
+    "hash": "4e203f946bf59b4b",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_reversed.json": {
+    "hash": "5f88ebcdcd89e457",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_rotated_labels.json": {
+    "hash": "0556e8579d95e752",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_seconds.json": {
+    "hash": "8ad28abefd25ed81",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_single_point.json": {
+    "hash": "ef015e4860a1cdde",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_sub_ms.json": {
+    "hash": "2606b9dda0240511",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_tickformat.json": {
+    "hash": "8b3d20b1a57d550f",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_tickformat_br.json": {
+    "hash": "521ad49e396616dd",
+    "tags": [
+      "rich_text",
+      "date_axis"
+    ]
+  },
+  "fixtures/date_tickformat_fraction.json": {
+    "hash": "f39ff1a68107e00e",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_tickformat_time.json": {
+    "hash": "d6446dcaf7b6337d",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_tickvals_only.json": {
+    "hash": "0afaee90d882987d",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_tickvals_ticktext.json": {
+    "hash": "5dad0f8e1d28aa04",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_two_traces_legend.json": {
+    "hash": "cad13d9834d0b0a5",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_weeks.json": {
+    "hash": "8dc4b4e6ffc2c5c5",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_weeks_monday.json": {
+    "hash": "994a0c47bfd6d335",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_y_axis.json": {
+    "hash": "081f8a363c7a61ea",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "fixtures/date_years.json": {
+    "hash": "de89060e8442d27c",
+    "tags": [
+      "date_axis"
+    ]
+  },
   "fixtures/default_mode_few_points.json": {
     "hash": "ebe94cfdf3150bd5",
     "tags": []
@@ -526,6 +739,12 @@
     "hash": "d48362ad9197b1f1",
     "tags": []
   },
+  "proxy/px_line_dates_365.json": {
+    "hash": "5226389e3de133e8",
+    "tags": [
+      "date_axis"
+    ]
+  },
   "proxy/px_line_large_500.json": {
     "hash": "c584d1d77cbb2652",
     "tags": []
@@ -549,6 +768,12 @@
   "proxy/px_line_sine_600.json": {
     "hash": "986cfe710c4a02a8",
     "tags": []
+  },
+  "proxy/px_line_stocks_600.json": {
+    "hash": "07ebc8b7c1a03697",
+    "tags": [
+      "date_axis"
+    ]
   },
   "proxy/px_scatter_10.json": {
     "hash": "d6fd26dd75460ba4",
@@ -632,6 +857,22 @@
     "hash": "d4310586cc55ba88",
     "tags": [
       "axis_range"
+    ]
+  },
+  "proxy/tmpl_automargin-large-margins-horizontal.json": {
+    "hash": "1548a68302b1ff55",
+    "tags": [
+      "rich_text",
+      "category_axis",
+      "date_axis"
+    ]
+  },
+  "proxy/tmpl_automargin-minreducedwidth.json": {
+    "hash": "ffe921ca238e557c",
+    "tags": [
+      "rich_text",
+      "category_axis",
+      "date_axis"
     ]
   },
   "proxy/tmpl_automargin-multiline-titles.json": {
@@ -804,6 +1045,18 @@
     "hash": "016243a8dec6bd50",
     "tags": []
   },
+  "realistic/line_daily_visits.json": {
+    "hash": "d8aea53df986c133",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_daily_visits_one.json": {
+    "hash": "29c281da1184beb0",
+    "tags": [
+      "date_axis"
+    ]
+  },
   "realistic/line_experiment_index.json": {
     "hash": "481a2dec79e15fc2",
     "tags": []
@@ -844,9 +1097,107 @@
     "hash": "2c82d931e2066a81",
     "tags": []
   },
+  "realistic/line_go_hourly.json": {
+    "hash": "f751933830dcaf02",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_go_monthly.json": {
+    "hash": "e6cc44a56cd3d9d1",
+    "tags": [
+      "date_axis"
+    ]
+  },
   "realistic/line_go_sin_cos.json": {
     "hash": "7fb94b1c5e5a4edc",
     "tags": []
+  },
+  "realistic/line_go_stocks_aapl.json": {
+    "hash": "458ff46788666762",
+    "tags": [
+      "axis_range",
+      "date_axis"
+    ]
+  },
+  "realistic/line_hourly_load.json": {
+    "hash": "f1f28b58ffdccc11",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_hourly_load_markers.json": {
+    "hash": "fe7175baed945160",
+    "tags": [
+      "rich_text",
+      "date_axis"
+    ]
+  },
+  "realistic/line_monthly_revenue.json": {
+    "hash": "7aa827a9ea8b7827",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_monthly_revenue_last2y.json": {
+    "hash": "8eb215e55d811f95",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_stocks_all_wide.json": {
+    "hash": "2c2aa41d94a8b045",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_stocks_goog_10.json": {
+    "hash": "e4e414f0e522a2e6",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_stocks_goog_105.json": {
+    "hash": "31ff3436e10f1d66",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_stocks_goog_20.json": {
+    "hash": "09950242d733c0af",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_stocks_goog_52.json": {
+    "hash": "a4ae295235cf555d",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_stocks_long_color.json": {
+    "hash": "e3cde44f33d27282",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_stocks_long_dash.json": {
+    "hash": "c87b0936c73f5500",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_stocks_markers.json": {
+    "hash": "8fc62134324d2ac2",
+    "tags": [
+      "date_axis"
+    ]
+  },
+  "realistic/line_stocks_wide.json": {
+    "hash": "6c7f2e2480b42535",
+    "tags": [
+      "date_axis"
+    ]
   },
   "realistic/line_wind_by_strength.json": {
     "hash": "2bf1340da7809772",

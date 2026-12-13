@@ -159,3 +159,55 @@ a category axis and odd category values (booleans, objects,
   trace that has no array on that axis (even a hidden one) makes plotly.js
   throw, so the gate refuses it; hidden and empty traces still add their
   values to a sorted order, while only drawn traces add values in calc.
+
+## D6: date axes
+
+`type: 'date'` and autotyped date-string columns are native on x and y
+under the tag `date_axis`: automatic ticks from milliseconds to years,
+`M<n>` and millisecond `dtick`s with plotly.js's `tick0` defaults, the
+two-line labels with their `<br>` head, `tickformat` in the subset
+plotly.js's d3-time-format build reads, date `tickvals`, date range strings
+(equal ends split by one second) and `null` gaps. Non-gregorian calendars,
+`ticklabelmode: 'period'`, `rangebreaks`, range selectors,
+`tickformatstops`, numeric (millisecond) dates, two-digit years and odd
+values are refused with the new reason `date_feature`.
+
+- Newly native: 57 figures, each identical to plotly.js at every anchor and
+  pixel-identical to the fallback at pixelmatch threshold 0. Twenty-two are
+  from the corpora: four proxy (`px_line_dates_365`, `px_line_stocks_600`,
+  `tmpl_automargin-large-margins-horizontal`,
+  `tmpl_automargin-minreducedwidth`) and eighteen realistic (the
+  `line_stocks_*`, `line_hourly_load*`, `line_daily_visits*`,
+  `line_monthly_revenue*` and `line_go_*` figures). Thirty-five are `date_*`
+  fixtures added for this deliverable.
+- All native figures: default 133/134 (the 134th, `huge_values`, is refused
+  after layout as before), proxy 203/203 (70 from the corpus), realistic
+  187/187 (54 from the corpus) identical at every anchor;
+  `native_diff_proxy_d6.md`, `native_diff_realistic_d6.md`. Pixels at
+  threshold 0: proxy corpus 70/70, realistic corpus 54/54, fixtures
+  133/133.
+- Share of each corpus drawn natively: proxy 70 of 224 (31.3%, was 29.5%),
+  realistic 54 of 200 (27.0%, was 18.0%).
+- `axis_type` refusals: proxy 20 to 3, realistic 23 to 4; every one left
+  is a log axis. In the proxy corpus, 10 figures now stop at `date_feature`
+  (six `axes_breaks` figures for `rangebreaks`, `tmpl_32` and
+  `tmpl_range_selector` for millisecond range ends, `tmpl_tickformatstops`,
+  `tmpl_ticklabelposition-4` for `ticklabelmode: 'period'`) and three
+  `automargin` figures at `rich_text`. One realistic figure
+  (`line_go_stocks_two`) now stops at `legend_layout`.
+- Native text against Chrome (Kaleido): 2676 anchors on 54 realistic
+  figures, largest 0.485 px, none over 0.5 px.
+- Fallback self-check (`--candidate fallback --strict`): default 134/134,
+  realistic 330/330 (the four WebGL and splom figures fail in the fallback
+  as before).
+- The date library is checked against plotly.js 4.3.1's `lib/dates.js`
+  run under Node on more than 4,400 cases (`dateTime2ms`, `ms2DateTime`,
+  `isDateTime`, `incrementMonth`, `formatDate` and the d3 formats);
+  `tests/data/dates/dates_golden.json`.
+- No hash of an earlier native figure changed; 57 entries were added to
+  `tests/data/native_svg_hashes.json`.
+- Kept out on purpose: plotly.js reads dates given as numbers, and
+  two-digit years, through the browser's clock and time zone, so the same
+  figure draws differently on different machines. The fallback pins
+  neither; until it does (a possible `js/src/utc.js` shim), the native
+  route refuses them rather than pick one answer.

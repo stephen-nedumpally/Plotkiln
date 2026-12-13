@@ -1204,7 +1204,13 @@ mod tests {
     }
 
     fn golden_range(g: &Value, letter: &str) -> [f64; 2] {
-        let r = &g["axes"][letter]["range"];
+        let a = &g["axes"][letter];
+        // a date range is date strings; `_rl` holds them in ms
+        let r = if a["range"][0].is_string() {
+            &a["_rl"]
+        } else {
+            &a["range"]
+        };
         [r[0].as_f64().unwrap(), r[1].as_f64().unwrap()]
     }
 
@@ -1409,7 +1415,9 @@ mod tests {
         // This test's own port covers the week-2 axes; an explicit range,
         // `min`/`max` modes, allowed bounds or autorange options go
         // through the renderer's autorange.rs, which ports the rest.
+        // Date axes write the range back as strings, also autorange.rs.
         let plain = matches!(ax.autorange, AutoRange::On | AutoRange::Reversed)
+            && ax.kind != crate::native::model::AxisType::Date
             && ax.autorangeoptions == AutoRangeOptions::default()
             && ax.minallowed.is_none()
             && ax.maxallowed.is_none()

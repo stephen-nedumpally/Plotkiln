@@ -1,19 +1,25 @@
-//! Major tick values and labels of linear and category axes.
+//! Major tick values and labels of linear, category and date axes.
 //!
 //! Contains code ported from plotly.js (MIT, Copyright (c) 2021 Plotly, Inc.)
 //! at commit 86000aab7b90ac1a6855ba09bbfe26551fc8c712 (v4.3.1), from
 //! `src/plots/cartesian/axes.js` (`expandRange`, `snapToGrid`, `prepTicks`,
 //! `calcTicks`, `arrayTicks`, `roundDTick`, `autoTicks`, `tickIncrement`,
-//! `tickFirst`, `autoTickRound`, `formatCategory`) and `src/lib/search.js`
-//! (`roundUp`), `src/lib/index.js` (`constrain`, `bigFont`).
+//! `tickFirst`, `autoTickRound`, `formatCategory`, `formatDate`) and
+//! `src/lib/search.js` (`roundUp`), `src/lib/index.js` (`constrain`,
+//! `bigFont`).
 //!
-//! Only what a linear cartesian axis with major ticks uses is ported: no
-//! minor ticks, rangebreaks, `ticklabelstep`, `ticklabelindex`, period
-//! labels, `tickformat` or `_minDtick` (bar traces), which the native gate
-//! rejects or which scatter traces do not set.
+//! Only what a cartesian axis with major ticks uses is ported: no minor
+//! ticks, rangebreaks, `ticklabelstep`, `ticklabelindex`, period labels,
+//! `tickformatstops` or `_minDtick` (bar traces), which the native gate
+//! rejects or which scatter traces do not set. Date axes (week 3, D6) use
+//! the gregorian calendar and the default locale.
 
-use super::jsnum::{increment, is_numeric, js_round, log10_js, pow10};
-use super::numfmt::{auto_tick_round, LinearAxis, NumFmt};
+use super::dates::{
+    date_tick0, format_date, increment_month, ms_to_date_time, DateRound, ONEAVGMONTH, ONEAVGYEAR,
+    ONEDAY, ONEHOUR, ONEMIN, ONESEC,
+};
+use super::jsnum::{increment, is_numeric, js_round, js_string, log10_js, pow10};
+use super::numfmt::{auto_tick_round, is_hidden, LinearAxis, NumFmt};
 
 /// `ax.tickmode`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -130,6 +136,20 @@ pub struct TickSpec {
     /// `ax.tickfont.size`, `None` when tick labels are off (`tickfont` is
     /// then not coerced); category axes space auto ticks by it.
     pub tickfont_size: Option<f64>,
+    /// Date axes; `None` on linear and category axes. `range`, `tick0`,
+    /// `tickvals` and a numeric `dtick` are then in ms.
+    pub date: Option<DateSpec>,
+}
+
+/// What a date axis adds to [`TickSpec`].
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct DateSpec {
+    /// A `dtick` of `'M<n>'` (linear mode): `Some(n)`, and
+    /// [`TickSpec::dtick`] is then NaN. `None` for a `dtick` in ms.
+    pub months: Option<f64>,
+    /// `ax.tickformat` (empty for none): the d3-time-format subset that
+    /// `dates::check_date_format` admits.
+    pub tickformat: String,
 }
 
 /// One major tick: an entry of plotly.js's `ax._vals`.
@@ -160,6 +180,21 @@ pub struct Ticks {
     pub tmin: Option<f64>,
     /// `ax._tmax`: the value of the last major tick, `None` without ticks.
     pub tmax: Option<f64>,
+    /// Date axes: a `dtick` of `'M<n>'` as `Some(n)` (`dtick` is then NaN).
+    pub months: Option<f64>,
+    /// Date axes: `ax._tickround`, `None` elsewhere (`tickround` is then
+    /// NaN on a date axis).
+    pub date_round: Option<DateRound>,
+}
+
+impl Ticks {
+    /// `ax.dtick` as plotly.js holds it: a number, or `'M<n>'`.
+    pub fn dtick_js(&self) -> String {
+        match self.months {
+            Some(n) => format!("M{}", js_string(n)),
+            None => js_string(self.dtick),
+        }
+    }
 }
 
 /// The working copy of the axis fields `calcTicks` reads and writes.
@@ -170,6 +205,17 @@ struct Ax<'a> {
     rough_dtick: f64,
     tickround: f64,
     tickexponent: f64,
+    /// Date axes: `dtick` is `'M<n>'` (and `dtick` NaN).
+    months: Option<f64>,
+    date_round: Option<DateRound>,
+}
+
+/// `ax._prevDateHead` and `ax._inCalcTicks` while date labels are made:
+/// `calcTicks` writes the head of a two-part label (`Jan 2\n2024`) only
+/// when it changes from the previous tick's.
+struct DateHead {
+    in_calc: bool,
+    prev: String,
 }
 
 /// Port of src/plots/cartesian/axes.js `expandRange`: widens the range by
@@ -228,6 +274,12 @@ fn constrain(v: f64, v0: f64, v1: f64) -> f64 {
 
 /// `roundBase10` in axes.js.
 const ROUND_BASE10: [f64; 3] = [2.0, 5.0, 10.0];
+/// `roundBase24` in axes.js.
+const ROUND_BASE24: [f64; 5] = [1.0, 2.0, 3.0, 6.0, 12.0];
+/// `roundBase60` in axes.js.
+const ROUND_BASE60: [f64; 6] = [1.0, 2.0, 5.0, 10.0, 15.0, 30.0];
+/// `roundDays` in axes.js.
+const ROUND_DAYS: [f64; 5] = [1.0, 2.0, 3.0, 7.0, 14.0];
 
 /// Port of src/plots/cartesian/axes.js `roundDTick`.
 pub fn round_dtick(rough_dtick: f64, base: f64, rounding_set: &[f64]) -> f64 {
@@ -245,6 +297,134 @@ pub fn auto_ticks(rough_dtick: f64) -> (f64, f64) {
         dtick = 1.0;
     }
     (0.0, dtick)
+}
+
+/// A date axis `dtick`: ms, or `'M<n>'` months.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum DateDtick {
+    /// A number of ms.
+    Ms(f64),
+    /// `'M<n>'`.
+    Months(f64),
+}
+
+/// Port of src/plots/cartesian/axes.js `autoTicks` (the date branch, major
+/// ticks, gregorian calendar, no rangebreaks): returns `(tick0, dtick)`
+/// with `tick0` in ms. `tickformat` moves week ticks to Monday when it
+/// shows a weekday number or week of the year (`/%[uVW]/`).
+pub fn auto_ticks_date(rough_dtick: f64, tickformat: &str) -> (f64, DateDtick) {
+    // getBase uses the (divided) rough dtick
+    let get_base = |r: f64| pow10(log10_js(r).floor());
+    let rough_x2 = 2.0 * rough_dtick;
+    let mut tick0 = date_tick0(0);
+    let dtick = if rough_x2 > ONEAVGYEAR {
+        let r = rough_dtick / ONEAVGYEAR;
+        DateDtick::Months(12.0 * round_dtick(r, get_base(r), &ROUND_BASE10))
+    } else if rough_x2 > ONEAVGMONTH {
+        let r = rough_dtick / ONEAVGMONTH;
+        DateDtick::Months(round_dtick(r, 1.0, &ROUND_BASE24))
+    } else if rough_x2 > ONEDAY {
+        // get week ticks on Sunday (Monday for %u, %V, %W)
+        let monday = ["%u", "%V", "%W"].iter().any(|p| tickformat.contains(p));
+        tick0 = date_tick0(if monday { 2 } else { 1 });
+        DateDtick::Ms(round_dtick(rough_dtick, ONEDAY, &ROUND_DAYS))
+    } else if rough_x2 > ONEHOUR {
+        DateDtick::Ms(round_dtick(rough_dtick, ONEHOUR, &ROUND_BASE24))
+    } else if rough_x2 > ONEMIN {
+        DateDtick::Ms(round_dtick(rough_dtick, ONEMIN, &ROUND_BASE60))
+    } else if rough_x2 > ONESEC {
+        DateDtick::Ms(round_dtick(rough_dtick, ONESEC, &ROUND_BASE60))
+    } else {
+        // milliseconds
+        DateDtick::Ms(round_dtick(
+            rough_dtick,
+            get_base(rough_dtick),
+            &ROUND_BASE10,
+        ))
+    };
+    (tick0, dtick)
+}
+
+/// Port of the date branch of src/plots/cartesian/axes.js `autoTickRound`:
+/// how much of the date the labels show, from `dtick` and how specific
+/// `tick0` is.
+pub fn date_tick_round(tick0: f64, dtick: DateDtick) -> DateRound {
+    // take off a leading minus (year < 0) so the length is consistent;
+    // ms2DateTime's BADNUM would throw in plotly.js (`.replace` of
+    // undefined); the gate keeps tick0 in range
+    let strip = |v: f64| {
+        let s = ms_to_date_time(v, 0.0).unwrap_or_default();
+        match s.strip_prefix('-') {
+            Some(t) => t.to_string(),
+            None => s,
+        }
+    };
+    let tick0str = strip(tick0);
+    let len = tick0str.len();
+    match dtick {
+        DateDtick::Months(n) => {
+            // any tick0 more specific than a year: always show the full date
+            if len > 10 || tick0str.get(5..).unwrap_or("") != "01-01" {
+                DateRound::Day
+            } else if n % 12.0 == 0.0 {
+                // show the month unless ticks are full multiples of a year
+                DateRound::Year
+            } else {
+                DateRound::Month
+            }
+        }
+        DateDtick::Ms(d) => {
+            if (d >= ONEDAY && len <= 10) || d >= ONEDAY * 15.0 {
+                DateRound::Day
+            } else if (d >= ONEMIN && len <= 16) || d >= ONEHOUR {
+                DateRound::Minute
+            } else if (d >= ONESEC && len <= 19) || d >= ONEMIN {
+                DateRound::Second
+            } else {
+                // digits of fractional seconds: of two adjacent ticks one
+                // has the most digits
+                let tick1len = strip(tick0 + d).len();
+                let tr = len.max(tick1len) as i64 - 20;
+                DateRound::Digits(if tr < 0 { 4 } else { tr as u32 })
+            }
+        }
+    }
+}
+
+/// Port of src/plots/cartesian/axes.js `tickIncrement` for a date `dtick`.
+pub fn tick_increment_date(x: f64, dtick: DateDtick, axrev: bool) -> f64 {
+    let ax_sign = if axrev { -1.0 } else { 1.0 };
+    match dtick {
+        DateDtick::Ms(d) => increment(x, ax_sign * d),
+        DateDtick::Months(n) => increment_month(x, ax_sign * n),
+    }
+}
+
+/// Port of src/plots/cartesian/axes.js `tickFirst` for a date `dtick`.
+pub fn tick_first_date(range: [f64; 2], tick0: f64, dtick: DateDtick) -> f64 {
+    let n = match dtick {
+        DateDtick::Ms(d) => return tick_first(range, tick0, d),
+        DateDtick::Months(n) => n,
+    };
+    let axrev = range[1] < range[0];
+    let r0 = expand_range(range)[0];
+    // This algorithm should work for *any* nonlinear (but close to linear!)
+    // tick spacing. Limit to 10 iterations, for gregorian months it's
+    // normally <=3.
+    let mut t0 = tick0;
+    for _ in 0..10 {
+        let t1 = tick_increment_date(t0, dtick, axrev);
+        if (t1 - r0) * (t0 - r0) <= 0.0 {
+            // t1 and t0 are on opposite sides of r0
+            return if axrev { t0.min(t1) } else { t0.max(t1) };
+        }
+        let mult = (r0 - (t0 + t1) / 2.0) / (t1 - t0);
+        let k = js_round(mult).abs();
+        let new_dtick = DateDtick::Months(if k == 0.0 || k.is_nan() { 1.0 } else { k } * n);
+        t0 = tick_increment_date(t0, new_dtick, if mult < 0.0 { !axrev } else { axrev });
+    }
+    // Lib.error('tickFirst did not converge')
+    t0
 }
 
 /// Port of src/plots/cartesian/axes.js `tickIncrement` for numeric `dtick`.
@@ -269,7 +449,7 @@ impl Ax<'_> {
         let spec = self.spec;
         let rng = spec.range;
         // `!ax.dtick`: in array mode dtick is never coerced (undefined)
-        let has_dtick = self.dtick != 0.0 && !self.dtick.is_nan();
+        let has_dtick = self.months.is_some() || (self.dtick != 0.0 && !self.dtick.is_nan());
         if spec.tickmode == TickMode::Auto || !has_dtick {
             let mut nt = if spec.tickmode == TickMode::Auto {
                 spec.nticks as f64
@@ -297,6 +477,12 @@ impl Ax<'_> {
                 nt *= 100.0;
             }
             self.rough_dtick = (rng[1] - rng[0]).abs() / nt;
+            if let Some(d) = &spec.date {
+                let (tick0, dtick) = auto_ticks_date(self.rough_dtick, &d.tickformat);
+                self.tick0 = tick0;
+                self.set_date_dtick(dtick);
+                return self.prep_date_end();
+            }
             let (tick0, dtick) = if spec.categories.is_some() {
                 // autoTicks, category branch
                 (0.0, self.rough_dtick.max(1.0).ceil())
@@ -305,6 +491,9 @@ impl Ax<'_> {
             };
             self.tick0 = tick0;
             self.dtick = dtick;
+        }
+        if spec.date.is_some() {
+            return self.prep_date_end();
         }
         // check for missing tick0
         if self.tick0 == 0.0 || self.tick0.is_nan() {
@@ -324,6 +513,116 @@ impl Ax<'_> {
         );
         self.tickround = tr.tickround;
         self.tickexponent = tr.tickexponent;
+    }
+
+    fn date_dtick(&self) -> DateDtick {
+        match self.months {
+            Some(n) => DateDtick::Months(n),
+            None => DateDtick::Ms(self.dtick),
+        }
+    }
+
+    fn set_date_dtick(&mut self, d: DateDtick) {
+        match d {
+            DateDtick::Ms(v) => {
+                self.dtick = v;
+                self.months = None;
+            }
+            DateDtick::Months(n) => {
+                self.dtick = f64::NAN;
+                self.months = Some(n);
+            }
+        }
+    }
+
+    /// The end of `prepTicks` on a date axis.
+    fn prep_date_end(&mut self) {
+        // check for missing tick0 (`'2000-01-01'`; a date tick0 is a
+        // non-empty string, so only a missing one is replaced)
+        if self.tick0.is_nan() {
+            self.tick0 = date_tick0(0);
+        }
+        // ensure we don't try to make ticks below our minimum precision
+        // (`'M<n>' < 0.1` is false)
+        if self.months.is_none() && self.dtick < 0.1 {
+            self.dtick = 0.1;
+        }
+        self.tickround = f64::NAN;
+        self.tickexponent = 0.0;
+        self.date_round = Some(date_tick_round(self.tick0, self.date_dtick()));
+    }
+
+    /// Port of src/plots/cartesian/axes.js `tickText` with axes.js
+    /// `formatDate` for a date axis, `hover` false. `head` carries
+    /// `_prevDateHead` and `_inCalcTicks` from tick to tick.
+    fn date_text(
+        &self,
+        x: f64,
+        no_suffix_prefix: bool,
+        first: bool,
+        last: bool,
+        head: &mut DateHead,
+    ) -> String {
+        let spec = self.spec;
+        let d = spec.date.as_ref().expect("a date axis");
+        let array_mode = spec.tickmode == TickMode::Array;
+        if array_mode {
+            let minc = (spec.range[1] - spec.range[0]).abs() / 10000.0;
+            for (i, t) in spec.ticktext.iter().enumerate() {
+                let tv = spec.tickvals.get(i).copied().unwrap_or(f64::NAN);
+                if (x - tv).abs() < minc {
+                    return t.clone();
+                }
+            }
+        }
+        // formatDate
+        let fmt = d.tickformat.as_str();
+        let mut tr = self.date_round.unwrap_or(DateRound::Digits(4));
+        // only apply extra precision if no explicit format was provided
+        let extra_precision = fmt.is_empty() && array_mode;
+        if extra_precision {
+            tr = match tr {
+                DateRound::Year => DateRound::Month,
+                DateRound::Month => DateRound::Day,
+                DateRound::Day => DateRound::Minute,
+                DateRound::Minute => DateRound::Second,
+                DateRound::Second | DateRound::Digits(_) => DateRound::Digits(4),
+            };
+        }
+        let full = format_date(x, fmt, tr);
+        let (mut date_str, mut head_str) = match full.split_once('\n') {
+            Some((a, b)) => (a.to_string(), Some(b.to_string())),
+            None => (full, None),
+        };
+        if extra_precision {
+            // if extra precision led to trailing zeros, strip them off
+            if head_str.is_some() && (date_str == "00:00:00" || date_str == "00:00") {
+                date_str = head_str.take().unwrap_or_default();
+            } else if date_str.encode_utf16().count() == 8 {
+                if let Some(t) = date_str.strip_suffix(":00") {
+                    date_str = t.to_string();
+                }
+            }
+        }
+        if let Some(h) = head_str.filter(|h| !h.is_empty()) {
+            if !head.in_calc || head.prev != h {
+                date_str.push_str("<br>");
+                date_str.push_str(&h);
+                head.prev = h;
+            }
+            // else '<br> ' for labels on top: the gate keeps the side
+            // at its default and ticklabelposition 'outside'
+        }
+        let f = &spec.format;
+        if !no_suffix_prefix {
+            if !f.tickprefix.is_empty() && !is_hidden(f.showtickprefix, first, last) {
+                date_str = format!("{}{date_str}", f.tickprefix);
+            }
+            if !f.ticksuffix.is_empty() && !is_hidden(f.showticksuffix, first, last) {
+                date_str.push_str(&f.ticksuffix);
+            }
+        }
+        date_str
     }
 
     fn fmt(&self) -> LinearAxis<'_> {
@@ -351,17 +650,29 @@ impl Ax<'_> {
         let first_idx = vals.iter().position(|&v| in_range(v));
         let last_idx = vals.iter().rposition(|&v| in_range(v));
         let f = self.fmt();
+        // arrayTicks runs before calcTicks sets `_inCalcTicks`, which is
+        // then false (or undefined): every head is written
+        let mut head = DateHead {
+            in_calc: false,
+            prev: String::new(),
+        };
         vals.iter()
             .enumerate()
             .filter(|(_, &v)| in_range(v))
-            .map(|(i, &v)| Tick {
-                value: v,
-                text: f.tick_text(
-                    v,
+            .map(|(i, &v)| {
+                let (nsp, first, last) = (
                     i < spec.ticktext.len(),
                     Some(i) == first_idx,
                     Some(i) == last_idx,
-                ),
+                );
+                Tick {
+                    value: v,
+                    text: if spec.date.is_some() {
+                        self.date_text(v, nsp, first, last, &mut head)
+                    } else {
+                        f.tick_text(v, nsp, first, last)
+                    },
+                }
             })
             .collect()
     }
@@ -390,6 +701,11 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
         rough_dtick: f64::NAN,
         tickround: f64::NAN,
         tickexponent: 0.0,
+        months: match (&spec.date, spec.tickmode) {
+            (Some(d), TickMode::Linear) => d.months,
+            _ => None,
+        },
+        date_round: None,
     };
     ax.prep_ticks();
 
@@ -403,6 +719,8 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
             tickexponent: ax.tickexponent,
             tmin: None,
             tmax: None,
+            months: ax.months,
+            date_round: ax.date_round,
         };
     }
 
@@ -410,7 +728,13 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
     let start_tick = ex[0];
     let mut end_tick = ex[1];
     let dtick = ax.dtick;
-    let mut x0 = tick_first(rng, ax.tick0, dtick);
+    let is_date = spec.date.is_some();
+    let ddtick = ax.date_dtick();
+    let mut x0 = if is_date {
+        tick_first_date(rng, ax.tick0, ddtick)
+    } else {
+        tick_first(rng, ax.tick0, dtick)
+    };
     if let Some(cats) = &spec.categories {
         // tickFirst: no ticks outside the category list
         x0 = constrain(x0, 0.0, cats.len() as f64 - 1.0);
@@ -437,20 +761,35 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
                 break;
             }
             prev_x = Some(x);
-            vals.push((snap_to_grid(x, tick0l, dtick), x == x0));
-            x = tick_increment(x, dtick, axrev);
+            if is_date {
+                // snapToGrid only on linear axes (tick0l undefined)
+                vals.push((x, x == x0));
+                x = tick_increment_date(x, ddtick, axrev);
+            } else {
+                vals.push((snap_to_grid(x, tick0l, dtick), x == x0));
+                x = tick_increment(x, dtick, axrev);
+            }
         }
     }
 
     let tmax = vals.last().map(|v| v.0);
     let n = vals.len();
     let f = ax.fmt();
+    // `_prevDateHead = ''`, `_inCalcTicks = true`
+    let mut head = DateHead {
+        in_calc: true,
+        prev: String::new(),
+    };
     let ticks = vals
         .iter()
         .enumerate()
         .map(|(i, &(value, first))| Tick {
             value,
-            text: f.tick_text(value, false, first, i + 1 == n),
+            text: if is_date {
+                ax.date_text(value, false, first, i + 1 == n, &mut head)
+            } else {
+                f.tick_text(value, false, first, i + 1 == n)
+            },
         })
         .collect();
     Ticks {
@@ -461,6 +800,8 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
         tickexponent: ax.tickexponent,
         tmin,
         tmax,
+        months: ax.months,
+        date_round: ax.date_round,
     }
 }
 
@@ -539,6 +880,7 @@ mod tests {
             },
             categories: None,
             tickfont_size: Some(12.0),
+            date: None,
         }
     }
 
@@ -654,6 +996,7 @@ mod tests {
             format: TickFormat::default(),
             categories: None,
             tickfont_size: Some(12.0),
+            date: None,
         };
         let t = calc_ticks(&spec);
         assert_eq!(t.dtick, 0.5);

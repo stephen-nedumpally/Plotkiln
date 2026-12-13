@@ -96,7 +96,12 @@ impl fmt::Display for Tag {
 
 /// Tags the native gate of this build can record, in [`Tag::ALL`] order.
 /// A tag joins this list in the commit that lands its feature.
-pub const TAGS: &[Tag] = &[Tag::RichText, Tag::AxisRange, Tag::CategoryAxis];
+pub const TAGS: &[Tag] = &[
+    Tag::RichText,
+    Tag::AxisRange,
+    Tag::CategoryAxis,
+    Tag::DateAxis,
+];
 
 /// A set of tags.
 #[derive(Copy, Clone, Default, PartialEq, Eq, Hash)]

@@ -23,7 +23,10 @@ use crate::native::color;
 use crate::native::convert::{
     category_key, category_position, clean_number, clean_range, default_range, limit_range,
 };
-use crate::native::dates::{is_date_time, DateTest};
+use crate::native::dates::{
+    check_date_format, clean_date_range, date_tick0, date_time_2ms, dflt_range, is_date_time,
+    DateMs, DateTest, ONEDAY, ONEWEEK,
+};
 use crate::native::jsnum::js_round;
 use crate::native::model::{
     AutoRange, AutoRangeOptions, Axis, AxisType, Categories, RangeMode, TickSide,
@@ -152,19 +155,39 @@ fn axis(
             gate.feature(Tag::CategoryAxis, &co.path("type"))?;
             AxisType::Category
         }
+        "date" => {
+            gate.feature(Tag::DateAxis, &co.path("type"))?;
+            AxisType::Date
+        }
         "multicategory" => return fail(reason::CATEGORY_FEATURE, co.path("type")),
         _ => return fail(reason::AXIS_TYPE, format!("{}={ty}", co.path("type"))),
     };
     let is_cat = kind == AxisType::Category;
+    let is_date = kind == AxisType::Date;
 
     // ---- axis_defaults.js ----
     let visible = co.coerce(gate, "visible", Some(Value::Bool(true)));
     if !truthy(&visible) {
         return fail(reason::AXIS_EXTRA, co.path("visible"));
     }
-    // date only
-    co.skip(gate, "ticklabelmode");
-    co.skip(gate, "calendar");
+    // date only: the calendars component's handleDefaults (dflt
+    // layout.calendar), then ticklabelmode.
+    if is_date {
+        let cal = js_str(&co.coerce(
+            gate,
+            "calendar",
+            Some(Value::from(globals.calendar.clone())),
+        ));
+        if cal != "gregorian" {
+            return fail(reason::DATE_FEATURE, co.path("calendar"));
+        }
+        if js_str(&co.coerce(gate, "ticklabelmode", None)) == "period" {
+            return fail(reason::DATE_FEATURE, co.path("ticklabelmode"));
+        }
+    } else {
+        co.skip(gate, "ticklabelmode");
+        co.skip(gate, "calendar");
+    }
     // date and linear only
     if is_cat {
         co.skip(gate, "ticklabelindex");
@@ -285,6 +308,7 @@ fn axis(
     let mut tickfont = font.clone();
     let mut tickangle = None;
     let mut autotickangles = vec![0.0, 30.0, 90.0];
+    let mut tickformat = String::new();
     if showticklabels {
         if num(&co.coerce(gate, "ticklabelshift", None)) != 0.0 {
             return fail(reason::TICK_LABEL_STYLE, co.path("ticklabelshift"));
@@ -320,7 +344,9 @@ fn axis(
             tickangle = Some(num(&ta));
             co.skip(gate, "autotickangles");
         }
-        if is_cat {
+        if is_date {
+            tickformat = date_format(gate, co)?;
+        } else if is_cat {
             // `if(axType !== 'category')`: no number formatting.
             for a in [
                 "tickformat",
@@ -450,7 +476,7 @@ fn axis(
     let (zerolinewidth, _) = co.coerce2(gate, "zerolinewidth", None);
     let zeroline = truthy(&co.coerce(gate, "zeroline", Some(Value::Bool(true))));
     // shouldShowZeroLine draws zero lines on linear axes only.
-    if zeroline && !is_cat && js_str(&zl_layer) != "below traces" {
+    if zeroline && kind == AxisType::Linear && js_str(&zl_layer) != "below traces" {
         return fail(reason::AXIS_EXTRA, co.path("zerolinelayer"));
     }
 
@@ -469,15 +495,22 @@ fn axis(
     } else {
         co.skip(gate, "tickson");
     }
-    // multicategory / date only
-    for a in [
-        "showdividers",
-        "dividercolor",
-        "dividerwidth",
-        "rangebreaks",
-    ] {
+    // multicategory only
+    for a in ["showdividers", "dividercolor", "dividerwidth"] {
         co.skip(gate, a);
     }
+    // date only: rangebreaks (any item, enabled or not, is refused).
+    if is_date {
+        let given = co
+            .peek("rangebreaks")
+            .or_else(|| co.peek_template("rangebreaks"));
+        if let Some(Value::Array(a)) = given {
+            if !a.is_empty() {
+                return fail(reason::DATE_FEATURE, co.path("rangebreaks"));
+            }
+        }
+    }
+    co.skip(gate, "rangebreaks");
 
     // ---- position_defaults.js ----
     let position_numeric = co.peek("position").is_some_and(is_numeric);
@@ -555,6 +588,15 @@ fn axis(
             }
         }
     }
+    // range_selector/defaults.js runs on date x axes; its `visible`
+    // defaults to having buttons. Any range selector not hidden is refused.
+    if letter == 'x' && is_date {
+        if let Some(rs) = co.peek("rangeselector") {
+            if rs.is_object() && rs.get("visible") != Some(&Value::Bool(false)) {
+                return fail(reason::DATE_FEATURE, co.path("rangeselector"));
+            }
+        }
+    }
     co.skip(gate, "rangeslider");
     co.skip(gate, "rangeselector");
 
@@ -573,6 +615,8 @@ fn axis(
         nticks: num(&tv.nticks).max(0.0) as u32,
         tick0: tv.tick0,
         dtick: tv.dtick,
+        dtick_months: tv.dtick_months,
+        tickformat,
         tickvals: tv.tickvals,
         ticktext: tv.ticktext,
         format,
@@ -648,6 +692,38 @@ fn number_format(
     Ok(())
 }
 
+/// The date-label part of tick_label_defaults.js: `tickformat` and
+/// `tickformatstops` (date axes read no `showexponent`, `exponentformat`,
+/// `minexponent` or `separatethousands`). A `tickformat` outside the
+/// ported subset of d3-time-format ([`check_date_format`]) and any
+/// `tickformatstops` item are refused.
+fn date_format(gate: &mut Gate, co: &Co) -> Gated<String> {
+    let tickformat = js_str(&co.coerce(gate, "tickformat", None));
+    if let Err(why) = check_date_format(&tickformat) {
+        return fail(
+            reason::DATE_FEATURE,
+            format!("{} ({why})", co.path("tickformat")),
+        );
+    }
+    // the format's literal text is drawn as the label
+    check_text(gate, &tickformat, || co.path("tickformat"))?;
+    co.mark_read(gate, "tickformatstops");
+    if let Some(Value::Array(a)) = co.peek("tickformatstops") {
+        if !a.is_empty() {
+            return fail(reason::DATE_FEATURE, co.path("tickformatstops"));
+        }
+    }
+    for a in [
+        "showexponent",
+        "exponentformat",
+        "minexponent",
+        "separatethousands",
+    ] {
+        co.skip(gate, a);
+    }
+    Ok(tickformat)
+}
+
 /// `automargin` as a list of flags.
 pub(crate) fn automargin_flags(v: &Value) -> Vec<String> {
     match v {
@@ -699,6 +775,8 @@ struct TickValues {
     nticks: Value,
     tick0: f64,
     dtick: f64,
+    /// Date axes: `dtick` `'M<n>'` as `n`.
+    dtick_months: Option<f64>,
     /// Linear axes: the values. Category axes: filled in by
     /// [`finish_categories`] from `tickvals_in`.
     tickvals: Vec<f64>,
@@ -707,8 +785,8 @@ struct TickValues {
     ticktext: Vec<String>,
 }
 
-/// Port of src/plots/cartesian/tick_value_defaults.js for a linear or
-/// category axis; `prefix` is `""` or `"minor."`.
+/// Port of src/plots/cartesian/tick_value_defaults.js for a linear,
+/// date or category axis; `prefix` is `""` or `"minor."`.
 fn tick_values(gate: &mut Gate, co: &Co, prefix: &str, kind: AxisType) -> Gated<TickValues> {
     let is_cat = kind == AxisType::Category;
     // readInput: user value, else the template's.
@@ -746,6 +824,7 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str, kind: AxisType) -> Gated<
         nticks: Value::from(0),
         tick0: 0.0,
         dtick: 1.0,
+        dtick_months: None,
         tickvals: Vec::new(),
         tickvals_in: Vec::new(),
         ticktext: Vec::new(),
@@ -759,6 +838,23 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str, kind: AxisType) -> Gated<
         "auto" | "sync" => {
             tv.nticks = co.coerce(gate, &format!("{prefix}nticks"), None);
             skip(gate, &["tick0", "dtick", "tickvals", "ticktext"]);
+        }
+        "linear" if kind == AxisType::Date => {
+            tv.mode = TickMode::Linear;
+            match clean_dtick_date(dtick_in.as_ref()) {
+                DateDtickIn::Ms(d) => tv.dtick = d,
+                DateDtickIn::Months(n) => {
+                    tv.dtick = f64::NAN;
+                    tv.dtick_months = Some(n);
+                }
+            }
+            // `dateTick0(calendar, dtick % ONEWEEK === 0 ? 1 : 0)`: a
+            // month dtick gives NaN, so Saturday 2000-01-01.
+            let sunday = tv.dtick_months.is_none() && tv.dtick % ONEWEEK == 0.0;
+            let dflt = date_tick0(u32::from(sunday));
+            let path = || co.path(&format!("{prefix}tick0"));
+            tv.tick0 = clean_date(tick0_in.as_ref(), dflt, path)?;
+            skip(gate, &["nticks", "tickvals", "ticktext"]);
         }
         "linear" => {
             tv.mode = TickMode::Linear;
@@ -782,6 +878,20 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str, kind: AxisType) -> Gated<
                             return fail(reason::UNSUPPORTED_VALUE, path());
                         }
                         tv.tickvals_in.push(v.clone());
+                    } else if kind == AxisType::Date {
+                        // d2l = dt2ms: a date string, or BADNUM (skipped)
+                        // for null and other strings. Numbers are read as
+                        // local ms; refused with the other date features.
+                        let x = match v {
+                            Value::Null => f64::NAN,
+                            Value::String(_) => match date_time_2ms(v) {
+                                DateMs::Ms(x) => x,
+                                DateMs::Bad => f64::NAN,
+                                DateMs::Unsure => return fail(reason::DATE_FEATURE, path()),
+                            },
+                            _ => return fail(reason::DATE_FEATURE, path()),
+                        };
+                        tv.tickvals.push(x);
                     } else {
                         if !is_numeric(v) {
                             return fail(reason::UNSUPPORTED_VALUE, path());
@@ -829,6 +939,62 @@ fn has_repeats(vals: &[f64]) -> bool {
     let mut seen: Vec<f64> = vals.iter().copied().filter(|v| !v.is_nan()).collect();
     seen.sort_by(f64::total_cmp);
     seen.windows(2).any(|w| w[0] == w[1])
+}
+
+/// `dtick` on a date axis as clean_ticks.js leaves it.
+enum DateDtickIn {
+    /// A number of ms (at least 0.1).
+    Ms(f64),
+    /// `'M<n>'`: every `n` months (a positive integer).
+    Months(f64),
+}
+
+/// Port of src/plots/cartesian/clean_ticks.js `dtick` for a date axis:
+/// a positive number (at least 0.1 ms) or `'M<n>'` with `n` a positive
+/// integer; anything else is one day.
+fn clean_dtick_date(v: Option<&Value>) -> DateDtickIn {
+    let Some(d) = v.filter(|d| truthy(d)) else {
+        return DateDtickIn::Ms(ONEDAY);
+    };
+    if is_numeric(d) {
+        let n = js_to_number(d);
+        return if n <= 0.0 {
+            DateDtickIn::Ms(ONEDAY)
+        } else {
+            DateDtickIn::Ms(n.max(0.1))
+        };
+    }
+    if let Value::String(s) = d {
+        let mut chars = s.chars();
+        if chars.next() == Some('M') {
+            let rest = Value::String(chars.as_str().to_string());
+            let n = if is_numeric(&rest) {
+                js_to_number(&rest)
+            } else {
+                0.0
+            };
+            if n > 0.0 && n == js_round(n) {
+                return DateDtickIn::Months(n);
+            }
+        }
+    }
+    DateDtickIn::Ms(ONEDAY)
+}
+
+/// Port of lib/dates.js `cleanDate(v, dflt)` (gregorian) as clean_ticks.js
+/// uses it for `tick0`, in ms: a date string is kept, anything else that
+/// is not a date gives `dflt`. Numbers (read as local ms) and two-digit
+/// years are refused.
+fn clean_date(v: Option<&Value>, dflt: f64, path: impl Fn() -> String) -> Gated<f64> {
+    match v {
+        None => Ok(dflt),
+        Some(Value::Number(_)) => fail(reason::DATE_FEATURE, path()),
+        Some(v) => match date_time_2ms(v) {
+            DateMs::Ms(x) => Ok(x),
+            DateMs::Bad => Ok(dflt),
+            DateMs::Unsure => fail(reason::DATE_FEATURE, path()),
+        },
+    }
 }
 
 /// Port of src/plots/cartesian/clean_ticks.js `dtick` for a linear or
@@ -1143,7 +1309,9 @@ fn range_number(
 /// Everything beyond the week-2 base (`autorange` `true` or `'reversed'`,
 /// no `range`) is admitted under the `axis_range` tag. Refused:
 /// `insiderange` (it needs inside tick labels), ranges that are not two
-/// items, and range values that are not numbers.
+/// items, and range values that are not numbers. On a date axis the range
+/// items are date strings (kept in ms); `minallowed`, `maxallowed`,
+/// `autorangeoptions` and the partial autorange modes are refused there.
 fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gated<RangeDefaults> {
     let mut tagged = false;
     let mut tag = |gate: &mut Gate, attr: &str| -> Gated<()> {
@@ -1154,9 +1322,29 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
         Ok(())
     };
 
+    let is_date = kind == AxisType::Date;
+    // A range item: a number, or on a date axis a date string (in ms).
+    let item = |path: &dyn Fn() -> String, v: &Value, code: &'static str| -> Gated<Option<f64>> {
+        if !is_date {
+            return range_number(path, v, code);
+        }
+        match v {
+            Value::Null => Ok(None),
+            Value::String(_) => match date_time_2ms(v) {
+                DateMs::Ms(x) => Ok(Some(x)),
+                _ => fail(reason::DATE_FEATURE, format!("{} (not a date)", path())),
+            },
+            // numbers are read as local ms
+            _ => fail(reason::DATE_FEATURE, path()),
+        }
+    };
+
     let mut allowed = [None, None];
     for (i, a) in ["minallowed", "maxallowed"].into_iter().enumerate() {
         let v = co.coerce(gate, a, None);
+        if is_date && !v.is_null() {
+            return fail(reason::DATE_FEATURE, co.path(a));
+        }
         allowed[i] = range_number(|| co.path(a), &v, reason::AXIS_RANGE_EXPLICIT)?;
         if allowed[i].is_some() {
             tag(gate, a)?;
@@ -1176,8 +1364,8 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
                 );
             }
             Some([
-                range_number(|| co.path("range[0]"), &a[0], reason::AXIS_RANGE_EXPLICIT)?,
-                range_number(|| co.path("range[1]"), &a[1], reason::AXIS_RANGE_EXPLICIT)?,
+                item(&|| co.path("range[0]"), &a[0], reason::AXIS_RANGE_EXPLICIT)?,
+                item(&|| co.path("range[1]"), &a[1], reason::AXIS_RANGE_EXPLICIT)?,
             ])
         }
         _ => None,
@@ -1235,6 +1423,9 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
         }
     }
     if !matches!(autorange, AutoRange::On | AutoRange::Reversed) {
+        if is_date && autorange != AutoRange::Off {
+            return fail(reason::DATE_FEATURE, co.path("autorange"));
+        }
         tag(gate, "autorange")?;
     }
 
@@ -1257,6 +1448,9 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
                 return fail(reason::AXIS_AUTORANGE_MODE, co.path(&path));
             }
             let given = co.peek(&path).is_some() || co.peek_template(&path).is_some();
+            if is_date && given {
+                return fail(reason::DATE_FEATURE, co.path(&path));
+            }
             let v = co.coerce(gate, &path, dflt);
             let x = range_number(|| co.path(&path), &v, reason::AXIS_AUTORANGE_MODE)?;
             if given {
@@ -1298,6 +1492,9 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
             ],
         };
         if !options.include.is_empty() {
+            if is_date {
+                return fail(reason::DATE_FEATURE, co.path(path));
+            }
             tag(gate, path)?;
         }
         // `if(axType === 'linear' || axType === '-') coerce('rangemode');`
@@ -1320,7 +1517,9 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
     // containerOut.cleanRange(): a range with a missing end takes the
     // default range (autorange fills it in later).
     let cleaned = match range {
+        Some([Some(a), Some(b)]) if is_date => clean_date_range([a, b]),
         Some([Some(a), Some(b)]) => clean_range([a, b]),
+        _ if is_date => dflt_range(),
         _ => default_range(letter, rangemode),
     };
     Ok(RangeDefaults {

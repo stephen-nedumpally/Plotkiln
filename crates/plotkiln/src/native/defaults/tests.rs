@@ -159,12 +159,11 @@ fn compare(name: &str, f: &FullFigure, g: &Value, out: &mut Vec<String>) {
 fn axis(d: &mut Diff, p: &str, a: &Axis, g: &Value) {
     let ax = |k: &str| format!("{p}.{k}");
     let linear = a.kind == AxisType::Linear;
-    let ty = if linear { "linear" } else { "category" };
-    d.eq(&ax("type"), json!(ty), g.get("type"));
+    d.eq(&ax("type"), json!(a.kind.as_str()), g.get("type"));
     // setCategoryIndex fills _categories from categoryarray or the sorted
     // keys, then from the drawn traces in calc; the golden is dumped after
     // calc, so the whole list must match
-    if !linear {
+    if a.kind == AxisType::Category {
         d.eq(
             &ax("_categories"),
             json!(a.categories.names),
@@ -242,6 +241,9 @@ fn axis(d: &mut Diff, p: &str, a: &Axis, g: &Value) {
                 json!(a.format.separatethousands),
                 g.get("separatethousands"),
             );
+        }
+        if a.kind == AxisType::Date {
+            d.eq(&ax("tickformat"), json!(a.tickformat), g.get("tickformat"));
         }
         d.eq(
             &ax("tickprefix"),
@@ -748,4 +750,84 @@ fn coerce_records_what_it_reads() {
     assert_eq!(v, json!(20));
     assert!(gate.is_consumed("layout.font.size"));
     assert!(!gate.is_consumed("layout.junk"));
+}
+
+#[test]
+fn gate_draws_date_axes_and_refuses_their_odd_corners() {
+    let days = json!(["2024-03-01", "2024-03-02", "2024-03-03"]);
+    let date = |x: Value, xaxis: Value| -> Value {
+        json!({"data": [{"x": x, "y": [1, 2, 3]}], "layout": {"xaxis": xaxis}})
+    };
+    let date_layout = |layout: Value| -> Value {
+        json!({"data": [{"x": ["2024-03-01", "2024-03-02"], "y": [1, 2]}], "layout": layout})
+    };
+    // admitted: autotyped, typed, with a range, tickvals and dtick forms
+    for xaxis in [
+        json!({}),
+        json!({"type": "date"}),
+        json!({"range": ["2024-03-01", "2024-03-03 12:00"]}),
+        json!({"autorange": "reversed"}),
+        json!({"tickvals": ["2024-03-02", null, "not a date"]}),
+        json!({"dtick": "M2", "tick0": "2024-01-15"}),
+        json!({"dtick": 86400000, "tick0": "not a date"}),
+        json!({"tickformat": "%-d %b %Y"}),
+        json!({"calendar": "gregorian", "ticklabelmode": "instant"}),
+        json!({"rangeselector": {"visible": false}}),
+    ] {
+        assert_eq!(
+            gate_reason(date(days.clone(), xaxis.clone())),
+            None,
+            "{xaxis}"
+        );
+    }
+    assert_eq!(
+        gate_reason(date(json!(["2024-03-01", null, "2024-03-03"]), json!({}))),
+        None
+    );
+    // refused on the axis
+    for xaxis in [
+        json!({"calendar": "chinese"}),
+        json!({"ticklabelmode": "period"}),
+        json!({"rangebreaks": [{"bounds": ["sat", "mon"]}]}),
+        json!({"rangeselector": {"buttons": [{"step": "month"}]}}),
+        json!({"range": [1709251200000_i64, 1709424000000_i64]}),
+        json!({"range": ["2024-03-01", "soon"]}),
+        json!({"range": ["24-03-01", "2024-03-03"]}),
+        json!({"minallowed": "2024-01-01"}),
+        json!({"autorange": "min"}),
+        json!({"autorangeoptions": {"clipmin": "2024-03-02"}}),
+        json!({"tick0": 1709251200000_i64, "dtick": "M1"}),
+        json!({"tickvals": [1709251200000_i64]}),
+        json!({"tickformat": "%c"}),
+        json!({"tickformat": "%Q"}),
+        json!({"tickformatstops": [{"dtickrange": [null, 1000], "value": "%S"}]}),
+    ] {
+        assert_eq!(
+            gate_reason(date(days.clone(), xaxis.clone())),
+            Some(reason::DATE_FEATURE),
+            "{xaxis}"
+        );
+    }
+    assert_eq!(
+        gate_reason(date_layout(json!({"calendar": "jalali"}))),
+        Some(reason::DATE_FEATURE)
+    );
+    // refused in the data: numbers and numeric strings (local ms), strings
+    // that are not dates, two-digit years, x0/dx steps
+    for x in [
+        json!(["2024-03-01", 1709337600000_i64, "2024-03-03"]),
+        json!(["2024-03-01", "nope", "2024-03-03"]),
+        json!(["2024-03-01", "24-03-02", "2024-03-03"]),
+    ] {
+        assert_eq!(
+            gate_reason(date(x.clone(), json!({"type": "date"}))),
+            Some(reason::DATE_FEATURE),
+            "{x}"
+        );
+    }
+    assert_eq!(
+        gate_reason(json!({"data": [{"y": [1, 2, 3], "dx": 86400000}],
+            "layout": {"xaxis": {"type": "date"}}})),
+        Some(reason::DATE_FEATURE)
+    );
 }

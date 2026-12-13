@@ -66,6 +66,15 @@ pub const LAYOUT_COMPONENT: &str = "layout_component";
 /// steps on a category axis.
 pub const CATEGORY_FEATURE: &str = "category_feature";
 
+/// A date-axis feature not drawn natively: a calendar other than
+/// gregorian, `ticklabelmode: 'period'`, `rangebreaks`, a range selector or
+/// a visible range slider, dates given as numbers (read in the local time
+/// zone), two-digit years (their century depends on the clock), strings
+/// that are not dates, `x0`/`dx` steps, `tickformatstops`, a `tickformat`
+/// outside the ported subset of d3-time-format, `minallowed` /
+/// `maxallowed`, `autorangeoptions` and the partial autorange modes.
+pub const DATE_FEATURE: &str = "date_feature";
+
 /// A feature tag the figure needs is not allowed for this render
 /// (`PLOTKILN_NATIVE_DENY`, or a caller that restricted the tags). The
 /// detail names the tag and the path that needed it.
@@ -98,5 +107,6 @@ pub const ALL: &[&str] = &[
     NO_VISIBLE_DATA,
     LAYOUT_COMPONENT,
     CATEGORY_FEATURE,
+    DATE_FEATURE,
     TAG_DENIED,
 ];
