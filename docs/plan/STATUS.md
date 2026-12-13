@@ -9,7 +9,7 @@ is in `docs/reviews/`. Update this file when a week closes.
 | Week | Focus | Status |
 |---|---|---|
 | 1 | Benchmark harness and fallback renderer (plotly.js in QuickJS) | done 2026-12-13 |
-| 2 | Native route, first trace types, faster tail | planning |
+| 2 | Native lane, first slice: scatter on linear axes, shared machinery | plan reviewed, building |
 | 3 to 12 | More native trace types, Python package, agent interfaces, release | not started |
 
 The outline for weeks 3 to 12 is in the renderer design document and is
@@ -69,3 +69,16 @@ Plan: [week-01.md](week-01.md). Review: [week-01 review](../reviews/week-01.md).
 4. **Long parallel runs use more memory than expected** (469 MB peak for 4
    workers over the corpus). Measure growth over a run before calling it a
    leak.
+
+## Week 2 (started 2026-12-13)
+
+Plan: [week-02.md](week-02.md), v2 after review. Review and decisions:
+[week-02 plan review](../reviews/week-02-plan.md).
+
+The review changed the plan in five ways: defaults and the gate become one
+ported pass with plotly.js's template rules; the margin solver comes in now
+because the default legend needs it; tests compare against plotly.js's own
+internal numbers; `auto` routing stays off until week 3; the realistic
+corpus waits for week 3, with a template proxy corpus now.
+
+What was built is recorded here when the week closes.
