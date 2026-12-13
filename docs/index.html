@@ -41,7 +41,9 @@ target/release/plotkiln info</code></pre>
 <pre><code class="language-sh">python3 tools/make_goldens.py --check        # goldens match plotly.js (plotkiln inspect)
 python3 bench/native_diff.py                 # native vs plotly.js internals at SVG anchors
 python3 bench/native_pixels.py --threshold 0 # native vs fallback pixels
-python3 bench/native_bench.py --skip-kaleido # speed, compression, memory</code></pre>
+python3 bench/native_bench.py --skip-kaleido # speed, compression, memory
+python3 bench/tag_bench.py --baseline bench/results/phase3/synthetic_baseline.json # speed by tag, auto batches
+python3 bench/approve.py --help               # which tags auto may draw natively</code></pre>
 <p>A new figure in <code>crates/plotkiln/tests/figures/native/</code> needs its golden (<code>python3 tools/make_goldens.py</code>) and its expected scatter paths (<code>python3 crates/plotkiln/tests/data/scatter/make_expected.py</code>). A figure with a legend also needs plotly.js's legend SVG (<code>python3 tools/legend_svg.py &lt;figure.json&gt;</code>; <code>--check</code> compares them all).</p>
 <p>Benchmark (see <code>docs/BENCHMARKS.md</code> for setup):</p>
 <pre><code class="language-sh">python3 bench/run.py --mocks /path/to/plotly.js/test/image/mocks --run NAME

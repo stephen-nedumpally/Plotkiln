@@ -84,6 +84,8 @@ python3 tools/make_goldens.py --check        # goldens match plotly.js (plotkiln
 python3 bench/native_diff.py                 # native vs plotly.js internals at SVG anchors
 python3 bench/native_pixels.py --threshold 0 # native vs fallback pixels
 python3 bench/native_bench.py --skip-kaleido # speed, compression, memory
+python3 bench/tag_bench.py --baseline bench/results/phase3/synthetic_baseline.json # speed by tag, auto batches
+python3 bench/approve.py --help               # which tags auto may draw natively
 ```
 
 A new figure in `crates/plotkiln/tests/figures/native/` needs its golden

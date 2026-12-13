@@ -375,3 +375,49 @@ details and numbers in `d12_svg_writer.md`.
   it (with `d="M0,0Z"`), and the anchor comparison counts bar points
   against plotly.js's, so it stays.
 
+## D11: `auto` approvals and speed by tag
+
+Approvals: `approvals.md` and `approvals.json`, written by
+`bench/approve.py`. Speed: `tag_bench.md` and `tag_bench.json`, written by
+`bench/tag_bench.py`; the synthetic rows are also stored as
+`synthetic_baseline.json`, the reference a later phase compares with
+(`--baseline`, 15% flag).
+
+- Approved for `auto`: `axis_range`, `bar`, `category_axis`, `date_axis`,
+  `fill`, `legend_position`, `rich_text`. Every carrier figure matched
+  plotly.js at every anchor (0 mismatches), and on the evidence figures
+  the native route's within-0.1% and within-1% counts equal the
+  fallback's for every tag.
+- Not yet: `marker_style` and `line_shape`, with 5 evidence figures each
+  (the rule asks for 10 from 2 corpora). Their 17 and 13 carriers all
+  match plotly.js; what is missing is reference pictures.
+- Text against Chrome (Kaleido SVG): `rich_text` 508 anchors, 15 over
+  0.5 px, largest 1.00 px; `legend_position` 476 anchors, 6 over 0.5 px.
+- `auto` draws 108/200 realistic figures natively (54%), 92/224 proxy and
+  74/1311 mocks. No figure went native with an unapproved tag.
+- Whole realistic corpus, one batch process: `auto` 22.5 figures/s with
+  one worker and 80.3 with four; fallback alone 12.7 and 45.9. Peak PSS
+  is about the same (38 against 43 MB with one worker), because the
+  engine still loads for the figures that need it.
+- Warm native time on the realistic corpus: median 9.2 ms, p90 12.8 ms,
+  73/113 under 10 ms. Bars are the fastest tag (median 7.8 ms); fills
+  have the longest tail (p90 36 ms, one large area chart).
+- `--png-compression fast` takes the median to 5.7 ms (-37%) for PNGs
+  67% larger.
+- Synthetic rows: 1,000 markers 23 ms; open stars at 1,000 points 35 ms
+  (path building and PNG size); per-point sizes 39 ms (rasterising);
+  a 1,000-point spline 28 ms.
+
+Inputs (not committed, 3.3 MB; rebuilt with the commands below): batch
+reports with `--route native` and `--route auto` over the mocks, fixtures,
+proxy and realistic corpora; `bench/native_diff.py` over mocks, proxy and
+realistic; `bench/native_pixels.py` over mocks (plotly.js baselines),
+proxy and realistic (Kaleido PNGs).
+
+    python3 bench/approve.py --report native_<corpus>.jsonl ... \
+        --diff nd_<corpus>.json ... --pixels px_<corpus>.json ... \
+        --auto auto_<corpus>.jsonl ... \
+        --md bench/results/phase3/approvals.md --json bench/results/phase3/approvals.json
+    python3 bench/tag_bench.py --md bench/results/phase3/tag_bench.md \
+        --json bench/results/phase3/tag_bench.json \
+        --write-baseline bench/results/phase3/synthetic_baseline.json

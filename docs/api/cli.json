@@ -3,7 +3,7 @@
   "info": {
     "title": "plotkiln command-line interface",
     "version": "0.1.0",
-    "status": "phase 2: fallback route (plotly.js in QuickJS) and native route for scatter on linear axes (--route native); auto still uses the fallback",
+    "status": "phase 3: fallback route (plotly.js in QuickJS) and native route for scatter and bar on linear, category and date axes (--route native); auto draws a figure natively when it passes the native gate and all its feature tags are approved (info's auto_native_tags), and with the fallback otherwise",
     "description": "Renders Plotly figure JSON to SVG, PNG or PDF without a browser. This file is the machine-readable reference for the CLI, in the spirit of an OpenAPI document: every command, argument, default, output and exit code. The HTML page docs/cli.html is generated from it by docs/site/build.py. Keep it in step with crates/plotkiln-cli/src/main.rs."
   },
   "interfaces": [
@@ -210,7 +210,7 @@
     },
     {
       "name": "info",
-      "summary": "Print versions, font count, engine load time, the trace types each route draws, the feature sets auto sends native, and every gate reason code.",
+      "summary": "Print versions, font count, engine load time, the trace types each route draws, the native feature tags and those approved for auto, and every gate reason code.",
       "usage": "plotkiln info [OPTIONS]",
       "arguments": [],
       "options": [

@@ -6,8 +6,10 @@
 //! renderer runs the native gate (the defaults pass in [`crate::native`])
 //! and records the outcome as a [`Decision`] with a stable reason code.
 //!
-//! In phase 2, `auto` still draws everything with the fallback;
-//! `--route native` draws gate-eligible figures natively.
+//! `--route native` draws every gate-eligible figure natively. Since
+//! phase 3 (D11), `auto` draws a gate-eligible figure natively when every
+//! one of its feature tags is in [`AUTO_NATIVE_TAGS`], and with the
+//! fallback otherwise.
 
 use serde_json::Value;
 
@@ -181,7 +183,19 @@ pub mod reason {
 /// figure with no tags (the phase-2 base) is always approved. A tag is added
 /// only when it meets the rule in `docs/plan/phase-03.md` ("Decisions",
 /// item 1), measured in `bench/results/`.
-pub const AUTO_NATIVE_TAGS: &[Tag] = &[];
+///
+/// Approved in phase 3 (D11, `bench/results/phase3/approvals.md`): every
+/// tag but `marker_style` and `line_shape`, which have too few figures
+/// with a reference picture yet (5 each; the rule asks for 10).
+pub const AUTO_NATIVE_TAGS: &[Tag] = &[
+    Tag::RichText,
+    Tag::AxisRange,
+    Tag::CategoryAxis,
+    Tag::DateAxis,
+    Tag::Bar,
+    Tag::Fill,
+    Tag::LegendPosition,
+];
 
 /// Deprecated since phase 3: feature-set names `auto` sends native. Only the
 /// base, `scatter_linear`, is on; routing now goes by [`AUTO_NATIVE_TAGS`].

@@ -99,7 +99,9 @@ def main():
         if args.baselines:
             jobs = []
             for r in rendered:
-                png = os.path.join(args.baselines, os.path.splitext(os.path.basename(r["path"]))[0] + ".png")
+                # absolute: compare.mjs runs in bench/, so a relative path would miss
+                png = os.path.join(os.path.abspath(args.baselines),
+                                   os.path.splitext(os.path.basename(r["path"]))[0] + ".png")
                 if os.path.exists(png):
                     for route in ("test", "reference"):
                         jobs.append(json.dumps({"name": f"{route}\t{r['path']}", "test": r[route], "reference": png}))

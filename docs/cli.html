@@ -6,7 +6,7 @@
 <div class="foot">Generated from the repository's Markdown by <code>docs/site/build.py</code>. Edit the sources, not this page.<br><a href="https://github.com/stephen-nedumpally/Plotkiln">Repository</a></div></nav>
 <main><h1>CLI reference <span class='badge'>v0.1.0</span></h1>
 <p>Renders Plotly figure JSON to SVG, PNG or PDF without a browser. This file is the machine-readable reference for the CLI, in the spirit of an OpenAPI document: every command, argument, default, output and exit code. The HTML page docs/cli.html is generated from it by docs/site/build.py. Keep it in step with crates/plotkiln-cli/src/main.rs.</p>
-<p><strong>Status:</strong> phase 2: fallback route (plotly.js in QuickJS) and native route for scatter on linear axes (--route native); auto still uses the fallback. Source of this page: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/cli.json'>docs/api/cli.json</a>.</p>
+<p><strong>Status:</strong> phase 3: fallback route (plotly.js in QuickJS) and native route for scatter and bar on linear, category and date axes (--route native); auto draws a figure natively when it passes the native gate and all its feature tags are approved (info&#x27;s auto_native_tags), and with the fallback otherwise. Source of this page: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/cli.json'>docs/api/cli.json</a>.</p>
 <h2 id='interfaces'>Interfaces</h2><table><thead><tr><th>Interface</th><th>Status</th><th>Reference</th></tr></thead><tbody>
 <tr><td>CLI</td><td>built (phase 1)</td><td>this file</td></tr>
 <tr><td>Rust library (crate plotkiln)</td><td>built (phase 1)</td><td>docs/ARCHITECTURE.md#public-api-rust and `cargo doc`</td></tr>
@@ -71,7 +71,7 @@ plotkiln render fig.json -o fig.png --route native</code></pre></div>
 <tr><td><code>2</code></td><td>the batch ran and at least one figure failed (see the report)</td></tr>
 </tbody></table><h3>Examples</h3><pre><code>plotkiln batch figs/ --out-dir out --jobs 4 --report report.jsonl
 plotkiln batch --list files.txt --no-write --jobs 8 --report timing.jsonl</code></pre></div>
-<div class='cmd'><h2 id='info'>plotkiln info</h2><p>Print versions, font count, engine load time, the trace types each route draws, the feature sets auto sends native, and every gate reason code.</p>
+<div class='cmd'><h2 id='info'>plotkiln info</h2><p>Print versions, font count, engine load time, the trace types each route draws, the native feature tags and those approved for auto, and every gate reason code.</p>
 <pre><code>plotkiln info [OPTIONS]</code></pre>
 <h3>Options</h3><table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>

@@ -77,6 +77,31 @@ summary is written when the phase closes.
   - New tool `tools/legend_svg.py` writes plotly.js's legend SVG for a
     figure into `tests/data/legend/svg/` (and `--check` compares them),
     which the legend test reads.
+- **`auto` draws approved tags natively** (D11). Seven of the nine tags
+  meet the approval rule of `docs/plan/phase-03.md` (Decisions 1) and are
+  in `router::AUTO_NATIVE_TAGS`: `axis_range`, `bar`, `category_axis`,
+  `date_axis`, `fill`, `legend_position` and `rich_text`. Every figure
+  carrying one of them matched plotly.js at every compared anchor (79
+  mocks, 113 realistic, 100 proxy), and on 12 to 56 evidence figures per
+  tag from at least two corpora the native route is as close to the
+  reference pictures as the fallback (same within-0.1% and within-1%
+  counts). `marker_style` and `line_shape` wait: 5 evidence figures each,
+  the rule asks for 10. `auto` now draws 108 of 200 realistic figures
+  natively (54%; target 35%), 92 of 224 proxy and 74 of 1,311 mocks, and
+  renders the realistic corpus 1.8 times as fast as the fallback alone
+  (22.5 against 12.7 figures a second with one worker, 80 against 46
+  with four). Numbers: `bench/results/phase3/approvals.md` and
+  `tag_bench.md`. New test `auto_routes_by_approved_tags`.
+- `bench/approve.py` applies the approval rule to batch reports,
+  `native_diff` and `native_pixels` output and iterates until the
+  approved set stops changing; `bench/tag_bench.py` measures the native
+  route per tag, a fixed set of synthetic figures (stored as
+  `bench/results/phase3/synthetic_baseline.json`; `--baseline` flags a
+  row more than 15% slower), `fast` PNG compression per tag, and whole
+  `auto` and fallback batches at one and four workers.
+- `bench/native_pixels.py` resolves `--baselines` to an absolute path. A
+  relative one was read from `bench/`, where the comparison runs, so
+  every reference showed as missing.
 - **Smaller, faster native SVG** (D12). The points of one trace that
   repeat the same fill and stroke now get them once on their
   `g.points` group, and drop `vector-effect: none` and `opacity: 1`,

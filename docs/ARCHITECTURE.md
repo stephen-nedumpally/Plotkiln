@@ -60,7 +60,7 @@ the code now.
 | `js/src/entry.js` | The functions Rust calls: `__plotkiln_start`, `__plotkiln_poll`, `__plotkiln_reset`, `__plotkiln_version`. |
 | `js/build.sh` | Builds the pinned plotly.js bundle and concatenates `js/dist/fallback.js`. |
 | `js/dist/` | Committed build output and `MANIFEST.txt` with SHA-256 hashes, so `cargo build` needs no Node. |
-| `bench/` | Benchmark harness: `run.py`, `kaleido_worker.py`, `compare.mjs`; phase 2 adds `native_bench.py`, `native_diff.py`, `native_pixels.py`, `fallback_memory.py` and the proxy corpus `bench/corpus/`. Results per phase in `bench/results/`. |
+| `bench/` | Benchmark harness: `run.py`, `kaleido_worker.py`, `compare.mjs`; phase 2 adds `native_bench.py`, `native_diff.py`, `native_pixels.py`, `fallback_memory.py` and the proxy corpus `bench/corpus/`. Phase 3 adds the realistic corpus, `approve.py` (the `auto` approval rule) and `tag_bench.py` (speed by tag). Results per phase in `bench/results/`. |
 | `tools/` | `make_goldens.py` (goldens from `plotkiln inspect`), golden generators for ticks and colours, `gen_schema.py`. |
 | `docs/` | This file, plans, reviews, benchmarks, naming, known issues, the CLI reference (`docs/api/`) and the HTML site (`docs/*.html`, built by `docs/site/build.py`). |
 | `.agents/roles/` | Briefs for the agent roles that build and review the project. |

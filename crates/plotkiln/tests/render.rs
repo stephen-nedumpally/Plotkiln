@@ -245,6 +245,25 @@ fn auto_draws_the_untagged_base_natively_without_the_engine() {
 }
 
 #[test]
+fn auto_routes_by_approved_tags() {
+    // Phase 3, D11: tags approved in router::AUTO_NATIVE_TAGS go native
+    // under auto; a figure with an unapproved tag goes to the fallback and
+    // the report names the tag.
+    let mut r = Renderer::new(RendererConfig::default());
+    let o = opts(Format::Svg);
+    let bars = r#"{"data": [{"type": "bar", "x": ["a", "b"], "y": [1, 2]}]}"#;
+    let out = r.render(bars, &o).unwrap();
+    assert_eq!(out.decision.route, Route::Native);
+    assert_eq!(out.decision.reason, "auto_native");
+    assert!(!r.engine_created());
+    let stars = r#"{"data": [{"y": [1, 3, 2], "mode": "markers", "marker": {"symbol": "star"}}]}"#;
+    let out = r.render(stars, &o).unwrap();
+    assert_eq!(out.decision.route, Route::Fallback);
+    assert_eq!(out.decision.reason, "auto_native_off");
+    assert_eq!(out.decision.detail.as_deref(), Some("marker_style"));
+}
+
+#[test]
 fn recycled_engine_renders_the_same_figure() {
     // batch --engine-recycle-mb drops a worker's engine and lets the next
     // fallback figure start a new one; the output must not change.
