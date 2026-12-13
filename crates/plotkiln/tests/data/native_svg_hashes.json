@@ -724,6 +724,18 @@
     "hash": "d413aaa525c02401",
     "tags": []
   },
+  "fixtures/marker_open_and_bubbles.json": {
+    "hash": "4880f9dbe97611fd",
+    "tags": [
+      "marker_style"
+    ]
+  },
+  "fixtures/marker_per_point.json": {
+    "hash": "7105d25b050063c0",
+    "tags": [
+      "marker_style"
+    ]
+  },
   "fixtures/marker_size_array.json": {
     "hash": "a91c37c214c4e12b",
     "tags": []
@@ -731,6 +743,24 @@
   "fixtures/marker_size_scalar.json": {
     "hash": "ae92ead5701de266",
     "tags": []
+  },
+  "fixtures/marker_symbol_forms.json": {
+    "hash": "0f8dfd4dc092a487",
+    "tags": [
+      "marker_style"
+    ]
+  },
+  "fixtures/marker_symbols_all.json": {
+    "hash": "9e3797ab4e0135d4",
+    "tags": [
+      "marker_style"
+    ]
+  },
+  "fixtures/marker_symbols_large.json": {
+    "hash": "688fda49abe42b20",
+    "tags": [
+      "marker_style"
+    ]
   },
   "fixtures/markers_single.json": {
     "hash": "b4c4282ec3ee0f34",
@@ -1038,6 +1068,12 @@
       "date_axis"
     ]
   },
+  "proxy/px_line_symbol_90.json": {
+    "hash": "058e1d52670fac67",
+    "tags": [
+      "marker_style"
+    ]
+  },
   "proxy/px_scatter_10.json": {
     "hash": "d6fd26dd75460ba4",
     "tags": []
@@ -1094,6 +1130,12 @@
     "hash": "bc6bb29f880d06b4",
     "tags": []
   },
+  "proxy/px_scatter_iris_symbol_150.json": {
+    "hash": "3fb84be60b61d1c0",
+    "tags": [
+      "marker_style"
+    ]
+  },
   "proxy/px_scatter_large_400.json": {
     "hash": "c14cb30e1aed0e27",
     "tags": []
@@ -1109,6 +1151,12 @@
   "proxy/px_scatter_size_int_800.json": {
     "hash": "a7f8888815f4fd61",
     "tags": []
+  },
+  "proxy/px_scatter_tips_244.json": {
+    "hash": "88c5e4483ae24e1c",
+    "tags": [
+      "marker_style"
+    ]
   },
   "proxy/tmpl_30.json": {
     "hash": "f56ad51944241453",
@@ -1284,6 +1332,19 @@
     "hash": "2085a2048ccce8c1",
     "tags": []
   },
+  "proxy/tmpl_marker_line_width.json": {
+    "hash": "1cfa01494fe12961",
+    "tags": [
+      "axis_range",
+      "marker_style"
+    ]
+  },
+  "proxy/tmpl_marker_symbols.json": {
+    "hash": "8bb0e34780db95d9",
+    "tags": [
+      "marker_style"
+    ]
+  },
   "proxy/tmpl_show_legend.json": {
     "hash": "fbe91dcdfffc0d93",
     "tags": []
@@ -1291,6 +1352,12 @@
   "proxy/tmpl_styling_names.json": {
     "hash": "08b79575196a0a3d",
     "tags": []
+  },
+  "proxy/tmpl_symbols_string-numbers.json": {
+    "hash": "4d98cfbc861b2556",
+    "tags": [
+      "marker_style"
+    ]
   },
   "proxy/tmpl_tick-datafn.json": {
     "hash": "cc355b8117600853",
@@ -1785,6 +1852,12 @@
     "hash": "2b5879981898d119",
     "tags": []
   },
+  "realistic/scatter_experiment_group_symbol.json": {
+    "hash": "a30b9a43ac629a7a",
+    "tags": [
+      "marker_style"
+    ]
+  },
   "realistic/scatter_experiment_trendless_3.json": {
     "hash": "6242e308da7d391b",
     "tags": [
@@ -1848,6 +1921,12 @@
   "realistic/scatter_iris_size.json": {
     "hash": "a634f6856f3a8408",
     "tags": []
+  },
+  "realistic/scatter_iris_symbol.json": {
+    "hash": "74dd523c2d722f51",
+    "tags": [
+      "marker_style"
+    ]
   },
   "realistic/scatter_tips_color_day.json": {
     "hash": "29192bfe89b8f43b",

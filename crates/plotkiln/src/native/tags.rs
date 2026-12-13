@@ -103,6 +103,7 @@ pub const TAGS: &[Tag] = &[
     Tag::CategoryAxis,
     Tag::DateAxis,
     Tag::Bar,
+    Tag::MarkerStyle,
     Tag::LineShape,
 ];
 

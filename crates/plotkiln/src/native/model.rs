@@ -482,10 +482,16 @@ pub struct Scatter {
     pub mode: Mode,
     /// `opacity` (trace).
     pub opacity: f64,
-    /// `marker.color` (markers only).
-    pub marker_color: String,
-    /// `marker.opacity`.
-    pub marker_opacity: f64,
+    /// `marker.symbol` as coerced: a number or name, or an array of them
+    /// (strings, numbers and nulls; read per point with
+    /// [`Scatter::point_symbol`]).
+    pub marker_symbol: Value,
+    /// `marker.color` (markers only): one colour, or a valid colour string
+    /// per point (the gate refuses arrays shorter than the trace).
+    pub marker_color: PerPoint<String>,
+    /// `marker.opacity`: one number, or the input array of numbers (the
+    /// gate refuses arrays shorter than the trace and other entries).
+    pub marker_opacity: PerPoint<f64>,
     /// `marker.size`.
     pub marker_size: MarkerSize,
     /// `marker.sizeref` (bubble only; 1 otherwise).
@@ -494,10 +500,11 @@ pub struct Scatter {
     pub marker_sizemin: f64,
     /// `marker.sizemode` is `'area'` (bubble only).
     pub marker_sizemode_area: bool,
-    /// `marker.line.width` (0: no outline).
-    pub marker_line_width: f64,
-    /// `marker.line.color`.
-    pub marker_line_color: String,
+    /// `marker.line.width` (0: no outline): one number, or the input array
+    /// of numbers (as `marker.opacity`).
+    pub marker_line_width: PerPoint<f64>,
+    /// `marker.line.color`: one colour, or a valid colour string per point.
+    pub marker_line_color: PerPoint<String>,
     /// `line.color` (lines only).
     pub line_color: String,
     /// `line.width`.
@@ -526,11 +533,28 @@ pub enum Orientation {
 /// A per-point or single value (`arrayOk` attributes after `mergeArray`).
 #[derive(Clone, Debug, PartialEq)]
 pub enum PerPoint<T> {
-    /// One value for every bar.
+    /// One value for every bar or point.
     Scalar(T),
-    /// One entry per input array item (the array as given, cut to
-    /// `_length` by the reader).
+    /// One entry per input array item (the array as given; readers index
+    /// it by point and the gate makes sure it covers `_length`).
     Array(Vec<T>),
+}
+
+impl<T> PerPoint<T> {
+    /// The value for point `i`: the scalar, or the array entry
+    /// (`mergeArray` with an array at least as long as the trace).
+    pub fn at(&self, i: usize) -> &T {
+        match self {
+            PerPoint::Scalar(v) => v,
+            PerPoint::Array(a) => &a[i],
+        }
+    }
+
+    /// `pickFirst` of the legend (src/components/legend/style.js): the
+    /// scalar, or the first array entry.
+    pub fn first(&self) -> &T {
+        self.at(0)
+    }
 }
 
 /// A bar trace that passed the gate (`visible` true or `legendonly`).
@@ -770,5 +794,22 @@ impl FullFigure {
         } else {
             FEATURE_TAGGED
         }
+    }
+}
+
+impl Scatter {
+    /// The symbol number of point `i`:
+    /// `Drawing.symbolNumber(d.mx || marker.symbol) || 0`, where `d.mx` is
+    /// the array entry (`mergeArray`) when `marker.symbol` is an array.
+    pub fn point_symbol(&self, i: usize) -> u32 {
+        use super::symbols::symbol_number;
+        if let Value::Array(a) = &self.marker_symbol {
+            if let Some(mx) = a.get(i) {
+                if super::defaults::truthy(mx) {
+                    return symbol_number(mx);
+                }
+            }
+        }
+        symbol_number(&self.marker_symbol)
     }
 }

@@ -464,10 +464,15 @@ fn trace(d: &mut Diff, t: &Scatter, g: &Value) {
     }
     if t.mode.markers {
         let gm = &g["marker"];
-        d.eq(&p("marker.color"), json!(t.marker_color), gm.get("color"));
+        d.eq(
+            &p("marker.symbol"),
+            t.marker_symbol.clone(),
+            gm.get("symbol"),
+        );
+        d.eq(&p("marker.color"), pp(&t.marker_color), gm.get("color"));
         d.eq(
             &p("marker.opacity"),
-            json!(t.marker_opacity),
+            pp(&t.marker_opacity),
             gm.get("opacity"),
         );
         let size = match &t.marker_size {
@@ -496,16 +501,24 @@ fn trace(d: &mut Diff, t: &Scatter, g: &Value) {
         let gml = &gm["line"];
         d.eq(
             &p("marker.line.width"),
-            json!(t.marker_line_width),
+            pp(&t.marker_line_width),
             gml.get("width"),
         );
-        if t.marker_line_width > 0.0 {
+        if *t.marker_line_width.first() > 0.0 || matches!(t.marker_line_width, PerPoint::Array(_)) {
             d.eq(
                 &p("marker.line.color"),
-                json!(t.marker_line_color),
+                pp(&t.marker_line_color),
                 gml.get("color"),
             );
         }
+    }
+}
+
+/// A per-point attribute as plotly.js's full trace holds it.
+fn pp<T: serde::Serialize>(v: &PerPoint<T>) -> Value {
+    match v {
+        PerPoint::Scalar(x) => json!(x),
+        PerPoint::Array(a) => json!(a),
     }
 }
 
@@ -984,4 +997,49 @@ fn gate_draws_plain_bars_and_refuses_the_rest() {
         bar(json!({"marker": {"cornerradius": 0}}), none.clone()),
         None
     );
+}
+
+#[test]
+fn gate_draws_marker_styles_and_refuses_the_rest() {
+    let sc = |trace: Value| {
+        let mut t = json!({"mode": "markers", "y": [1, 2, 3]});
+        t.as_object_mut()
+            .unwrap()
+            .extend(trace.as_object().unwrap().clone());
+        gate_reason(json!({"data": [t]}))
+    };
+    let ok = [
+        json!({"marker": {"symbol": "square-open-dot"}}),
+        json!({"marker": {"symbol": 225}}),
+        json!({"marker": {"symbol": ["x", 3, null, "101"]}}),
+        json!({"marker": {"symbol": ["x"]}}),
+        json!({"marker": {"color": ["red", "#00f", "rgba(0,0,0,0.5)"]}}),
+        json!({"marker": {"opacity": [0.2, 0.5, 1, 7]}}),
+        json!({"marker": {"line": {"width": [0, 1, 2], "color": ["red", "blue", "green"]}}}),
+        // arrows have no backoff without lines
+        json!({"marker": {"symbol": "arrow-up"}}),
+        json!({"mode": "lines+markers", "marker": {"symbol": "arrow-down"}}),
+        json!({"mode": "lines+markers", "marker": {"symbol": "arrow"}, "line": {"backoff": 0}}),
+    ];
+    for t in ok {
+        assert_eq!(sc(t.clone()), None, "{t}");
+    }
+    let refused = [
+        json!({"marker": {"symbol": [true, "x", "y"]}}),
+        json!({"marker": {"color": ["red", "blue"]}}),
+        json!({"marker": {"color": ["red", "blue", "nope"]}}),
+        json!({"marker": {"color": [1, 2, 3]}}),
+        json!({"marker": {"opacity": [0.5, "0.5", 1]}}),
+        json!({"marker": {"opacity": [0.5, 1]}}),
+        json!({"marker": {"line": {"width": [1, null, 2]}}}),
+        json!({"marker": {"line": {"color": ["red", "blue"]}}}),
+        json!({"marker": {"line": {"dash": "dot"}}}),
+        json!({"marker": {"angle": 45}}),
+        json!({"mode": "lines+markers", "marker": {"symbol": "arrow-up"}}),
+        json!({"mode": "lines+markers", "marker": {"symbol": ["x", "arrow-bar-up"]}}),
+        json!({"mode": "lines+markers", "marker": {"symbol": "arrow-wide-open"}}),
+    ];
+    for t in refused {
+        assert_eq!(sc(t.clone()), Some(reason::TRACE_FEATURE), "{t}");
+    }
 }

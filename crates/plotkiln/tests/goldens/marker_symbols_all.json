@@ -1,0 +1,3300 @@
+{
+  "axes": {
+    "x": {
+      "_b": 38.65,
+      "_categories": [],
+      "_depth": null,
+      "_id": "x",
+      "_length": 648,
+      "_m": 10.568518518518518,
+      "_offset": 80,
+      "_r": [
+        -3.6570877869283334,
+        57.65708778692834
+      ],
+      "_rl": [
+        -3.6570877869283334,
+        57.65708778692834
+      ],
+      "_tickexponent": 0,
+      "_tickround": 1,
+      "_tmax": 50,
+      "_tmin": 0,
+      "anchor": "y",
+      "automargin": false,
+      "autorange": true,
+      "autotickangles": [
+        0,
+        30,
+        90
+      ],
+      "autotypenumbers": "convert types",
+      "color": "#444",
+      "domain": [
+        0,
+        1
+      ],
+      "dtick": 10,
+      "exponentformat": "B",
+      "gridcolor": "rgb(238, 238, 238)",
+      "gridwidth": 1,
+      "nticks": 0,
+      "range": [
+        -3.6570877869283334,
+        57.65708778692834
+      ],
+      "rangemode": "normal",
+      "separatethousands": false,
+      "showexponent": "all",
+      "showgrid": true,
+      "showline": false,
+      "showticklabels": true,
+      "side": "bottom",
+      "tick0": 0,
+      "tickangle": "auto",
+      "tickangle_used": 0,
+      "tickfont": {
+        "color": "#444",
+        "family": "\"Open Sans\", verdana, arial, sans-serif",
+        "lineposition": "none",
+        "shadow": "none",
+        "size": 12,
+        "style": "normal",
+        "textcase": "normal",
+        "variant": "normal",
+        "weight": "normal"
+      },
+      "tickformat": "",
+      "ticklabelposition": "outside",
+      "ticklabels": [
+        {
+          "anchor": "middle",
+          "dy": null,
+          "group_transform": null,
+          "text": "0",
+          "transform": "translate(118.65,0)",
+          "x": 0,
+          "y": 353
+        },
+        {
+          "anchor": "middle",
+          "dy": null,
+          "group_transform": null,
+          "text": "10",
+          "transform": "translate(224.34,0)",
+          "x": 0,
+          "y": 353
+        },
+        {
+          "anchor": "middle",
+          "dy": null,
+          "group_transform": null,
+          "text": "20",
+          "transform": "translate(330.02,0)",
+          "x": 0,
+          "y": 353
+        },
+        {
+          "anchor": "middle",
+          "dy": null,
+          "group_transform": null,
+          "text": "30",
+          "transform": "translate(435.71,0)",
+          "x": 0,
+          "y": 353
+        },
+        {
+          "anchor": "middle",
+          "dy": null,
+          "group_transform": null,
+          "text": "40",
+          "transform": "translate(541.39,0)",
+          "x": 0,
+          "y": 353
+        },
+        {
+          "anchor": "middle",
+          "dy": null,
+          "group_transform": null,
+          "text": "50",
+          "transform": "translate(647.08,0)",
+          "x": 0,
+          "y": 353
+        }
+      ],
+      "tickmode": "auto",
+      "tickprefix": "",
+      "ticks": "",
+      "ticksuffix": "",
+      "title": {
+        "font": {
+          "color": "#444",
+          "family": "\"Open Sans\", verdana, arial, sans-serif",
+          "lineposition": "none",
+          "shadow": "none",
+          "size": 14,
+          "style": "normal",
+          "textcase": "normal",
+          "variant": "normal",
+          "weight": "normal"
+        },
+        "text": "Click to enter X axis title"
+      },
+      "title_drawn": null,
+      "type": "linear",
+      "vals": [
+        {
+          "text": "0",
+          "x": 0
+        },
+        {
+          "text": "10",
+          "x": 10
+        },
+        {
+          "text": "20",
+          "x": 20
+        },
+        {
+          "text": "30",
+          "x": 30
+        },
+        {
+          "text": "40",
+          "x": 40
+        },
+        {
+          "text": "50",
+          "x": 50
+        }
+      ],
+      "zeroline": true,
+      "zerolinecolor": "#444",
+      "zerolinewidth": 1
+    },
+    "y": {
+      "_b": 221.74999999999997,
+      "_categories": [],
+      "_depth": null,
+      "_id": "y",
+      "_length": 240,
+      "_m": -67.83333333333333,
+      "_offset": 100,
+      "_r": [
+        -0.2690417690417691,
+        3.269041769041769
+      ],
+      "_rl": [
+        -0.2690417690417691,
+        3.269041769041769
+      ],
+      "_tickexponent": 0,
+      "_tickround": 2,
+      "_tmax": 3,
+      "_tmin": 0,
+      "anchor": "x",
+      "automargin": false,
+      "autorange": true,
+      "autotypenumbers": "convert types",
+      "color": "#444",
+      "domain": [
+        0,
+        1
+      ],
+      "dtick": 1,
+      "exponentformat": "B",
+      "gridcolor": "rgb(238, 238, 238)",
+      "gridwidth": 1,
+      "nticks": 0,
+      "range": [
+        -0.2690417690417691,
+        3.269041769041769
+      ],
+      "rangemode": "normal",
+      "separatethousands": false,
+      "showexponent": "all",
+      "showgrid": true,
+      "showline": false,
+      "showticklabels": true,
+      "side": "left",
+      "tick0": 0,
+      "tickangle": "auto",
+      "tickangle_used": 0,
+      "tickfont": {
+        "color": "#444",
+        "family": "\"Open Sans\", verdana, arial, sans-serif",
+        "lineposition": "none",
+        "shadow": "none",
+        "size": 12,
+        "style": "normal",
+        "textcase": "normal",
+        "variant": "normal",
+        "weight": "normal"
+      },
+      "tickformat": "",
+      "ticklabelposition": "outside",
+      "ticklabels": [
+        {
+          "anchor": "end",
+          "dy": null,
+          "group_transform": null,
+          "text": "0",
+          "transform": "translate(0,321.75)",
+          "x": 79,
+          "y": 4.199999999999999
+        },
+        {
+          "anchor": "end",
+          "dy": null,
+          "group_transform": null,
+          "text": "1",
+          "transform": "translate(0,253.92)",
+          "x": 79,
+          "y": 4.199999999999999
+        },
+        {
+          "anchor": "end",
+          "dy": null,
+          "group_transform": null,
+          "text": "2",
+          "transform": "translate(0,186.07999999999998)",
+          "x": 79,
+          "y": 4.199999999999999
+        },
+        {
+          "anchor": "end",
+          "dy": null,
+          "group_transform": null,
+          "text": "3",
+          "transform": "translate(0,118.25)",
+          "x": 79,
+          "y": 4.199999999999999
+        }
+      ],
+      "tickmode": "auto",
+      "tickprefix": "",
+      "ticks": "",
+      "ticksuffix": "",
+      "title": {
+        "font": {
+          "color": "#444",
+          "family": "\"Open Sans\", verdana, arial, sans-serif",
+          "lineposition": "none",
+          "shadow": "none",
+          "size": 14,
+          "style": "normal",
+          "textcase": "normal",
+          "variant": "normal",
+          "weight": "normal"
+        },
+        "text": "Click to enter Y axis title"
+      },
+      "title_drawn": null,
+      "type": "linear",
+      "vals": [
+        {
+          "text": "0",
+          "x": 0
+        },
+        {
+          "text": "1",
+          "x": 1
+        },
+        {
+          "text": "2",
+          "x": 2
+        },
+        {
+          "text": "3",
+          "x": 3
+        }
+      ],
+      "zeroline": true,
+      "zerolinecolor": "#444",
+      "zerolinewidth": 1
+    }
+  },
+  "calcdata": [
+    {
+      "n": 55,
+      "points": [
+        {
+          "mrc": 5,
+          "mx": "circle",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "square",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "cross",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "x",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-up",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-down",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-left",
+          "x": 7,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-right",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-ne",
+          "x": 9,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-se",
+          "x": 10,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-sw",
+          "x": 11,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-nw",
+          "x": 12,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "pentagon",
+          "x": 13,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagon",
+          "x": 14,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagon2",
+          "x": 15,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "octagon",
+          "x": 16,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "star",
+          "x": 17,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagram",
+          "x": 18,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "star-triangle-up",
+          "x": 19,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "star-triangle-down",
+          "x": 20,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "star-square",
+          "x": 21,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "star-diamond",
+          "x": 22,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-tall",
+          "x": 23,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-wide",
+          "x": 24,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "hourglass",
+          "x": 25,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "bowtie",
+          "x": 26,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "circle-cross",
+          "x": 27,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "circle-x",
+          "x": 28,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "square-cross",
+          "x": 29,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "square-x",
+          "x": 30,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-cross",
+          "x": 31,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-x",
+          "x": 32,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "cross-thin",
+          "x": 33,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "x-thin",
+          "x": 34,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "asterisk",
+          "x": 35,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "hash",
+          "x": 36,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "y-up",
+          "x": 37,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "y-down",
+          "x": 38,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "y-left",
+          "x": 39,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "y-right",
+          "x": 40,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ew",
+          "x": 41,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ns",
+          "x": 42,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ne",
+          "x": 43,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "line-nw",
+          "x": 44,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-up",
+          "x": 45,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-down",
+          "x": 46,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-left",
+          "x": 47,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-right",
+          "x": 48,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-up",
+          "x": 49,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-down",
+          "x": 50,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-left",
+          "x": 51,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-right",
+          "x": 52,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow",
+          "x": 53,
+          "y": 0
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-wide",
+          "x": 54,
+          "y": 0
+        }
+      ],
+      "t": {}
+    },
+    {
+      "n": 55,
+      "points": [
+        {
+          "mrc": 5,
+          "mx": "circle-open",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "square-open",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-open",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "cross-open",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "x-open",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-up-open",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-down-open",
+          "x": 6,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-left-open",
+          "x": 7,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-right-open",
+          "x": 8,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-ne-open",
+          "x": 9,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-se-open",
+          "x": 10,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-sw-open",
+          "x": 11,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-nw-open",
+          "x": 12,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "pentagon-open",
+          "x": 13,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagon-open",
+          "x": 14,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagon2-open",
+          "x": 15,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "octagon-open",
+          "x": 16,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "star-open",
+          "x": 17,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagram-open",
+          "x": 18,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "star-triangle-up-open",
+          "x": 19,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "star-triangle-down-open",
+          "x": 20,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "star-square-open",
+          "x": 21,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "star-diamond-open",
+          "x": 22,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-tall-open",
+          "x": 23,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-wide-open",
+          "x": 24,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "hourglass-open",
+          "x": 25,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "bowtie-open",
+          "x": 26,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "circle-cross-open",
+          "x": 27,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "circle-x-open",
+          "x": 28,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "square-cross-open",
+          "x": 29,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "square-x-open",
+          "x": 30,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-cross-open",
+          "x": 31,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-x-open",
+          "x": 32,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "cross-thin-open",
+          "x": 33,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "x-thin-open",
+          "x": 34,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "asterisk-open",
+          "x": 35,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "hash-open",
+          "x": 36,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "y-up-open",
+          "x": 37,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "y-down-open",
+          "x": 38,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "y-left-open",
+          "x": 39,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "y-right-open",
+          "x": 40,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ew-open",
+          "x": 41,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ns-open",
+          "x": 42,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ne-open",
+          "x": 43,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "line-nw-open",
+          "x": 44,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-up-open",
+          "x": 45,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-down-open",
+          "x": 46,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-left-open",
+          "x": 47,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-right-open",
+          "x": 48,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-up-open",
+          "x": 49,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-down-open",
+          "x": 50,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-left-open",
+          "x": 51,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-right-open",
+          "x": 52,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-open",
+          "x": 53,
+          "y": 1
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-wide-open",
+          "x": 54,
+          "y": 1
+        }
+      ],
+      "t": {}
+    },
+    {
+      "n": 55,
+      "points": [
+        {
+          "mrc": 5,
+          "mx": "circle-dot",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "square-dot",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-dot",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "cross-dot",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "x-dot",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-up-dot",
+          "x": 5,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-down-dot",
+          "x": 6,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-left-dot",
+          "x": 7,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-right-dot",
+          "x": 8,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-ne-dot",
+          "x": 9,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-se-dot",
+          "x": 10,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-sw-dot",
+          "x": 11,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-nw-dot",
+          "x": 12,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "pentagon-dot",
+          "x": 13,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagon-dot",
+          "x": 14,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagon2-dot",
+          "x": 15,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "octagon-dot",
+          "x": 16,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "star-dot",
+          "x": 17,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagram-dot",
+          "x": 18,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "star-triangle-up-dot",
+          "x": 19,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "star-triangle-down-dot",
+          "x": 20,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "star-square-dot",
+          "x": 21,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "star-diamond-dot",
+          "x": 22,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-tall-dot",
+          "x": 23,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-wide-dot",
+          "x": 24,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "hourglass-dot",
+          "x": 25,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "bowtie-dot",
+          "x": 26,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "circle-cross-dot",
+          "x": 27,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "circle-x-dot",
+          "x": 28,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "square-cross-dot",
+          "x": 29,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "square-x-dot",
+          "x": 30,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-cross-dot",
+          "x": 31,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-x-dot",
+          "x": 32,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "cross-thin-dot",
+          "x": 33,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "x-thin-dot",
+          "x": 34,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "asterisk-dot",
+          "x": 35,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "hash-dot",
+          "x": 36,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "y-up-dot",
+          "x": 37,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "y-down-dot",
+          "x": 38,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "y-left-dot",
+          "x": 39,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "y-right-dot",
+          "x": 40,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ew-dot",
+          "x": 41,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ns-dot",
+          "x": 42,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ne-dot",
+          "x": 43,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "line-nw-dot",
+          "x": 44,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-up-dot",
+          "x": 45,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-down-dot",
+          "x": 46,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-left-dot",
+          "x": 47,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-right-dot",
+          "x": 48,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-up-dot",
+          "x": 49,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-down-dot",
+          "x": 50,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-left-dot",
+          "x": 51,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-right-dot",
+          "x": 52,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-dot",
+          "x": 53,
+          "y": 2
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-wide-dot",
+          "x": 54,
+          "y": 2
+        }
+      ],
+      "t": {}
+    },
+    {
+      "n": 55,
+      "points": [
+        {
+          "mrc": 5,
+          "mx": "circle-open-dot",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "square-open-dot",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-open-dot",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "cross-open-dot",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "x-open-dot",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-up-open-dot",
+          "x": 5,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-down-open-dot",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-left-open-dot",
+          "x": 7,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-right-open-dot",
+          "x": 8,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-ne-open-dot",
+          "x": 9,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-se-open-dot",
+          "x": 10,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-sw-open-dot",
+          "x": 11,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "triangle-nw-open-dot",
+          "x": 12,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "pentagon-open-dot",
+          "x": 13,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagon-open-dot",
+          "x": 14,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagon2-open-dot",
+          "x": 15,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "octagon-open-dot",
+          "x": 16,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "star-open-dot",
+          "x": 17,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "hexagram-open-dot",
+          "x": 18,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "star-triangle-up-open-dot",
+          "x": 19,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "star-triangle-down-open-dot",
+          "x": 20,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "star-square-open-dot",
+          "x": 21,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "star-diamond-open-dot",
+          "x": 22,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-tall-open-dot",
+          "x": 23,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-wide-open-dot",
+          "x": 24,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "hourglass-open-dot",
+          "x": 25,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "bowtie-open-dot",
+          "x": 26,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "circle-cross-open-dot",
+          "x": 27,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "circle-x-open-dot",
+          "x": 28,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "square-cross-open-dot",
+          "x": 29,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "square-x-open-dot",
+          "x": 30,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-cross-open-dot",
+          "x": 31,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "diamond-x-open-dot",
+          "x": 32,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "cross-thin-open-dot",
+          "x": 33,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "x-thin-open-dot",
+          "x": 34,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "asterisk-open-dot",
+          "x": 35,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "hash-open-dot",
+          "x": 36,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "y-up-open-dot",
+          "x": 37,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "y-down-open-dot",
+          "x": 38,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "y-left-open-dot",
+          "x": 39,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "y-right-open-dot",
+          "x": 40,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ew-open-dot",
+          "x": 41,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ns-open-dot",
+          "x": 42,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "line-ne-open-dot",
+          "x": 43,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "line-nw-open-dot",
+          "x": 44,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-up-open-dot",
+          "x": 45,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-down-open-dot",
+          "x": 46,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-left-open-dot",
+          "x": 47,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-right-open-dot",
+          "x": 48,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-up-open-dot",
+          "x": 49,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-down-open-dot",
+          "x": 50,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-left-open-dot",
+          "x": 51,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-bar-right-open-dot",
+          "x": 52,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-open-dot",
+          "x": 53,
+          "y": 3
+        },
+        {
+          "mrc": 5,
+          "mx": "arrow-wide-open-dot",
+          "x": 54,
+          "y": 3
+        }
+      ],
+      "t": {}
+    }
+  ],
+  "drawn_traces": [
+    {
+      "geometry": {
+        "fills": [],
+        "lines": [],
+        "points": [
+          {
+            "d": "M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0Z",
+            "transform": "translate(38.65,221.75)"
+          },
+          {
+            "d": "M5,5H-5V-5H5Z",
+            "transform": "translate(49.22,221.75)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5Z",
+            "transform": "translate(59.79,221.75)"
+          },
+          {
+            "d": "M6,2H2V6H-2V2H-6V-2H-2V-6H2V-2H6Z",
+            "transform": "translate(70.36,221.75)"
+          },
+          {
+            "d": "M0,2.83l2.83,2.83l2.83,-2.83l-2.83,-2.83l2.83,-2.83l-2.83,-2.83l-2.83,2.83l-2.83,-2.83l-2.83,2.83l2.83,2.83l-2.83,2.83l2.83,2.83Z",
+            "transform": "translate(80.92,221.75)"
+          },
+          {
+            "d": "M-5.77,2.5H5.77L0,-5Z",
+            "transform": "translate(91.49,221.75)"
+          },
+          {
+            "d": "M-5.77,-2.5H5.77L0,5Z",
+            "transform": "translate(102.06,221.75)"
+          },
+          {
+            "d": "M2.5,-5.77V5.77L-5,0Z",
+            "transform": "translate(112.63,221.75)"
+          },
+          {
+            "d": "M-2.5,-5.77V5.77L5,0Z",
+            "transform": "translate(123.2,221.75)"
+          },
+          {
+            "d": "M-6,-3H3V6Z",
+            "transform": "translate(133.77,221.75)"
+          },
+          {
+            "d": "M3,-6V3H-6Z",
+            "transform": "translate(144.34,221.75)"
+          },
+          {
+            "d": "M6,3H-3V-6Z",
+            "transform": "translate(154.9,221.75)"
+          },
+          {
+            "d": "M-3,6V-3H6Z",
+            "transform": "translate(165.47,221.75)"
+          },
+          {
+            "d": "M4.76,-1.54L2.94,4.05H-2.94L-4.76,-1.54L0,-5Z",
+            "transform": "translate(176.04,221.75)"
+          },
+          {
+            "d": "M4.33,-2.5V2.5L0,5L-4.33,2.5V-2.5L0,-5Z",
+            "transform": "translate(186.61,221.75)"
+          },
+          {
+            "d": "M-2.5,4.33H2.5L5,0L2.5,-4.33H-2.5L-5,0Z",
+            "transform": "translate(197.18,221.75)"
+          },
+          {
+            "d": "M-1.92,-4.62H1.92L4.62,-1.92V1.92L1.92,4.62H-1.92L-4.62,1.92V-1.92Z",
+            "transform": "translate(207.75,221.75)"
+          },
+          {
+            "d": "M1.58,-2.16H6.66L2.54,0.83L4.12,5.66L0,2.67L-4.12,5.66L-2.54,0.83L-6.66,-2.16H-1.58L0,-7Z",
+            "transform": "translate(218.31,221.75)"
+          },
+          {
+            "d": "M-3.8,0l-1.9,-3.3h3.8l1.9,-3.3l1.9,3.3h3.8l-1.9,3.3l1.9,3.3h-3.8l-1.9,3.3l-1.9,-3.3h-3.8Z",
+            "transform": "translate(228.88,221.75)"
+          },
+          {
+            "d": "M-6.93,4A 20,20 0 0 1 6.93,4A 20,20 0 0 1 0,-8A 20,20 0 0 1 -6.93,4Z",
+            "transform": "translate(239.45,221.75)"
+          },
+          {
+            "d": "M6.93,-4A 20,20 0 0 1 -6.93,-4A 20,20 0 0 1 0,8A 20,20 0 0 1 6.93,-4Z",
+            "transform": "translate(250.02,221.75)"
+          },
+          {
+            "d": "M-5.5,-5.5A 10,10 0 0 1 -5.5,5.5A 10,10 0 0 1 5.5,5.5A 10,10 0 0 1 5.5,-5.5A 10,10 0 0 1 -5.5,-5.5Z",
+            "transform": "translate(260.59,221.75)"
+          },
+          {
+            "d": "M-7,0A 9.5,9.5 0 0 1 0,7A 9.5,9.5 0 0 1 7,0A 9.5,9.5 0 0 1 0,-7A 9.5,9.5 0 0 1 -7,0Z",
+            "transform": "translate(271.16,221.75)"
+          },
+          {
+            "d": "M0,7L3.5,0L0,-7L-3.5,0Z",
+            "transform": "translate(281.73,221.75)"
+          },
+          {
+            "d": "M0,3.5L7,0L0,-3.5L-7,0Z",
+            "transform": "translate(292.29,221.75)"
+          },
+          {
+            "d": "M5,5H-5L5,-5H-5Z",
+            "transform": "translate(302.86,221.75)"
+          },
+          {
+            "d": "M5,5V-5L-5,5V-5Z",
+            "transform": "translate(313.43,221.75)"
+          },
+          {
+            "d": "M0,5V-5M5,0H-5M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0Z",
+            "transform": "translate(324,221.75)"
+          },
+          {
+            "d": "M3.54,3.54L-3.54,-3.54M3.54,-3.54L-3.54,3.54M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0Z",
+            "transform": "translate(334.57,221.75)"
+          },
+          {
+            "d": "M0,5V-5M5,0H-5M5,5H-5V-5H5Z",
+            "transform": "translate(345.14,221.75)"
+          },
+          {
+            "d": "M5,5L-5,-5M5,-5L-5,5M5,5H-5V-5H5Z",
+            "transform": "translate(355.71,221.75)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5ZM0,-6.5V6.5M-6.5,0H6.5",
+            "transform": "translate(366.27,221.75)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5ZM-3.25,-3.25L3.25,3.25M-3.25,3.25L3.25,-3.25",
+            "transform": "translate(376.84,221.75)"
+          },
+          {
+            "d": "M0,7V-7M7,0H-7",
+            "transform": "translate(387.41,221.75)"
+          },
+          {
+            "d": "M5,5L-5,-5M5,-5L-5,5",
+            "transform": "translate(397.98,221.75)"
+          },
+          {
+            "d": "M0,6V-6M6,0H-6M4.25,4.25L-4.25,-4.25M4.25,-4.25L-4.25,4.25",
+            "transform": "translate(408.55,221.75)"
+          },
+          {
+            "d": "M2.5,5V-5M-2.5,-5V5M5,2.5H-5M-5,-2.5H5",
+            "transform": "translate(419.12,221.75)"
+          },
+          {
+            "d": "M-6,4L0,0M6,4L0,0M0,-8L0,0",
+            "transform": "translate(429.69,221.75)"
+          },
+          {
+            "d": "M-6,-4L0,0M6,-4L0,0M0,8L0,0",
+            "transform": "translate(440.25,221.75)"
+          },
+          {
+            "d": "M4,6L0,0M4,-6L0,0M-8,0L0,0",
+            "transform": "translate(450.82,221.75)"
+          },
+          {
+            "d": "M-4,6L0,0M-4,-6L0,0M8,0L0,0",
+            "transform": "translate(461.39,221.75)"
+          },
+          {
+            "d": "M7,0H-7",
+            "transform": "translate(471.96,221.75)"
+          },
+          {
+            "d": "M0,7V-7",
+            "transform": "translate(482.53,221.75)"
+          },
+          {
+            "d": "M5,-5L-5,5",
+            "transform": "translate(493.1,221.75)"
+          },
+          {
+            "d": "M5,5L-5,-5",
+            "transform": "translate(503.66,221.75)"
+          },
+          {
+            "d": "M0,0L-5,10H5Z",
+            "transform": "translate(514.23,221.75)"
+          },
+          {
+            "d": "M0,0L-5,-10H5Z",
+            "transform": "translate(524.8,221.75)"
+          },
+          {
+            "d": "M0,0L10,-5V5Z",
+            "transform": "translate(535.37,221.75)"
+          },
+          {
+            "d": "M0,0L-10,-5V5Z",
+            "transform": "translate(545.94,221.75)"
+          },
+          {
+            "d": "M-5,0H5M0,0L-5,10H5Z",
+            "transform": "translate(556.51,221.75)"
+          },
+          {
+            "d": "M-5,0H5M0,0L-5,-10H5Z",
+            "transform": "translate(567.08,221.75)"
+          },
+          {
+            "d": "M0,-5V5M0,0L10,-5V5Z",
+            "transform": "translate(577.64,221.75)"
+          },
+          {
+            "d": "M0,-5V5M0,0L-10,-5V5Z",
+            "transform": "translate(588.21,221.75)"
+          },
+          {
+            "d": "M0,0L-3.0901699437494745,9.510565162951535L3.0901699437494745,9.510565162951535Z",
+            "transform": "translate(598.78,221.75)"
+          },
+          {
+            "d": "M0,0L-7.0710678118654755,7.071067811865475A 10,10 0 0 1 7.0710678118654755,7.071067811865475Z",
+            "transform": "translate(609.35,221.75)"
+          }
+        ]
+      },
+      "lines": 0,
+      "points": 55,
+      "type": "scatter"
+    },
+    {
+      "geometry": {
+        "fills": [],
+        "lines": [],
+        "points": [
+          {
+            "d": "M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0Z",
+            "transform": "translate(38.65,153.92)"
+          },
+          {
+            "d": "M5,5H-5V-5H5Z",
+            "transform": "translate(49.22,153.92)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5Z",
+            "transform": "translate(59.79,153.92)"
+          },
+          {
+            "d": "M6,2H2V6H-2V2H-6V-2H-2V-6H2V-2H6Z",
+            "transform": "translate(70.36,153.92)"
+          },
+          {
+            "d": "M0,2.83l2.83,2.83l2.83,-2.83l-2.83,-2.83l2.83,-2.83l-2.83,-2.83l-2.83,2.83l-2.83,-2.83l-2.83,2.83l2.83,2.83l-2.83,2.83l2.83,2.83Z",
+            "transform": "translate(80.92,153.92)"
+          },
+          {
+            "d": "M-5.77,2.5H5.77L0,-5Z",
+            "transform": "translate(91.49,153.92)"
+          },
+          {
+            "d": "M-5.77,-2.5H5.77L0,5Z",
+            "transform": "translate(102.06,153.92)"
+          },
+          {
+            "d": "M2.5,-5.77V5.77L-5,0Z",
+            "transform": "translate(112.63,153.92)"
+          },
+          {
+            "d": "M-2.5,-5.77V5.77L5,0Z",
+            "transform": "translate(123.2,153.92)"
+          },
+          {
+            "d": "M-6,-3H3V6Z",
+            "transform": "translate(133.77,153.92)"
+          },
+          {
+            "d": "M3,-6V3H-6Z",
+            "transform": "translate(144.34,153.92)"
+          },
+          {
+            "d": "M6,3H-3V-6Z",
+            "transform": "translate(154.9,153.92)"
+          },
+          {
+            "d": "M-3,6V-3H6Z",
+            "transform": "translate(165.47,153.92)"
+          },
+          {
+            "d": "M4.76,-1.54L2.94,4.05H-2.94L-4.76,-1.54L0,-5Z",
+            "transform": "translate(176.04,153.92)"
+          },
+          {
+            "d": "M4.33,-2.5V2.5L0,5L-4.33,2.5V-2.5L0,-5Z",
+            "transform": "translate(186.61,153.92)"
+          },
+          {
+            "d": "M-2.5,4.33H2.5L5,0L2.5,-4.33H-2.5L-5,0Z",
+            "transform": "translate(197.18,153.92)"
+          },
+          {
+            "d": "M-1.92,-4.62H1.92L4.62,-1.92V1.92L1.92,4.62H-1.92L-4.62,1.92V-1.92Z",
+            "transform": "translate(207.75,153.92)"
+          },
+          {
+            "d": "M1.58,-2.16H6.66L2.54,0.83L4.12,5.66L0,2.67L-4.12,5.66L-2.54,0.83L-6.66,-2.16H-1.58L0,-7Z",
+            "transform": "translate(218.31,153.92)"
+          },
+          {
+            "d": "M-3.8,0l-1.9,-3.3h3.8l1.9,-3.3l1.9,3.3h3.8l-1.9,3.3l1.9,3.3h-3.8l-1.9,3.3l-1.9,-3.3h-3.8Z",
+            "transform": "translate(228.88,153.92)"
+          },
+          {
+            "d": "M-6.93,4A 20,20 0 0 1 6.93,4A 20,20 0 0 1 0,-8A 20,20 0 0 1 -6.93,4Z",
+            "transform": "translate(239.45,153.92)"
+          },
+          {
+            "d": "M6.93,-4A 20,20 0 0 1 -6.93,-4A 20,20 0 0 1 0,8A 20,20 0 0 1 6.93,-4Z",
+            "transform": "translate(250.02,153.92)"
+          },
+          {
+            "d": "M-5.5,-5.5A 10,10 0 0 1 -5.5,5.5A 10,10 0 0 1 5.5,5.5A 10,10 0 0 1 5.5,-5.5A 10,10 0 0 1 -5.5,-5.5Z",
+            "transform": "translate(260.59,153.92)"
+          },
+          {
+            "d": "M-7,0A 9.5,9.5 0 0 1 0,7A 9.5,9.5 0 0 1 7,0A 9.5,9.5 0 0 1 0,-7A 9.5,9.5 0 0 1 -7,0Z",
+            "transform": "translate(271.16,153.92)"
+          },
+          {
+            "d": "M0,7L3.5,0L0,-7L-3.5,0Z",
+            "transform": "translate(281.73,153.92)"
+          },
+          {
+            "d": "M0,3.5L7,0L0,-3.5L-7,0Z",
+            "transform": "translate(292.29,153.92)"
+          },
+          {
+            "d": "M5,5H-5L5,-5H-5Z",
+            "transform": "translate(302.86,153.92)"
+          },
+          {
+            "d": "M5,5V-5L-5,5V-5Z",
+            "transform": "translate(313.43,153.92)"
+          },
+          {
+            "d": "M0,5V-5M5,0H-5M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0Z",
+            "transform": "translate(324,153.92)"
+          },
+          {
+            "d": "M3.54,3.54L-3.54,-3.54M3.54,-3.54L-3.54,3.54M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0Z",
+            "transform": "translate(334.57,153.92)"
+          },
+          {
+            "d": "M0,5V-5M5,0H-5M5,5H-5V-5H5Z",
+            "transform": "translate(345.14,153.92)"
+          },
+          {
+            "d": "M5,5L-5,-5M5,-5L-5,5M5,5H-5V-5H5Z",
+            "transform": "translate(355.71,153.92)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5ZM0,-6.5V6.5M-6.5,0H6.5",
+            "transform": "translate(366.27,153.92)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5ZM-3.25,-3.25L3.25,3.25M-3.25,3.25L3.25,-3.25",
+            "transform": "translate(376.84,153.92)"
+          },
+          {
+            "d": "M0,7V-7M7,0H-7",
+            "transform": "translate(387.41,153.92)"
+          },
+          {
+            "d": "M5,5L-5,-5M5,-5L-5,5",
+            "transform": "translate(397.98,153.92)"
+          },
+          {
+            "d": "M0,6V-6M6,0H-6M4.25,4.25L-4.25,-4.25M4.25,-4.25L-4.25,4.25",
+            "transform": "translate(408.55,153.92)"
+          },
+          {
+            "d": "M2.5,5V-5M-2.5,-5V5M5,2.5H-5M-5,-2.5H5",
+            "transform": "translate(419.12,153.92)"
+          },
+          {
+            "d": "M-6,4L0,0M6,4L0,0M0,-8L0,0",
+            "transform": "translate(429.69,153.92)"
+          },
+          {
+            "d": "M-6,-4L0,0M6,-4L0,0M0,8L0,0",
+            "transform": "translate(440.25,153.92)"
+          },
+          {
+            "d": "M4,6L0,0M4,-6L0,0M-8,0L0,0",
+            "transform": "translate(450.82,153.92)"
+          },
+          {
+            "d": "M-4,6L0,0M-4,-6L0,0M8,0L0,0",
+            "transform": "translate(461.39,153.92)"
+          },
+          {
+            "d": "M7,0H-7",
+            "transform": "translate(471.96,153.92)"
+          },
+          {
+            "d": "M0,7V-7",
+            "transform": "translate(482.53,153.92)"
+          },
+          {
+            "d": "M5,-5L-5,5",
+            "transform": "translate(493.1,153.92)"
+          },
+          {
+            "d": "M5,5L-5,-5",
+            "transform": "translate(503.66,153.92)"
+          },
+          {
+            "d": "M0,0L-5,10H5Z",
+            "transform": "translate(514.23,153.92)"
+          },
+          {
+            "d": "M0,0L-5,-10H5Z",
+            "transform": "translate(524.8,153.92)"
+          },
+          {
+            "d": "M0,0L10,-5V5Z",
+            "transform": "translate(535.37,153.92)"
+          },
+          {
+            "d": "M0,0L-10,-5V5Z",
+            "transform": "translate(545.94,153.92)"
+          },
+          {
+            "d": "M-5,0H5M0,0L-5,10H5Z",
+            "transform": "translate(556.51,153.92)"
+          },
+          {
+            "d": "M-5,0H5M0,0L-5,-10H5Z",
+            "transform": "translate(567.08,153.92)"
+          },
+          {
+            "d": "M0,-5V5M0,0L10,-5V5Z",
+            "transform": "translate(577.64,153.92)"
+          },
+          {
+            "d": "M0,-5V5M0,0L-10,-5V5Z",
+            "transform": "translate(588.21,153.92)"
+          },
+          {
+            "d": "M0,0L-3.0901699437494745,9.510565162951535L3.0901699437494745,9.510565162951535Z",
+            "transform": "translate(598.78,153.92)"
+          },
+          {
+            "d": "M0,0L-7.0710678118654755,7.071067811865475A 10,10 0 0 1 7.0710678118654755,7.071067811865475Z",
+            "transform": "translate(609.35,153.92)"
+          }
+        ]
+      },
+      "lines": 0,
+      "points": 55,
+      "type": "scatter"
+    },
+    {
+      "geometry": {
+        "fills": [],
+        "lines": [],
+        "points": [
+          {
+            "d": "M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(38.65,86.08)"
+          },
+          {
+            "d": "M5,5H-5V-5H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(49.22,86.08)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(59.79,86.08)"
+          },
+          {
+            "d": "M6,2H2V6H-2V2H-6V-2H-2V-6H2V-2H6ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(70.36,86.08)"
+          },
+          {
+            "d": "M0,2.83l2.83,2.83l2.83,-2.83l-2.83,-2.83l2.83,-2.83l-2.83,-2.83l-2.83,2.83l-2.83,-2.83l-2.83,2.83l2.83,2.83l-2.83,2.83l2.83,2.83ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(80.92,86.08)"
+          },
+          {
+            "d": "M-5.77,2.5H5.77L0,-5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(91.49,86.08)"
+          },
+          {
+            "d": "M-5.77,-2.5H5.77L0,5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(102.06,86.08)"
+          },
+          {
+            "d": "M2.5,-5.77V5.77L-5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(112.63,86.08)"
+          },
+          {
+            "d": "M-2.5,-5.77V5.77L5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(123.2,86.08)"
+          },
+          {
+            "d": "M-6,-3H3V6ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(133.77,86.08)"
+          },
+          {
+            "d": "M3,-6V3H-6ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(144.34,86.08)"
+          },
+          {
+            "d": "M6,3H-3V-6ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(154.9,86.08)"
+          },
+          {
+            "d": "M-3,6V-3H6ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(165.47,86.08)"
+          },
+          {
+            "d": "M4.76,-1.54L2.94,4.05H-2.94L-4.76,-1.54L0,-5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(176.04,86.08)"
+          },
+          {
+            "d": "M4.33,-2.5V2.5L0,5L-4.33,2.5V-2.5L0,-5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(186.61,86.08)"
+          },
+          {
+            "d": "M-2.5,4.33H2.5L5,0L2.5,-4.33H-2.5L-5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(197.18,86.08)"
+          },
+          {
+            "d": "M-1.92,-4.62H1.92L4.62,-1.92V1.92L1.92,4.62H-1.92L-4.62,1.92V-1.92ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(207.75,86.08)"
+          },
+          {
+            "d": "M1.58,-2.16H6.66L2.54,0.83L4.12,5.66L0,2.67L-4.12,5.66L-2.54,0.83L-6.66,-2.16H-1.58L0,-7ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(218.31,86.08)"
+          },
+          {
+            "d": "M-3.8,0l-1.9,-3.3h3.8l1.9,-3.3l1.9,3.3h3.8l-1.9,3.3l1.9,3.3h-3.8l-1.9,3.3l-1.9,-3.3h-3.8ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(228.88,86.08)"
+          },
+          {
+            "d": "M-6.93,4A 20,20 0 0 1 6.93,4A 20,20 0 0 1 0,-8A 20,20 0 0 1 -6.93,4ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(239.45,86.08)"
+          },
+          {
+            "d": "M6.93,-4A 20,20 0 0 1 -6.93,-4A 20,20 0 0 1 0,8A 20,20 0 0 1 6.93,-4ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(250.02,86.08)"
+          },
+          {
+            "d": "M-5.5,-5.5A 10,10 0 0 1 -5.5,5.5A 10,10 0 0 1 5.5,5.5A 10,10 0 0 1 5.5,-5.5A 10,10 0 0 1 -5.5,-5.5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(260.59,86.08)"
+          },
+          {
+            "d": "M-7,0A 9.5,9.5 0 0 1 0,7A 9.5,9.5 0 0 1 7,0A 9.5,9.5 0 0 1 0,-7A 9.5,9.5 0 0 1 -7,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(271.16,86.08)"
+          },
+          {
+            "d": "M0,7L3.5,0L0,-7L-3.5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(281.73,86.08)"
+          },
+          {
+            "d": "M0,3.5L7,0L0,-3.5L-7,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(292.29,86.08)"
+          },
+          {
+            "d": "M5,5H-5L5,-5H-5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(302.86,86.08)"
+          },
+          {
+            "d": "M5,5V-5L-5,5V-5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(313.43,86.08)"
+          },
+          {
+            "d": "M0,5V-5M5,0H-5M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(324,86.08)"
+          },
+          {
+            "d": "M3.54,3.54L-3.54,-3.54M3.54,-3.54L-3.54,3.54M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(334.57,86.08)"
+          },
+          {
+            "d": "M0,5V-5M5,0H-5M5,5H-5V-5H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(345.14,86.08)"
+          },
+          {
+            "d": "M5,5L-5,-5M5,-5L-5,5M5,5H-5V-5H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(355.71,86.08)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5ZM0,-6.5V6.5M-6.5,0H6.5M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(366.27,86.08)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5ZM-3.25,-3.25L3.25,3.25M-3.25,3.25L3.25,-3.25M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(376.84,86.08)"
+          },
+          {
+            "d": "M0,7V-7M7,0H-7M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(387.41,86.08)"
+          },
+          {
+            "d": "M5,5L-5,-5M5,-5L-5,5M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(397.98,86.08)"
+          },
+          {
+            "d": "M0,6V-6M6,0H-6M4.25,4.25L-4.25,-4.25M4.25,-4.25L-4.25,4.25M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(408.55,86.08)"
+          },
+          {
+            "d": "M2.5,5V-5M-2.5,-5V5M5,2.5H-5M-5,-2.5H5M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(419.12,86.08)"
+          },
+          {
+            "d": "M-6,4L0,0M6,4L0,0M0,-8L0,0M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(429.69,86.08)"
+          },
+          {
+            "d": "M-6,-4L0,0M6,-4L0,0M0,8L0,0M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(440.25,86.08)"
+          },
+          {
+            "d": "M4,6L0,0M4,-6L0,0M-8,0L0,0M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(450.82,86.08)"
+          },
+          {
+            "d": "M-4,6L0,0M-4,-6L0,0M8,0L0,0M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(461.39,86.08)"
+          },
+          {
+            "d": "M7,0H-7M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(471.96,86.08)"
+          },
+          {
+            "d": "M0,7V-7M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(482.53,86.08)"
+          },
+          {
+            "d": "M5,-5L-5,5M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(493.1,86.08)"
+          },
+          {
+            "d": "M5,5L-5,-5M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(503.66,86.08)"
+          },
+          {
+            "d": "M0,0L-5,10H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(514.23,86.08)"
+          },
+          {
+            "d": "M0,0L-5,-10H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(524.8,86.08)"
+          },
+          {
+            "d": "M0,0L10,-5V5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(535.37,86.08)"
+          },
+          {
+            "d": "M0,0L-10,-5V5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(545.94,86.08)"
+          },
+          {
+            "d": "M-5,0H5M0,0L-5,10H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(556.51,86.08)"
+          },
+          {
+            "d": "M-5,0H5M0,0L-5,-10H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(567.08,86.08)"
+          },
+          {
+            "d": "M0,-5V5M0,0L10,-5V5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(577.64,86.08)"
+          },
+          {
+            "d": "M0,-5V5M0,0L-10,-5V5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(588.21,86.08)"
+          },
+          {
+            "d": "M0,0L-3.0901699437494745,9.510565162951535L3.0901699437494745,9.510565162951535ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(598.78,86.08)"
+          },
+          {
+            "d": "M0,0L-7.0710678118654755,7.071067811865475A 10,10 0 0 1 7.0710678118654755,7.071067811865475ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(609.35,86.08)"
+          }
+        ]
+      },
+      "lines": 0,
+      "points": 55,
+      "type": "scatter"
+    },
+    {
+      "geometry": {
+        "fills": [],
+        "lines": [],
+        "points": [
+          {
+            "d": "M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(38.65,18.25)"
+          },
+          {
+            "d": "M5,5H-5V-5H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(49.22,18.25)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(59.79,18.25)"
+          },
+          {
+            "d": "M6,2H2V6H-2V2H-6V-2H-2V-6H2V-2H6ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(70.36,18.25)"
+          },
+          {
+            "d": "M0,2.83l2.83,2.83l2.83,-2.83l-2.83,-2.83l2.83,-2.83l-2.83,-2.83l-2.83,2.83l-2.83,-2.83l-2.83,2.83l2.83,2.83l-2.83,2.83l2.83,2.83ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(80.92,18.25)"
+          },
+          {
+            "d": "M-5.77,2.5H5.77L0,-5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(91.49,18.25)"
+          },
+          {
+            "d": "M-5.77,-2.5H5.77L0,5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(102.06,18.25)"
+          },
+          {
+            "d": "M2.5,-5.77V5.77L-5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(112.63,18.25)"
+          },
+          {
+            "d": "M-2.5,-5.77V5.77L5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(123.2,18.25)"
+          },
+          {
+            "d": "M-6,-3H3V6ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(133.77,18.25)"
+          },
+          {
+            "d": "M3,-6V3H-6ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(144.34,18.25)"
+          },
+          {
+            "d": "M6,3H-3V-6ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(154.9,18.25)"
+          },
+          {
+            "d": "M-3,6V-3H6ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(165.47,18.25)"
+          },
+          {
+            "d": "M4.76,-1.54L2.94,4.05H-2.94L-4.76,-1.54L0,-5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(176.04,18.25)"
+          },
+          {
+            "d": "M4.33,-2.5V2.5L0,5L-4.33,2.5V-2.5L0,-5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(186.61,18.25)"
+          },
+          {
+            "d": "M-2.5,4.33H2.5L5,0L2.5,-4.33H-2.5L-5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(197.18,18.25)"
+          },
+          {
+            "d": "M-1.92,-4.62H1.92L4.62,-1.92V1.92L1.92,4.62H-1.92L-4.62,1.92V-1.92ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(207.75,18.25)"
+          },
+          {
+            "d": "M1.58,-2.16H6.66L2.54,0.83L4.12,5.66L0,2.67L-4.12,5.66L-2.54,0.83L-6.66,-2.16H-1.58L0,-7ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(218.31,18.25)"
+          },
+          {
+            "d": "M-3.8,0l-1.9,-3.3h3.8l1.9,-3.3l1.9,3.3h3.8l-1.9,3.3l1.9,3.3h-3.8l-1.9,3.3l-1.9,-3.3h-3.8ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(228.88,18.25)"
+          },
+          {
+            "d": "M-6.93,4A 20,20 0 0 1 6.93,4A 20,20 0 0 1 0,-8A 20,20 0 0 1 -6.93,4ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(239.45,18.25)"
+          },
+          {
+            "d": "M6.93,-4A 20,20 0 0 1 -6.93,-4A 20,20 0 0 1 0,8A 20,20 0 0 1 6.93,-4ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(250.02,18.25)"
+          },
+          {
+            "d": "M-5.5,-5.5A 10,10 0 0 1 -5.5,5.5A 10,10 0 0 1 5.5,5.5A 10,10 0 0 1 5.5,-5.5A 10,10 0 0 1 -5.5,-5.5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(260.59,18.25)"
+          },
+          {
+            "d": "M-7,0A 9.5,9.5 0 0 1 0,7A 9.5,9.5 0 0 1 7,0A 9.5,9.5 0 0 1 0,-7A 9.5,9.5 0 0 1 -7,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(271.16,18.25)"
+          },
+          {
+            "d": "M0,7L3.5,0L0,-7L-3.5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(281.73,18.25)"
+          },
+          {
+            "d": "M0,3.5L7,0L0,-3.5L-7,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(292.29,18.25)"
+          },
+          {
+            "d": "M5,5H-5L5,-5H-5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(302.86,18.25)"
+          },
+          {
+            "d": "M5,5V-5L-5,5V-5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(313.43,18.25)"
+          },
+          {
+            "d": "M0,5V-5M5,0H-5M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(324,18.25)"
+          },
+          {
+            "d": "M3.54,3.54L-3.54,-3.54M3.54,-3.54L-3.54,3.54M5,0A5,5 0 1,1 0,-5A5,5 0 0,1 5,0ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(334.57,18.25)"
+          },
+          {
+            "d": "M0,5V-5M5,0H-5M5,5H-5V-5H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(345.14,18.25)"
+          },
+          {
+            "d": "M5,5L-5,-5M5,-5L-5,5M5,5H-5V-5H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(355.71,18.25)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5ZM0,-6.5V6.5M-6.5,0H6.5M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(366.27,18.25)"
+          },
+          {
+            "d": "M6.5,0L0,6.5L-6.5,0L0,-6.5ZM-3.25,-3.25L3.25,3.25M-3.25,3.25L3.25,-3.25M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(376.84,18.25)"
+          },
+          {
+            "d": "M0,7V-7M7,0H-7M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(387.41,18.25)"
+          },
+          {
+            "d": "M5,5L-5,-5M5,-5L-5,5M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(397.98,18.25)"
+          },
+          {
+            "d": "M0,6V-6M6,0H-6M4.25,4.25L-4.25,-4.25M4.25,-4.25L-4.25,4.25M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(408.55,18.25)"
+          },
+          {
+            "d": "M2.5,5V-5M-2.5,-5V5M5,2.5H-5M-5,-2.5H5M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(419.12,18.25)"
+          },
+          {
+            "d": "M-6,4L0,0M6,4L0,0M0,-8L0,0M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(429.69,18.25)"
+          },
+          {
+            "d": "M-6,-4L0,0M6,-4L0,0M0,8L0,0M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(440.25,18.25)"
+          },
+          {
+            "d": "M4,6L0,0M4,-6L0,0M-8,0L0,0M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(450.82,18.25)"
+          },
+          {
+            "d": "M-4,6L0,0M-4,-6L0,0M8,0L0,0M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(461.39,18.25)"
+          },
+          {
+            "d": "M7,0H-7M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(471.96,18.25)"
+          },
+          {
+            "d": "M0,7V-7M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(482.53,18.25)"
+          },
+          {
+            "d": "M5,-5L-5,5M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(493.1,18.25)"
+          },
+          {
+            "d": "M5,5L-5,-5M0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(503.66,18.25)"
+          },
+          {
+            "d": "M0,0L-5,10H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(514.23,18.25)"
+          },
+          {
+            "d": "M0,0L-5,-10H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(524.8,18.25)"
+          },
+          {
+            "d": "M0,0L10,-5V5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(535.37,18.25)"
+          },
+          {
+            "d": "M0,0L-10,-5V5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(545.94,18.25)"
+          },
+          {
+            "d": "M-5,0H5M0,0L-5,10H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(556.51,18.25)"
+          },
+          {
+            "d": "M-5,0H5M0,0L-5,-10H5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(567.08,18.25)"
+          },
+          {
+            "d": "M0,-5V5M0,0L10,-5V5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(577.64,18.25)"
+          },
+          {
+            "d": "M0,-5V5M0,0L-10,-5V5ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(588.21,18.25)"
+          },
+          {
+            "d": "M0,0L-3.0901699437494745,9.510565162951535L3.0901699437494745,9.510565162951535ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(598.78,18.25)"
+          },
+          {
+            "d": "M0,0L-7.0710678118654755,7.071067811865475A 10,10 0 0 1 7.0710678118654755,7.071067811865475ZM0,0.5L0.5,0L0,-0.5L-0.5,0Z",
+            "transform": "translate(609.35,18.25)"
+          }
+        ]
+      },
+      "lines": 0,
+      "points": 55,
+      "type": "scatter"
+    }
+  ],
+  "figure": {
+    "_size": {
+      "b": 80,
+      "h": 240,
+      "l": 80,
+      "p": 0,
+      "r": 172,
+      "t": 100,
+      "w": 648
+    },
+    "colorway": [
+      "#1f77b4",
+      "#ff7f0e",
+      "#2ca02c",
+      "#d62728",
+      "#9467bd",
+      "#8c564b",
+      "#e377c2",
+      "#7f7f7f",
+      "#bcbd22",
+      "#17becf"
+    ],
+    "font": {
+      "color": "#444",
+      "family": "\"Open Sans\", verdana, arial, sans-serif",
+      "lineposition": "none",
+      "shadow": "none",
+      "size": 12,
+      "style": "normal",
+      "textcase": "normal",
+      "variant": "normal",
+      "weight": "normal"
+    },
+    "height": 420,
+    "hovermode": "closest",
+    "margin": {
+      "autoexpand": true,
+      "b": 80,
+      "l": 80,
+      "pad": 0,
+      "r": 80,
+      "t": 100
+    },
+    "paper_bgcolor": "#fff",
+    "plot_bgcolor": "#fff",
+    "separators": ".,",
+    "showlegend": true,
+    "title": {
+      "automargin": false,
+      "font": {
+        "color": "#444",
+        "family": "\"Open Sans\", verdana, arial, sans-serif",
+        "lineposition": "none",
+        "shadow": "none",
+        "size": 17,
+        "style": "normal",
+        "textcase": "normal",
+        "variant": "normal",
+        "weight": "normal"
+      },
+      "pad": {
+        "b": 0,
+        "l": 0,
+        "r": 0,
+        "t": 0
+      },
+      "text": "All marker symbols",
+      "x": 0.5,
+      "xanchor": "auto",
+      "xref": "container",
+      "y": "auto",
+      "yanchor": "auto",
+      "yref": "container"
+    },
+    "title_drawn": {
+      "anchor": "middle",
+      "dy": "0em",
+      "text": "All marker symbols",
+      "transform": null,
+      "x": 450,
+      "y": 50
+    },
+    "width": 900
+  },
+  "layers": {
+    "xy": [
+      "scatterlayer mlayer"
+    ]
+  },
+  "legend": {
+    "_effHeight": 86,
+    "_height": 86,
+    "_width": 147,
+    "bgcolor": "#fff",
+    "bordercolor": "#444",
+    "borderwidth": 0,
+    "drawn": {
+      "bg": {
+        "height": 86,
+        "width": 147,
+        "x": 0,
+        "y": 0
+      },
+      "items": [
+        {
+          "text": {
+            "anchor": "start",
+            "dy": null,
+            "text": "plain",
+            "transform": null,
+            "x": 40,
+            "y": 4.680000000000001
+          },
+          "transform": "translate(0,14.5)"
+        },
+        {
+          "text": {
+            "anchor": "start",
+            "dy": null,
+            "text": "symbols-open",
+            "transform": null,
+            "x": 40,
+            "y": 4.680000000000001
+          },
+          "transform": "translate(0,33.5)"
+        },
+        {
+          "text": {
+            "anchor": "start",
+            "dy": null,
+            "text": "symbols-dot",
+            "transform": null,
+            "x": 40,
+            "y": 4.680000000000001
+          },
+          "transform": "translate(0,52.5)"
+        },
+        {
+          "text": {
+            "anchor": "start",
+            "dy": null,
+            "text": "symbols-open-dot",
+            "transform": null,
+            "x": 40,
+            "y": 4.680000000000001
+          },
+          "transform": "translate(0,71.5)"
+        }
+      ],
+      "transform": "translate(740.96,100)"
+    },
+    "entrywidthmode": "pixels",
+    "font": {
+      "color": "#444",
+      "family": "\"Open Sans\", verdana, arial, sans-serif",
+      "lineposition": "none",
+      "shadow": "none",
+      "size": 12,
+      "style": "normal",
+      "textcase": "normal",
+      "variant": "normal",
+      "weight": "normal"
+    },
+    "groupclick": "togglegroup",
+    "groupdoubleclick": "togglegroup",
+    "grouptitlefont": {
+      "color": "#444",
+      "family": "\"Open Sans\", verdana, arial, sans-serif",
+      "lineposition": "none",
+      "shadow": "none",
+      "size": 13,
+      "style": "normal",
+      "textcase": "normal",
+      "variant": "normal",
+      "weight": "normal"
+    },
+    "indentation": 0,
+    "itemclick": "toggle",
+    "itemdoubleclick": "toggleothers",
+    "itemheight": 6,
+    "itemsizing": "trace",
+    "itemwidth": 30,
+    "orientation": "v",
+    "title": {
+      "text": ""
+    },
+    "traceorder": "normal",
+    "valign": "middle",
+    "visible": true,
+    "x": 1.02,
+    "xanchor": "left",
+    "xref": "paper",
+    "y": 1,
+    "yanchor": "auto",
+    "yref": "paper"
+  },
+  "plotly_version": "4.3.1",
+  "subplots": {
+    "xy": {
+      "h": 240,
+      "w": 648,
+      "x": 80,
+      "y": 100
+    }
+  },
+  "traces": [
+    {
+      "_extremes": {
+        "x": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 54
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 0
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "ppad": 6.25
+          }
+        },
+        "y": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 0
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 0
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "ppad": 6.25
+          }
+        }
+      },
+      "_length": 55,
+      "cliponaxis": true,
+      "fill": "none",
+      "index": 0,
+      "legendgroup": "",
+      "legendrank": 1000,
+      "line": null,
+      "marker": {
+        "color": "#1f77b4",
+        "line": {
+          "color": "#333",
+          "width": 1
+        },
+        "opacity": 1,
+        "size": 10,
+        "symbol": [
+          "circle",
+          "square",
+          "diamond",
+          "cross",
+          "x",
+          "triangle-up",
+          "triangle-down",
+          "triangle-left",
+          "triangle-right",
+          "triangle-ne",
+          "triangle-se",
+          "triangle-sw",
+          "triangle-nw",
+          "pentagon",
+          "hexagon",
+          "hexagon2",
+          "octagon",
+          "star",
+          "hexagram",
+          "star-triangle-up",
+          "star-triangle-down",
+          "star-square",
+          "star-diamond",
+          "diamond-tall",
+          "diamond-wide",
+          "hourglass",
+          "bowtie",
+          "circle-cross",
+          "circle-x",
+          "square-cross",
+          "square-x",
+          "diamond-cross",
+          "diamond-x",
+          "cross-thin",
+          "x-thin",
+          "asterisk",
+          "hash",
+          "y-up",
+          "y-down",
+          "y-left",
+          "y-right",
+          "line-ew",
+          "line-ns",
+          "line-ne",
+          "line-nw",
+          "arrow-up",
+          "arrow-down",
+          "arrow-left",
+          "arrow-right",
+          "arrow-bar-up",
+          "arrow-bar-down",
+          "arrow-bar-left",
+          "arrow-bar-right",
+          "arrow",
+          "arrow-wide"
+        ]
+      },
+      "mode": "markers",
+      "name": "plain",
+      "opacity": 1,
+      "showlegend": true,
+      "stackgroup": "",
+      "type": "scatter",
+      "visible": true,
+      "xaxis": "x",
+      "yaxis": "y"
+    },
+    {
+      "_extremes": {
+        "x": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 54
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 0
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "ppad": 6.25
+          }
+        },
+        "y": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 1
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 1
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "ppad": 6.25
+          }
+        }
+      },
+      "_length": 55,
+      "cliponaxis": true,
+      "fill": "none",
+      "index": 1,
+      "legendgroup": "",
+      "legendrank": 1000,
+      "line": null,
+      "marker": {
+        "color": "#ff7f0e",
+        "line": {
+          "color": "#333",
+          "width": 0
+        },
+        "opacity": 1,
+        "size": 10,
+        "symbol": [
+          "circle-open",
+          "square-open",
+          "diamond-open",
+          "cross-open",
+          "x-open",
+          "triangle-up-open",
+          "triangle-down-open",
+          "triangle-left-open",
+          "triangle-right-open",
+          "triangle-ne-open",
+          "triangle-se-open",
+          "triangle-sw-open",
+          "triangle-nw-open",
+          "pentagon-open",
+          "hexagon-open",
+          "hexagon2-open",
+          "octagon-open",
+          "star-open",
+          "hexagram-open",
+          "star-triangle-up-open",
+          "star-triangle-down-open",
+          "star-square-open",
+          "star-diamond-open",
+          "diamond-tall-open",
+          "diamond-wide-open",
+          "hourglass-open",
+          "bowtie-open",
+          "circle-cross-open",
+          "circle-x-open",
+          "square-cross-open",
+          "square-x-open",
+          "diamond-cross-open",
+          "diamond-x-open",
+          "cross-thin-open",
+          "x-thin-open",
+          "asterisk-open",
+          "hash-open",
+          "y-up-open",
+          "y-down-open",
+          "y-left-open",
+          "y-right-open",
+          "line-ew-open",
+          "line-ns-open",
+          "line-ne-open",
+          "line-nw-open",
+          "arrow-up-open",
+          "arrow-down-open",
+          "arrow-left-open",
+          "arrow-right-open",
+          "arrow-bar-up-open",
+          "arrow-bar-down-open",
+          "arrow-bar-left-open",
+          "arrow-bar-right-open",
+          "arrow-open",
+          "arrow-wide-open"
+        ]
+      },
+      "mode": "markers",
+      "name": "symbols-open",
+      "opacity": 1,
+      "showlegend": true,
+      "stackgroup": "",
+      "type": "scatter",
+      "visible": true,
+      "xaxis": "x",
+      "yaxis": "y"
+    },
+    {
+      "_extremes": {
+        "x": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 54
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 0
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "ppad": 6.25
+          }
+        },
+        "y": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 2
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 2
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "ppad": 6.25
+          }
+        }
+      },
+      "_length": 55,
+      "cliponaxis": true,
+      "fill": "none",
+      "index": 2,
+      "legendgroup": "",
+      "legendrank": 1000,
+      "line": null,
+      "marker": {
+        "color": "#2ca02c",
+        "line": {
+          "color": "#333",
+          "width": 1
+        },
+        "opacity": 1,
+        "size": 10,
+        "symbol": [
+          "circle-dot",
+          "square-dot",
+          "diamond-dot",
+          "cross-dot",
+          "x-dot",
+          "triangle-up-dot",
+          "triangle-down-dot",
+          "triangle-left-dot",
+          "triangle-right-dot",
+          "triangle-ne-dot",
+          "triangle-se-dot",
+          "triangle-sw-dot",
+          "triangle-nw-dot",
+          "pentagon-dot",
+          "hexagon-dot",
+          "hexagon2-dot",
+          "octagon-dot",
+          "star-dot",
+          "hexagram-dot",
+          "star-triangle-up-dot",
+          "star-triangle-down-dot",
+          "star-square-dot",
+          "star-diamond-dot",
+          "diamond-tall-dot",
+          "diamond-wide-dot",
+          "hourglass-dot",
+          "bowtie-dot",
+          "circle-cross-dot",
+          "circle-x-dot",
+          "square-cross-dot",
+          "square-x-dot",
+          "diamond-cross-dot",
+          "diamond-x-dot",
+          "cross-thin-dot",
+          "x-thin-dot",
+          "asterisk-dot",
+          "hash-dot",
+          "y-up-dot",
+          "y-down-dot",
+          "y-left-dot",
+          "y-right-dot",
+          "line-ew-dot",
+          "line-ns-dot",
+          "line-ne-dot",
+          "line-nw-dot",
+          "arrow-up-dot",
+          "arrow-down-dot",
+          "arrow-left-dot",
+          "arrow-right-dot",
+          "arrow-bar-up-dot",
+          "arrow-bar-down-dot",
+          "arrow-bar-left-dot",
+          "arrow-bar-right-dot",
+          "arrow-dot",
+          "arrow-wide-dot"
+        ]
+      },
+      "mode": "markers",
+      "name": "symbols-dot",
+      "opacity": 1,
+      "showlegend": true,
+      "stackgroup": "",
+      "type": "scatter",
+      "visible": true,
+      "xaxis": "x",
+      "yaxis": "y"
+    },
+    {
+      "_extremes": {
+        "x": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 54
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 0
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "ppad": 6.25
+          }
+        },
+        "y": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 3
+            }
+          ],
+          "min": [
+            {
+              "extrapad": true,
+              "pad": 6.25,
+              "val": 3
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "ppad": 6.25
+          }
+        }
+      },
+      "_length": 55,
+      "cliponaxis": true,
+      "fill": "none",
+      "index": 3,
+      "legendgroup": "",
+      "legendrank": 1000,
+      "line": null,
+      "marker": {
+        "color": "#d62728",
+        "line": {
+          "color": "#333",
+          "width": 0
+        },
+        "opacity": 1,
+        "size": 10,
+        "symbol": [
+          "circle-open-dot",
+          "square-open-dot",
+          "diamond-open-dot",
+          "cross-open-dot",
+          "x-open-dot",
+          "triangle-up-open-dot",
+          "triangle-down-open-dot",
+          "triangle-left-open-dot",
+          "triangle-right-open-dot",
+          "triangle-ne-open-dot",
+          "triangle-se-open-dot",
+          "triangle-sw-open-dot",
+          "triangle-nw-open-dot",
+          "pentagon-open-dot",
+          "hexagon-open-dot",
+          "hexagon2-open-dot",
+          "octagon-open-dot",
+          "star-open-dot",
+          "hexagram-open-dot",
+          "star-triangle-up-open-dot",
+          "star-triangle-down-open-dot",
+          "star-square-open-dot",
+          "star-diamond-open-dot",
+          "diamond-tall-open-dot",
+          "diamond-wide-open-dot",
+          "hourglass-open-dot",
+          "bowtie-open-dot",
+          "circle-cross-open-dot",
+          "circle-x-open-dot",
+          "square-cross-open-dot",
+          "square-x-open-dot",
+          "diamond-cross-open-dot",
+          "diamond-x-open-dot",
+          "cross-thin-open-dot",
+          "x-thin-open-dot",
+          "asterisk-open-dot",
+          "hash-open-dot",
+          "y-up-open-dot",
+          "y-down-open-dot",
+          "y-left-open-dot",
+          "y-right-open-dot",
+          "line-ew-open-dot",
+          "line-ns-open-dot",
+          "line-ne-open-dot",
+          "line-nw-open-dot",
+          "arrow-up-open-dot",
+          "arrow-down-open-dot",
+          "arrow-left-open-dot",
+          "arrow-right-open-dot",
+          "arrow-bar-up-open-dot",
+          "arrow-bar-down-open-dot",
+          "arrow-bar-left-open-dot",
+          "arrow-bar-right-open-dot",
+          "arrow-open-dot",
+          "arrow-wide-open-dot"
+        ]
+      },
+      "mode": "markers",
+      "name": "symbols-open-dot",
+      "opacity": 1,
+      "showlegend": true,
+      "stackgroup": "",
+      "type": "scatter",
+      "visible": true,
+      "xaxis": "x",
+      "yaxis": "y"
+    }
+  ]
+}

@@ -4,37 +4,44 @@
 //! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
 //! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
 //!
-//! What is ported, for the traces the gate lets through (linear axes,
-//! `line.shape: 'linear'`, `line.simplify: true`, circle markers, scalar
-//! marker colour, no fill, no text, no error bars, `cliponaxis: true`):
+//! What is ported, for the traces the gate lets through (linear, date and
+//! category axes; every `line.shape` and `line.simplify`; all marker
+//! symbols with `-open` and `-dot`; per-point marker colours, opacities,
+//! symbols and outlines; no fill, no text, no error bars, no colour
+//! scales, `cliponaxis: true`):
 //!
 //! - src/traces/scatter/calc.js: `calc` (calcdata points), `calcMarkerSize`
 //!   and `calcAxisExpansion`;
 //! - src/plots/cartesian/autorange.js: `findExtremes` and `collapseArray`
 //!   (the `ppad` and `padded` options scatter uses);
 //! - src/traces/scatter/arrays_to_calcdata.js with src/lib/index.js
-//!   `mergeArrayCastPositive` (bubble sizes per point);
+//!   `mergeArray` and `mergeArrayCastPositive` (per-point sizes, colours,
+//!   opacities, outlines and symbols);
 //! - src/traces/scatter/make_bubble_size_func.js `makeBubbleSizeFn`;
-//! - src/traces/scatter/line_points.js `linePoints` (clustering and
-//!   off-screen clipping for the linear shape) and src/lib/geometry2d.js
-//!   `segmentsIntersect`;
+//! - src/traces/scatter/line_points.js `linePoints` (clustering, the
+//!   `simplify: false` and shape cases, and off-screen clipping for every
+//!   shape) and src/lib/geometry2d.js `segmentsIntersect`;
+//! - src/components/drawing/index.js `steps`, `smoothopen` and
+//!   `smoothclosed` (step and spline paths);
 //! - src/traces/scatter/plot.js `plot`/`plotOne`/`makePoints` (the trace
 //!   group, its sub-groups and their paths) and style.js;
-//! - src/components/drawing/index.js `translatePoint`, `singlePointStyle`,
-//!   `makePointStyleFns`, `lineGroupStyle`, `dashLine`, `dashStyle`;
-//! - src/components/drawing/symbol_defs.js `circle`;
+//! - src/components/drawing/index.js `translatePoint`, `singlePointStyle`
+//!   (with open markers), `makePointStyleFns`, `lineGroupStyle`,
+//!   `dashLine`, `dashStyle`; the symbols themselves are in
+//!   [`super::symbols`];
 //! - src/plots/cartesian/set_convert.js `l2p` (pixels rounded to 2
 //!   decimals, as d3.round does).
 //!
 //! `line.backoff` is `0` or `'auto'` here; `'auto'` backs a line off only at
-//! marker symbols with a backoff (arrows), so `applyBackoff` never moves a
-//! point of a circle-marker or line-only trace and is not ported.
+//! marker symbols with a backoff (arrows), which the gate refuses when lines
+//! are drawn, so `applyBackoff` never moves a point and is not ported.
 
 use crate::native::convert::make_calcdata;
 use crate::native::draw::{num, Group, Node, Path, Style};
 use crate::native::geom::{AxisGeom, Bound, Extremes};
 use crate::native::jsnum::js_round;
-use crate::native::model::{Axis, LineShape, MarkerSize, Scatter, Visible};
+use crate::native::model::{Axis, LineShape, MarkerSize, PerPoint, Scatter, Visible};
+use crate::native::symbols::{is_open, make_point_path};
 
 /// `FP_SAFE` in src/constants/numerical.ts: `Number.MAX_VALUE * 1e-4`.
 const FP_SAFE: f64 = f64::MAX * 1e-4;
@@ -449,7 +456,6 @@ pub fn draw(trace: &Scatter, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom) -> 
 
     let mut points = Vec::new();
     if trace.mode.markers {
-        let style = point_style(trace);
         let bubble = matches!(trace.marker_size, MarkerSize::Array(_));
         for (i, p) in calc.points.iter().enumerate() {
             // translatePoint: a point with no pixel position is removed.
@@ -470,12 +476,13 @@ pub fn draw(trace: &Scatter, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom) -> 
                 };
                 or(size, 6.0) / 2.0
             };
+            let look = point_look(trace, i);
             points.push(Node::Path(Path {
                 transform_last: false,
                 class: "point".into(),
-                d: circle(r),
+                d: make_point_path(look.symbol, r),
                 translate: str_translate(px, py),
-                style: style.clone(),
+                style: single_point_style(&look),
             }));
         }
     }
@@ -699,29 +706,79 @@ pub fn dash_style(dash: &str, line_width: f64) -> String {
     }
 }
 
-/// The style `Drawing.singlePointStyle` gives every marker of a trace with
-/// a scalar size, colour, opacity and line: `opacity`, the stroke width
-/// (`dashLine` for `marker.line.dash: 'solid'` sets no dash array), the
-/// fill, and the stroke when the line width is not 0.
+/// What `Drawing.singlePointStyle` reads for one marker, resolved: the
+/// symbol number, `d.mo` (or `marker.opacity`), the line width after
+/// `(d.mlw + 1 || ...) - 1 || 0`, the line colour (`d.mlc` or
+/// `marker.line.color`) and the fill colour (`d.mc` or `marker.color`).
+pub(crate) struct PointLook<'a> {
+    pub symbol: u32,
+    pub opacity: f64,
+    pub line_width: f64,
+    pub line_color: &'a str,
+    pub fill: &'a str,
+}
+
+/// The style `Drawing.singlePointStyle` gives one marker: `opacity`, the
+/// stroke width (`dashLine` for `marker.line.dash: 'solid'` sets no dash
+/// array but sets `stroke-width`), then for an open symbol the stroke in
+/// the fill colour, `stroke-width: (lineWidth || 1)px` and `fill: none`;
+/// otherwise the fill, and the stroke when the line width is not 0.
 ///
 /// Port of src/components/drawing/index.js `singlePointStyle`.
-fn point_style(trace: &Scatter) -> String {
-    // `(d.mlw + 1 || markerLineWidth + 1 || ...) - 1 || 0`
-    let line_width = or(or(trace.marker_line_width + 1.0, f64::NAN) - 1.0, 0.0);
-    // `marker.color || marker.colors || 'rgba(0,0,0,0)'`
-    let fill = if trace.marker_color.is_empty() {
-        "rgba(0,0,0,0)"
+pub(crate) fn single_point_style(p: &PointLook<'_>) -> String {
+    // `dashLine` sets `stroke-width: lineWidth` first; the open marker's
+    // `(lineWidth || 1)` later changes its value, not its place.
+    let s = Style::new().opacity(p.opacity);
+    if is_open(p.symbol) {
+        s.stroke_width(or(p.line_width, 1.0))
+            .stroke(p.fill)
+            .fill_none()
+            .build()
     } else {
-        trace.marker_color.as_str()
-    };
-    let mut s = Style::new()
-        .opacity(trace.marker_opacity)
-        .stroke_width(line_width)
-        .fill(fill);
-    if truthy(line_width) {
-        s = s.stroke(&trace.marker_line_color);
+        let mut s = s.stroke_width(p.line_width).fill(p.fill);
+        if truthy(p.line_width) {
+            s = s.stroke(p.line_color);
+        }
+        s.build()
     }
-    s.build()
+}
+
+/// `castPositive` of `Lib.mergeArrayCastPositive` (src/lib/index.js).
+fn cast_positive(w: f64) -> f64 {
+    if !w.is_finite() || w <= 0.0 {
+        0.0
+    } else {
+        w
+    }
+}
+
+/// The marker look of point `i` of a scatter trace: `arraysToCalcdata`
+/// (src/traces/scatter/arrays_to_calcdata.js) fills `d.mo`, `d.mc`,
+/// `d.mlc`, `d.mlw` and `d.mx` from arrays, and `singlePointStyle` falls
+/// back to the trace's scalars.
+fn point_look(trace: &Scatter, i: usize) -> PointLook<'_> {
+    let opacity = match &trace.marker_opacity {
+        PerPoint::Scalar(o) => *o,
+        PerPoint::Array(a) => cast_positive(a[i]),
+    };
+    // `(d.mlw + 1 || markerLineWidth + 1 || ...) - 1 || 0`
+    let line_width = match &trace.marker_line_width {
+        PerPoint::Scalar(w) => or(or(w + 1.0, f64::NAN) - 1.0, 0.0),
+        PerPoint::Array(a) => or(cast_positive(a[i]), 0.0),
+    };
+    // `'mc' in d ? d.mc : marker.color || marker.colors || 'rgba(0,0,0,0)'`
+    let fill = match &trace.marker_color {
+        PerPoint::Scalar(c) if c.is_empty() => "rgba(0,0,0,0)",
+        PerPoint::Scalar(c) => c.as_str(),
+        PerPoint::Array(a) => a[i].as_str(),
+    };
+    PointLook {
+        symbol: trace.point_symbol(i),
+        opacity,
+        line_width,
+        line_color: trace.marker_line_color.at(i).as_str(),
+        fill,
+    }
 }
 
 /// Port of src/traces/scatter/make_bubble_size_func.js `makeBubbleSizeFn`
@@ -741,13 +798,6 @@ fn bubble_size(trace: &Scatter, ms: Option<f64>) -> f64 {
     } else {
         0.0
     }
-}
-
-/// Port of src/components/drawing/symbol_defs.js `circle.f` with angle 0
-/// and no standoff; `round(r, 2)` is d3's `Math.round(r * 100) / 100`.
-fn circle(r: f64) -> String {
-    let rs = num(js_round(r * 100.0) / 100.0);
-    format!("M{rs},0A{rs},{rs} 0 1,1 0,-{rs}A{rs},{rs} 0 0,1 {rs},0Z")
 }
 
 // ---------------------------------------------------------------------------
@@ -2037,6 +2087,7 @@ mod tests {
 
     #[test]
     fn circle_path_rounds_radius() {
+        let circle = |r| make_point_path(0, r);
         assert_eq!(circle(3.0), "M3,0A3,3 0 1,1 0,-3A3,3 0 0,1 3,0Z");
         assert_eq!(
             circle(6.324555),

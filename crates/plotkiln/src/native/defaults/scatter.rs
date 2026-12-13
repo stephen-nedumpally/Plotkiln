@@ -18,10 +18,11 @@ use crate::native::color;
 use crate::native::convert::clean_junk;
 use crate::native::dates::{date_time_2ms, DateMs};
 use crate::native::model::{
-    AxisType, Column, LineShape, MarkerSize, Mode, Orientation, Scatter, Trace, Visible,
+    AxisType, Column, LineShape, MarkerSize, Mode, Orientation, PerPoint, Scatter, Trace, Visible,
 };
 use crate::native::reason;
 use crate::native::schema::Table;
+use crate::native::symbols::{self, symbol_number};
 use crate::native::tags::Tag;
 
 /// `constants.PTS_LINESONLY`: from this many points the default mode is
@@ -259,6 +260,7 @@ fn trace_defaults<'a>(
             y: sd.y,
             mode: sd.mode,
             opacity,
+            marker_symbol: sd.marker_symbol,
             marker_color: sd.marker_color,
             marker_opacity: sd.marker_opacity,
             marker_size: sd.marker_size,
@@ -331,18 +333,20 @@ struct ScatterDefaults {
     x: Column,
     y: Column,
     mode: Mode,
-    marker_color: String,
-    marker_opacity: f64,
+    marker_symbol: Value,
+    marker_color: PerPoint<String>,
+    marker_opacity: PerPoint<f64>,
     marker_size: MarkerSize,
     marker_sizeref: f64,
     marker_sizemin: f64,
     marker_sizemode_area: bool,
-    marker_line_width: f64,
-    marker_line_color: String,
+    marker_line_width: PerPoint<f64>,
+    marker_line_color: PerPoint<String>,
     line_color: String,
     line_width: f64,
     line_dash: String,
     line_shape: LineShape,
+    line_backoff_auto: bool,
     line_smoothing: f64,
     line_simplify: bool,
     connectgaps: bool,
@@ -514,23 +518,26 @@ fn scatter_defaults<'a>(
             lines: has_lines,
             markers: has_markers,
         },
-        marker_color: String::new(),
-        marker_opacity: 1.0,
+        marker_symbol: Value::from("circle"),
+        marker_color: PerPoint::Scalar(String::new()),
+        marker_opacity: PerPoint::Scalar(1.0),
         marker_size: MarkerSize::Scalar(6.0),
         marker_sizeref: 1.0,
         marker_sizemin: 0.0,
         marker_sizemode_area: false,
-        marker_line_width: 0.0,
-        marker_line_color: String::new(),
+        marker_line_width: PerPoint::Scalar(0.0),
+        marker_line_color: PerPoint::Scalar(String::new()),
         line_color: String::new(),
         line_width: 2.0,
         line_dash: "solid".into(),
         line_shape: LineShape::Linear,
+        line_backoff_auto: false,
         line_smoothing: 1.0,
         line_simplify: true,
         connectgaps: false,
     };
 
+    s.len = len;
     if has_markers {
         marker_defaults(gate, co, default_color, &mut s)?;
     } else {
@@ -539,6 +546,11 @@ fn scatter_defaults<'a>(
 
     if has_lines {
         line_defaults(gate, co, default_color, &mut s)?;
+        // `line.backoff: 'auto'` backs a line off at arrow markers
+        // (`symbolBackOffs`); applyBackoff is not ported.
+        if has_markers && s.line_backoff_auto && symbols_back_off(&s.marker_symbol) {
+            return fail(reason::TRACE_FEATURE, co.path("marker.symbol"));
+        }
         // line_shape_defaults.js
         let shape = js_str(&co.coerce(gate, "line.shape", None));
         let Some(shape) = LineShape::parse(&shape) else {
@@ -741,6 +753,63 @@ pub(super) fn has_colorscale(co: &Co, container: &str) -> bool {
         || c.get("colorbar").is_some_and(Value::is_object)
 }
 
+/// A numeric `arrayOk` marker attribute (`marker.opacity`,
+/// `marker.line.width`): the number, or an array of JSON numbers at least as
+/// long as the trace (tag `marker_style`). Shorter arrays leave points
+/// without `d.mo` / `d.mlw` and other entries convert differently in
+/// `mergeArrayCastPositive` and `Lib.mean`; both are refused.
+fn per_point_numbers(
+    gate: &mut Gate,
+    co: &Co,
+    attr: &str,
+    v: &Value,
+    len: usize,
+) -> Gated<PerPoint<f64>> {
+    match v {
+        Value::Array(a) => {
+            if a.len() < len.max(1) || !a.iter().all(Value::is_number) {
+                return fail(reason::TRACE_FEATURE, co.path(attr));
+            }
+            gate.feature(Tag::MarkerStyle, &co.path(attr))?;
+            Ok(PerPoint::Array(a.iter().map(js_to_number).collect()))
+        }
+        v => Ok(PerPoint::Scalar(num(v))),
+    }
+}
+
+/// A colour `arrayOk` marker attribute (`marker.color`,
+/// `marker.line.color`) without a colour scale: the colour, or an array of
+/// valid colour strings at least as long as the trace (tag `marker_style`).
+fn per_point_colors(
+    gate: &mut Gate,
+    co: &Co,
+    attr: &str,
+    v: &Value,
+    len: usize,
+) -> Gated<PerPoint<String>> {
+    match v {
+        Value::Array(a) => {
+            let valid = |c: &Value| c.as_str().is_some_and(color::is_valid);
+            if a.len() < len.max(1) || !a.iter().all(valid) {
+                return fail(reason::TRACE_FEATURE, co.path(attr));
+            }
+            gate.feature(Tag::MarkerStyle, &co.path(attr))?;
+            Ok(PerPoint::Array(a.iter().map(js_str).collect()))
+        }
+        v => Ok(PerPoint::Scalar(js_str(v))),
+    }
+}
+
+/// Whether any point's symbol has a line backoff (the arrows), checked
+/// over the whole `marker.symbol` array and its fallback.
+fn symbols_back_off(symbol: &Value) -> bool {
+    let backs = |v: &Value| symbols::symbol(symbol_number(v)).backoff > 0.0;
+    match symbol {
+        Value::Array(a) => backs(symbol) || a.iter().any(backs),
+        v => backs(v),
+    }
+}
+
 /// Port of src/traces/scatter/marker_defaults.js (with `gradient: true`).
 fn marker_defaults(
     gate: &mut Gate,
@@ -759,18 +828,32 @@ fn marker_defaults(
     };
 
     let symbol = co.coerce(gate, "marker.symbol", None);
-    if !matches!(js_str(&symbol).as_str(), "circle" | "0") {
-        return fail(reason::TRACE_FEATURE, co.path("marker.symbol"));
+    match &symbol {
+        // Entries `symbolNumber` reads: names, numbers and numeric
+        // strings; null falls back to the whole array, as `d.mx ||
+        // marker.symbol` does.
+        Value::Array(a) => {
+            if !a
+                .iter()
+                .all(|v| v.is_string() || v.is_number() || v.is_null())
+            {
+                return fail(reason::TRACE_FEATURE, co.path("marker.symbol"));
+            }
+            gate.feature(Tag::MarkerStyle, &co.path("marker.symbol"))?;
+        }
+        v => {
+            if symbol_number(v) != 0 {
+                gate.feature(Tag::MarkerStyle, &co.path("marker.symbol"))?;
+            }
+        }
     }
+    s.marker_symbol = symbol;
     let opacity = co.coerce(
         gate,
         "marker.opacity",
         Some(Value::from(if is_bubble { 0.7 } else { 1.0 })),
     );
-    if opacity.is_array() {
-        return fail(reason::TRACE_FEATURE, co.path("marker.opacity"));
-    }
-    s.marker_opacity = num(&opacity);
+    s.marker_opacity = per_point_numbers(gate, co, "marker.opacity", &opacity, s.len)?;
     let size = co.coerce(gate, "marker.size", None);
     // Entries that plotly.js's drawing (`+v`) and its autorange padding
     // (`cleanNumber`) read differently: true, [25], "$60", "1,000"; not
@@ -809,31 +892,33 @@ fn marker_defaults(
         "marker.color",
         Some(Value::from(default_color.clone())),
     );
-    if mcolor.is_array() || has_colorscale(co, "marker") {
+    if has_colorscale(co, "marker") {
         return fail(reason::TRACE_FEATURE, co.path("marker.color"));
     }
-    s.marker_color = js_str(&mcolor);
+    s.marker_color = per_point_colors(gate, co, "marker.color", &mcolor, s.len)?;
 
     // selected / unselected: interaction only.
+    // `traceOut.marker.color !== lineColor` (an array is never equal).
+    let same_as_marker = |v: &Value| match &s.marker_color {
+        PerPoint::Scalar(c) => js_str(v) == *c,
+        PerPoint::Array(_) => false,
+    };
     let default_mlc = match line_color_in {
-        Some(v) if truthy(v) && js_str(v) != s.marker_color => js_str(v),
+        Some(v) if truthy(v) && !same_as_marker(v) => js_str(v),
         _ if is_bubble => color::BACKGROUND.to_string(),
         _ => color::DEFAULT_LINE.to_string(),
     };
     let mlc = co.coerce(gate, "marker.line.color", Some(Value::from(default_mlc)));
-    if mlc.is_array() || has_colorscale(co, "marker.line") {
+    if has_colorscale(co, "marker.line") {
         return fail(reason::TRACE_FEATURE, co.path("marker.line.color"));
     }
-    s.marker_line_color = js_str(&mlc);
+    s.marker_line_color = per_point_colors(gate, co, "marker.line.color", &mlc, s.len)?;
     let mlw = co.coerce(
         gate,
         "marker.line.width",
         Some(Value::from(if is_bubble { 1 } else { 0 })),
     );
-    if mlw.is_array() {
-        return fail(reason::TRACE_FEATURE, co.path("marker.line.width"));
-    }
-    s.marker_line_width = num(&mlw);
+    s.marker_line_width = per_point_numbers(gate, co, "marker.line.width", &mlw, s.len)?;
     if js_str(&co.coerce(gate, "marker.line.dash", None)) != "solid" {
         return fail(reason::TRACE_FEATURE, co.path("marker.line.dash"));
     }
@@ -880,9 +965,11 @@ fn line_defaults(
     s.line_width = num(&co.coerce(gate, "line.width", None));
     s.line_dash = js_str(&co.coerce(gate, "line.dash", None));
     let backoff = co.coerce(gate, "line.backoff", None);
-    // 'auto' backs lines off only at arrow markers, which the gate rejects.
+    // 'auto' backs lines off only at arrow markers, which the gate rejects
+    // (`symbols_back_off`).
     if backoff.is_array() || (backoff != "auto" && num(&backoff) != 0.0) {
         return fail(reason::TRACE_FEATURE, co.path("line.backoff"));
     }
+    s.line_backoff_auto = backoff == "auto";
     Ok(())
 }

@@ -23,10 +23,14 @@ use std::cmp::Ordering;
 
 use crate::native::draw::{Clip, Group, Node, Path, Rect, Style, Text};
 use crate::native::geom::{Push, Size};
-use crate::native::jsnum::{js_round, js_string};
-use crate::native::model::{Bar, Font, FullFigure, Legend, MarkerSize, Scatter, Trace, Visible};
+use crate::native::jsnum::js_string;
+use crate::native::model::{
+    Bar, Font, FullFigure, Legend, MarkerSize, PerPoint, Scatter, Trace, Visible,
+};
 use crate::native::reason;
 use crate::native::rich::{self, Rich};
+use crate::native::scatter::{single_point_style, PointLook};
+use crate::native::symbols::make_point_path;
 use crate::native::text::{Measurer, LINE_SPACING};
 use crate::native::NotEligible;
 
@@ -509,15 +513,6 @@ pub fn dash_style(dash: &str, line_width: f64) -> String {
     }
 }
 
-/// The circle path of `Drawing.symbolFuncs[0]`
-/// (src/components/drawing/symbol_defs.js `circle.f`) with no angle and no
-/// standoff.
-pub fn circle_path(r: f64) -> String {
-    // round(r, 2)
-    let rs = js_string(js_round(r * 100.0) / 100.0);
-    format!("M{rs},0A{rs},{rs} 0 1,1 0,-{rs}A{rs},{rs} 0 0,1 {rs},0Z")
-}
-
 /// Port of `Lib.mean` (src/lib/stats.js, via `aggNums`): the mean of the
 /// numeric entries; NaN when there are none.
 fn js_mean(values: &[Option<f64>]) -> f64 {
@@ -530,6 +525,15 @@ fn js_mean(values: &[Option<f64>]) -> f64 {
         }
     }
     sum / len
+}
+
+/// `boundVal(attr, Lib.mean)` before bounding: the number, or the mean of
+/// the array.
+fn per_point_mean(v: &PerPoint<f64>) -> f64 {
+    match v {
+        PerPoint::Scalar(x) => *x,
+        PerPoint::Array(a) => js_mean(&a.iter().map(|x| Some(*x)).collect::<Vec<_>>()),
+    }
 }
 
 /// `boundVal(attr, fn, bounds, cst)` of `stylePoints`
@@ -602,10 +606,15 @@ fn swatch_marker(trace: &Scatter, legend: &Legend) -> Option<Node> {
     }
     let constant = legend.itemsizing_constant;
     // dEdit.mo = boundVal('marker.opacity', Lib.mean, [0.2, 1])
-    let mo = bound_val(trace.marker_opacity, Some((0.2, 1.0)), None, constant);
+    let mo = bound_val(
+        per_point_mean(&trace.marker_opacity),
+        Some((0.2, 1.0)),
+        None,
+        constant,
+    );
     // dEdit.mlw = boundVal('marker.line.width', Lib.mean, [0, 5], CST_MARKER_LINE_WIDTH)
     let mlw = bound_val(
-        trace.marker_line_width,
+        per_point_mean(&trace.marker_line_width),
         Some((0.0, 5.0)),
         Some(CST_MARKER_LINE_WIDTH),
         constant,
@@ -633,21 +642,23 @@ fn swatch_marker(trace: &Scatter, legend: &Legend) -> Option<Node> {
             v
         }
     };
-    let mut style = Style::new()
-        .opacity(mo)
-        .stroke_width(line_width)
-        .fill(&trace.marker_color);
-    if line_width != 0.0 {
-        style = style.stroke(&trace.marker_line_color);
-    }
+    // dEdit.mc, dEdit.mx and dEdit.mlc = boundVal(attr, pickFirst); then
+    // `d.mx || marker.symbol` as for point 0.
+    let look = PointLook {
+        symbol: trace.point_symbol(0),
+        opacity: mo,
+        line_width,
+        line_color: trace.marker_line_color.first(),
+        fill: trace.marker_color.first(),
+    };
     // centerTransform = strTranslate((itemWidth + itemGap * 2) / 2, 0)
     let center = (legend.itemwidth + ITEM_GAP * 2.0) / 2.0;
     Some(Node::Path(Path {
         transform_last: false,
         class: "scatterpts".into(),
-        d: circle_path(r),
+        d: make_point_path(look.symbol, r),
         translate: translate(center, 0.0),
-        style: style.build(),
+        style: single_point_style(&look),
     }))
 }
 
@@ -857,6 +868,7 @@ mod tests {
     use super::*;
     use crate::fonts::{FontConfig, Fonts};
     use crate::native::draw::Document;
+    use crate::native::jsnum::js_round;
     use crate::native::supply_defaults as supply;
     use crate::native::svg;
 
@@ -1552,11 +1564,6 @@ mod tests {
         assert_eq!(dash_style("dashdot", 10.0), "30px,10px,10px,10px");
         assert_eq!(dash_style("longdashdot", 1.0), "15px,6px,3px,6px");
         assert_eq!(dash_style("4px,2px", 3.0), "4px,2px");
-        assert_eq!(circle_path(3.0), "M3,0A3,3 0 1,1 0,-3A3,3 0 0,1 3,0Z");
-        assert_eq!(
-            circle_path(6.125),
-            "M6.13,0A6.13,6.13 0 1,1 0,-6.13A6.13,6.13 0 0,1 6.13,0Z"
-        );
         assert!(js_mean(&[None]).is_nan());
         assert_eq!(js_mean(&[Some(10.0), None, Some(40.0)]), 25.0);
         assert_eq!(constrain(5.0, 0.0, 3.0), 3.0);

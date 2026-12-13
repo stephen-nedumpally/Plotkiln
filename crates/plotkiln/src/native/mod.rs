@@ -66,6 +66,9 @@ pub mod scatter;
 pub mod schema;
 #[doc(hidden)]
 pub mod svg;
+/// Marker symbols (week 3, D8).
+#[doc(hidden)]
+pub mod symbols;
 pub mod tags;
 #[doc(hidden)]
 pub mod text;
