@@ -2076,7 +2076,8 @@ mod tests {
         }
         let w = f.golden["figure"]["width"].as_f64().unwrap();
         let h = f.golden["figure"]["height"].as_f64().unwrap();
-        supply(&fig, w, h).unwrap_or_else(|e| panic!("{}: not eligible: {e:?}", f.name))
+        let full = supply(&fig, w, h).unwrap_or_else(|e| panic!("{}: not eligible: {e:?}", f.name));
+        crate::native::components::colorscale::with_colors(full)
     }
 
     fn size(g: &Value) -> Size {

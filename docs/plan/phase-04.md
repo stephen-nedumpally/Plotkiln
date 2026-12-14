@@ -15,6 +15,13 @@ D3 done for scatter and bar (2026-12-14): log axes under tag `log_axis`
 corpus log figures identical in `native_diff.py`; SVG of every figure that
 was native before is byte-identical; histogram and box on log wait for
 D1 and D2.
+D4 done for scatter and bar (2026-12-14): colour scales and colour bars
+under tags `colorscale` and `colorbar` (not approved for auto), gate code
+`colorbar`; 31 fixtures, the 10 evidence-set figures and every
+colour-scale figure the gate admits in the proxy and realistic corpora and
+the plotly.js mocks (8 corpus, 4 mocks) identical in `native_diff.py` and
+in pixels; SVG of every figure that was native before is byte-identical;
+histogram colours wait for D1 (hook in `defaults/bar.rs`).
 v1 was reviewed by four agents (architecture, parity, scope and
 measurement, performance); their 45 findings and what was decided about
 each are in [`docs/reviews/phase-04-plan.md`](../reviews/phase-04-plan.md).

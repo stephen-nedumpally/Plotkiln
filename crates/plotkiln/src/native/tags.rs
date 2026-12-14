@@ -51,6 +51,12 @@ pub enum Tag {
     LegendPosition,
     /// An axis with `type: 'log'` (phase 4, D3).
     LogAxis,
+    /// A trace coloured by a colour scale: `marker.color` or
+    /// `marker.line.color` given as numbers, with its own scale or a
+    /// colour axis (phase 4, D4).
+    Colorscale,
+    /// A colour bar is drawn (`showscale`, phase 4, D4).
+    Colorbar,
 }
 
 impl Tag {
@@ -67,6 +73,8 @@ impl Tag {
         Tag::LineShape,
         Tag::LegendPosition,
         Tag::LogAxis,
+        Tag::Colorscale,
+        Tag::Colorbar,
     ];
 
     /// The stable name.
@@ -82,6 +90,8 @@ impl Tag {
             Tag::LineShape => "line_shape",
             Tag::LegendPosition => "legend_position",
             Tag::LogAxis => "log_axis",
+            Tag::Colorscale => "colorscale",
+            Tag::Colorbar => "colorbar",
         }
     }
 
@@ -119,6 +129,8 @@ pub const TAGS: &[Tag] = &[
     Tag::LineShape,
     Tag::LegendPosition,
     Tag::LogAxis,
+    Tag::Colorscale,
+    Tag::Colorbar,
 ];
 
 // `TagSet` has one bit per tag.

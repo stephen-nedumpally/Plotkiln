@@ -256,10 +256,10 @@ fn trace_defaults<'a>(
 
     // ---- the module's supplyDefaults ----
     let (xy, drawn) = if ty == "bar" {
-        let (xy, b) = bar_defaults(gate, co, &default_color, visible)?;
+        let (xy, b) = bar_defaults(gate, co, &default_color, visible, globals)?;
         (xy, b.map(Filled::Bar))
     } else {
-        let (xy, sd) = scatter_defaults(gate, co, &default_color, index, stacks)?;
+        let (xy, sd) = scatter_defaults(gate, co, &default_color, index, stacks, globals)?;
         (xy, sd.map(Filled::Scatter))
     };
     t.x = xy.x;

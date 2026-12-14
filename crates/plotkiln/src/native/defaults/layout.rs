@@ -35,6 +35,11 @@ pub(crate) struct Globals {
     pub showlegend: bool,
     pub minreducedwidth: f64,
     pub minreducedheight: f64,
+    /// The figure width in CSS px (`layout.width`), read by the colour
+    /// bar defaults (phase 4, D4).
+    pub width: f64,
+    /// The figure height in CSS px.
+    pub height: f64,
 }
 
 static SCATTERMODE: &[Lit] = &[Lit::Str("group"), Lit::Str("overlay")];
@@ -138,6 +143,8 @@ pub(crate) fn globals(gate: &mut Gate, co: &Co, width: f64, height: f64) -> Gate
     co.skip(gate, "scattergap");
 
     Ok(Globals {
+        width,
+        height,
         font,
         title: Title {
             text: if title_shown {

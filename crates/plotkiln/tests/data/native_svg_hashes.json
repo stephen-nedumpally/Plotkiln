@@ -448,6 +448,226 @@
       "category_axis"
     ]
   },
+  "fixtures/colorbar_auto_diverging.json": {
+    "hash": "7ff0111ee8af89f8",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_bar_horizontal.json": {
+    "hash": "ca06a230a5545048",
+    "tags": [
+      "category_axis",
+      "bar",
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_bar_legend.json": {
+    "hash": "43e2af2b9eecdc3c",
+    "tags": [
+      "bar",
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_bar_value.json": {
+    "hash": "c6abefbc3bdd73d2",
+    "tags": [
+      "category_axis",
+      "bar",
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_cmid.json": {
+    "hash": "085571f3a01e2e48",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_cmin_cmax_clamp.json": {
+    "hash": "1e47c9776c9878f7",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_cmin_eq_cmax.json": {
+    "hash": "a4d57448fc919fcf",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_coloraxis_shared.json": {
+    "hash": "484816c8f88423a3",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_custom_reverse.json": {
+    "hash": "d0f747be305b479e",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_exponent.json": {
+    "hash": "f47b6e64a18fda67",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_horizontal.json": {
+    "hash": "79f2e9d8855509dc",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_horizontal_autoangle.json": {
+    "hash": "213c6dea3add959a",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_horizontal_title_bottom.json": {
+    "hash": "b820735e2f27e663",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_horizontal_title_top.json": {
+    "hash": "cc904b8bdb7e0bb1",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_layout_sequential.json": {
+    "hash": "338b990fbc3b582d",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_left.json": {
+    "hash": "0251d521ce57eada",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_no_ticklabels.json": {
+    "hash": "b37779a6bd0fc587",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_placement.json": {
+    "hash": "b8843ec2428943fd",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_px_scatter.json": {
+    "hash": "d452af7962d6523a",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_rich_ticklabels.json": {
+    "hash": "b8315a1999a3551e",
+    "tags": [
+      "rich_text",
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_scatter_basic.json": {
+    "hash": "4c6da9192918451b",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_template_trace.json": {
+    "hash": "676033ad34253a1d",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_ticks_style.json": {
+    "hash": "38860cb811a7b29b",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_tickvals.json": {
+    "hash": "559ffdc4ec57f62e",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_title_bottom.json": {
+    "hash": "0a6e7179a7d7de7c",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_title_right.json": {
+    "hash": "5be4bbc3c5c0ddcc",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorbar_two_bars.json": {
+    "hash": "c70ee36aa48848c5",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorscale_marker_line.json": {
+    "hash": "7f5e95906f3b77b5",
+    "tags": [
+      "colorscale"
+    ]
+  },
+  "fixtures/colorscale_nulls.json": {
+    "hash": "710e8ab1db171786",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "fixtures/colorscale_scatter_legend.json": {
+    "hash": "04664d2353bbb97a",
+    "tags": [
+      "colorscale"
+    ]
+  },
+  "fixtures/colorscale_scatter_noscale.json": {
+    "hash": "b19cd221e37faee9",
+    "tags": [
+      "colorscale"
+    ]
+  },
   "fixtures/colorway_cycling.json": {
     "hash": "93254ea65d9b09b0",
     "tags": []
@@ -1991,6 +2211,13 @@
       "category_axis"
     ]
   },
+  "proxy/tmpl_colorscale_constraint.json": {
+    "hash": "a88aa08e1a0133a0",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
   "proxy/tmpl_gl2d_ultra_zoom.json": {
     "hash": "bc824ca651cb2461",
     "tags": [
@@ -2145,6 +2372,21 @@
     "hash": "37d8261c7c481ecd",
     "tags": [
       "marker_style"
+    ]
+  },
+  "proxy/tmpl_scatter-colorscale-colorbar.json": {
+    "hash": "225941dcf5e800da",
+    "tags": [
+      "axis_range",
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "proxy/tmpl_scatter-marker-line-colorscales.json": {
+    "hash": "ed464f60fec4cf38",
+    "tags": [
+      "axis_range",
+      "colorscale"
     ]
   },
   "proxy/tmpl_scatter_fill_no_opacity.json": {
@@ -2313,6 +2555,14 @@
       "axis_range",
       "category_axis",
       "bar"
+    ]
+  },
+  "realistic/bar_gap_lifeexp_japan_color.json": {
+    "hash": "ed2bfa2cedf21588",
+    "tags": [
+      "bar",
+      "colorscale",
+      "colorbar"
     ]
   },
   "realistic/bar_gap_oceania_2007.json": {
@@ -2766,6 +3016,21 @@
       "legend_position"
     ]
   },
+  "realistic/scatter_carshare_centroids.json": {
+    "hash": "8c34c5286118f81e",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
+  "realistic/scatter_carshare_peak.json": {
+    "hash": "5f5cf7148ac1dabb",
+    "tags": [
+      "rich_text",
+      "colorscale",
+      "colorbar"
+    ]
+  },
   "realistic/scatter_election_coderre_bergeron.json": {
     "hash": "b1bf8181f99fb89d",
     "tags": []
@@ -2835,6 +3100,13 @@
     "hash": "a8f2dde7ae5e25b4",
     "tags": []
   },
+  "realistic/scatter_go_experiment_colorscale.json": {
+    "hash": "7981063726fe0ff8",
+    "tags": [
+      "colorscale",
+      "colorbar"
+    ]
+  },
   "realistic/scatter_go_iris_by_species.json": {
     "hash": "8d096f72036efc34",
     "tags": [
@@ -2849,6 +3121,14 @@
   "realistic/scatter_go_tips_styled.json": {
     "hash": "869674cc6eaf1a6d",
     "tags": []
+  },
+  "realistic/scatter_iris_continuous.json": {
+    "hash": "3e4f88ae74068601",
+    "tags": [
+      "axis_range",
+      "colorscale",
+      "colorbar"
+    ]
   },
   "realistic/scatter_iris_petal_width_petal_length.json": {
     "hash": "6e043d8ab669d116",

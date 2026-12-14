@@ -50,7 +50,11 @@ pub const RICH_TEXT: &str = "rich_text";
 /// A font feature (variant, shadow, textcase, unusual weight).
 pub const FONT_FEATURE: &str = "font_feature";
 /// A scatter feature not drawn yet (fill, error bars, text mode, ...;
-/// `stackgroup` on a log axis).
+/// `stackgroup` on a log axis). Since phase 4 (D4) a `marker.color` or
+/// `marker.line.color` array of numbers coloured by a colour scale is
+/// drawn; still refused here: a colour scale on `line.color`, a scaled
+/// colour that is not an array of numbers (and nulls), and a scale on a
+/// trace that calc never runs (legend-only).
 pub const TRACE_FEATURE: &str = "trace_feature";
 /// `scattermode: group`.
 pub const SCATTERMODE: &str = "scattermode";
@@ -62,7 +66,10 @@ pub const SEPARATORS: &str = "separators";
 /// an empty plot area with different defaults.
 pub const NO_VISIBLE_DATA: &str = "no_visible_data";
 /// A layout component that is not drawn natively (shapes, annotations,
-/// images, sliders, updatemenus, colorbars, ...).
+/// images, sliders, updatemenus, ...). Colour bars and the colour axes
+/// the traces use left this reason in phase 4 (D4); a `layout.coloraxis*`
+/// no trace uses, and `layout.colorscale` in a figure without a colour
+/// scale, still give it.
 pub const LAYOUT_COMPONENT: &str = "layout_component";
 
 /// A category-axis feature not drawn natively: `categoryorder` by value,
@@ -83,14 +90,27 @@ pub const DATE_FEATURE: &str = "date_feature";
 /// A bar-trace feature not drawn natively: text on the bars, rounded
 /// corners (`marker.cornerradius`, `barcornerradius`), `barnorm`, `base`,
 /// array `offset` / `width`, per-bar arrays other than a full list of
-/// colour strings in `marker.color`, colour scales, patterns, error bars
-/// and `cliponaxis: false`; bars whose position axis is log.
+/// colour strings or (phase 4, D4) a colour-scaled array of numbers in
+/// `marker.color`, a colour scale on `marker.line.color`, patterns, error
+/// bars and `cliponaxis: false`; bars whose position axis is log.
 pub const BAR_FEATURE: &str = "bar_feature";
 
 /// A feature tag the figure needs is not allowed for this render
 /// (`PLOTKILN_NATIVE_DENY`, or a caller that restricted the tags). The
 /// detail names the tag and the path that needed it.
 pub const TAG_DENIED: &str = "tag_denied";
+
+/// A colour-bar option the native renderer does not draw (phase 4, D4):
+/// `xref` / `yref` `'container'`, `ticklabelposition` other than
+/// `'outside'`, a title with markup, a horizontal bar above the plot
+/// (`yanchor: 'bottom'`, `y >= 1`, its default place) with a title, the
+/// placeholder included (plotly.js moves the figure's other titles for
+/// it), a horizontal bar with a border or a background of its own (it
+/// hides the end labels that cross it), and a horizontal bar's bottom
+/// title with no tick labels (plotly.js throws there; refused when drawn).
+/// A colour-bar `tickformat` gives [`TICKFORMAT`]; `ticklabelstep` and
+/// `labelalias` give [`TICK_LABEL_STYLE`].
+pub const COLORBAR: &str = "colorbar";
 
 /// Every gate reason, for docs and the benchmark.
 pub const ALL: &[&str] = &[
@@ -122,4 +142,5 @@ pub const ALL: &[&str] = &[
     DATE_FEATURE,
     BAR_FEATURE,
     TAG_DENIED,
+    COLORBAR,
 ];

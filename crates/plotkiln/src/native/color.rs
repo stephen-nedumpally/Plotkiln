@@ -226,6 +226,13 @@ pub fn rgba_array(cstr: &str) -> [f64; 4] {
     ]
 }
 
+/// `[r, g, b, a]` (r, g, b in 0..255, unrounded) as a colour string.
+///
+/// Port of `src/components/color/index.js` `rgbaArrayToString`.
+pub fn rgba_array_to_string(c: [f64; 4]) -> String {
+    format_rgb(c[0] / 255.0, c[1] / 255.0, c[2] / 255.0, Some(c[3]))
+}
+
 /// The two style values plotly.js's `Color.stroke` / `Color.fill` set:
 /// the colour as `rgb(r, g, b)` and its alpha for `stroke-opacity` /
 /// `fill-opacity`.

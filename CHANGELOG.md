@@ -44,6 +44,38 @@ summary is written when the phase closes.
   `stackgroup` on a log size axis (`trace_feature`), bars with a log
   position axis (`bar_feature`) and non-canonical string `dtick`s
   (`unsupported_value`).
+- **Colour scales and colour bars on the native route** (D4 and its part
+  of D11; review findings P9, A6). Scatter `marker.color` and
+  `marker.line.color` and bar `marker.color` arrays of numbers on a colour
+  scale, under the new tag `colorscale`, and their colour bars under the
+  new tag `colorbar`; neither is approved for `auto` yet. Ports of
+  colorscale/defaults.js and calc.js (`cauto`, `cmin`/`cmax`/`cmid`, equal
+  ends widened by 0.5, `autocolorscale` with `layout.colorscale`, named
+  scales, `reversescale`, `layout.coloraxis*` shared across traces), the
+  colour function (d3 linear interpolation with clamping), and
+  colorbar/defaults.js and draw.js (placement in paper units, both
+  orientations, title sides, ticks on a hidden axis, the gradient fill,
+  outline and box, the margin push after the legend). As `Plotly.toImage`
+  does, the colour bars are drawn once more after the margins settle, and
+  a margin change there replots. Legend swatches take plotly.js's colours
+  (the middle of the scale for a bar, black for a scatter marker on a
+  colour axis). New gate code `colorbar` for what is not ported (see
+  `docs/api/cli.json`); colour bars leave `layout_component`, scaled colour
+  arrays leave `trace_feature` and `bar_feature`. A template's trace
+  defaults no longer drop a trace's `marker.coloraxis` (the subplot-id
+  coerce keeps a value that differs from the default, as plotly.js does).
+  `plotkiln inspect` dumps the resolved colour scales with each point's
+  colour and every colour bar (box, fill and gradient, outline, ticks,
+  title, transform and bounding box); `native_diff.py` compares them
+  (categories `colorbars` and `colors`). 31 new fixtures, the 10
+  evidence-set figures, 3 proxy, 5 realistic and 4 mock figures become
+  native and are identical in `native_diff.py` and in pixels; the SVG of
+  every figure that was native before is unchanged. Still refused:
+  colour-bar titles with markup, `ticklabelposition` other than
+  `outside`, `'container'` placement and horizontal bars above the plot
+  with a title or with a border or background (`colorbar`), a colour
+  scale on bar `marker.line.color` (`bar_feature`) and on legend-only
+  traces (`trace_feature`).
 
 ### Changed
 

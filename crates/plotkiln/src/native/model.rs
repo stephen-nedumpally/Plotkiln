@@ -8,6 +8,7 @@
 
 use serde_json::Value;
 
+use super::components::colorscale::{ColorAxis, LayoutScales, Scaled};
 use super::tags::TagSet;
 use super::ticks::{Dtick, MinorLogLabels, TickFormat, TickMode};
 
@@ -527,6 +528,18 @@ pub struct Scatter {
     pub marker_line_width: PerPoint<f64>,
     /// `marker.line.color`: one colour, or a valid colour string per point.
     pub marker_line_color: PerPoint<String>,
+    /// `marker.color` coloured by a colour scale (phase 4, D4): the values
+    /// and the scale. Calc turns them into `marker_color`
+    /// ([`colorscale::resolve`](crate::native::components::colorscale::resolve)).
+    pub marker_scale: Option<Box<Scaled>>,
+    /// `marker.line.color` coloured by a colour scale, as `marker_scale`.
+    pub marker_line_scale: Option<Box<Scaled>>,
+    /// The legend marker's fill when it differs from the first point's
+    /// colour: a marker on a colour axis, which legend/style.js draws
+    /// with `Color.fill(value)` (`minExtend` drops `_colorAx`), black.
+    pub legend_marker_color: Option<String>,
+    /// The legend marker's line colour, as `legend_marker_color`.
+    pub legend_marker_line_color: Option<String>,
     /// `line.color` (lines only).
     pub line_color: String,
     /// `line.width`.
@@ -712,6 +725,12 @@ pub struct Bar {
     pub marker_opacity: f64,
     /// `marker.line.color` (one colour).
     pub marker_line_color: String,
+    /// `marker.color` coloured by a colour scale (phase 4, D4); calc turns
+    /// it into `marker_color` and `legend_color`.
+    pub marker_scale: Option<Box<Scaled>>,
+    /// The legend swatch colour when `marker_scale` is set (the colour in
+    /// the middle of the scale), filled in after calc.
+    pub legend_color: Option<String>,
     /// `marker.line.width` (one width).
     pub marker_line_width: f64,
     /// `width` (bar width in position-axis units), when set.
@@ -791,6 +810,11 @@ pub struct FullFigure {
     pub traces: Vec<Trace>,
     /// The feature tags the gate admitted (empty for the phase-2 base).
     pub features: TagSet,
+    /// The colour axes the drawn traces use (`layout.coloraxis*`, phase 4,
+    /// D4), in the order the traces first name them.
+    pub color_axes: Vec<ColorAxis>,
+    /// `layout.colorscale` (the scales `autocolorscale` picks from).
+    pub layout_scales: LayoutScales,
 }
 
 /// A trace that passed the gate. The set of trace types is closed: every

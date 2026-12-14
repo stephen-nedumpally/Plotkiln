@@ -699,7 +699,7 @@ fn axis(
 /// The number-label part of tick_label_defaults.js (`tickformat`,
 /// `tickformatstops`, `showexponent`, `exponentformat`, `minexponent`,
 /// `separatethousands`), read on axes other than category ones.
-fn number_format(
+pub(super) fn number_format(
     gate: &mut Gate,
     co: &Co,
     format: &mut TickFormat,
@@ -781,14 +781,14 @@ pub(crate) fn automargin_flags(v: &Value) -> Vec<String> {
 }
 
 /// `layout.separators` as `[decimal, thousands]`.
-fn separators(s: &str) -> [char; 2] {
+pub(super) fn separators(s: &str) -> [char; 2] {
     let mut it = s.chars();
     let d = it.next().unwrap_or('.');
     let t = it.next().unwrap_or('\0');
     [d, t]
 }
 
-fn show_exponent(v: &Value) -> ShowExponent {
+pub(super) fn show_exponent(v: &Value) -> ShowExponent {
     match js_str(v).as_str() {
         "first" => ShowExponent::First,
         "last" => ShowExponent::Last,
@@ -800,7 +800,7 @@ fn show_exponent(v: &Value) -> ShowExponent {
 /// Port of src/plots/cartesian/show_dflt.js `getShowAttrDflt` on the input
 /// axis: the common value of `showexponent`, `showtickprefix` and
 /// `showticksuffix` when the user set them alike (or set one).
-fn show_attr_dflt(co: &Co) -> Option<Value> {
+pub(super) fn show_attr_dflt(co: &Co) -> Option<Value> {
     let attrs = ["showexponent", "showtickprefix", "showticksuffix"];
     let set: Vec<&Value> = attrs.iter().filter_map(|a| co.peek(a)).collect();
     // `containerIn[a] !== undefined` also counts a JSON null; plotly.js
@@ -814,25 +814,30 @@ fn show_attr_dflt(co: &Co) -> Option<Value> {
 }
 
 /// What `tick_value_defaults.js` fills in.
-struct TickValues {
-    mode: TickMode,
-    nticks: Value,
-    tick0: f64,
-    dtick: f64,
+pub(super) struct TickValues {
+    pub(super) mode: TickMode,
+    pub(super) nticks: Value,
+    pub(super) tick0: f64,
+    pub(super) dtick: f64,
     /// Date axes: `dtick` `'M<n>'` as `n`.
     dtick_months: Option<f64>,
     dtick_log: Option<Dtick>,
     /// Linear axes: the values. Category axes: filled in by
     /// [`finish_categories`] from `tickvals_in`.
-    tickvals: Vec<f64>,
+    pub(super) tickvals: Vec<f64>,
     /// `tickvals` as given (strings and numbers), category axes only.
     tickvals_in: Vec<Value>,
-    ticktext: Vec<String>,
+    pub(super) ticktext: Vec<String>,
 }
 
 /// Port of src/plots/cartesian/tick_value_defaults.js for a linear,
 /// date or category axis; `prefix` is `""` or `"minor."`.
-fn tick_values(gate: &mut Gate, co: &Co, prefix: &str, kind: AxisType) -> Gated<TickValues> {
+pub(super) fn tick_values(
+    gate: &mut Gate,
+    co: &Co,
+    prefix: &str,
+    kind: AxisType,
+) -> Gated<TickValues> {
     let is_cat = kind == AxisType::Category;
     // readInput: user value, else the template's.
     let read = |gate: &mut Gate, a: &str| -> Option<Value> {

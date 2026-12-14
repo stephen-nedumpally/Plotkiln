@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "x": ["a", "b", "c", "d"], "y": [4, 2, 5, 3], "marker": {"color": [4, 2, 5, 3], "coloraxis": "coloraxis"}, "showlegend": false}], "layout": {"width": 600, "height": 420, "coloraxis": {"colorbar": {"title": {"text": "y"}}, "colorscale": [[0, "#0d0887"], [0.5, "#cc4778"], [1, "#f0f921"]]}}}

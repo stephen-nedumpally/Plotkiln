@@ -10,7 +10,9 @@
 
 use serde_json::Value;
 
+use super::colorscale;
 use super::grouping::AlignmentGroups;
+use super::layout::Globals;
 use super::scatter::{
     error_bar_defaults, has_colorscale, period_defaults, xy_defaults, zorder_defaults, XyIn,
 };
@@ -18,6 +20,7 @@ use super::trace::{Common, TraceOut};
 use super::{fail, js_str, num, truthy, Co, Gate, Gated};
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
+use crate::native::components::colorscale::Scaled;
 use crate::native::jsnum::js_string;
 use crate::native::model::{
     Bar, BarLayout, BarMode, Column, Orientation, PerPoint, Trace, Visible,
@@ -40,6 +43,7 @@ pub(super) struct BarDefaults {
     offset: Option<f64>,
     alignmentgroup: String,
     offsetgroup: String,
+    marker_scale: Option<Scaled>,
 }
 
 impl BarDefaults {
@@ -69,6 +73,8 @@ impl BarDefaults {
             offsetgroup: self.offsetgroup,
             offset_index: 0,
             n_offset_groups: 0,
+            marker_scale: self.marker_scale.map(Box::new),
+            legend_color: None,
         }
     }
 }
@@ -113,6 +119,7 @@ pub(super) fn bar_defaults<'a>(
     co: &Co<'a>,
     default_color: &str,
     visible: Visible,
+    globals: &Globals,
 ) -> Gated<(XyIn<'a>, Option<BarDefaults>)> {
     let (xy_in, xy) = xy_defaults(gate, co)?;
     let len = xy.len;
@@ -192,10 +199,24 @@ pub(super) fn bar_defaults<'a>(
 
     // ---- style_defaults.js ----
     let mcolor = co.coerce(gate, "marker.color", Some(Value::from(default_color)));
-    if has_colorscale(co, "marker") {
-        return fail(reason::BAR_FEATURE, co.path("marker.color"));
-    }
+    // Histogram hook (phase 4, D1): a histogram's style defaults colour
+    // its bars by a scale through this same call.
+    let marker_scale = if has_colorscale(co, "marker") {
+        Some(colorscale::trace_scale(
+            gate,
+            co,
+            "marker.",
+            &mcolor,
+            len,
+            reason::BAR_FEATURE,
+            globals,
+        )?)
+    } else {
+        None
+    };
     let marker_color = match &mcolor {
+        // calc fills in the colours (`colorscale::resolve`)
+        _ if marker_scale.is_some() => PerPoint::Array(vec![color::DEFAULT_LINE.to_string(); len]),
         Value::Array(a) => {
             // A legend-only trace has no calcdata: its swatch would read
             // the array as one colour. Short arrays leave bars with the
@@ -266,6 +287,7 @@ pub(super) fn bar_defaults<'a>(
             offset,
             alignmentgroup,
             offsetgroup,
+            marker_scale,
         }),
     ))
 }

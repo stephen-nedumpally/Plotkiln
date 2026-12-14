@@ -1,0 +1,1 @@
+{"data": [{"type": "scatter", "mode": "markers", "x": [1, 2, 3, 4, 5, 6], "y": [2, 5, 3, 6, 4, 7], "marker": {"color": [-3, -1, 0, 2, 5, 8], "colorscale": "RdBu", "cmid": 0, "showscale": true, "size": 12}}], "layout": {"width": 600, "height": 420}}

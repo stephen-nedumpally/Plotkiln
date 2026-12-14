@@ -200,9 +200,12 @@ fn bar_trace(d: &mut Diff, t: &Bar, g: &Value) {
     };
     d.eq(&p("orientation"), json!(o), g.get("orientation"));
     let gm = &g["marker"];
-    let color = match &t.marker_color {
-        PerPoint::Scalar(c) => json!(c),
-        PerPoint::Array(a) => json!(a),
+    // on a colour scale, the full trace keeps the numbers (the colours
+    // come in calc, phase 4, D4)
+    let color = match (&t.marker_scale, &t.marker_color) {
+        (Some(s), _) => json!(s.values),
+        (None, PerPoint::Scalar(c)) => json!(c),
+        (None, PerPoint::Array(a)) => json!(a),
     };
     d.eq(&p("marker.color"), color, gm.get("color"));
     d.eq(
@@ -502,7 +505,13 @@ fn trace(d: &mut Diff, t: &Scatter, g: &Value) {
             t.marker_symbol.clone(),
             gm.get("symbol"),
         );
-        d.eq(&p("marker.color"), pp(&t.marker_color), gm.get("color"));
+        // on a colour scale, the full trace keeps the numbers (the colours
+        // come in calc, phase 4, D4)
+        let color = match &t.marker_scale {
+            Some(s) => json!(s.values),
+            None => pp(&t.marker_color),
+        };
+        d.eq(&p("marker.color"), color, gm.get("color"));
         d.eq(
             &p("marker.opacity"),
             pp(&t.marker_opacity),
@@ -538,11 +547,11 @@ fn trace(d: &mut Diff, t: &Scatter, g: &Value) {
             gml.get("width"),
         );
         if *t.marker_line_width.first() > 0.0 || matches!(t.marker_line_width, PerPoint::Array(_)) {
-            d.eq(
-                &p("marker.line.color"),
-                pp(&t.marker_line_color),
-                gml.get("color"),
-            );
+            let color = match &t.marker_line_scale {
+                Some(s) => json!(s.values),
+                None => pp(&t.marker_line_color),
+            };
+            d.eq(&p("marker.line.color"), color, gml.get("color"));
         }
     }
 }
@@ -1089,7 +1098,8 @@ fn gate_draws_marker_styles_and_refuses_the_rest() {
         json!({"marker": {"symbol": [true, "x", "y"]}}),
         json!({"marker": {"color": ["red", "blue"]}}),
         json!({"marker": {"color": ["red", "blue", "nope"]}}),
-        json!({"marker": {"color": [1, 2, 3]}}),
+        // (numbers on a colour scale are drawn since phase 4, D4: see
+        // gate_admits_colour_scales_and_refuses_what_is_not_ported)
         json!({"marker": {"opacity": [0.5, "0.5", 1]}}),
         json!({"marker": {"opacity": [0.5, 1]}}),
         json!({"marker": {"line": {"width": [1, null, 2]}}}),
@@ -1184,5 +1194,84 @@ fn gate_admits_log_axes_and_refuses_what_is_not_ported() {
         gate_reason(json!({"data": [{"type": "bar", "x": [1, 10], "y": [1, 2]}],
             "layout": {"yaxis": {"type": "log"}}})),
         None
+    );
+}
+
+#[test]
+fn gate_admits_colour_scales_and_refuses_what_is_not_ported() {
+    use crate::native::tags::{Tag, TagSet};
+    let sc = |marker: Value| json!({"data": [{"y": [1, 2, 3], "marker": marker}]});
+    let scaled = |cb: Value| sc(json!({"color": [1, 2, 3], "showscale": true, "colorbar": cb}));
+    // admitted, with the colorscale and colorbar tags
+    let full = supply(&scaled(json!({})), 700.0, 500.0).unwrap();
+    assert!(full.features.contains(Tag::Colorscale));
+    assert!(full.features.contains(Tag::Colorbar));
+    // a scale with no bar records colorscale only
+    let full = supply(&sc(json!({"color": [1, 2, 3]})), 700.0, 500.0).unwrap();
+    assert!(full.features.contains(Tag::Colorscale));
+    assert!(!full.features.contains(Tag::Colorbar));
+    for denied in [Tag::Colorscale, Tag::Colorbar] {
+        assert_eq!(
+            crate::native::supply_defaults_with(
+                &scaled(json!({})),
+                700.0,
+                500.0,
+                TagSet::landed().difference(TagSet::from_tags(&[denied]))
+            )
+            .err()
+            .map(|e| e.reason),
+            Some(reason::TAG_DENIED),
+            "{denied}"
+        );
+    }
+    // a shared colour axis, and bar colours on a scale
+    let axis = json!({
+        "data": [
+            {"y": [1, 2], "marker": {"color": [1, 2], "coloraxis": "coloraxis"}},
+            {"type": "bar", "y": [1, 2], "marker": {"color": [3, 4], "coloraxis": "coloraxis"}}
+        ],
+        "layout": {"coloraxis": {"colorscale": "Viridis"}}
+    });
+    assert_eq!(gate_reason(axis), None);
+    // colour bar options that are not ported
+    for cb in [
+        json!({"xref": "container"}),
+        json!({"yref": "container"}),
+        json!({"ticklabelposition": "inside"}),
+        json!({"title": {"text": "two<br>lines"}}),
+        // a horizontal bar at its default place moves its title
+        json!({"orientation": "h", "title": {"text": "t"}}),
+        json!({"orientation": "h", "y": -0.3, "borderwidth": 1}),
+    ] {
+        assert_eq!(
+            gate_reason(scaled(cb.clone())),
+            Some(reason::COLORBAR),
+            "{cb}"
+        );
+    }
+    for cb in [
+        json!({"labelalias": {"1": "one"}}),
+        json!({"ticklabelstep": 2}),
+    ] {
+        assert_eq!(
+            gate_reason(scaled(cb.clone())),
+            Some(reason::TICK_LABEL_STYLE),
+            "{cb}"
+        );
+    }
+    // scales the draw code does not apply
+    assert_eq!(
+        gate_reason(json!({"data": [{"type": "bar", "y": [1, 2],
+            "marker": {"line": {"color": [1, 2]}}}]})),
+        Some(reason::BAR_FEATURE)
+    );
+    assert_eq!(
+        gate_reason(json!({"data": [{"y": [1, 2], "visible": "legendonly",
+            "marker": {"color": [1, 2]}}]})),
+        Some(reason::TRACE_FEATURE)
+    );
+    assert_eq!(
+        gate_reason(sc(json!({"color": [1, "red", 3]}))),
+        Some(reason::TRACE_FEATURE)
     );
 }

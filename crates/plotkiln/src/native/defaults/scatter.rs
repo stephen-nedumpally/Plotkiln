@@ -10,10 +10,13 @@
 
 use serde_json::Value;
 
+use super::colorscale;
+use super::layout::Globals;
 use super::trace::{Common, TraceOut};
 use super::{fail, js_str, num, truthy, Co, Gate, Gated};
-use crate::native::coerce::{is_numeric, js_to_number};
+use crate::native::coerce::{is_numeric, is_valid_scale, js_to_number};
 use crate::native::color;
+use crate::native::components::colorscale::Scaled;
 use crate::native::convert::clean_junk;
 use crate::native::dates::{date_time_2ms, DateMs};
 use crate::native::model::{
@@ -239,6 +242,8 @@ pub(super) struct ScatterDefaults {
     fill: Fill,
     fillcolor: String,
     stack: Option<StackOpts>,
+    marker_scale: Option<Scaled>,
+    marker_line_scale: Option<Scaled>,
 }
 
 impl ScatterDefaults {
@@ -277,6 +282,10 @@ impl ScatterDefaults {
             fill: self.fill,
             fillcolor: self.fillcolor,
             stack: self.stack,
+            marker_scale: self.marker_scale.map(Box::new),
+            marker_line_scale: self.marker_line_scale.map(Box::new),
+            legend_marker_color: None,
+            legend_marker_line_color: None,
         }
     }
 }
@@ -399,6 +408,7 @@ pub(super) fn scatter_defaults<'a>(
     default_color: &str,
     index: usize,
     stacks: &mut StackState,
+    globals: &Globals,
 ) -> Gated<(XyIn<'a>, Option<ScatterDefaults>)> {
     let (xy_in, xy) = xy_defaults(gate, co)?;
     let len = xy.len;
@@ -482,11 +492,13 @@ pub(super) fn scatter_defaults<'a>(
             groupnorm: GroupNorm::None,
             interpolate: false,
         }),
+        marker_scale: None,
+        marker_line_scale: None,
     };
 
     s.len = len;
     if has_markers {
-        marker_defaults(gate, co, default_color, &mut s)?;
+        marker_defaults(gate, co, default_color, &mut s, globals)?;
     } else {
         co.skip(gate, "marker");
     }
@@ -839,7 +851,7 @@ pub(super) fn has_colorscale(co: &Co, container: &str) -> bool {
     array_with_number
         || c.get("showscale") == Some(&Value::Bool(true))
         || (numeric("cmin") && numeric("cmax"))
-        || c.get("colorscale").is_some_and(|v| !v.is_null())
+        || c.get("colorscale").is_some_and(is_valid_scale)
         || c.get("colorbar").is_some_and(Value::is_object)
 }
 
@@ -906,6 +918,7 @@ fn marker_defaults(
     co: &Co,
     default_color: &str,
     s: &mut ScatterDefaults,
+    globals: &Globals,
 ) -> Gated<()> {
     let is_bubble = co.peek("marker.size").is_some_and(Value::is_array);
     let line_color_in = co.peek("line.color");
@@ -983,9 +996,21 @@ fn marker_defaults(
         Some(Value::from(default_color.clone())),
     );
     if has_colorscale(co, "marker") {
-        return fail(reason::TRACE_FEATURE, co.path("marker.color"));
+        let scaled = colorscale::trace_scale(
+            gate,
+            co,
+            "marker.",
+            &mcolor,
+            s.len,
+            reason::TRACE_FEATURE,
+            globals,
+        )?;
+        // calc fills in the colours (`colorscale::resolve`)
+        s.marker_color = PerPoint::Array(vec![color::DEFAULT_LINE.to_string(); s.len]);
+        s.marker_scale = Some(scaled);
+    } else {
+        s.marker_color = per_point_colors(gate, co, "marker.color", &mcolor, s.len)?;
     }
-    s.marker_color = per_point_colors(gate, co, "marker.color", &mcolor, s.len)?;
 
     // selected / unselected: interaction only.
     // `traceOut.marker.color !== lineColor` (an array is never equal).
@@ -1000,9 +1025,20 @@ fn marker_defaults(
     };
     let mlc = co.coerce(gate, "marker.line.color", Some(Value::from(default_mlc)));
     if has_colorscale(co, "marker.line") {
-        return fail(reason::TRACE_FEATURE, co.path("marker.line.color"));
+        let scaled = colorscale::trace_scale(
+            gate,
+            co,
+            "marker.line.",
+            &mlc,
+            s.len,
+            reason::TRACE_FEATURE,
+            globals,
+        )?;
+        s.marker_line_color = PerPoint::Array(vec![color::DEFAULT_LINE.to_string(); s.len]);
+        s.marker_line_scale = Some(scaled);
+    } else {
+        s.marker_line_color = per_point_colors(gate, co, "marker.line.color", &mlc, s.len)?;
     }
-    s.marker_line_color = per_point_colors(gate, co, "marker.line.color", &mlc, s.len)?;
     let mlw = co.coerce(
         gate,
         "marker.line.width",
