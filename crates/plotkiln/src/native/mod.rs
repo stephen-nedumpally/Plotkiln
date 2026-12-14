@@ -46,12 +46,18 @@ pub mod components;
 pub mod convert;
 #[doc(hidden)]
 pub mod dates;
+/// The cooperative native deadline (phase 4, D9).
+#[doc(hidden)]
+pub mod deadline;
 #[doc(hidden)]
 pub mod defaults;
 #[doc(hidden)]
 pub mod draw;
 #[doc(hidden)]
 pub mod geom;
+/// Histogram calc (phase 4, D1).
+#[doc(hidden)]
+pub mod histogram;
 #[doc(hidden)]
 pub mod jsnum;
 #[doc(hidden)]
@@ -94,7 +100,7 @@ pub use model::FullFigure;
 pub use tags::{Tag, TagSet, TAGS};
 
 /// Trace types the native renderer can draw (in some configurations).
-pub const NATIVE_TRACES: &[&str] = &["bar", "scatter"];
+pub const NATIVE_TRACES: &[&str] = &["bar", "histogram", "scatter"];
 
 /// Deprecated since phase 3: feature-set names. A figure reports
 /// `scatter_linear` when it has no feature tags and `tagged` otherwise;
@@ -131,6 +137,9 @@ pub enum Failure {
     NotEligible(NotEligible),
     /// A bug or an internal limit.
     Error(Error),
+    /// The native render ran past its deadline (phase 4, D9; see
+    /// [`deadline`]): `auto` falls back with reason `native_deadline`.
+    Deadline,
 }
 
 impl Failure {
@@ -142,7 +151,17 @@ impl Failure {
                 detail: ne.detail,
             },
             Failure::Error(e) => e,
+            Failure::Deadline => Error::Native(Failure::deadline_message()),
         }
+    }
+
+    /// The message of a [`Failure::Deadline`]: it starts with the code
+    /// `native_deadline`.
+    fn deadline_message() -> String {
+        format!(
+            "{}: the native render ran past its time limit",
+            crate::router::reason::NATIVE_DEADLINE
+        )
     }
 
     /// The route reason and detail `auto` records when it falls back.
@@ -150,6 +169,10 @@ impl Failure {
         match self {
             Failure::NotEligible(ne) => (ne.reason, ne.detail.clone()),
             Failure::Error(e) => (NATIVE_BAILED, e.to_string()),
+            Failure::Deadline => (
+                crate::router::reason::NATIVE_DEADLINE,
+                Failure::deadline_message(),
+            ),
         }
     }
 }
@@ -202,7 +225,7 @@ pub fn supply_defaults_with(
 pub fn render(full: FullFigure, fonts: &Arc<Fonts>) -> Result<NativeOutput, Failure> {
     let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let t0 = Instant::now();
-        let tree = plot::layout_figure(&full, fonts).map_err(Failure::NotEligible)?;
+        let tree = plot::layout_figure(&full, fonts)?;
         let layout = t0.elapsed();
         let t1 = Instant::now();
         let svg = svg::write(&tree);

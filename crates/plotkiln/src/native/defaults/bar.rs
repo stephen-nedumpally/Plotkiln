@@ -20,7 +20,7 @@ use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
 use crate::native::jsnum::js_string;
 use crate::native::model::{
-    Bar, BarLayout, BarMode, Column, Orientation, PerPoint, Trace, Visible,
+    AxisType, Bar, BarLayout, BarMode, Column, Orientation, PerPoint, Trace, Visible,
 };
 use crate::native::reason;
 use crate::native::schema::Table;
@@ -98,12 +98,119 @@ fn validate_cornerradius(r: &Value) -> Option<Value> {
 /// A corner radius that draws square corners: undefined or the number 0.
 /// `"0%"` is refused because the legend swatch draws a rounded path for
 /// any truthy radius.
-fn square_corners(r: &Value) -> bool {
+pub(super) fn square_corners(r: &Value) -> bool {
     match validate_cornerradius(r) {
         None => true,
         Some(Value::Number(n)) => n.as_f64() == Some(0.0),
         Some(_) => false,
     }
+}
+
+/// Port of src/traces/bar/defaults.js `handleText` with every module
+/// option on (bar and histogram): text is refused with `code` wherever it
+/// would be drawn.
+pub(super) fn text_defaults(gate: &mut Gate, co: &Co, code: &'static str) -> Gated<()> {
+    let text = co.coerce(gate, "text", None);
+    let has_text = match &text {
+        Value::Array(a) => a.iter().any(truthy),
+        v => truthy(v),
+    };
+    let textposition = co.coerce(gate, "textposition", None);
+    if textposition.is_array() {
+        return fail(code, co.path("textposition"));
+    }
+    let textposition = js_str(&textposition);
+    if matches!(textposition.as_str(), "inside" | "outside" | "auto") {
+        if has_text {
+            return fail(code, co.path("text"));
+        }
+        let tt = co.coerce(gate, "texttemplate", None);
+        if truthy(&tt) || tt.as_array().is_some_and(|a| a.iter().any(truthy)) {
+            return fail(code, co.path("texttemplate"));
+        }
+        let clip = co.coerce(gate, "cliponaxis", None);
+        if !truthy(&clip) {
+            return fail(code, co.path("cliponaxis"));
+        }
+    } else {
+        co.skip(gate, "cliponaxis");
+        co.skip(gate, "texttemplate");
+    }
+    // Fonts and placement of the text: read only for text, which is
+    // refused above or not drawn.
+    for a in [
+        "textfont",
+        "insidetextfont",
+        "outsidetextfont",
+        "constraintext",
+        "textangle",
+        "insidetextanchor",
+        "texttemplatefallback",
+    ] {
+        co.skip(gate, a);
+    }
+
+    Ok(())
+}
+
+/// What [`style_defaults`] coerced.
+pub(super) struct StyleIn {
+    /// `marker.color`: a colour, or an array the module checks.
+    pub(super) mcolor: Value,
+    /// `marker.line.color`.
+    pub(super) lcolor: Value,
+    /// `marker.line.width`.
+    pub(super) lwidth: Value,
+    /// `marker.opacity`.
+    pub(super) mopacity: Value,
+}
+
+/// Port of src/traces/bar/style_defaults.js (bar and histogram) and
+/// `Lib.coercePattern`, refusing what is not drawn with `code`.
+pub(super) fn style_defaults(
+    gate: &mut Gate,
+    co: &Co,
+    default_color: &str,
+    code: &'static str,
+) -> Gated<StyleIn> {
+    let mcolor = co.coerce(gate, "marker.color", Some(Value::from(default_color)));
+    if has_colorscale(co, "marker") {
+        return fail(code, co.path("marker.color"));
+    }
+    let lcolor = co.coerce(
+        gate,
+        "marker.line.color",
+        Some(Value::from(color::DEFAULT_LINE)),
+    );
+    if lcolor.is_array() || has_colorscale(co, "marker.line") {
+        return fail(code, co.path("marker.line.color"));
+    }
+    let lwidth = co.coerce(gate, "marker.line.width", None);
+    if lwidth.is_array() {
+        return fail(code, co.path("marker.line.width"));
+    }
+    let mopacity = co.coerce(gate, "marker.opacity", None);
+    if mopacity.is_array() {
+        return fail(code, co.path("marker.opacity"));
+    }
+    // coercePattern: the rest of the pattern is read only with a shape or
+    // a path.
+    let shape = co.coerce(gate, "marker.pattern.shape", None);
+    if truthy(&shape) || shape.as_array().is_some_and(|a| a.iter().any(truthy)) {
+        return fail(code, co.path("marker.pattern.shape"));
+    }
+    let path = co.coerce(gate, "marker.pattern.path", None);
+    if truthy(&path) || path.as_array().is_some_and(|a| a.iter().any(truthy)) {
+        return fail(code, co.path("marker.pattern.path"));
+    }
+    co.skip(gate, "marker.pattern");
+
+    Ok(StyleIn {
+        mcolor,
+        lcolor,
+        lwidth,
+        mopacity,
+    })
 }
 
 /// Port of src/traces/bar/defaults.js `supplyDefaults` and
@@ -149,53 +256,9 @@ pub(super) fn bar_defaults<'a>(
     let offset = scalar("offset")?;
     let width = scalar("width")?;
 
-    // ---- text: handleText ----
-    let text = co.coerce(gate, "text", None);
-    let has_text = match &text {
-        Value::Array(a) => a.iter().any(truthy),
-        v => truthy(v),
-    };
-    let textposition = co.coerce(gate, "textposition", None);
-    if textposition.is_array() {
-        return fail(reason::BAR_FEATURE, co.path("textposition"));
-    }
-    let textposition = js_str(&textposition);
-    if matches!(textposition.as_str(), "inside" | "outside" | "auto") {
-        if has_text {
-            return fail(reason::BAR_FEATURE, co.path("text"));
-        }
-        let tt = co.coerce(gate, "texttemplate", None);
-        if truthy(&tt) || tt.as_array().is_some_and(|a| a.iter().any(truthy)) {
-            return fail(reason::BAR_FEATURE, co.path("texttemplate"));
-        }
-        let clip = co.coerce(gate, "cliponaxis", None);
-        if !truthy(&clip) {
-            return fail(reason::BAR_FEATURE, co.path("cliponaxis"));
-        }
-    } else {
-        co.skip(gate, "cliponaxis");
-        co.skip(gate, "texttemplate");
-    }
-    // Fonts and placement of the text: read only for text, which is
-    // refused above or not drawn.
-    for a in [
-        "textfont",
-        "insidetextfont",
-        "outsidetextfont",
-        "constraintext",
-        "textangle",
-        "insidetextanchor",
-        "texttemplatefallback",
-    ] {
-        co.skip(gate, a);
-    }
-
-    // ---- style_defaults.js ----
-    let mcolor = co.coerce(gate, "marker.color", Some(Value::from(default_color)));
-    if has_colorscale(co, "marker") {
-        return fail(reason::BAR_FEATURE, co.path("marker.color"));
-    }
-    let marker_color = match &mcolor {
+    text_defaults(gate, co, reason::BAR_FEATURE)?;
+    let st = style_defaults(gate, co, default_color, reason::BAR_FEATURE)?;
+    let marker_color = match &st.mcolor {
         Value::Array(a) => {
             // A legend-only trace has no calcdata: its swatch would read
             // the array as one colour. Short arrays leave bars with the
@@ -212,33 +275,6 @@ pub(super) fn bar_defaults<'a>(
         }
         v => PerPoint::Scalar(js_str(v)),
     };
-    let lcolor = co.coerce(
-        gate,
-        "marker.line.color",
-        Some(Value::from(color::DEFAULT_LINE)),
-    );
-    if lcolor.is_array() || has_colorscale(co, "marker.line") {
-        return fail(reason::BAR_FEATURE, co.path("marker.line.color"));
-    }
-    let lwidth = co.coerce(gate, "marker.line.width", None);
-    if lwidth.is_array() {
-        return fail(reason::BAR_FEATURE, co.path("marker.line.width"));
-    }
-    let mopacity = co.coerce(gate, "marker.opacity", None);
-    if mopacity.is_array() {
-        return fail(reason::BAR_FEATURE, co.path("marker.opacity"));
-    }
-    // coercePattern: the rest of the pattern is read only with a shape or
-    // a path.
-    let shape = co.coerce(gate, "marker.pattern.shape", None);
-    if truthy(&shape) || shape.as_array().is_some_and(|a| a.iter().any(truthy)) {
-        return fail(reason::BAR_FEATURE, co.path("marker.pattern.shape"));
-    }
-    let path = co.coerce(gate, "marker.pattern.path", None);
-    if truthy(&path) || path.as_array().is_some_and(|a| a.iter().any(truthy)) {
-        return fail(reason::BAR_FEATURE, co.path("marker.pattern.path"));
-    }
-    co.skip(gate, "marker.pattern");
 
     error_bar_defaults(gate, co, reason::BAR_FEATURE)?;
 
@@ -259,9 +295,9 @@ pub(super) fn bar_defaults<'a>(
             y,
             orientation,
             marker_color,
-            marker_opacity: num(&mopacity),
-            marker_line_color: js_str(&lcolor),
-            marker_line_width: num(&lwidth),
+            marker_opacity: num(&st.mopacity),
+            marker_line_color: js_str(&st.lcolor),
+            marker_line_width: num(&st.lwidth),
             width,
             offset,
             alignmentgroup,
@@ -270,21 +306,38 @@ pub(super) fn bar_defaults<'a>(
     ))
 }
 
-/// Port of src/traces/bar/layout_defaults.js. `None` without a visible
-/// bar trace (plotly.js then deletes `barmode` and reads nothing else; the
-/// bar layout keys are on the ignore list for that case).
+/// Port of src/traces/bar/layout_defaults.js (the histogram module runs
+/// the same function). `None` without a visible bar-like trace (plotly.js
+/// then deletes `barmode` and reads nothing else; the bar layout keys are
+/// on the ignore list for that case). `kinds` are the x and y axis types.
 pub(crate) fn layout(
     gate: &mut Gate,
     layout_in: &Value,
     tmpl_layout: Option<&Value>,
     traces: &[TraceOut],
+    kinds: (AxisType, AxisType),
 ) -> Gated<Option<BarLayout>> {
-    let has_bars = traces
+    // `traceIs(trace, 'bar') && trace.visible`: the drawn bar-like traces
+    // (a trace with no points was turned invisible).
+    let bar_like = traces
         .iter()
-        .any(|t| matches!(t.drawn, Some(Trace::Bar(_))));
-    if !has_bars {
+        .filter(|t| t.drawn.as_ref().is_some_and(|d| d.bar_like().is_some()))
+        .count();
+    if bar_like == 0 {
         return Ok(None);
     }
+    // `shouldBeGapless`: a histogram on a position axis that is not a
+    // category axis.
+    let gapless = traces.iter().any(|t| match &t.drawn {
+        Some(Trace::Histogram(h)) => {
+            let pa = match h.bar.orientation {
+                Orientation::V => kinds.0,
+                Orientation::H => kinds.1,
+            };
+            pa != AxisType::Category
+        }
+        _ => false,
+    });
     let co = Co::new(layout_in, tmpl_layout, Table::BarLayout, "layout");
     let mode = match js_str(&co.coerce(gate, "barmode", None)).as_str() {
         "overlay" => BarMode::Overlay,
@@ -298,8 +351,12 @@ pub(crate) fn layout(
             return fail(reason::BAR_FEATURE, co.path("barnorm"));
         }
     }
-    // `shouldBeGapless` is for histograms only.
-    let gap = num(&co.coerce(gate, "bargap", Some(Value::from(0.2))));
+    // `gappedAnyway`: in group mode, a second bar-like trace on the
+    // subplot. The other modes' test (`usedSubplots.length > 0`, on an
+    // object) is never true.
+    let gapped_anyway = mode == BarMode::Group && bar_like >= 2;
+    let dflt = if gapless && !gapped_anyway { 0.0 } else { 0.2 };
+    let gap = num(&co.coerce(gate, "bargap", Some(Value::from(dflt))));
     let groupgap = num(&co.coerce(gate, "bargroupgap", None));
     let r = co.coerce(gate, "barcornerradius", None);
     if !square_corners(&r) {

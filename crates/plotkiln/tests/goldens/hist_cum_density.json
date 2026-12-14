@@ -1,0 +1,757 @@
+{
+  "axes": {
+    "x": {
+      "_b": 68,
+      "_categories": [],
+      "_depth": null,
+      "_id": "x",
+      "_length": 340,
+      "_m": 68,
+      "_offset": 80,
+      "_r": [
+        -1,
+        4
+      ],
+      "_rl": [
+        -1,
+        4
+      ],
+      "_tickexponent": 0,
+      "_tickround": 2,
+      "_tmax": 4,
+      "_tmin": -1,
+      "anchor": "y",
+      "automargin": false,
+      "autorange": true,
+      "autotickangles": [
+        0,
+        30,
+        90
+      ],
+      "autotypenumbers": "convert types",
+      "color": "#444",
+      "domain": [
+        0,
+        1
+      ],
+      "dtick": 1,
+      "exponentformat": "B",
+      "nticks": 0,
+      "range": [
+        -1,
+        4
+      ],
+      "rangemode": "normal",
+      "separatethousands": false,
+      "showexponent": "all",
+      "showgrid": false,
+      "showline": false,
+      "showticklabels": true,
+      "side": "bottom",
+      "tick0": 0,
+      "tickangle": "auto",
+      "tickangle_used": 0,
+      "tickfont": {
+        "color": "#444",
+        "family": "\"Open Sans\", verdana, arial, sans-serif",
+        "lineposition": "none",
+        "shadow": "none",
+        "size": 12,
+        "style": "normal",
+        "textcase": "normal",
+        "variant": "normal",
+        "weight": "normal"
+      },
+      "tickformat": "",
+      "ticklabelposition": "outside",
+      "ticklabels": [
+        {
+          "anchor": "middle",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "−1",
+          "transform": "translate(80,0)",
+          "x": 0,
+          "y": 293
+        },
+        {
+          "anchor": "middle",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "0",
+          "transform": "translate(148,0)",
+          "x": 0,
+          "y": 293
+        },
+        {
+          "anchor": "middle",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "1",
+          "transform": "translate(216,0)",
+          "x": 0,
+          "y": 293
+        },
+        {
+          "anchor": "middle",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "2",
+          "transform": "translate(284,0)",
+          "x": 0,
+          "y": 293
+        },
+        {
+          "anchor": "middle",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "3",
+          "transform": "translate(352,0)",
+          "x": 0,
+          "y": 293
+        },
+        {
+          "anchor": "middle",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "4",
+          "transform": "translate(420,0)",
+          "x": 0,
+          "y": 293
+        }
+      ],
+      "tickmode": "auto",
+      "tickprefix": "",
+      "ticks": "",
+      "ticksuffix": "",
+      "title": {
+        "font": {
+          "color": "#444",
+          "family": "\"Open Sans\", verdana, arial, sans-serif",
+          "lineposition": "none",
+          "shadow": "none",
+          "size": 14,
+          "style": "normal",
+          "textcase": "normal",
+          "variant": "normal",
+          "weight": "normal"
+        },
+        "text": "Click to enter X axis title"
+      },
+      "title_drawn": null,
+      "type": "linear",
+      "vals": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "−1",
+          "x": -1
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "0",
+          "x": 0
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "1",
+          "x": 1
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "2",
+          "x": 2
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "3",
+          "x": 3
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "4",
+          "x": 4
+        }
+      ],
+      "zeroline": false
+    },
+    "y": {
+      "_b": 180,
+      "_categories": [],
+      "_depth": null,
+      "_id": "y",
+      "_length": 180,
+      "_m": -170.99999999999997,
+      "_offset": 100,
+      "_r": [
+        0,
+        1.0526315789473686
+      ],
+      "_rl": [
+        0,
+        1.0526315789473686
+      ],
+      "_tickexponent": 0,
+      "_tickround": 3,
+      "_tmax": 1,
+      "_tmin": 0,
+      "anchor": "x",
+      "automargin": false,
+      "autorange": true,
+      "autotypenumbers": "convert types",
+      "color": "#444",
+      "domain": [
+        0,
+        1
+      ],
+      "dtick": 0.2,
+      "exponentformat": "B",
+      "gridcolor": "rgb(238, 238, 238)",
+      "gridwidth": 1,
+      "nticks": 0,
+      "range": [
+        0,
+        1.0526315789473686
+      ],
+      "rangemode": "normal",
+      "separatethousands": false,
+      "showexponent": "all",
+      "showgrid": true,
+      "showline": false,
+      "showticklabels": true,
+      "side": "left",
+      "tick0": 0,
+      "tickangle": "auto",
+      "tickangle_used": 0,
+      "tickfont": {
+        "color": "#444",
+        "family": "\"Open Sans\", verdana, arial, sans-serif",
+        "lineposition": "none",
+        "shadow": "none",
+        "size": 12,
+        "style": "normal",
+        "textcase": "normal",
+        "variant": "normal",
+        "weight": "normal"
+      },
+      "tickformat": "",
+      "ticklabelposition": "outside",
+      "ticklabels": [
+        {
+          "anchor": "end",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "0",
+          "transform": "translate(0,280)",
+          "x": 79,
+          "y": 4.199999999999999
+        },
+        {
+          "anchor": "end",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "0.2",
+          "transform": "translate(0,245.8)",
+          "x": 79,
+          "y": 4.199999999999999
+        },
+        {
+          "anchor": "end",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "0.4",
+          "transform": "translate(0,211.6)",
+          "x": 79,
+          "y": 4.199999999999999
+        },
+        {
+          "anchor": "end",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "0.6",
+          "transform": "translate(0,177.4)",
+          "x": 79,
+          "y": 4.199999999999999
+        },
+        {
+          "anchor": "end",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "0.8",
+          "transform": "translate(0,143.2)",
+          "x": 79,
+          "y": 4.199999999999999
+        },
+        {
+          "anchor": "end",
+          "dy": null,
+          "font_size": 12,
+          "group_transform": null,
+          "text": "1",
+          "transform": "translate(0,109)",
+          "x": 79,
+          "y": 4.199999999999999
+        }
+      ],
+      "tickmode": "auto",
+      "tickprefix": "",
+      "ticks": "",
+      "ticksuffix": "",
+      "title": {
+        "font": {
+          "color": "#444",
+          "family": "\"Open Sans\", verdana, arial, sans-serif",
+          "lineposition": "none",
+          "shadow": "none",
+          "size": 14,
+          "style": "normal",
+          "textcase": "normal",
+          "variant": "normal",
+          "weight": "normal"
+        },
+        "text": "Click to enter Y axis title"
+      },
+      "title_drawn": null,
+      "type": "linear",
+      "vals": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "0",
+          "x": 0
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "0.2",
+          "x": 0.2
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "0.4",
+          "x": 0.4
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "0.6",
+          "x": 0.6000000000000001
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "0.8",
+          "x": 0.8
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
+          "text": "1",
+          "x": 1
+        }
+      ],
+      "zeroline": true,
+      "zerolinecolor": "#444",
+      "zerolinewidth": 1
+    }
+  },
+  "calcdata": [
+    {
+      "n": 10,
+      "points": [
+        {
+          "b": 0,
+          "isBlank": false,
+          "p": -0.75,
+          "p0": -1,
+          "p1": -0.5,
+          "s": 0.02,
+          "s0": 0,
+          "s1": 0.02,
+          "w": 0.5
+        },
+        {
+          "b": 0,
+          "isBlank": false,
+          "p": -0.25,
+          "p0": -0.5,
+          "p1": 0,
+          "s": 0.02,
+          "s0": 0,
+          "s1": 0.02,
+          "w": 0.5
+        },
+        {
+          "b": 0,
+          "isBlank": false,
+          "p": 0.25,
+          "p0": 0,
+          "p1": 0.5,
+          "s": 0.08,
+          "s0": 0,
+          "s1": 0.08,
+          "w": 0.5
+        },
+        {
+          "b": 0,
+          "isBlank": false,
+          "p": 0.75,
+          "p0": 0.5,
+          "p1": 1,
+          "s": 0.14,
+          "s0": 0,
+          "s1": 0.14,
+          "w": 0.5
+        },
+        {
+          "b": 0,
+          "isBlank": false,
+          "p": 1.25,
+          "p0": 1,
+          "p1": 1.5,
+          "s": 0.30000000000000004,
+          "s0": 0,
+          "s1": 0.30000000000000004,
+          "w": 0.5
+        },
+        {
+          "b": 0,
+          "isBlank": false,
+          "p": 1.75,
+          "p0": 1.5,
+          "p1": 2,
+          "s": 0.6200000000000001,
+          "s0": 0,
+          "s1": 0.6200000000000001,
+          "w": 0.5
+        },
+        {
+          "b": 0,
+          "isBlank": false,
+          "p": 2.25,
+          "p0": 2,
+          "p1": 2.5,
+          "s": 0.7400000000000001,
+          "s0": 0,
+          "s1": 0.7400000000000001,
+          "w": 0.5
+        },
+        {
+          "b": 0,
+          "isBlank": false,
+          "p": 2.75,
+          "p0": 2.5,
+          "p1": 3,
+          "s": 0.8800000000000001,
+          "s0": 0,
+          "s1": 0.8800000000000001,
+          "w": 0.5
+        },
+        {
+          "b": 0,
+          "isBlank": false,
+          "p": 3.25,
+          "p0": 3,
+          "p1": 3.5,
+          "s": 0.9200000000000002,
+          "s0": 0,
+          "s1": 0.9200000000000002,
+          "w": 0.5
+        },
+        {
+          "b": 0,
+          "isBlank": false,
+          "p": 3.75,
+          "p0": 3.5,
+          "p1": 4,
+          "s": 1.0000000000000002,
+          "s0": 0,
+          "s1": 1.0000000000000002,
+          "w": 0.5
+        }
+      ],
+      "t": {
+        "bardelta": 0.5,
+        "barwidth": 0.5,
+        "poffset": -0.25
+      }
+    }
+  ],
+  "drawn_traces": [
+    {
+      "geometry": {
+        "fills": [],
+        "lines": [],
+        "points": [
+          {
+            "d": "M0,180V176.58H34V180Z",
+            "transform": null
+          },
+          {
+            "d": "M34,180V176.58H68V180Z",
+            "transform": null
+          },
+          {
+            "d": "M68,180V166.32H102V180Z",
+            "transform": null
+          },
+          {
+            "d": "M102,180V156.06H136V180Z",
+            "transform": null
+          },
+          {
+            "d": "M136,180V128.7H170V180Z",
+            "transform": null
+          },
+          {
+            "d": "M170,180V73.98H204V180Z",
+            "transform": null
+          },
+          {
+            "d": "M204,180V53.46H238V180Z",
+            "transform": null
+          },
+          {
+            "d": "M238,180V29.52H272V180Z",
+            "transform": null
+          },
+          {
+            "d": "M272,180V22.68H306V180Z",
+            "transform": null
+          },
+          {
+            "d": "M306,180V9H340V180Z",
+            "transform": null
+          }
+        ]
+      },
+      "lines": 0,
+      "points": 0,
+      "type": "bars"
+    }
+  ],
+  "figure": {
+    "_size": {
+      "b": 80,
+      "h": 180,
+      "l": 80,
+      "p": 0,
+      "r": 80,
+      "t": 100,
+      "w": 340
+    },
+    "bargap": 0,
+    "bargroupgap": 0,
+    "barmode": "group",
+    "barnorm": "",
+    "colorway": [
+      "#1f77b4",
+      "#ff7f0e",
+      "#2ca02c",
+      "#d62728",
+      "#9467bd",
+      "#8c564b",
+      "#e377c2",
+      "#7f7f7f",
+      "#bcbd22",
+      "#17becf"
+    ],
+    "font": {
+      "color": "#444",
+      "family": "\"Open Sans\", verdana, arial, sans-serif",
+      "lineposition": "none",
+      "shadow": "none",
+      "size": 12,
+      "style": "normal",
+      "textcase": "normal",
+      "variant": "normal",
+      "weight": "normal"
+    },
+    "height": 360,
+    "histogram_bin_opts": {
+      "41ea15__x": {
+        "axType": "linear",
+        "calendar": "gregorian",
+        "dirs": [
+          "x"
+        ],
+        "end": 4,
+        "nbins": 0,
+        "size": 0.5,
+        "start": -1,
+        "traces": [
+          0
+        ]
+      }
+    },
+    "hovermode": "closest",
+    "margin": {
+      "autoexpand": true,
+      "b": 80,
+      "l": 80,
+      "pad": 0,
+      "r": 80,
+      "t": 100
+    },
+    "paper_bgcolor": "#fff",
+    "plot_bgcolor": "#fff",
+    "separators": ".,",
+    "showlegend": false,
+    "title": {
+      "automargin": false,
+      "font": {
+        "color": "#444",
+        "family": "\"Open Sans\", verdana, arial, sans-serif",
+        "lineposition": "none",
+        "shadow": "none",
+        "size": 17,
+        "style": "normal",
+        "textcase": "normal",
+        "variant": "normal",
+        "weight": "normal"
+      },
+      "pad": {
+        "b": 0,
+        "l": 0,
+        "r": 0,
+        "t": 0
+      },
+      "text": "Click to enter Plot title",
+      "x": 0.5,
+      "xanchor": "auto",
+      "xref": "container",
+      "y": "auto",
+      "yanchor": "auto",
+      "yref": "container"
+    },
+    "title_drawn": null,
+    "width": 500
+  },
+  "layers": {
+    "xy": [
+      "barlayer mlayer"
+    ]
+  },
+  "legend": null,
+  "plotly_version": "4.3.1",
+  "subplots": {
+    "xy": {
+      "h": 180,
+      "w": 340,
+      "x": 80,
+      "y": 100
+    }
+  },
+  "traces": [
+    {
+      "_extremes": {
+        "x": {
+          "max": [
+            {
+              "extrapad": false,
+              "pad": 0,
+              "val": 4
+            }
+          ],
+          "min": [
+            {
+              "extrapad": false,
+              "pad": 0,
+              "val": -1
+            }
+          ],
+          "opts": {
+            "padded": false
+          }
+        },
+        "y": {
+          "max": [
+            {
+              "extrapad": true,
+              "pad": 0,
+              "val": 1.0000000000000002
+            }
+          ],
+          "min": [
+            {
+              "extrapad": false,
+              "pad": 0,
+              "val": 0
+            }
+          ],
+          "opts": {
+            "padded": true,
+            "tozero": true
+          }
+        }
+      },
+      "_length": 50,
+      "_xbingroup": "41ea15__x",
+      "alignmentgroup": "",
+      "bingroup": "",
+      "cliponaxis": true,
+      "cumulative": {
+        "currentbin": "include",
+        "direction": "increasing",
+        "enabled": true
+      },
+      "histnorm": "probability density",
+      "index": 0,
+      "legendgroup": "",
+      "legendrank": 1000,
+      "line": null,
+      "marker": {
+        "color": "#1f77b4",
+        "line": {
+          "color": "#444",
+          "width": 0
+        },
+        "opacity": 1
+      },
+      "name": "trace 0",
+      "nbinsx": 0,
+      "offsetgroup": "",
+      "opacity": 1,
+      "orientation": "v",
+      "showlegend": true,
+      "type": "histogram",
+      "visible": true,
+      "xaxis": "x",
+      "xbins": {
+        "end": 4,
+        "size": 0.5,
+        "start": -1
+      },
+      "yaxis": "y"
+    }
+  ]
+}

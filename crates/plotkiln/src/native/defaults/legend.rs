@@ -63,7 +63,8 @@ pub(crate) fn legend(
     // with a legend group.
     let mut reversed_dflt = false;
     for t in traces.iter().filter(|t| t.visible) {
-        if stack_bars && matches!(t.drawn, Some(crate::native::model::Trace::Bar(_))) {
+        // `Registry.traceIs(trace, 'bar')`: bars and histograms
+        if stack_bars && t.drawn.as_ref().is_some_and(|d| d.bar_like().is_some()) {
             reversed_dflt = true;
         }
         // `['tonextx', 'tonexty'].indexOf(trace.fill) !== -1`

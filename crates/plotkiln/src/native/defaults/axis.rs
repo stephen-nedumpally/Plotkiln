@@ -1126,8 +1126,14 @@ fn clean_dtick_log(v: Option<&Value>, path: impl Fn() -> String) -> Gated<Dtick>
 /// this axis decides. `None` when a sampled value might or might not be a
 /// date (see [`DateTest::Unsure`]).
 fn auto_type(traces: &[TraceOut], letter: char, convert_numeric: bool) -> Option<&'static str> {
-    match traces.iter().find_map(|t| t.autotype_sample(letter)) {
-        Some(values) => auto_type_values(&values, convert_numeric),
+    match traces
+        .iter()
+        .find_map(|t| t.autotype_sample(letter).map(|v| (t, v)))
+    {
+        // "first check for histograms, as the count direction should
+        // always default to a linear axis"
+        Some((t, _)) if t.hist_size_axis == Some(letter) => Some("linear"),
+        Some((_, values)) => auto_type_values(&values, convert_numeric),
         None => Some("-"),
     }
 }
@@ -1288,16 +1294,19 @@ fn js_string_cmp(a: &str, b: &str) -> std::cmp::Ordering {
 /// Fills in the category list of a category axis as plotly.js has it after
 /// calc, and maps its `tickvals` (`d2l_noadd`).
 ///
-/// `clearCalc` starts the list from `_initialCategories`; scatter calc then
-/// runs `makeCalcdata` (`setCategoryIndex` per value) for each trace with
-/// `visible: true` and points, in data order. `legendonly` traces add
-/// nothing there, but their values count for the sorted orders, as do
-/// those of traces with no points (`findCategories` reads every trace on
-/// the axis).
+/// `clearCalc` starts the list from `_initialCategories`; calc then runs
+/// `makeCalcdata` (`setCategoryIndex` per value) for the traces in `feed`
+/// (positions in `traces`, see `histogram::category_feed`): each trace
+/// with `visible: true` and points, in data order, and for a histogram
+/// the positions of its bin group, legend-only members included. Other
+/// `legendonly` traces add nothing there, but their values count for the
+/// sorted orders, as do those of traces with no points (`findCategories`
+/// reads every trace on the axis).
 pub(crate) fn finish_categories(
     gate: &mut Gate,
     out: &mut AxisOut,
     traces: &[TraceOut],
+    feed: &[usize],
     path: &str,
 ) -> Gated<()> {
     let ax = &mut out.axis;
@@ -1338,13 +1347,10 @@ pub(crate) fn finish_categories(
             }
         }
     }
-    for t in traces {
-        let Some(s) = t.drawn.as_ref() else {
+    for &i in feed {
+        let Some(s) = traces[i].drawn.as_ref() else {
             continue;
         };
-        if s.visible() != crate::native::model::Visible::Yes || s.is_empty() {
-            continue;
-        }
         let (cx, cy) = s.columns();
         let col = if letter == 'x' { cx } else { cy };
         if let crate::native::model::Column::Values(a) = col {

@@ -2028,9 +2028,10 @@ mod tests {
             // figures with bars go through the whole layout in bar.rs's
             // tests: their autorange needs the bar extremes. So do figures
             // with a log axis: this test's scale and autorange are linear.
-            let bars = figure["data"]
-                .as_array()
-                .is_some_and(|d| d.iter().any(|t| t["type"] == "bar"));
+            let bars = figure["data"].as_array().is_some_and(|d| {
+                d.iter()
+                    .any(|t| t["type"] == "bar" || t["type"] == "histogram")
+            });
             let log = ["xaxis", "yaxis"]
                 .iter()
                 .any(|k| figure["layout"][k]["type"] == "log");

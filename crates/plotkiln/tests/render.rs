@@ -291,3 +291,35 @@ fn recycled_engine_renders_the_same_figure() {
     );
     assert_eq!(before.bytes, after.bytes);
 }
+
+#[test]
+fn native_deadline_falls_back_under_auto_and_fails_under_native() {
+    // Phase 4, D9: past the native deadline, `auto` draws the figure with
+    // the fallback and records `native_deadline`; `--route native` fails
+    // with error kind `native` and a message that starts with the code.
+    let mut r = Renderer::new(RendererConfig::default());
+    r.set_native_deadline(std::time::Duration::ZERO);
+    let fig = r#"{"data": [{"y": [1, 3, 2]}]}"#;
+    let out = r.render(fig, &opts(Format::Svg)).unwrap();
+    assert_eq!(out.decision.route, Route::Fallback);
+    assert_eq!(out.decision.reason, "native_deadline");
+    assert!(
+        out.decision.features.is_some(),
+        "a deadline is not a refusal"
+    );
+    let native = RenderOptions {
+        route: RouteRequest::Native,
+        ..opts(Format::Svg)
+    };
+    let hist = r#"{"data": [{"type": "histogram", "x": [1, 2, 2, 3]}]}"#;
+    let err = r.render(hist, &native).unwrap_err();
+    assert_eq!(err.kind(), "native", "{err}");
+    match &err {
+        plotkiln::Error::Native(m) => assert!(m.starts_with("native_deadline"), "{m}"),
+        other => panic!("unexpected {other:?}"),
+    }
+    // with the default limit the same figure draws natively
+    r.set_native_deadline(plotkiln::native::deadline::NATIVE_DEADLINE);
+    let out = r.render(hist, &native).unwrap();
+    assert_eq!(out.decision.route, Route::Native);
+}

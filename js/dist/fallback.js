@@ -2695,7 +2695,11 @@ return Plotly;
         'yaxis', 'fill', 'cliponaxis', '_length',
         // phase 3 (D10): extremes, bars, stacking
         '_extremes', 'orientation', 'offset', 'width', 'base', 'offsetgroup',
-        'alignmentgroup', 'stackgroup', 'stackgaps', 'groupnorm', 'fillcolor'
+        'alignmentgroup', 'stackgroup', 'stackgaps', 'groupnorm', 'fillcolor',
+        // phase 4 (D11): histograms (keys only histogram traces have)
+        'xbins', 'ybins', 'nbinsx', 'nbinsy', 'histfunc', 'histnorm',
+        'cumulative', 'bingroup', '_xbingroup', '_ybingroup', 'autobinx',
+        'autobiny'
     ];
 
     // At most this many calcdata points and drawn paths per trace, so a
@@ -2703,6 +2707,12 @@ return Plotly;
     var MAX_POINTS = 2000;
 
     var BAR_CD_KEYS = ['p', 's', 'b', 'p0', 'p1', 's0', 's1', 'w', 'isBlank'];
+    // phase 4 (D11): histogram calcdata adds the hover span (ph0, ph1, as
+    // crossTraceCalc leaves them), the input points of each bin (pts, at
+    // most MAX_PTS per bin; npts is the full count), width1 of a single
+    // bin and the colour merged from marker.color
+    var HIST_CD_KEYS = BAR_CD_KEYS.concat(['ph0', 'ph1', 'width1', 'mc']);
+    var MAX_PTS = 1000;
     var SCATTER_CD_KEYS = ['x', 'y', 'mrc', 'mx', 'mcc', 'mlw', 'mlcc', 'mo', 'gap'];
     var CD_T_KEYS = ['barwidth', 'poffset', 'bardelta', 'barlength', 'poffsetIsArray',
         'barwidthIsArray'];
@@ -2710,10 +2720,18 @@ return Plotly;
     // gd.calcdata[i]: the per-point values the drawing step reads, unrounded.
     function inspectCalcdata(cd, type) {
         if (!cd || !cd.length) return null;
-        var keys = (type === 'bar' || type === 'histogram') ? BAR_CD_KEYS : SCATTER_CD_KEYS;
+        var keys = type === 'histogram' ? HIST_CD_KEYS :
+            type === 'bar' ? BAR_CD_KEYS : SCATTER_CD_KEYS;
         return {
             n: cd.length,
-            points: cd.slice(0, MAX_POINTS).map(function (d) { return pick(d, keys); }),
+            points: cd.slice(0, MAX_POINTS).map(function (d) {
+                var o = pick(d, keys);
+                if (type === 'histogram' && Array.isArray(d.pts)) {
+                    o.npts = d.pts.length;
+                    o.pts = d.pts.length <= MAX_PTS ? plain(d.pts) : null;
+                }
+                return o;
+            }),
             t: cd[0] && cd[0].t ? pick(cd[0].t, CD_T_KEYS) : null
         };
     }
@@ -2738,6 +2756,19 @@ return Plotly;
             'barmode', 'bargap', 'bargroupgap', 'barnorm', 'hovermode']);
         fig.title = fl.title ? pick(fl.title, ['text', 'x', 'y', 'xref', 'yref',
             'xanchor', 'yanchor', 'pad', 'font', 'automargin']) : null;
+        // phase 4 (D11): the histogram bin groups crossTraceDefaults and
+        // calc left (fullLayout._histogramBinOpts), traces by index
+        if (fl._histogramBinOpts) {
+            var hb = {};
+            Object.keys(fl._histogramBinOpts).forEach(function (k) {
+                var o = fl._histogramBinOpts[k];
+                var e = pick(o, ['axType', 'calendar', 'dirs', 'start', 'end', 'size',
+                    'nbins', 'startFound', 'endFound', 'sizeFound', 'nbinsFound']);
+                e.traces = (o.traces || []).map(function (t) { return t.index; });
+                hb[k] = e;
+            });
+            fig.histogram_bin_opts = hb;
+        }
         var gt = findAll(svgNode, 'text', 'gtitle')[0];
         fig.title_drawn = gt ? textPos(gt) : null;
 

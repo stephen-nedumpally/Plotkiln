@@ -616,9 +616,19 @@ fn render_one(
                     .collect::<Vec<_>>()
                     .join(" | "),
             );
-            if let plotkiln::Error::NotEligible { reason, detail } = &e {
-                line.route_reason = Some(reason);
-                line.route_detail = Some(detail.clone());
+            match &e {
+                plotkiln::Error::NotEligible { reason, detail } => {
+                    line.route_reason = Some(reason);
+                    line.route_detail = Some(detail.clone());
+                }
+                // `--route native` past the native deadline (phase 4, D9)
+                plotkiln::Error::Native(msg)
+                    if msg.starts_with(plotkiln::router::reason::NATIVE_DEADLINE) =>
+                {
+                    line.route_reason = Some(plotkiln::router::reason::NATIVE_DEADLINE);
+                    line.route_detail = Some(msg.clone());
+                }
+                _ => {}
             }
             // describe the figure even though it failed, for per-trace statistics
             line.trace_types = plotkiln::trace_types_of(&text).unwrap_or_default();

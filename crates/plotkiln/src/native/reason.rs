@@ -87,6 +87,24 @@ pub const DATE_FEATURE: &str = "date_feature";
 /// and `cliponaxis: false`; bars whose position axis is log.
 pub const BAR_FEATURE: &str = "bar_feature";
 
+/// A histogram feature not drawn natively (phase 4, D1): `histogram2d`
+/// and `histogram2dcontour`, 2D data arrays, calendars, error bars, text
+/// on the bars (`text`, `texttemplate`), rounded corners, colour scales
+/// and patterns, per-bar arrays other than a full list of colour strings
+/// in `marker.color` (or a colour list shorter than the drawn bins),
+/// `autobinx`/`autobiny` given at all, hidden (`visible: false`) or empty
+/// histograms that would join a bin group, histograms of both
+/// orientations in one figure, a position axis other than linear, date or
+/// category, a size axis other than linear or log, bin `start`/`end` other
+/// than finite numbers (date strings on a date axis), bin sizes other than
+/// positive numbers (and `M<n>` on a date axis), `null` bin attributes, a
+/// `bingroup` named like a generated group, a bin group with no value to
+/// bin or no bin size (plotly.js throws), and more than `MAX_HIST_BINS`
+/// (5,000) bins in one trace or `MAX_HIST_BINS_TOTAL` (100,000) in all
+/// histograms together (phase 4, D9; counted from start, end and size
+/// before binning, every month the span touches for month sizes).
+pub const HISTOGRAM_FEATURE: &str = "histogram_feature";
+
 /// A feature tag the figure needs is not allowed for this render
 /// (`PLOTKILN_NATIVE_DENY`, or a caller that restricted the tags). The
 /// detail names the tag and the path that needed it.
@@ -122,4 +140,5 @@ pub const ALL: &[&str] = &[
     DATE_FEATURE,
     BAR_FEATURE,
     TAG_DENIED,
+    HISTOGRAM_FEATURE,
 ];

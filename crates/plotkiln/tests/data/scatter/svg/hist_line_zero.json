@@ -1,0 +1,6 @@
+{
+"traces": [],
+"bars": [
+"<g class=\"trace bars\" style=\"opacity: 1;\"><g class=\"points\"><g class=\"point\"><path d=\"M0,180V51.75H170V180Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 2px; fill: rgb(31, 119, 180); fill-opacity: 1; stroke: rgb(0, 0, 0); stroke-opacity: 1;\"/></g><g class=\"point\"><path d=\"M170,180V9H340V180Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 2px; fill: rgb(31, 119, 180); fill-opacity: 1; stroke: rgb(0, 0, 0); stroke-opacity: 1;\"/></g></g></g>"
+]
+}

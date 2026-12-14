@@ -729,6 +729,118 @@ pub struct Bar {
     pub n_offset_groups: usize,
 }
 
+/// `histfunc` of a histogram (phase 4, D1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HistFunc {
+    /// `'count'`.
+    Count,
+    /// `'sum'`.
+    Sum,
+    /// `'avg'`.
+    Avg,
+    /// `'min'`.
+    Min,
+    /// `'max'`.
+    Max,
+}
+
+/// `histnorm` of a histogram.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HistNorm {
+    /// `''`.
+    None,
+    /// `'percent'`.
+    Percent,
+    /// `'probability'`.
+    Probability,
+    /// `'density'`.
+    Density,
+    /// `'probability density'`.
+    ProbabilityDensity,
+}
+
+/// `cumulative.currentbin`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CurrentBin {
+    /// `'include'`.
+    Include,
+    /// `'exclude'`.
+    Exclude,
+    /// `'half'`.
+    Half,
+}
+
+/// `cumulative` of a histogram when `cumulative.enabled`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Cumulative {
+    /// `direction: 'decreasing'` (else `'increasing'`).
+    pub decreasing: bool,
+    /// `currentbin`.
+    pub currentbin: CurrentBin,
+}
+
+/// A bin size given by the user (`xbins.size`), before
+/// `cleanTicks.dtick`: a positive number, or `'M<n>'` months on a date
+/// axis (the gate refuses other values).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum BinSize {
+    /// A positive number (ms on a date axis).
+    Num(f64),
+    /// `'M<n>'`.
+    Months(f64),
+}
+
+/// A histogram trace that passed the gate (phase 4, D1): the bar fields
+/// the bar module draws it with, and what histogram calc reads.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Histogram {
+    /// The bar part. `x` and `y` hold the input arrays whole (an absent
+    /// array is empty); `len` is `trace._length` (which can exceed the
+    /// position array, see histogram/defaults.js); `marker_color` holds a
+    /// colour array whole, as calc indexes it by bin.
+    pub bar: Bar,
+    /// `histfunc`, `None` when it was not coerced (no aggregation array).
+    pub histfunc: Option<HistFunc>,
+    /// Whether the counter array (`y` of a vertical histogram) is given.
+    pub has_counter: bool,
+    /// `histnorm`.
+    pub histnorm: HistNorm,
+    /// `cumulative`, when enabled.
+    pub cumulative: Option<Cumulative>,
+    /// The bin group (an index into [`FullFigure::bin_groups`]); `None`
+    /// when histogram cross-trace defaults did not run (every histogram
+    /// legend-only).
+    pub group: Option<usize>,
+    /// `trace.bingroup === ''`.
+    pub bingroup_empty: bool,
+    /// `pa.r2l(trace._input.xbins.start)`, when that is defined.
+    pub input_start: Option<f64>,
+    /// `pa.r2l(trace._input.xbins.end)`, when that is defined.
+    pub input_end: Option<f64>,
+    /// `trace._input.xbins.size` is truthy.
+    pub input_size: bool,
+}
+
+/// One entry of `fullLayout._histogramBinOpts` after cross-trace
+/// defaults: the histograms that share bins, and the bin attributes found
+/// on them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BinGroup {
+    /// The group's name (`bingroup`, or the generated one), for messages.
+    pub name: String,
+    /// The member traces, as indices into [`FullFigure::traces`], in the
+    /// group's order.
+    pub traces: Vec<usize>,
+    /// `start` (linearized: ms on a date axis) and `startFound`.
+    pub start: Option<f64>,
+    /// `end` and `endFound`.
+    pub end: Option<f64>,
+    /// `size` and `sizeFound`.
+    pub size: Option<BinSize>,
+    /// `nbins` (0 when unset).
+    pub nbins: f64,
+}
+
 /// `barmode`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BarMode {
@@ -785,8 +897,10 @@ pub struct FullFigure {
     pub xaxis: Axis,
     /// `layout.yaxis`.
     pub yaxis: Axis,
-    /// The bar settings, `None` without a visible bar trace.
+    /// The bar settings, `None` without a visible bar-like trace.
     pub bar: Option<BarLayout>,
+    /// The histogram bin groups (`fullLayout._histogramBinOpts`).
+    pub bin_groups: Vec<BinGroup>,
     /// Traces with `visible` true or `'legendonly'`, in `data` order.
     pub traces: Vec<Trace>,
     /// The feature tags the gate admitted (empty for the phase-2 base).
@@ -802,15 +916,18 @@ pub enum Trace {
     Scatter(Scatter),
     /// `type: 'bar'` (phase 3, D7).
     Bar(Bar),
+    /// `type: 'histogram'` (phase 4, D1).
+    Histogram(Histogram),
 }
 
 impl Trace {
     /// The bar fields of a bar-like trace: a trace bar's cross-trace calc
-    /// and drawing take (phase 4, D0 (c)). Bars now; a histogram (D1) is
-    /// bar-like too and answers here with its bar part.
+    /// and drawing take (phase 4, D0 (c)): a bar, or a histogram's bar
+    /// part (D1).
     pub fn bar_like(&self) -> Option<&Bar> {
         match self {
             Trace::Bar(b) => Some(b),
+            Trace::Histogram(h) => Some(&h.bar),
             Trace::Scatter(_) => None,
         }
     }
@@ -819,7 +936,7 @@ impl Trace {
     pub fn layer_class(&self) -> &'static str {
         match self {
             Trace::Scatter(_) => "scatterlayer",
-            Trace::Bar(_) => "barlayer",
+            Trace::Bar(_) | Trace::Histogram(_) => "barlayer",
         }
     }
 
@@ -828,6 +945,7 @@ impl Trace {
         match self {
             Trace::Scatter(t) => t.index,
             Trace::Bar(t) => t.index,
+            Trace::Histogram(t) => t.bar.index,
         }
     }
 
@@ -836,6 +954,7 @@ impl Trace {
         match self {
             Trace::Scatter(t) => t.visible,
             Trace::Bar(t) => t.visible,
+            Trace::Histogram(t) => t.bar.visible,
         }
     }
 
@@ -844,6 +963,7 @@ impl Trace {
         match self {
             Trace::Scatter(t) => &t.name,
             Trace::Bar(t) => &t.name,
+            Trace::Histogram(t) => &t.bar.name,
         }
     }
 
@@ -852,6 +972,7 @@ impl Trace {
         match self {
             Trace::Scatter(t) => t.showlegend,
             Trace::Bar(t) => t.showlegend,
+            Trace::Histogram(t) => t.bar.showlegend,
         }
     }
 
@@ -860,6 +981,7 @@ impl Trace {
         match self {
             Trace::Scatter(t) => &t.legendgroup,
             Trace::Bar(t) => &t.legendgroup,
+            Trace::Histogram(t) => &t.bar.legendgroup,
         }
     }
 
@@ -868,6 +990,7 @@ impl Trace {
         match self {
             Trace::Scatter(t) => t.legendrank,
             Trace::Bar(t) => t.legendrank,
+            Trace::Histogram(t) => t.bar.legendrank,
         }
     }
 
@@ -876,6 +999,7 @@ impl Trace {
         match self {
             Trace::Scatter(t) => t.legendwidth,
             Trace::Bar(t) => t.legendwidth,
+            Trace::Histogram(t) => t.bar.legendwidth,
         }
     }
 
@@ -884,6 +1008,7 @@ impl Trace {
         match self {
             Trace::Scatter(t) => t.len,
             Trace::Bar(t) => t.len,
+            Trace::Histogram(t) => t.bar.len,
         }
     }
 
@@ -897,6 +1022,7 @@ impl Trace {
         match self {
             Trace::Scatter(t) => (&t.x, &t.y),
             Trace::Bar(t) => (&t.x, &t.y),
+            Trace::Histogram(t) => (&t.bar.x, &t.bar.y),
         }
     }
 
@@ -904,7 +1030,7 @@ impl Trace {
     pub fn as_scatter(&self) -> Option<&Scatter> {
         match self {
             Trace::Scatter(t) => Some(t),
-            Trace::Bar(_) => None,
+            Trace::Bar(_) | Trace::Histogram(_) => None,
         }
     }
 }

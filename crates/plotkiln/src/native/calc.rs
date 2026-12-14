@@ -30,8 +30,10 @@
 use crate::native::autorange::ExtremesAxis;
 use crate::native::bar;
 use crate::native::geom::Extremes;
+use crate::native::histogram;
 use crate::native::model::{AxisType, FullFigure, Trace, Visible};
 use crate::native::scatter;
+use crate::native::Failure;
 
 /// One trace's calc result, matched to its trace type.
 #[derive(Clone, Debug)]
@@ -197,7 +199,9 @@ impl Module {
     pub fn of(t: &Trace) -> Module {
         match t {
             Trace::Scatter(_) => Module::Scatter,
-            Trace::Bar(_) => Module::Bar,
+            // histograms are drawn by the bar module (`bar` and
+            // `histogram` share `crossTraceCalc` through `traceIs('bar')`)
+            Trace::Bar(_) | Trace::Histogram(_) => Module::Bar,
         }
     }
 }
@@ -216,8 +220,22 @@ pub fn modules(traces: &[Trace]) -> Vec<Module> {
 }
 
 /// [`calc_all`] with the state calc and cross-trace calc leave behind.
+///
+/// Panics where histogram calc refuses the figure (see
+/// [`try_calc_figure`]).
 pub fn calc_figure(fig: &FullFigure) -> CalcOut {
+    match try_calc_figure(fig) {
+        Ok(c) => c,
+        Err(e) => panic!("histogram calc failed: {e:?}"),
+    }
+}
+
+/// [`calc_figure`], or the late refusal (or deadline) from histogram calc.
+pub fn try_calc_figure(fig: &FullFigure) -> Result<CalcOut, Failure> {
     let mut state = CalcState::default();
+    // histogram calc keeps state across the traces of a bin group, and
+    // reads no other module's calc, so it runs first, in `data` order
+    let mut hists = histogram::calc_all(fig)?;
     // 1: calc
     let mut scatters = Vec::with_capacity(fig.traces.len());
     let mut bars = Vec::with_capacity(fig.traces.len());
@@ -262,6 +280,11 @@ pub fn calc_figure(fig: &FullFigure) -> CalcOut {
                 scatters.push(None);
                 bars.push(Some(bar::calc(b, &fig.xaxis, &fig.yaxis)));
             }
+            Trace::Histogram(_) => {
+                // a `'legendonly'` or empty histogram has no bins
+                scatters.push(None);
+                bars.push(Some(hists[i].take().unwrap_or_default()));
+            }
         }
     }
     // 2: doCrossTraceCalc, module by module in `_modules` order.
@@ -301,7 +324,7 @@ pub fn calc_figure(fig: &FullFigure) -> CalcOut {
             (None, None) => unreachable!("every trace has a calc"),
         })
         .collect();
-    CalcOut { calcs, state }
+    Ok(CalcOut { calcs, state })
 }
 
 /// The extremes `concatExtremes` reads on one axis: those of traces with

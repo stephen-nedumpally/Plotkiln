@@ -15,6 +15,12 @@ D3 done for scatter and bar (2026-12-14): log axes under tag `log_axis`
 corpus log figures identical in `native_diff.py`; SVG of every figure that
 was native before is byte-identical; histogram and box on log wait for
 D1 and D2.
+D1 done (2026-12-14): histograms under tags `histogram` and `bar` (not
+approved for auto), drawn by the bar module, with D9's `MAX_HIST_BINS`
+(5,000 per trace, 100,000 in all) and the native deadline; 66 fixtures, the
+5 evidence-set figures and 26 corpus histograms identical in
+`native_diff.py`; SVG of every figure that was native before is
+byte-identical.
 v1 was reviewed by four agents (architecture, parity, scope and
 measurement, performance); their 45 findings and what was decided about
 each are in [`docs/reviews/phase-04-plan.md`](../reviews/phase-04-plan.md).

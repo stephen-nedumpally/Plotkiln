@@ -705,6 +705,10 @@ pub(crate) fn category_value_ok(v: &Value) -> bool {
 /// refuses `x0`/`dx` steps (`makeCalcdata` would add `x0` as a category).
 pub(crate) fn check_columns(traces: &[TraceOut], x: AxisType, y: AxisType) -> Gated<()> {
     for t in traces {
+        // histograms are checked by `histogram::check_columns`
+        if matches!(t.drawn, Some(Trace::Histogram(_))) {
+            continue;
+        }
         for (letter, kind, raw, drawn_col) in [
             ('x', x, t.x, t.drawn.as_ref().map(|s| s.columns().0)),
             ('y', y, t.y, t.drawn.as_ref().map(|s| s.columns().1)),

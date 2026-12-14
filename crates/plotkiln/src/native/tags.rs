@@ -51,6 +51,9 @@ pub enum Tag {
     LegendPosition,
     /// An axis with `type: 'log'` (phase 4, D3).
     LogAxis,
+    /// Histogram traces (phase 4, D1); a histogram also records [`Tag::Bar`],
+    /// whose drawing it uses.
+    Histogram,
 }
 
 impl Tag {
@@ -67,6 +70,7 @@ impl Tag {
         Tag::LineShape,
         Tag::LegendPosition,
         Tag::LogAxis,
+        Tag::Histogram,
     ];
 
     /// The stable name.
@@ -82,6 +86,7 @@ impl Tag {
             Tag::LineShape => "line_shape",
             Tag::LegendPosition => "legend_position",
             Tag::LogAxis => "log_axis",
+            Tag::Histogram => "histogram",
         }
     }
 
@@ -119,6 +124,7 @@ pub const TAGS: &[Tag] = &[
     Tag::LineShape,
     Tag::LegendPosition,
     Tag::LogAxis,
+    Tag::Histogram,
 ];
 
 // `TagSet` has one bit per tag.

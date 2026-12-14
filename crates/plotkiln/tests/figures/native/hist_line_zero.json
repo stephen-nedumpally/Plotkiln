@@ -1,0 +1,1 @@
+{"data": [{"type": "histogram", "x": [1, 1, 2, 5, 5, 5, 9], "marker": {"line": {"width": 2, "color": "black"}}}], "layout": {"width": 500, "height": 360}}

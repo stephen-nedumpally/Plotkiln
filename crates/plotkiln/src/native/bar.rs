@@ -32,8 +32,7 @@ use crate::native::draw::{num, Group, Node, Path, Style};
 use crate::native::geom::{AxisGeom, Extremes};
 use crate::native::jsnum::{js_round, js_string};
 use crate::native::model::{
-    Axis, AxisType, Bar, BarLayout, BarMode, FullFigure, Legend, Orientation, PerPoint, Trace,
-    Visible,
+    Axis, AxisType, Bar, BarLayout, BarMode, FullFigure, Legend, Orientation, PerPoint, Visible,
 };
 
 /// One calcdata item of a bar trace.
@@ -60,6 +59,9 @@ pub struct TraceCalc {
     pub poffset: f64,
     /// `t.barwidth` after `applyAttributes`.
     pub barwidth: f64,
+    /// `cd[0].width1`: the bin width of a histogram that collapsed to one
+    /// bin (histogram/calc.js), which the sieve uses as `minDiff`.
+    pub width1: Option<f64>,
 }
 
 /// Port of src/traces/bar/calc.js `calc`: positions and sizes from the
@@ -162,7 +164,19 @@ impl Sieve {
             .iter()
             .flat_map(|&i| calcs[i].bars.iter().filter_map(|b| b.p))
             .collect();
+        // "for single-bin histograms - see histogram/calc"
+        let width1 = traces
+            .iter()
+            .filter_map(|&i| calcs[i].width1.filter(|&w| truthy(w)))
+            .fold(f64::INFINITY, |a, w| if w < a { w } else { a });
         let (distinct, mut min_diff) = distinct_vals(&positions);
+        if width1 != f64::INFINITY {
+            min_diff = if distinct.len() == 1 {
+                width1
+            } else {
+                min_diff.min(width1)
+            };
+        }
         if pos_axis.kind == AxisType::Category {
             min_diff = 1.0;
         }
@@ -483,7 +497,7 @@ fn size_letter(o: Orientation) -> char {
 /// Port of src/traces/bar/cross_trace_calc.js `crossTraceCalc` for the one
 /// subplot. `calcs` holds the calc result of every trace of `fig` (entries
 /// of other trace types are ignored); returns the calcs of the bar-like
-/// traces ([`Trace::bar_like`]: bars, and histograms when they land), in
+/// traces ([`crate::native::model::Trace::bar_like`]: bars and histograms), in
 /// the same order (`None` for other traces). `Axes.minDtick` updates
 /// `state`'s `_minDtick` of the position axes.
 pub fn cross_trace_calc(
@@ -539,24 +553,30 @@ pub struct DrawOpts {
     pub stacked: bool,
     /// `bargap === 0 && bargroupgap === 0`.
     pub gapless: bool,
+    /// `shouldDisplayZeros` (plot.js): a zero-height bar with a line width
+    /// is drawn for bars, while a histogram's stays blank.
+    pub display_zeros: bool,
 }
 
 impl DrawOpts {
-    /// The options for `fig`; `barcount` counts the drawn bar traces.
+    /// The options for `fig` (for a bar trace); `barcount` counts the
+    /// drawn traces of the bar layer, histograms included.
     pub fn new(fig: &FullFigure) -> DrawOpts {
         let barcount = fig
             .traces
             .iter()
-            .filter(|t| matches!(t, Trace::Bar(_)) && t.visible() == Visible::Yes && !t.is_empty())
+            .filter(|t| t.bar_like().is_some() && t.visible() == Visible::Yes && !t.is_empty())
             .count();
         match fig.bar {
             Some(l) => DrawOpts {
                 stacked: l.mode == BarMode::Stack && barcount > 1,
                 gapless: l.gap == 0.0 && l.groupgap == 0.0,
+                display_zeros: true,
             },
             None => DrawOpts {
                 stacked: false,
                 gapless: false,
+                display_zeros: true,
             },
         }
     }
@@ -602,7 +622,7 @@ pub fn draw(trace: &Bar, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom, opts: D
             (pp0, pp1, sp0, sp1)
         };
         let mut is_blank = (if horizontal { x1 - x0 } else { y1 - y0 }) == 0.0;
-        if is_blank && truthy(lw) {
+        if is_blank && opts.display_zeros && truthy(lw) {
             is_blank = false;
         }
         if !is_blank {
@@ -785,9 +805,10 @@ mod tests {
         let mut out = Vec::new();
         for name in names {
             let fig = load(t.join(format!("figures/native/{name}.json")));
-            let bars = fig["data"]
-                .as_array()
-                .is_some_and(|d| d.iter().any(|t| t["type"] == "bar"));
+            let bars = fig["data"].as_array().is_some_and(|d| {
+                d.iter()
+                    .any(|t| t["type"] == "bar" || t["type"] == "histogram")
+            });
             // log-axis figures too: scatter.rs's own test scales linearly
             let log = ["xaxis", "yaxis"]
                 .iter()
@@ -869,6 +890,13 @@ mod tests {
                     bad.extend(pair("p", b.p));
                     bad.extend(pair("s", b.s));
                     bad.extend(pair("b", Some(b.b)));
+                }
+                // histogram/calc.js: `width1` on a single bin
+                let w1 = gp.first().and_then(|g| num_of(g.get("width1")));
+                match (c.width1, w1) {
+                    (Some(a), Some(b)) if same(a, b) => {}
+                    (None, None) => {}
+                    (a, b) => bad.push(format!("{ctx} width1: native {a:?} != plotly.js {b:?}")),
                 }
                 for (k, v) in [("poffset", c.poffset), ("barwidth", c.barwidth)] {
                     let w = num_of(gc["t"].get(k));

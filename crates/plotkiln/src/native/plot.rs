@@ -41,7 +41,7 @@ use crate::native::margins::{self, AutoMargin, Opts};
 use crate::native::model::{FullFigure, Trace, Visible};
 use crate::native::scatter;
 use crate::native::text::Measurer;
-use crate::native::NotEligible;
+use crate::native::{Failure, NotEligible};
 
 /// `fullLayout._uid` on the native route. plotly.js draws it from
 /// `Math.random`; it only names clip paths, so a fixed id draws the same.
@@ -194,6 +194,17 @@ fn draw_layers(ctx: PlotCtx, axes: AxesDrawn) -> Vec<Node> {
                     scatters.push(scatter::LayerTrace { index, trace, calc })
                 }
                 (Trace::Bar(b), Calc::Bar(c)) => nodes.push(bar::draw(b, c, xg, yg, bar_opts)),
+                // plot.js `shouldDisplayZeros` is false for histograms
+                (Trace::Histogram(h), Calc::Bar(c)) => nodes.push(bar::draw(
+                    &h.bar,
+                    c,
+                    xg,
+                    yg,
+                    bar::DrawOpts {
+                        display_zeros: false,
+                        ..bar_opts
+                    },
+                )),
                 _ => unreachable!("calc matches its trace"),
             }
         }
@@ -286,9 +297,9 @@ fn needs_plot_bg(fig: &FullFigure) -> bool {
 
 /// Lays out and draws a figure that passed the defaults pass, as a draw
 /// tree in plotly.js's layer order.
-pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, NotEligible> {
+pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, Failure> {
     let m = Measurer::new(fonts.clone());
-    let out = calc::calc_figure(fig);
+    let out = calc::try_calc_figure(fig)?;
     // `ax._minDtick` / `ax._forceTick0` from bar cross-trace calc, read by
     // prepTicks.
     let with_dtick = out.with_min_dtick(fig);
@@ -299,7 +310,7 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, N
         state: &out.state,
         m: &m,
     };
-    let p = run(ctx)?;
+    let p = run(ctx).map_err(Failure::NotEligible)?;
     let gs = p.size;
 
     let plot_clip = format!("clip{LAYOUT_UID}xyplot");

@@ -1,7 +1,8 @@
 //! The trace-defaults dispatcher: ports of src/plots/plots.js
 //! `supplyDataDefaults` (colour counting, the trace templater, `_modules`)
 //! and `supplyTraceDefaults`, which hands each trace to its module's
-//! `supplyDefaults` ([`super::scatter`], [`super::bar`]), and of the
+//! `supplyDefaults` ([`super::scatter`], [`super::bar`],
+//! [`super::histogram`]), and of the
 //! crossTraceDefaults stage of `plots.supplyDefaults`, which runs each
 //! visible module's `crossTraceDefaults` in `_visibleModules` order.
 //!
@@ -12,10 +13,11 @@ use serde_json::Value;
 
 use super::bar::{bar_defaults, BarDefaults};
 use super::grouping::AlignmentGroups;
+use super::histogram::{histogram_defaults, HistDefaults};
 use super::layout::Globals;
 use super::scatter::{scatter_defaults, ScatterDefaults, StackState};
 use super::{fail, js_str, num, truthy, Co, Gate, Gated};
-use crate::native::model::{BarLayout, Orientation, Trace, Visible};
+use crate::native::model::{AxisType, BarLayout, BinGroup, Orientation, Trace, Visible};
 use crate::native::reason;
 use crate::native::schema::Table;
 use crate::native::tags::Tag;
@@ -25,6 +27,7 @@ use crate::native::tags::Tag;
 pub(crate) enum TraceModule {
     Scatter,
     Bar,
+    Histogram,
 }
 
 /// What `supplyTraceDefaults` sets on every trace with points.
@@ -71,6 +74,16 @@ pub(crate) struct TraceOut<'a> {
     pub position_axis: Option<char>,
     /// `traceOut._module`.
     pub module: TraceModule,
+    /// The input of a histogram, which histogram cross-trace defaults
+    /// coerce bin attributes from (`None` for other traces).
+    pub co: Option<Co<'a>>,
+    /// The size axis of a histogram whose `orientation` was coerced
+    /// (`{v: 'y', h: 'x'}[orientation]`): type_defaults.js makes it linear
+    /// when the histogram is the first trace with data on it.
+    pub hist_size_axis: Option<char>,
+    /// A histogram with `visible` truthy and no points (plotly.js turns it
+    /// invisible after coercing `orientation`).
+    pub hist_empty: bool,
 }
 
 /// `traceTemplater`: the template lists per trace type, each with its own
@@ -128,12 +141,21 @@ pub(crate) fn data<'a>(
         let table = match ty {
             "scatter" => Table::Scatter,
             "bar" => Table::Bar,
+            "histogram" => Table::Histogram,
+            "histogram2d" | "histogram2dcontour" => {
+                return fail(reason::HISTOGRAM_FEATURE, format!("{}.type", bases[i]))
+            }
             _ => return fail(reason::TRACE_TYPE, format!("{}.type", bases[i])),
         };
         let template = templater.next(ty);
         let co = Co::new(trace_in, template, table, &bases[i]);
         co.mark_read(gate, "type");
         if ty == "bar" {
+            gate.feature(Tag::Bar, &co.path("type"))?;
+        }
+        if ty == "histogram" {
+            // drawn by the bar module
+            gate.feature(Tag::Histogram, &co.path("type"))?;
             gate.feature(Tag::Bar, &co.path("type"))?;
         }
         let t = trace_defaults(gate, &co, ty, i, color_cnt, globals, &mut stacks)?;
@@ -203,11 +225,14 @@ fn trace_defaults<'a>(
         y0: None,
         drawn: None,
         position_axis: None,
-        module: if ty == "bar" {
-            TraceModule::Bar
-        } else {
-            TraceModule::Scatter
+        module: match ty {
+            "bar" => TraceModule::Bar,
+            "histogram" => TraceModule::Histogram,
+            _ => TraceModule::Scatter,
         },
+        co: (ty == "histogram").then_some(*co),
+        hist_size_axis: None,
+        hist_empty: false,
     };
 
     if !truthy(&visible_v) {
@@ -216,7 +241,7 @@ fn trace_defaults<'a>(
         // would-be subplots visible"), so cartesian layout_defaults puts an
         // invisible bar's position axis on `noGrids`. `orientation` is never
         // coerced for it, so that axis is always x.
-        if ty == "bar" {
+        if ty == "bar" || ty == "histogram" {
             t.position_axis = Some('x');
         }
         co.consume_all(gate);
@@ -255,12 +280,28 @@ fn trace_defaults<'a>(
     let legendrank = num(&co.coerce(gate, "legendrank", None));
 
     // ---- the module's supplyDefaults ----
-    let (xy, drawn) = if ty == "bar" {
-        let (xy, b) = bar_defaults(gate, co, &default_color, visible)?;
-        (xy, b.map(Filled::Bar))
-    } else {
-        let (xy, sd) = scatter_defaults(gate, co, &default_color, index, stacks)?;
-        (xy, sd.map(Filled::Scatter))
+    let (xy, drawn) = match ty {
+        "bar" => {
+            let (xy, b) = bar_defaults(gate, co, &default_color, visible)?;
+            (xy, b.map(Filled::Bar))
+        }
+        "histogram" => {
+            let (xy, o, h) = histogram_defaults(gate, co, &default_color, visible)?;
+            // the position axis and the size axis: orientation is coerced
+            // before the length check
+            let (pos, size) = match o {
+                Orientation::V => ('x', 'y'),
+                Orientation::H => ('y', 'x'),
+            };
+            t.position_axis = Some(pos);
+            t.hist_size_axis = Some(size);
+            t.hist_empty = h.is_none();
+            (xy, h.map(Filled::Histogram))
+        }
+        _ => {
+            let (xy, sd) = scatter_defaults(gate, co, &default_color, index, stacks)?;
+            (xy, sd.map(Filled::Scatter))
+        }
     };
     t.x = xy.x;
     t.y = xy.y;
@@ -303,6 +344,7 @@ fn trace_defaults<'a>(
     };
     t.drawn = Some(match md {
         Filled::Bar(b) => Trace::Bar(b.finish(common)),
+        Filled::Histogram(h) => Trace::Histogram(h.finish(common)),
         Filled::Scatter(sd) => Trace::Scatter(sd.finish(common)),
     });
     Ok(t)
@@ -312,6 +354,7 @@ fn trace_defaults<'a>(
 enum Filled {
     Scatter(ScatterDefaults),
     Bar(BarDefaults),
+    Histogram(HistDefaults),
 }
 
 impl<'a> TraceOut<'a> {
@@ -367,9 +410,17 @@ pub(crate) fn visible_modules(traces: &[TraceOut]) -> Vec<TraceModule> {
 /// reads `barmode`). Grouping goes through one alignment-group registry
 /// (`fullLayout._alignmentOpts`) shared by every module that groups;
 /// crossTraceCalc reads each group's number of offset groups once all
-/// modules are done.
-pub(crate) fn cross_trace_defaults(traces: &mut [TraceOut], bar: Option<&BarLayout>) {
+/// modules are done. Histogram's also sets up the bin groups, which it
+/// returns (with their members as positions in `traces`); `kinds` are the
+/// x and y axis types.
+pub(crate) fn cross_trace_defaults(
+    gate: &mut Gate,
+    traces: &mut [TraceOut],
+    bar: Option<&BarLayout>,
+    kinds: (AxisType, AxisType),
+) -> Gated<Vec<(BinGroup, Vec<usize>)>> {
     let mut groups = AlignmentGroups::default();
+    let mut bins = Vec::new();
     for m in visible_modules(traces) {
         match m {
             TraceModule::Scatter => super::scatter::cross_trace_defaults(traces),
@@ -378,11 +429,31 @@ pub(crate) fn cross_trace_defaults(traces: &mut [TraceOut], bar: Option<&BarLayo
                     super::bar::cross_trace_defaults(traces, b.mode, &mut groups);
                 }
             }
+            TraceModule::Histogram => {
+                // a visible histogram means a bar layout
+                if let Some(b) = bar {
+                    super::histogram::grouping_defaults(traces, b.mode, &mut groups);
+                    bins = super::histogram::bin_defaults(gate, traces, b.mode, kinds)?;
+                }
+            }
         }
     }
     for t in traces.iter_mut() {
-        if let Some(Trace::Bar(b)) = t.drawn.as_mut() {
-            b.n_offset_groups = groups.n_offset_groups(b.orientation, &b.alignmentgroup);
+        let b = match t.drawn.as_mut() {
+            Some(Trace::Bar(b)) => b,
+            Some(Trace::Histogram(h)) => &mut h.bar,
+            _ => continue,
+        };
+        b.n_offset_groups = groups.n_offset_groups(b.orientation, &b.alignmentgroup);
+    }
+    // Without a histogram that has `visible: true`, histogram
+    // cross-trace defaults never run and the bin attributes are not read.
+    for t in traces.iter() {
+        if let Some(c) = t.co {
+            for a in ["xbins", "ybins", "nbinsx", "nbinsy", "bingroup"] {
+                c.skip(gate, a);
+            }
         }
     }
+    Ok(bins)
 }

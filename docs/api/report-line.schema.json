@@ -144,7 +144,9 @@
         "category_feature",
         "date_feature",
         "bar_feature",
-        "tag_denied"
+        "tag_denied",
+        "histogram_feature",
+        "native_deadline"
       ],
       "description": "Why the route was chosen (router codes), or which gate rule refused the figure (gate codes, docs/api/cli.json gate_reasons). With --route auto the gate runs on every figure, so a fallback figure still says whether it would have qualified: auto_native_off means it passed the gate. Null when the figure failed before routing. Phase 2."
     },
@@ -153,7 +155,7 @@
         "string",
         "null"
       ],
-      "description": "What triggered a gate reason (usually an attribute path such as layout.xaxis.type), or the native error for native_bailed. Not stable: match on route_reason. Phase 2. For route_reason auto_native_off: the feature tags not yet approved for auto, comma-separated (phase 3)."
+      "description": "What triggered a gate reason (usually an attribute path such as layout.xaxis.type), or the native error for native_bailed and native_deadline. Not stable: match on route_reason. Phase 2. For route_reason auto_native_off: the feature tags not yet approved for auto, comma-separated (phase 3)."
     },
     "feature_set": {
       "type": [

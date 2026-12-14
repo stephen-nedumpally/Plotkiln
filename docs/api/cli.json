@@ -328,7 +328,7 @@
     {
       "kind": "native",
       "source": "library",
-      "meaning": "The native renderer failed on a figure that passed its gate (a bug; panics inside it are caught and reported this way). Under --route auto the fallback draws the figure instead (route_reason native_bailed). Phase 2."
+      "meaning": "The native renderer failed on a figure that passed its gate (a bug; panics inside it are caught and reported this way). Under --route auto the fallback draws the figure instead (route_reason native_bailed). Phase 2. Phase 4 (D9): also the native deadline under --route native (the message starts with native_deadline; route_reason native_deadline)."
     },
     {
       "kind": "io",
@@ -371,7 +371,8 @@
       "category_feature": "A category-axis feature not drawn natively: multicategory, by-value categoryorder (total, sum, min, max, mean, median, geometric mean), tickson: boundaries, x0/dx steps on a category axis, booleans, objects or Object.prototype names as category values, or a sorted order with a trace that has no array on that axis (plotly.js throws). Phase 3.",
       "date_feature": "A date-axis feature not drawn natively: non-gregorian calendars (axis calendar or layout.calendar), ticklabelmode: period, rangebreaks, a range selector, tickformatstops, a tickformat plotly.js's d3 cannot read, minallowed/maxallowed or partial autorange on a date axis, numeric (millisecond) range ends, tick0, tickvals or data values (plotly.js reads them in the local time zone), two-digit years (their century depends on the clock), implicit x0/dx steps on a date axis (an explicit string x0 still stops at axis_type), or a data value that is not a date string or null. Phase 3.",
       "bar_feature": "A bar-trace feature not drawn natively: text drawn on the bars (any text or a texttemplate when textposition is inside, outside or auto; textposition: none is drawn), rounded corners (marker.cornerradius, barcornerradius), barnorm, base, offset or width given as arrays, textposition as an array, marker.color as an array that is shorter than the trace or holds a non-colour, colour scales on the marker or its line, marker.line.color, marker.line.width or marker.opacity as arrays, patterns, and error bars. Phase 3. Phase 4: bars whose position axis is log (a log size axis is drawn).",
-      "tag_denied": "A feature tag the figure needs is refused for this run (PLOTKILN_NATIVE_DENY); the detail names the tag and the path. Phase 3."
+      "tag_denied": "A feature tag the figure needs is refused for this run (PLOTKILN_NATIVE_DENY); the detail names the tag and the path. Phase 3.",
+      "histogram_feature": "A histogram feature not drawn natively: histogram2d and histogram2dcontour, 2D data arrays, calendars, error bars, text on the bars (text, texttemplate), rounded corners, colour scales and patterns, per-bar arrays other than a full list of colour strings in marker.color (or one shorter than the drawn bins), autobinx/autobiny given at all, hidden or empty histograms that would join a bin group, histograms of both orientations in one figure, a position axis other than linear, date or category, a size axis other than linear or log, bin start/end other than finite numbers (date strings on a date axis), bin sizes other than positive numbers (and M<n> on a date axis), null bin attributes, a bingroup named like a generated group, a bin group with no value to bin or no bin size, and more than 5,000 bins in one trace (MAX_HIST_BINS) or 100,000 in all histograms together, counted from start, end and size before binning (every month the span touches for month sizes). Phase 4 (D1, D9)."
     }
   },
   "route_reasons": {
@@ -382,7 +383,8 @@
       "auto_native_off": "auto: the figure passed the gate, but one or more of its feature tags is not approved for auto yet; route_detail lists them, comma-separated (phase 3; in phase 2 every gate-passing figure)",
       "auto_native": "auto: the figure passed the gate and all its feature tags are approved (the base, with no tags, since phase 3)",
       "native_bailed": "auto: the native renderer failed, so the fallback drew it",
-      "no_fallback": "auto in a build without the fallback: native is the only route"
+      "no_fallback": "auto in a build without the fallback: native is the only route",
+      "native_deadline": "the native render ran past its time limit (10 s from the gate to raster, checked in the binning loops and before raster): under auto the fallback drew the figure; under --route native the render fails with error kind native, a message that starts with native_deadline, and route_reason native_deadline in the report (phase 4, D9)"
     }
   }
 }

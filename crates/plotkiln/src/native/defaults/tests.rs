@@ -12,8 +12,8 @@ use serde_json::{json, Value};
 
 use super::{Co, Gate, MAX_POINTS, MAX_TEXT_CHARS};
 use crate::native::model::{
-    Axis, AxisType, Bar, BarMode, Font, FullFigure, Legend, MarkerSize, Orientation, PerPoint,
-    Scatter, TickSide, Trace,
+    Axis, AxisType, Bar, BarMode, CurrentBin, Font, FullFigure, HistFunc, HistNorm, Histogram,
+    Legend, MarkerSize, Orientation, PerPoint, Scatter, TickSide, Trace,
 };
 use crate::native::reason;
 use crate::native::schema::Table;
@@ -155,9 +155,11 @@ fn compare(name: &str, f: &FullFigure, g: &Value, out: &mut Vec<String>) {
     for (t, gt) in f.traces.iter().zip(gtraces) {
         match t {
             Trace::Scatter(t) => trace(&mut d, t, gt),
-            Trace::Bar(t) => bar_trace(&mut d, t, gt),
+            Trace::Bar(t) => bar_trace(&mut d, t, "bar", gt),
+            Trace::Histogram(h) => hist_trace(&mut d, h, gt),
         }
     }
+    bin_groups(&mut d, f, gf.get("histogram_bin_opts"));
     // the bar module's layout attributes exist when a bar trace is drawn
     match &f.bar {
         Some(b) => {
@@ -175,9 +177,9 @@ fn compare(name: &str, f: &FullFigure, g: &Value, out: &mut Vec<String>) {
     }
 }
 
-fn bar_trace(d: &mut Diff, t: &Bar, g: &Value) {
+fn bar_trace(d: &mut Diff, t: &Bar, kind: &str, g: &Value) {
     let p = |k: &str| format!("data[{}].{k}", t.index);
-    d.eq(&p("type"), json!("bar"), g.get("type"));
+    d.eq(&p("type"), json!(kind), g.get("type"));
     d.eq(&p("index"), json!(t.index), g.get("index"));
     let vis = match t.visible {
         crate::native::model::Visible::Yes => json!(true),
@@ -232,6 +234,91 @@ fn bar_trace(d: &mut Diff, t: &Bar, g: &Value) {
         json!(t.offsetgroup),
         g.get("offsetgroup"),
     );
+}
+
+fn hist_trace(d: &mut Diff, h: &Histogram, g: &Value) {
+    bar_trace(d, &h.bar, "histogram", g);
+    let p = |k: &str| format!("data[{}].{k}", h.bar.index);
+    let func = h.histfunc.map(|f| match f {
+        HistFunc::Count => "count",
+        HistFunc::Sum => "sum",
+        HistFunc::Avg => "avg",
+        HistFunc::Min => "min",
+        HistFunc::Max => "max",
+    });
+    d.eq(&p("histfunc"), json!(func), g.get("histfunc"));
+    let norm = match h.histnorm {
+        HistNorm::None => "",
+        HistNorm::Percent => "percent",
+        HistNorm::Probability => "probability",
+        HistNorm::Density => "density",
+        HistNorm::ProbabilityDensity => "probability density",
+    };
+    d.eq(&p("histnorm"), json!(norm), g.get("histnorm"));
+    let gc = &g["cumulative"];
+    d.eq(
+        &p("cumulative.enabled"),
+        json!(h.cumulative.is_some()),
+        gc.get("enabled"),
+    );
+    if let Some(c) = h.cumulative {
+        let dir = if c.decreasing {
+            "decreasing"
+        } else {
+            "increasing"
+        };
+        d.eq(&p("cumulative.direction"), json!(dir), gc.get("direction"));
+        let cur = match c.currentbin {
+            CurrentBin::Include => "include",
+            CurrentBin::Exclude => "exclude",
+            CurrentBin::Half => "half",
+        };
+        d.eq(
+            &p("cumulative.currentbin"),
+            json!(cur),
+            gc.get("currentbin"),
+        );
+    }
+}
+
+/// `fullLayout._histogramBinOpts`: each group's members (by `data`
+/// index) and `nbins`; names are compared except the generated
+/// `<uid>__<dir>` ones (the uid is random in plotly.js).
+fn bin_groups(d: &mut Diff, f: &FullFigure, g: Option<&Value>) {
+    let empty = serde_json::Map::new();
+    let g = g.and_then(Value::as_object).unwrap_or(&empty);
+    d.eq(
+        "histogram_bin_opts.len",
+        json!(f.bin_groups.len()),
+        Some(&json!(g.len())),
+    );
+    for bg in &f.bin_groups {
+        let members: Vec<usize> = bg.traces.iter().map(|&i| f.traces[i].index()).collect();
+        let found = g.iter().find(|(_, v)| v["traces"] == json!(members));
+        let Some((name, v)) = found else {
+            d.out.push(format!(
+                "{}: bin group {:?} with traces {members:?} not in plotly.js",
+                d.name, bg.name
+            ));
+            continue;
+        };
+        let generated = name.ends_with("__x") || name.ends_with("__y");
+        if !generated {
+            d.eq(
+                &format!("histogram_bin_opts[{name}].name"),
+                json!(bg.name),
+                Some(&json!(name)),
+            );
+        }
+        // `nbins` is left undefined when a member gave a size
+        if bg.size.is_none() {
+            d.eq(
+                &format!("histogram_bin_opts[{name}].nbins"),
+                json!(bg.nbins),
+                v.get("nbins"),
+            );
+        }
+    }
 }
 
 fn axis(d: &mut Diff, p: &str, a: &Axis, g: &Value) {
@@ -608,8 +695,12 @@ fn gate_rejects_what_is_not_drawn() {
     let base = |layout: Value| json!({"data": [{"y": [1, 2, 3]}], "layout": layout});
     assert_eq!(gate_reason(base(json!({}))), None);
     assert_eq!(
-        gate_reason(json!({"data": [{"type": "histogram", "x": [1]}]})),
+        gate_reason(json!({"data": [{"type": "pie", "values": [1]}]})),
         Some(reason::TRACE_TYPE)
+    );
+    assert_eq!(
+        gate_reason(json!({"data": [{"type": "histogram2d", "x": [1], "y": [1]}]})),
+        Some(reason::HISTOGRAM_FEATURE)
     );
     assert_eq!(
         gate_reason(base(json!({"annotations": [{"text": "a"}]}))),

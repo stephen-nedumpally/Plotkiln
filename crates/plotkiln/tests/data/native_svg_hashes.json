@@ -805,6 +805,487 @@
       "fill"
     ]
   },
+  "fixtures/hist_alignmentgroup.json": {
+    "hash": "b02e2b591496e6da",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_bar_mix.json": {
+    "hash": "60a249fdd5b13ddd",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_bar_mix_overlay.json": {
+    "hash": "ebda60ccaac2a804",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_bargap.json": {
+    "hash": "a95dee14b7f0b719",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_basic.json": {
+    "hash": "d2043618c6a74a45",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_bingroup_overlay.json": {
+    "hash": "36e4691c5c8b0519",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_cat_avg_h.json": {
+    "hash": "a8d5f1bf01696ad1",
+    "tags": [
+      "category_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_cat_count.json": {
+    "hash": "9238358c2873721d",
+    "tags": [
+      "category_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_cat_max_size2.json": {
+    "hash": "704ac48856ef3cdc",
+    "tags": [
+      "category_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_cat_sum.json": {
+    "hash": "22b0ba84b8072e12",
+    "tags": [
+      "category_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_colors.json": {
+    "hash": "e8f9b7d4762f1d84",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_cum_dec_exclude.json": {
+    "hash": "8bd5f7b54cdf3c95",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_cum_decreasing_half.json": {
+    "hash": "b2758bb35b2917e3",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_cum_density.json": {
+    "hash": "b6edc295006cc3ff",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_cum_group.json": {
+    "hash": "c05b71db9ac0b207",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_cum_group_rev.json": {
+    "hash": "cc4db8fc2b5194a5",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_cum_increasing_half.json": {
+    "hash": "9a624b4957189327",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_date_M1.json": {
+    "hash": "c8facf4a30e3b8c3",
+    "tags": [
+      "date_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_date_M3.json": {
+    "hash": "02e0453995f1d4cb",
+    "tags": [
+      "date_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_date_auto.json": {
+    "hash": "1598b76a00d3d419",
+    "tags": [
+      "date_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_date_days.json": {
+    "hash": "89667b1c285eeeec",
+    "tags": [
+      "date_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_date_exact_months.json": {
+    "hash": "bea37935cb3858d6",
+    "tags": [
+      "date_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_date_exact_years.json": {
+    "hash": "8dccc2d3bac099cb",
+    "tags": [
+      "date_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_date_explicit.json": {
+    "hash": "36552bf7745ede8b",
+    "tags": [
+      "date_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_date_h_stack.json": {
+    "hash": "a625cae6c240b185",
+    "tags": [
+      "date_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_date_months_auto.json": {
+    "hash": "22b616eb557e322b",
+    "tags": [
+      "date_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_func_avg.json": {
+    "hash": "4845d5449badbb80",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_func_avg_percent.json": {
+    "hash": "d28f230b82ec7842",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_func_max.json": {
+    "hash": "4ace1c8683cf4fe9",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_func_min.json": {
+    "hash": "5a3d6f63c232f7f5",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_func_sum.json": {
+    "hash": "743667af1bbfe31c",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_group.json": {
+    "hash": "6178aeedb7acfeac",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_h.json": {
+    "hash": "fbcf81bd7e4c7e09",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_h_stack.json": {
+    "hash": "97f51f57557f3591",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_int.json": {
+    "hash": "bffeb4cbe2dbace3",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_legendonly.json": {
+    "hash": "a968c7cef185d71f",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_len_trap.json": {
+    "hash": "d45b1458023d95c4",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_line_zero.json": {
+    "hash": "56a24109dab00752",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_log_value.json": {
+    "hash": "ce9e424de77c07b3",
+    "tags": [
+      "bar",
+      "log_axis",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_log_value_h.json": {
+    "hash": "9ffbdf111a8ee48a",
+    "tags": [
+      "bar",
+      "log_axis",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_minmax_gaps.json": {
+    "hash": "b36dfe9d55f10a07",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_nbins.json": {
+    "hash": "1de031689dae2416",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_nbins_int.json": {
+    "hash": "48d4921aec9a0cc8",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_neg_bins.json": {
+    "hash": "c6cf5f986add541a",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_norm_density.json": {
+    "hash": "43c25449eff0512d",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_norm_percent.json": {
+    "hash": "64657f3c917d2d77",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_norm_probability.json": {
+    "hash": "ca48332e622e5096",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_norm_probability_density.json": {
+    "hash": "659e8ad765248d22",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_nulls.json": {
+    "hash": "ac8401d3e3916dc5",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_offsetgroup_stack.json": {
+    "hash": "f90eccf2ee48a396",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_overlay.json": {
+    "hash": "f7e7ce4f296f4a55",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_px_cumulative.json": {
+    "hash": "ce48a3e47a7a0b43",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_px_day_sum.json": {
+    "hash": "f4b1848a3578b8d6",
+    "tags": [
+      "rich_text",
+      "category_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_px_tips_sex.json": {
+    "hash": "10e576698a00be63",
+    "tags": [
+      "rich_text",
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_relative.json": {
+    "hash": "7a8f0b42512bb21e",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_showlegend.json": {
+    "hash": "c699668faa71d69b",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_single_bin.json": {
+    "hash": "0ae94bbe3e2c4bdb",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_single_bin_h.json": {
+    "hash": "654757cc34b17465",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_single_overlay.json": {
+    "hash": "6e332f25f737255a",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_stack.json": {
+    "hash": "64b6f812a10b5bdb",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_tiny.json": {
+    "hash": "b6435105f7be6b2b",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_two_ends.json": {
+    "hash": "f1690b8d24d3e7d0",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_two_singles_overlay.json": {
+    "hash": "0ef8ead767bbcd0f",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_two_starts.json": {
+    "hash": "7fca7c704672fb77",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_xbins_explicit.json": {
+    "hash": "64c9fc51db898245",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/hist_xy_dates_count.json": {
+    "hash": "ed6ac5af7fe49d8e",
+    "tags": [
+      "date_axis",
+      "bar",
+      "histogram"
+    ]
+  },
   "fixtures/large_values.json": {
     "hash": "1e94dafbf0880fc1",
     "tags": []
@@ -2557,6 +3038,118 @@
       "axis_range",
       "category_axis",
       "bar"
+    ]
+  },
+  "realistic/histogram_experiment_1.json": {
+    "hash": "1d30de69c6f9296f",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_gap_lifeexp_2007.json": {
+    "hash": "8751a8e8ba1787b3",
+    "tags": [
+      "rich_text",
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_go_iris_overlay.json": {
+    "hash": "8e05f913d2b3d403",
+    "tags": [
+      "bar",
+      "legend_position",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_go_stocks_probability.json": {
+    "hash": "e1b1e1d7e577bcdd",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_go_tips_bins.json": {
+    "hash": "743db66ec97af7c1",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_go_tips_tip.json": {
+    "hash": "c704429ce050f552",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_iris_sepal.json": {
+    "hash": "566d4f417da6e617",
+    "tags": [
+      "rich_text",
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_tips_cumulative.json": {
+    "hash": "ce48a3e47a7a0b43",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_tips_day.json": {
+    "hash": "c784e51b49b62145",
+    "tags": [
+      "category_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_tips_day_sum.json": {
+    "hash": "f4b1848a3578b8d6",
+    "tags": [
+      "rich_text",
+      "category_axis",
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_tips_overlay.json": {
+    "hash": "c8d775362c779c1d",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_tips_percent.json": {
+    "hash": "9f2c62d492f8b193",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_tips_total_bill.json": {
+    "hash": "2a07a7a635f23f1f",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_tips_total_bill_20.json": {
+    "hash": "8c6eb793da62e0a6",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "realistic/histogram_tips_total_bill_sex.json": {
+    "hash": "10e576698a00be63",
+    "tags": [
+      "rich_text",
+      "bar",
+      "histogram"
     ]
   },
   "realistic/line_daily_visits.json": {

@@ -225,7 +225,7 @@ the tags `bench/approve.py` approved (see Routing).
 | Stage | Files | What it does |
 |---|---|---|
 | Defaults and gate | `native/defaults/` (`mod.rs`, `layout.rs`, `axis.rs`, `legend.rs`, `trace.rs`, `scatter.rs`, `bar.rs`, `grouping.rs`), `schema.rs`, `coerce.rs`, `color.rs`, `tags.rs` | plotly.js's `supplyDefaults`: every attribute is coerced against the plotly.js schema with template rules (`coerce.rs`). The same pass is the gate: an attribute the user set that is not coerced, or a value the native route does not draw, refuses the figure with a stable reason (`reason.rs`) and the attribute path. `trace.rs` is the dispatcher (`supplyDataDefaults`, `supplyTraceDefaults`) that hands each trace to its module's file, and the crossTraceDefaults stage, which runs each visible module in `_modules` order after the layout module defaults; `grouping.rs` is the one alignment-group registry (`grouping_defaults.js`) every grouping module uses. Axis autotype and category collection read each trace through `TraceOut::autotype_sample` and `TraceOut::coords`, where a module with other position sources (box names, `x0`/`y0`) adds its case. Output: `model::FullFigure`. |
-| Calc | `calc.rs`, `scatter.rs`, `bar.rs`, `convert.rs`, `dates.rs`, `autorange.rs` | plotly.js's `doCalcdata`: each trace's calc in data order (data to numbers through the axis's `d2c`, so dates and categories convert as plotly.js does), then each module's cross-trace calc in `_modules` order (bar groups and stacks, scatter stack groups), then axis extremes. `calc::CalcState` is what the modules share: each axis's `_minDtick` (accumulated in module order, `Axes.minDtick`), the colour axes, and box and violin counts. `autorange.rs` holds the full `findExtremes` (one-sided and array pads, `vpadLinearized`, the log filter, `tozero` on linear axes only), and every module's extremes go through it. |
+| Calc | `calc.rs`, `scatter.rs`, `bar.rs`, `histogram.rs`, `convert.rs`, `dates.rs`, `autorange.rs` | plotly.js's `doCalcdata`: each trace's calc in data order (data to numbers through the axis's `d2c`, so dates and categories convert as plotly.js does), then each module's cross-trace calc in `_modules` order (bar groups and stacks, scatter stack groups), then axis extremes. `calc::CalcState` is what the modules share: each axis's `_minDtick` (accumulated in module order, `Axes.minDtick`), the colour axes, and box and violin counts. `autorange.rs` holds the full `findExtremes` (one-sided and array pads, `vpadLinearized`, the log filter, `tozero` on linear axes only), and every module's extremes go through it. |
 | Layout loop | `plot.rs`, `margins.rs`, `axes.rs`, `ticks.rs`, `numfmt.rs`, `legend.rs`, `text.rs` | The `_doPlot` loop: autorange, ticks and tick labels, legend size, then the margin solver (`autoMargin` / `doAutoMargin`) pushes margins until they settle, as plotly.js does. Margin pushers, the legend and the trace layers get a `plot::PlotCtx` (figure, calc data, `CalcState`, text measurer) and the axis layouts `drawAxes` left. Text is measured with the same fonts as the PNG (`fonts.rs`). |
 | Draw tree | `draw.rs`, `plot.rs`, `axes.rs`, `scatter.rs`, `bar.rs`, `symbols.rs`, `legend.rs`, `rich.rs`, `components/` | A small tree of groups, paths and text in plotly.js's SVG structure and class names; `Document.defs` holds clip paths and linear gradients. `rich.rs` is the port of `svg_text_utils.js` used by the gate and by every text the native route draws. `components/` is where plotly.js's shared components go (colour scale and colour bar, empty for now). |
 | SVG writer | `svg.rs` | The only place that writes SVG text. Escapes text and font names. `write` moves the fill and stroke that every point of a trace repeats onto its `g.points` group (same pixels, about a third less text); `write_plotly_text` writes every style in full, as plotly.js does, for the tests (phase 3, D12). |
@@ -255,6 +255,27 @@ labels are checked bit for bit against plotly.js in V8 (log cases in
 bits of `log`/`pow`, which the axes tests allow (4 ulp, finding P2) and
 which `native_diff.py`'s pixel tolerances absorb.
 
+**Histograms (phase 4, D1).** `defaults/histogram.rs` ports
+histogram/defaults.js (the `len` trap, `histfunc` only with an aggregation
+array, style through the bar style defaults) and, in the crossTraceDefaults
+stage, `cross_trace_defaults.js`: bin groups (shared unless overlay, by
+`alignmentgroup` in group mode, a named `bingroup`, or one generated group
+per trace) and the bin attributes, which `FullFigure::bin_groups` holds
+(`_histogramBinOpts`). Bar layout defaults count histograms as bar-like
+(`bargap` 0 for a histogram on a non-category axis). `histogram.rs` is the
+calc: `calcAllAutoBins` and `autoBin` (linear, date with `M<n>` sizes and
+the month and numeric edge shifts, category), `handleSingleValueOverlays`,
+per-trace start/end reconciliation, binning with `findBin`, every
+`histfunc` and `histnorm`, `cumulative` and the end-bin trim. It keeps
+plotly.js's order-dependent traps (calc runs in `data` order with the
+group state between traces; cumulative is read from the group's last
+trace). The result is bar calcdata (`p`, `s`, `b`, and `width1` for a
+single bin, which the bar sieve reads), so cross-trace calc, autorange and
+drawing are the bar module's; histograms differ in drawing only in leaving
+zero-height bars blank (`shouldDisplayZeros`). Auto bin sizes go through
+V8's `Math.pow` (`jsnum`), so a figure like `hist_tiny` has bin sizes one
+ulp from the QuickJS goldens (listed in the axes test's `KNOWN`).
+
 The two public entry points, `native::supply_defaults` and `native::render`,
 catch panics. Under `auto`, a native failure makes the fallback draw the
 figure (`native_bailed`); under `--route native` it is error kind `native`.
@@ -268,6 +289,23 @@ traces with per-point marker sizes (steps that are quadratic in plotly.js's
 algorithm), XML-invalid characters, and font family names with `\`, `;` or
 control characters. Category names go through the same text checks as
 other text. The fallback still draws those (with its time limit).
+
+Phase 4 (D9) adds limits counted before the work they bound, and a time
+limit for what cannot be counted up front. Histograms may have at most
+5,000 bins per trace (`histogram::MAX_HIST_BINS`) and 100,000 in all
+histograms of the figure (`MAX_HIST_BINS_TOTAL`, one drawn bar weighed as
+one point), counted from each trace's start, end and size just before its
+binning loop (for month sizes, every month the span touches); past either,
+calc refuses the figure with `histogram_feature`. The native deadline
+(`native/deadline.rs`, 10 s from the gate to raster) is cooperative: the
+renderer sets it for its thread, long loops check it through a `Ticker`
+(every 4,096 steps; the histogram binning loops now, quartiles and KDE when
+box and violin land), and `Renderer::render` checks it again once the
+native SVG is written, before raster. On expiry the native route stops
+with `Failure::Deadline`: `auto` draws the figure with the fallback
+(`route_reason` `native_deadline`) and `--route native` fails with error
+kind `native` and a message that starts with `native_deadline`, which the
+report line also gives as `route_reason`.
 
 ### How it is tested
 

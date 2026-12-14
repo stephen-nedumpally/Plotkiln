@@ -132,6 +132,7 @@ pub struct Rendered {
 /// Renders figures. Holds the fonts and, lazily, the JavaScript engine.
 pub struct Renderer {
     fonts: Arc<Fonts>,
+    native_deadline: Duration,
     #[cfg(feature = "fallback")]
     limits: fallback::Limits,
     #[cfg(feature = "fallback")]
@@ -161,6 +162,7 @@ impl Renderer {
         let _ = config;
         Renderer {
             fonts,
+            native_deadline: native::deadline::NATIVE_DEADLINE,
             #[cfg(feature = "fallback")]
             limits: config.limits,
             #[cfg(feature = "fallback")]
@@ -171,6 +173,13 @@ impl Renderer {
     /// The font database in use.
     pub fn fonts(&self) -> &Arc<Fonts> {
         &self.fonts
+    }
+
+    /// Sets the native deadline (phase 4, D9) for tests; the default is
+    /// [`native::deadline::NATIVE_DEADLINE`]. Not part of the stable API.
+    #[doc(hidden)]
+    pub fn set_native_deadline(&mut self, limit: Duration) {
+        self.native_deadline = limit;
     }
 
     /// Creates the JavaScript engine now instead of on the first render.
@@ -300,6 +309,10 @@ impl Renderer {
         };
 
         let t1 = Instant::now();
+        // the native deadline (phase 4, D9) runs from the gate to raster;
+        // long native loops check it, and so does the code below once the
+        // native SVG is written
+        let _deadline = native::deadline::set(t1.checked_add(self.native_deadline));
         // the gate is the native defaults pass
         let gated = if wants == RouteRequest::Fallback {
             None
@@ -371,7 +384,14 @@ impl Renderer {
                 Some(Ok(full)) => full,
                 _ => unreachable!("native_first implies an eligible figure"),
             };
-            match native::render(full, &self.fonts) {
+            let rendered = native::render(full, &self.fonts).and_then(|out| {
+                // checked before raster
+                match native::deadline::check() {
+                    Ok(()) => Ok(out),
+                    Err(_) => Err(native::Failure::Deadline),
+                }
+            });
+            match rendered {
                 Ok(out) => {
                     timings.native_layout = Some(out.layout);
                     timings.svg_write = Some(out.svg_write);

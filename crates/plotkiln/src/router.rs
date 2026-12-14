@@ -176,6 +176,10 @@ pub mod reason {
     pub const NATIVE_BAILED: &str = "native_bailed";
     /// `auto` in a build without the fallback: native is the only route.
     pub const NO_FALLBACK: &str = "no_fallback";
+    /// The native render ran past its time limit (phase 4, D9): `auto` drew
+    /// the figure with the fallback, and `--route native` fails with error
+    /// kind `native` and a message that starts with this code.
+    pub const NATIVE_DEADLINE: &str = "native_deadline";
 }
 
 /// Feature tags approved for `auto`: a figure that passed the native gate

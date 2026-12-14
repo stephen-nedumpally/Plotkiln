@@ -24,6 +24,7 @@
 mod axis;
 mod bar;
 mod grouping;
+mod histogram;
 mod layout;
 mod legend;
 mod scatter;
@@ -107,17 +108,26 @@ pub fn supply(
     let (mut xaxis, mut yaxis, plot_bgcolor) =
         axis::axes(&mut gate, &layout_in, tmpl_layout, &globals, &traces)?;
     globals.plot_bgcolor = plot_bgcolor;
-    scatter::check_columns(&traces, xaxis.axis.kind, yaxis.axis.kind)?;
-    axis::finish_categories(&mut gate, &mut xaxis, &traces, "layout.xaxis")?;
-    axis::finish_categories(&mut gate, &mut yaxis, &traces, "layout.yaxis")?;
-    let (xaxis, yaxis) = (xaxis.axis, yaxis.axis);
+    let kinds = (xaxis.axis.kind, yaxis.axis.kind);
+    scatter::check_columns(&traces, kinds.0, kinds.1)?;
+    histogram::check_columns(&traces, kinds.0, kinds.1)?;
 
     // supplyLayoutModuleDefaults: the bar module's layout defaults, then
-    // the crossTraceDefaults stage (bar's reads `barmode`).
+    // the crossTraceDefaults stage (bar's reads `barmode`; histogram's
+    // sets up the bin groups).
     let mut traces = traces;
-    let bar = bar::layout(&mut gate, &layout_in, tmpl_layout, &traces)?;
-    trace::cross_trace_defaults(&mut traces, bar.as_ref());
+    let bar = bar::layout(&mut gate, &layout_in, tmpl_layout, &traces, kinds)?;
+    let bin_groups = trace::cross_trace_defaults(&mut gate, &mut traces, bar.as_ref(), kinds)?;
     let stack_bars = bar.is_some_and(|b| b.mode == super::model::BarMode::Stack);
+
+    // The category lists as calc leaves them, which needs the bin groups:
+    // a histogram's calc adds the positions of its whole group.
+    let members: Vec<Vec<usize>> = bin_groups.iter().map(|(_, m)| m.clone()).collect();
+    let feed = histogram::category_feed(&traces, &members, 'x');
+    axis::finish_categories(&mut gate, &mut xaxis, &traces, &feed, "layout.xaxis")?;
+    let feed = histogram::category_feed(&traces, &members, 'y');
+    axis::finish_categories(&mut gate, &mut yaxis, &traces, &feed, "layout.yaxis")?;
+    let (xaxis, yaxis) = (xaxis.axis, yaxis.axis);
 
     let legend = legend::legend(
         &mut gate,
@@ -131,7 +141,27 @@ pub fn supply(
 
     gate.unconsumed(&layout_in, data)?;
 
-    let traces: Vec<Trace> = traces.into_iter().filter_map(|t| t.drawn).collect();
+    // Positions in `traces` to positions among the drawn traces.
+    let mut drawn_index = Vec::with_capacity(traces.len());
+    let mut n_drawn = 0;
+    for t in &traces {
+        drawn_index.push(t.drawn.is_some().then_some(n_drawn));
+        n_drawn += usize::from(t.drawn.is_some());
+    }
+    let mut traces: Vec<Trace> = traces.into_iter().filter_map(|t| t.drawn).collect();
+    let bin_groups: Vec<super::model::BinGroup> = bin_groups
+        .into_iter()
+        .enumerate()
+        .map(|(g, (mut group, members))| {
+            group.traces = members.iter().filter_map(|&i| drawn_index[i]).collect();
+            for &i in &group.traces {
+                if let Trace::Histogram(h) = &mut traces[i] {
+                    h.group = Some(g);
+                }
+            }
+            group
+        })
+        .collect();
     let points: usize = traces.iter().map(Trace::len).sum();
     if points > MAX_POINTS {
         return fail(
@@ -187,6 +217,7 @@ pub fn supply(
         xaxis,
         yaxis,
         bar,
+        bin_groups,
         traces,
         features: gate.used,
     })
@@ -508,7 +539,7 @@ pub(crate) fn ignored(path: &str) -> bool {
 
 /// One input container with its template part: the `containerIn` and
 /// `containerOut._template` of a plotly.js coerce call.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub(crate) struct Co<'a> {
     input: &'a Value,
     template: Option<&'a Value>,
@@ -539,6 +570,16 @@ impl<'a> Co<'a> {
     /// The raw user value at `attr` (dotted), without recording it.
     pub(crate) fn peek(&self, attr: &str) -> Option<&'a Value> {
         nested_get(self.input, attr)
+    }
+
+    /// The raw user value at `attr`, a JSON `null` included
+    /// (`nestedProperty(container, attr).get() !== undefined`).
+    pub(crate) fn peek_raw(&self, attr: &str) -> Option<&'a Value> {
+        let mut cur = self.input;
+        for part in attr.split('.') {
+            cur = cur.as_object()?.get(part)?;
+        }
+        Some(cur)
     }
 
     /// The raw template value at `attr`.

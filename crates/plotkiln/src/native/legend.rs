@@ -1077,6 +1077,7 @@ pub fn draw(legend: &Legend, ll: &LegendLayout, ctx: PlotCtx, size: &Size) -> (N
             g.children.push(match trace {
                 Trace::Scatter(s) => swatch(s, legend, item),
                 Trace::Bar(b) => bar_swatch(b, legend, item),
+                Trace::Histogram(h) => bar_swatch(&h.bar, legend, item),
             });
             // traceToggle: setRect(0, -h / 2, w, h)
             let w = item.toggle_width;

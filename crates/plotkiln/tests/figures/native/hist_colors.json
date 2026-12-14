@@ -1,0 +1,1 @@
+{"data": [{"type": "histogram", "x": [5, 5, 6, 7, 7, 7, 9, 9, 12, 13, 13, 13, 13], "marker": {"color": ["red", "green", "blue", "orange", "purple", "#123456", "gray", "olive", "teal", "navy", "pink", "gold"]}}], "layout": {"width": 500, "height": 360}}

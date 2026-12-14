@@ -44,6 +44,35 @@ summary is written when the phase closes.
   `stackgroup` on a log size axis (`trace_feature`), bars with a log
   position axis (`bar_feature`) and non-canonical string `dtick`s
   (`unsupported_value`).
+- **Histograms on the native route** (D1, the histogram parts of D9 and
+  D11; review findings P5, S7, F6). `type: 'histogram'` under the new tag
+  `histogram` (with `bar`), not approved for `auto` yet: ports of
+  histogram defaults, bin and cross-trace defaults (bin groups shared
+  unless overlay), and calc (`calcAllAutoBins`, `autoBin` for linear, date
+  with `M<n>` sizes and category, `handleSingleValueOverlays`, every
+  `histfunc` on numeric and category bins, every `histnorm`, `cumulative`
+  with `direction` and `currentbin`), with plotly.js's order-dependent
+  traps kept; drawn by the bar module, vertical and horizontal, in every
+  `barmode`, on a linear or log value axis. New gate reason
+  `histogram_feature` (`histogram2d*`, error bars, text, calendars and the
+  rest listed in `docs/api/cli.json`). `plotkiln inspect` dumps the bin
+  groups and histogram calcdata. 66 new fixtures, the 5 evidence-set
+  histograms and 26 corpus histograms are identical in `native_diff.py`;
+  the SVG of every figure that was native before is unchanged.
+- **Native limits** (D9, review findings A10, F6, F8). At most 5,000 bins
+  per histogram (`MAX_HIST_BINS`) and 100,000 in all histograms of a
+  figure, counted from start, end and size before binning
+  (`histogram_feature`); worst cases measured at 0.1 s (one trace at the
+  cap, 100,000 points) and 0.7 to 0.8 s (20 traces, 100,000 bins in all,
+  PNG). A cooperative native deadline of 10 s, checked in the binning loops
+  and before raster: past it, `auto` falls back with the new route reason
+  `native_deadline`, and `--route native` fails with error kind `native`
+  and `route_reason` `native_deadline` in the report.
+- Public API: `native::NATIVE_TRACES` gains `histogram` (so does `info`'s
+  `native_traces`); `native::Tag::Histogram`; `native::reason::HISTOGRAM_FEATURE`;
+  `router::reason::NATIVE_DEADLINE`; `native::Failure::Deadline`.
+  `docs/api/report-line.schema.json` gains `histogram_feature` and
+  `native_deadline`.
 
 ### Changed
 

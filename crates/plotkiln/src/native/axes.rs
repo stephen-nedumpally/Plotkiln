@@ -2745,6 +2745,12 @@ mod tests {
         // dtick 1.9999999999999998e-4 (V8) against 2e-4
         ("axes/overflow_hidden y", "dtick, tick0"),
         ("axes/overflow_hidden y", "tick values and texts"),
+        // histogram bin size 9.999999999999999e-5 (V8) against 1e-4, so the
+        // bins, the autorange (0.0003999999999999999 against
+        // 0.00039999999999999996) and the axis dtick built on it
+        ("hist_tiny x", "autorange"),
+        ("hist_tiny x", "dtick, tick0"),
+        ("hist_tiny x", "tick values and texts"),
     ];
 
     #[test]
