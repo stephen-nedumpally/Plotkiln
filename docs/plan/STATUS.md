@@ -11,7 +11,8 @@ is in `docs/reviews/`. Update this file when a phase closes.
 | 1 | Benchmark harness and fallback renderer (plotly.js in QuickJS) | done 2026-12-13 |
 | 2 | Native lane, first slice: scatter on linear axes, shared machinery | done 2026-12-13 |
 | 3 | Native coverage on real figures: structure, tags and `auto`, realistic corpus, dates, categories, bar, scatter styles | done 2026-12-13 |
-| 4 to 12 | More native trace types, Python package, agent interfaces, release | not started |
+| 4 | Histogram, box, log axes, colour scales and colour bars; structure for more modules; stricter evidence; PNG speed; native limits | building (plan reviewed 2026-12-14) |
+| 5 to 12 | Facets and subplots, pie, more native trace types, Python package, agent interfaces, release | not started |
 
 The outline for phases 3 to 12 is in the renderer design document and is
 refined one phase at a time; each phase's plan is reviewed before building
@@ -214,4 +215,10 @@ Numbers: [phase-3 results](../../bench/results/phase3/README.md) and
 4. **Linear-only rules hide in plotly.js.** `tozero` padding, fill
    direction and invisible bars changing the grid were all branches the
    first port left out; the review's fixtures now pin them.
+
+## Phase 4 (in progress)
+
+Plan: [phase-04.md](phase-04.md), reviewed v2. Plan review:
+[phase-04 plan review](../reviews/phase-04-plan.md) (45 findings). The
+owner chose Kaleido over plotly-print for reference pictures (2026-12-14).
 

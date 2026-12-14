@@ -3,6 +3,18 @@
 All notable changes, newest first. Dates are UTC. The project follows
 semantic versioning once it publishes a release; nothing is published yet.
 
+## [Unreleased] - phase 4 (in progress)
+
+Entries are added as each deliverable of `docs/plan/phase-04.md` lands; the
+summary is written when the phase closes.
+
+### Added
+
+- Phase-4 plan, reviewed v2 (`docs/plan/phase-04.md`): histogram, box, log
+  axes, colour scales and colour bars on a reworked native core, stricter
+  evidence counting, faster PNG encoding and native time and work limits.
+  Its review by four agents (45 findings) is `docs/reviews/phase-04-plan.md`.
+
 ## [Unreleased] - phase 3 (2026-12-13)
 
 The native route now draws bar charts, category and date axes, explicit
