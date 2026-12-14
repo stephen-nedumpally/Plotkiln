@@ -3,7 +3,7 @@
   "info": {
     "title": "plotkiln command-line interface",
     "version": "0.1.0",
-    "status": "phase 3: fallback route (plotly.js in QuickJS) and native route for scatter and bar on linear, category and date axes (--route native); auto draws a figure natively when it passes the native gate and all its feature tags are approved (info's auto_native_tags), and with the fallback otherwise",
+    "status": "phase 4, the last phase built (development is paused): fallback route (plotly.js in QuickJS) and native route for scatter, bar, histogram and box on linear, log, category and date axes, with colour scales and colour bars (--route native); auto draws a figure natively when it passes the native gate and all its feature tags are approved (info's auto_native_tags), and with the fallback otherwise",
     "description": "Renders Plotly figure JSON to SVG, PNG or PDF without a browser. This file is the machine-readable reference for the CLI, in the spirit of an OpenAPI document: every command, argument, default, output and exit code. The HTML page docs/cli.html is generated from it by docs/site/build.py. Keep it in step with crates/plotkiln-cli/src/main.rs."
   },
   "interfaces": [
@@ -20,17 +20,17 @@
     {
       "name": "Python package",
       "status": "planned, not built",
-      "reference": "docs/plan/ (not before phase 4)"
+      "reference": "not planned: development is paused after phase 4 (docs/plan/STATUS.md)"
     },
     {
       "name": "MCP server for agents",
       "status": "planned, not built",
-      "reference": "docs/plan/"
+      "reference": "not planned: development is paused after phase 4 (docs/plan/STATUS.md)"
     },
     {
       "name": "HTTP server",
       "status": "planned, not built",
-      "reference": "docs/plan/"
+      "reference": "not planned: development is paused after phase 4 (docs/plan/STATUS.md)"
     }
   ],
   "figure_input": {
@@ -55,7 +55,7 @@
       "name": "--timeout",
       "value": "SECONDS",
       "default": 60,
-      "description": "Time limit per figure for the JavaScript layout. Must be finite, > 0 and <= 86400. Does not cover JSON preparation or PNG/PDF encoding."
+      "description": "Time limit per figure for the JavaScript layout. Must be finite, > 0 and <= 86400. Does not cover JSON preparation or PNG/PDF encoding. Since phase 4 it also caps the native route's deadline (10 s, from the gate to raster), and a figure that falls back after a native attempt gets what is left of it (phase-4 review, R6). The native deadline has no option of its own."
     }
   ],
   "size_options": [
@@ -356,13 +356,13 @@
       "axis_position": "side, anchor, position, overlaying, mirror.",
       "axis_extra": "Range sliders, rangebreaks, minor ticks, tickson, griddash, labelalias, layer.",
       "tick_label_style": "ticklabelposition, ticklabeloverflow, ticklabelstep, ticklabelindex, ticklabelshift, ticklabelstandoff.",
-      "tickformat": "tickformat (the d3-format subset arrives in phase 3).",
-      "margin_option": "margin.autoexpand: false. Narrowed in phase 4 (D10): margin.pad is drawn (tag axis_range).",
-      "automargin_would_push": "An automargin push the native route does not port. Since phase 4 (D10) the figure title's automargin is drawn (paper and container references, title.pad, multi-line titles; tag axis_range), so no figure gets this code; it keeps its meaning for older reports. A title with a subtitle stays refused under layout_component.",
+      "tickformat": "tickformat (the general d3-format port was moved out of phase 4 and is not planned: development is paused).",
+      "margin_option": "margin.autoexpand: false. Narrowed in phase 4 (D10): margin.pad is drawn (tag margin_title since the phase-4 review, B2).",
+      "automargin_would_push": "An automargin push the native route does not port. Since phase 4 (D10) the figure title's automargin is drawn (paper and container references, title.pad, multi-line titles; tag margin_title since the phase-4 review, B2), so no figure gets this code; it keeps its meaning for older reports. A title with a subtitle stays refused under layout_component.",
       "legend_layout": "Legend placement or styling the native legend does not draw.",
       "rich_text": "Shown text containing markup, entities, LaTeX or a template.",
       "font_feature": "A font feature (variant, shadow, textcase, unusual weight).",
-      "trace_feature": "A scatter feature not drawn yet (fill, error bars, text mode, ...; stackgroup on a log axis since phase 4). Phase 4 (D4): marker.color and marker.line.color arrays of numbers on a colour scale are drawn; still refused: a colour scale on line.color, a scaled colour array that is not numbers (and nulls), and a scale on a legend-only trace. Also the work limits: more than 100,000 points in a figure, and (phase 4, D9) a figure with box traces over the weighted drawn-element budget of 100,000 (a box counts 2, its mean line 1, each drawn point 1, every other trace its points), counted once box calc has binned the samples.",
+      "trace_feature": "A scatter feature not drawn yet (fill, error bars, text mode, ...; stackgroup on a log axis since phase 4). Phase 4 (D4): marker.color and marker.line.color arrays of numbers on a colour scale are drawn; still refused: a colour scale on line.color, a scaled colour array that is not numbers (and nulls), and a scale on a legend-only trace. Also the work limits: more than 100,000 points in a figure, and (phase 4, D9; weights from the phase-4 review, R9) a figure over the weighted drawn-element budget of 100,000 over every trace (a scatter point counts 1, a bar or histogram bin 2, a box 10, a box mean line 4, each drawn box point 1), counted once calc has binned the samples.",
       "scattermode": "scattermode: group.",
       "autotypenumbers": "autotypenumbers: strict.",
       "separators": "separators other than the default.",

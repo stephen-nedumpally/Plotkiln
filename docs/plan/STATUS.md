@@ -2,7 +2,41 @@
 
 One section per phase: what the plan said, what was built, and where they
 differ. The detailed plans are `docs/plan/phase-NN.md`; what reviewers found
-is in `docs/reviews/`. Update this file when a phase closes.
+is in `docs/reviews/`.
+
+## Development paused
+
+Development is paused after phase 4 of a planned 12 (owner's decision,
+2026-12-14). Phase 4 was finished, reviewed and benchmarked, and the
+project was wrapped up: README, docs, changelog and this page describe what
+was built. No phase 5 is planned and no new work is in progress.
+
+What was built works and is measured: the fallback route renders the 31
+SVG trace types of plotly.js 4.3.1; the native route draws scatter, bar,
+histogram and box figures on linear, log, date and category axes with
+colour scales and colour bars, and `auto` uses it for 70.0% of the
+realistic corpus (`bench/results/phase4/README.md`).
+
+If someone picks the project up again, these are candidates to look at
+first. They are notes from the phase-4 results and known issues, not a
+plan; a new phase would start with its own plan and plan review, as
+`AGENTS.md` describes.
+
+- Approve `line_shape`: it draws identically on every carrier and is one
+  evidence source short (9 of 10).
+- Approve `margin_title`: its 12 sources are all from the mocks (its 8
+  proxy figures are twins); evidence from a second corpus is missing.
+- Facets and subplots (21 realistic figures refused with `subplot` after
+  phase 4) and pie (8): the largest refusal groups on the realistic corpus.
+- Violin (D5, 3 realistic figures) and bar text (D7, 3 realistic figures,
+  plus histogram `texttemplate`), planned in phase 4 and not built.
+- On the proxy corpus: scatter text mode (10 figures) and error bars (10),
+  and the colour-bar options still refused (14, gate code `colorbar`).
+- Weigh large scatter markers in the drawn-element budget, and decide
+  whether the native deadline needs a CLI option (both in
+  `docs/KNOWN_ISSUES.md`).
+- The fallback's cold start (plotly.js load, about 200 ms per engine) and
+  slow tail (p90 207 ms against Kaleido's 175 ms in phase 1).
 
 ## Twelve-phase outline
 
@@ -11,12 +45,11 @@ is in `docs/reviews/`. Update this file when a phase closes.
 | 1 | Benchmark harness and fallback renderer (plotly.js in QuickJS) | done 2026-12-13 |
 | 2 | Native lane, first slice: scatter on linear axes, shared machinery | done 2026-12-13 |
 | 3 | Native coverage on real figures: structure, tags and `auto`, realistic corpus, dates, categories, bar, scatter styles | done 2026-12-13 |
-| 4 | Histogram, box, log axes, colour scales and colour bars; structure for more modules; stricter evidence; PNG speed; native limits | building (plan reviewed 2026-12-14) |
-| 5 to 12 | Facets and subplots, pie, more native trace types, Python package, agent interfaces, release | not started |
+| 4 | Histogram, box, log axes, colour scales and colour bars; structure for more modules; stricter evidence; PNG speed; native limits | done 2026-12-14 |
+| 5 to 12 | Were to cover facets and subplots, pie, more native trace types, a Python package, agent interfaces and a release | not planned: development paused after phase 4 |
 
-The outline for phases 3 to 12 is in the renderer design document and is
-refined one phase at a time; each phase's plan is reviewed before building
-starts.
+The outline for phases 5 to 12 came from the renderer design document and
+was to be refined one phase at a time. None of it is planned now.
 
 ## Phase 1 (2026-12-13)
 
@@ -216,9 +249,94 @@ Numbers: [phase-3 results](../../bench/results/phase3/README.md) and
    direction and invisible bars changing the grid were all branches the
    first port left out; the review's fixtures now pin them.
 
-## Phase 4 (in progress)
+## Phase 4 (2026-12-14)
 
 Plan: [phase-04.md](phase-04.md), reviewed v2. Plan review:
 [phase-04 plan review](../reviews/phase-04-plan.md) (45 findings). The
 owner chose Kaleido over plotly-print for reference pictures (2026-12-14).
 
+Build review: [phase-04 review](../reviews/phase-04.md) (three agents: Rust
+code, parity, evidence and benchmark tools). Numbers:
+[phase-4 results](../../bench/results/phase4/README.md) and
+[Benchmarks](../BENCHMARKS.md#native-route-and-auto-phase-4). Phase 4 is
+the last phase built; development is paused after it.
+
+### Deliverables
+
+| # | Planned | Built | Notes |
+|---|---|---|---|
+| D0 | Structure for more trace types | yes | Scale per axis with the log clip, `Dtick` and `Tick` with per-label style, full `findExtremes`, `CalcState` shared by modules, cross-trace defaults in `_modules` order with one alignment-group registry, `Document.defs`, `PlotCtx`, `native/components/`, fdlibm `exp` and `pow` as V8 runs them (checked against 7,763 Node values), `Tag` `#[non_exhaustive]` with a 64-bit `TagSet`. No output change: SVG hash test unchanged (commit 8b18481) |
+| D1 | Histogram | yes | Every `histfunc`, `histnorm` and `cumulative` mode, linear, date (`M<n>`) and category bins, plotly.js's order-dependent traps kept; drawn by the bar module. Tags `histogram` and `bar`, gate code `histogram_feature`. 66 fixtures, later 3 more with colour scales |
+| D2 | Box | yes | Three quartile methods, fences, notches, `boxmean` true and `sd`, every `boxpoints` value with the seeded jitter, group and overlay, on linear, category, date and log axes. Tag `box`, gate code `box_feature`. 45 fixtures |
+| D3 | Log axes | yes | Scatter, bar, histogram and box on log axes; `autoTicks`, `tickIncrement` and all of `formatLog`, with V8's `toExponential`. Tag `log_axis`. 38 fixtures. Bars with a log position axis stay refused |
+| D4 | Colour scales and colour bars | yes | Scatter `marker.color` and `marker.line.color`, bar and histogram `marker.color` on a scale or colour axis; colour bars in both orientations with the margin push. Tags `colorscale` and `colorbar`, gate code `colorbar`. 31 fixtures |
+| D5 | Violin (should) | no | Not built; development paused. `violin_10k` in `tag_bench.py` stays "not native", and `MAX_KDE_EVALS` was not added |
+| D6 | Evidence rules | yes | Kaleido references for the proxy corpus, the twin rule, a 45-figure evidence set capped at 4 of a tag's 10 sources, tests in `bench/test_approve.py` (31 after the review) |
+| D7 | Bar text (should) | no | Not built; development paused. Bar and histogram text stay refused (`bar_feature`, `histogram_feature`), `layout.uniformtext` stays on the ignore list |
+| D8 | PNG encoding | yes | Opaque images written as RGB; `balanced` PNG step 4.37 to 2.54 ms median, files 6% smaller at the median; pixels unchanged (`bench/results/phase4/d8_png.md`) |
+| D9 | Limits | yes, without the violin cap | Native deadline (10 s, or `--timeout` when shorter), `MAX_HIST_BINS` 5,000 per trace and 100,000 in all, and one weighted drawn-element budget of 100,000 over every trace. Each built limit's worst case measured under 1 s |
+| D10 | Small gate widenings | must parts only | `margin.pad` and figure `title.automargin` (tag `margin_title`, 38 fixtures). The should parts (tall legends, `xaxis.side` and `mirror`, minor ticks, legend group titles) were not built; development paused |
+| D11 | Ground truth for the new parts | yes, for what was built | `plotkiln inspect` dumps histogram bins and calcdata, box calcdata with jittered points, per-trace extremes, resolved colour scales with each point's colour, colour bars, and each tick label's font size and offset; `native_diff.py` compares them. Violin density and bar text positions were not added (their modules were not built) |
+| D12 | Benchmark and approvals | yes | 13 tags approved and set in `router::AUTO_NATIVE_TAGS` (commit f4ee7f0); A/B against 9ff12b7; tag speeds against their floor; synthetic rows and limit rows; new synthetic baseline |
+| D13 | Docs | yes | This page, README, CHANGELOG, ARCHITECTURE, KNOWN_ISSUES, CLI spec, THIRD_PARTY, build review log, site |
+
+### Not planned, but built
+
+- Gate code `work_limit` and its caps (build review R2 to R5, R8): colour
+  bars, colour-bar length, colour-scale stops, `tickvals`/`ticktext`,
+  ticks per axis and on all colour bars.
+- Router reason `plotly_throws` (R7): where plotly.js's `setScale` throws,
+  the native route stops too, so `auto` returns plotly.js's own error.
+- Joint approval in `bench/approve.py` (B1): `colorscale` and `colorbar`
+  always occur together and could never pass one at a time.
+- `bench/check_inputs.py` (B8, B9): one report line per figure, and the
+  reference pictures checked against their committed manifests.
+- `bench/test_tag_bench.py`, for `tag_bench.py`'s floor, judging and A/B
+  logic.
+
+### Exit criteria
+
+From [`bench/results/phase4/README.md`](../../bench/results/phase4/README.md)
+(D12, measured 2026-12-14).
+
+| Criterion | Result |
+|---|---|
+| `--route native` renders every gate-eligible figure in the mocks, proxy, realistic and evidence sets without error | met: no carrier of any tag mismatched or failed (`approvals.md`) |
+| Anchors, geometry and colours match plotly.js on every native figure [target: none mismatched]; pixel shares for both routes | met: compared entries identical in `native_diff` (fixtures 479/479, mocks 120/120, proxy 592/592, realistic 622/622, evidence 514/514); every native PNG identical to the fallback's (mocks 120/120, proxy 113/113, realistic 143/143, evidence 35/35); no native picture further from the reference than the fallback's |
+| Phase-3 SVG hashes unchanged after D0; later SVG changes explained | met: D0 changed no hash, and each later deliverable left the SVG of every earlier native figure byte-identical. The zero-line fix (build review Q1) changed the reviewers' probe figures, not a hashed SVG; the hash file was re-blessed for tags only (B2) |
+| Approvals: `histogram`, `box`, `log_axis`, `colorscale`, `colorbar`, `marker_style` [target]; `line_shape` approved or its shortfall counted | met: all six approved, `log_axis`, `marker_style`, `colorscale` and `colorbar` only with the evidence set, the last two only as a pair; `line_shape` 9 of 10 sources |
+| Realistic `auto` share [target: at least 65%] | met: 70.0% (140/200; phase 3 54.0%) |
+| Proxy gate share [must: at least 50%; target 55%] | must met by one figure: 50.4% (113/224; phase 3 44.6%); target missed by 10 figures |
+| Proxy `auto` share reported | 46.0% (103/224; phase 3 41.1%) |
+| `auto` sends only fully approved figures, on every corpus | met |
+| No tag's median more than 15% slower than 9ff12b7 (A/B) | met: every tag 17% to 26% faster; all figures 9.99 to 7.88 ms median |
+| `rich_text` and `legend_position` medians under 10 ms [target] | met: 8.03 and 7.79 ms |
+| New tags with n of at least 5 against their floor | `histogram` 6.27 ms (floor 5.27), `box` 6.63 (5.46), `colorscale` and `colorbar` 8.55 (7.12); `log_axis` has 4 figures (10.82 ms), not judged |
+| Each D9 limit's worst case under 1 s | met for the three built limits: 46, 319 and 165 ms; no violin limit |
+| fmt, clippy and tests pass; review findings fixed or recorded | met: 153 tests pass (`cargo test --workspace --release`); review findings fixed or recorded in [phase-04 review](../reviews/phase-04.md) |
+
+### What phase 4 taught us
+
+1. **Evidence limits approval more than drawing does.** Every carrier of
+   every tag draws identically to plotly.js, yet four of the six new
+   approvals (`log_axis`, `marker_style`, `colorscale`, `colorbar`) pass
+   only with the capped evidence set, `line_shape` is one source short and
+   `margin_title` has evidence from one corpus. Real figures that use a
+   feature are the scarce input.
+2. **The speed gain was in the floor.** The A/B run is 21% faster over all
+   figures, and native work above the floor stayed about 1.2 to 1.3 ms; the
+   gain is PNG encoding (D8). Rasterising and encoding are still most of a
+   native render.
+3. **Limits interact.** After the review weighted the drawn-element budget
+   (a histogram bin counts 2), the budget binds at 50,000 bins, so the
+   100,000-bin total cap cannot be reached on the native route; two limit
+   rows in `tag_bench.py` had to be rebuilt for D12. Each cap needs a test
+   at the value where it binds.
+4. **Generated probes find what corpora miss.** The parity review's 4,781
+   probe figures found plotly.js's zero line with bars and fills (26
+   figures), which no corpus figure showed; the Rust review's stress
+   figures went from 208 s to 14 s in total after the deadline and caps.
+5. **The last share points are spread thin.** The proxy gate share passed
+   50% by one figure; the remaining refusals are many small groups
+   (`trace_feature` 28, `colorbar` 14, `layout_component` 13,
+   `axis_extra` 12, `date_feature` 11), not one missing feature.

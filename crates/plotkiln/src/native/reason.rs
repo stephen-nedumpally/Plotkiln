@@ -37,7 +37,8 @@ pub const AXIS_EXTRA: &str = "axis_extra";
 /// `ticklabelposition`, `ticklabeloverflow`, `ticklabelstep`,
 /// `ticklabelindex`, `ticklabelshift`, `ticklabelstandoff`.
 pub const TICK_LABEL_STYLE: &str = "tick_label_style";
-/// `tickformat` (the d3-format subset arrives in phase 3).
+/// `tickformat` (the general d3-format port was moved out of phase 4 and is
+/// not planned: development is paused).
 pub const TICKFORMAT: &str = "tickformat";
 /// `margin.autoexpand: false`. Narrowed in phase 4 (D10): `margin.pad`
 /// is drawn (tag `margin_title`).
@@ -62,10 +63,11 @@ pub const FONT_FEATURE: &str = "font_feature";
 /// drawn; still refused here: a colour scale on `line.color`, a scaled
 /// colour that is not an array of numbers (and nulls), and a scale on a
 /// trace that calc never runs (legend-only). Also the work limits: more
-/// than 100,000 points in a figure, and (phase 4, D9) a figure with box
-/// traces over the weighted drawn-element budget of 100,000 (a box counts
-/// 2, its mean line 1, each drawn point 1, every other trace its points),
-/// counted once box calc has binned the samples.
+/// than 100,000 points in a figure, and (phase 4, D9; weights from the
+/// phase-4 review, R9) a figure over the weighted drawn-element budget of
+/// 100,000 over every trace (a scatter point counts 1, a bar or histogram
+/// bin 2, a box 10, a box mean line 4, each drawn box point 1), counted
+/// once calc has binned the samples.
 pub const TRACE_FEATURE: &str = "trace_feature";
 /// `scattermode: group`.
 pub const SCATTERMODE: &str = "scattermode";

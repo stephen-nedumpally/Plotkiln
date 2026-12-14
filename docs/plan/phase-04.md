@@ -1,6 +1,9 @@
 # Phase 4 plan: histograms, boxes, log axes and colour scales
 
-Status: reviewed, v2 (2026-12-14). Building.
+Status: closed 2026-12-14. Reviewed v2, built, reviewed and benchmarked.
+This is the last phase: development is paused after phase 4, and no
+phase 5 is planned (see [STATUS](STATUS.md)). D5 violin, D7 bar text and
+D10's should parts were not built; development paused.
 D6 done (2026-12-14): proxy and evidence-set references, twin
 rule, capped evidence set, `bench/test_approve.py`; results in
 `bench/results/phase4/README.md` (`marker_style` approved, `line_shape` one
@@ -50,13 +53,20 @@ plotly.js's axis-scaling throw (R7), deadline coverage and `--timeout`
 (R1, R6, R15), `work_limit` caps and one weighted drawn-element budget
 (R2 to R5, R8, R9, R11 to R13), tag `margin_title` (B2), `native_diff.py`
 colour checks and `--timeout` (Q3, Q5, B10); see CHANGELOG.
-D12 done (2026-12-14, not committed yet): 13 tags approved and set in
+D12 done (2026-12-14, commit f4ee7f0): 13 tags approved and set in
 `AUTO_NATIVE_TAGS` (new: `marker_style`, `log_axis`, `histogram`,
 `colorscale` with `colorbar`, `box`; `line_shape` 9 of 10 sources,
 `margin_title` one corpus); realistic `auto` 70.0%, proxy gate 50.4% (55%
 target missed), A/B every tag faster than 9ff12b7, `rich_text` and
 `legend_position` under 10 ms, D9 limits under 1 s (two `tag_bench.py`
-limit rows fixed); numbers in `bench/results/phase4/README.md`. D13 next.
+limit rows fixed); numbers in `bench/results/phase4/README.md`.
+D13 done (2026-12-14): README, STATUS, CHANGELOG, ARCHITECTURE,
+KNOWN_ISSUES, CLI spec, THIRD_PARTY, build review log
+([`docs/reviews/phase-04.md`](../reviews/phase-04.md)) and the site
+updated; the project is wrapped up with development paused.
+Not built: D5 violin, D7 bar text, D10's should parts (tall legends,
+`xaxis.side` and `mirror`, minor ticks, legend group titles); not built,
+development paused.
 v1 was reviewed by four agents (architecture, parity, scope and
 measurement, performance); their 45 findings and what was decided about
 each are in [`docs/reviews/phase-04-plan.md`](../reviews/phase-04-plan.md).
@@ -105,7 +115,8 @@ the gate; `auto` also needs each tag approved.
 Moved out of phase 4 (S6): error bars, scatter text mode, the general
 d3-format port, and drawing `scattergl`. `scattergl` stays unsupported
 (2 realistic figures; decision recorded, F10). Facets and subplots (15
-realistic figures) and pie (8) are phase 5.
+realistic figures) and pie (8) were planned for phase 5, which is not
+planned now: development is paused after phase 4.
 
 ## Goal
 
@@ -241,9 +252,12 @@ D9 deadline under `--route native` (`native_deadline`, error kind
 Native share at least 50% on the proxy and at least 50% `auto` on the
 realistic corpus (phase-3 plan review S1, S9). Realistic `auto` (54%) has
 met it; the proxy gate share (44.6%) has not, and phase 4 aims to (S3).
-Phase 5 adds facets and subplots and pie.
+Facets and subplots and pie were meant for phase 5. That work is not
+planned: development is paused after phase 4. Phase 4 ended with the
+realistic `auto` share at 70.0% and the proxy gate share at 50.4%
+(`bench/results/phase4/README.md`).
 
-## Later, with notes kept from the review
+## Not planned (development paused), with notes kept from the review
 
 - Error bars (P10): their calc runs after cross-trace calc and category
   sorting; histogram allows them; extremes carry `tozero` opts; scatter

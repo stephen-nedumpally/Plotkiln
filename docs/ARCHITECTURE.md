@@ -18,10 +18,10 @@ native gate                native::supply_defaults: plotly.js's defaults pass, p
 (native/defaults)          refuses anything the native route does not draw, with a reason
    │
    ▼
-router   (router.rs)       --route native | fallback | auto. Phase 2: auto always picks
-   │                       the fallback (no feature set is switched on for auto yet)
-   ├─────────────► native   (native/)   plotly.js's layout and drawing for scatter on
-   │                                    linear axes, ported to Rust → SVG text
+router   (router.rs)       --route native | fallback | auto. auto goes native when the
+   │                       gate passed and every feature tag is approved
+   ├─────────────► native   (native/)   plotly.js's layout and drawing for scatter, bar,
+   │                                    histogram and box, ported to Rust → SVG text
    │
    └─────────────► fallback (fallback.rs) plotly.js 4.3.1, 31 SVG trace types, in QuickJS
                                          with our DOM, canvas and text-measure shims
@@ -36,7 +36,8 @@ output   (output.rs)       SVG as is │ PNG via resvg (three compression levels
 The native path, the 12-phase plan and the landscape behind these choices are
 in the design document "Native Plotly renderer in Rust: landscape and
 architecture" (kept outside the repository). This file describes what is in
-the code now.
+the code now. Development is paused after phase 4, so this is the code as
+phase 4 left it; the later phases of that plan were not built.
 
 ## Repository layout
 
@@ -47,8 +48,8 @@ the code now.
 | `crates/plotkiln/src/fallback.rs` | QuickJS engine: loads `js/dist/fallback.js` once, runs renders, owns the event loop and limits. Behind the default `fallback` feature. |
 | `crates/plotkiln/src/fonts.rs` | Font database, CSS family resolution, per-character fallback, text measurement (rustybuzz), and the `usvg::FontResolver` that resvg draws with. |
 | `crates/plotkiln/src/router.rs` | Trace types per route, `RouteRequest` (`auto`, `native`, `fallback`), the `PLOTKILN_ROUTE` kill switch, route reason codes, and the decision for a figure. |
-| `crates/plotkiln/src/native/` | The native renderer (phase 2). See "The native route in detail" below. |
-| `crates/plotkiln/tests/figures/native/` | 45 test figures for the native route, each with a `.golden.json` (plotly.js's internal state from `plotkiln inspect`). |
+| `crates/plotkiln/src/native/` | The native renderer (phases 2 to 4). See "The native route in detail" below. |
+| `crates/plotkiln/tests/figures/native/` | 480 test figures (fixtures) for the native route, each with a `.golden.json` (plotly.js's internal state from `plotkiln inspect`). |
 | `crates/plotkiln/tests/data/scatter/` | Expected scatter SVG paths from plotly.js, per test figure (`make_expected.py`). |
 | `crates/plotkiln/src/typed_arrays.rs` | Decodes plotly.py's `{"dtype","bdata","shape"}` arrays to plain JSON arrays. |
 | `crates/plotkiln/src/output.rs` | SVG parsing, PNG and PDF encoding, PNG data-URI decoding for images. |
@@ -60,7 +61,7 @@ the code now.
 | `js/src/entry.js` | The functions Rust calls: `__plotkiln_start`, `__plotkiln_poll`, `__plotkiln_reset`, `__plotkiln_version`. |
 | `js/build.sh` | Builds the pinned plotly.js bundle and concatenates `js/dist/fallback.js`. |
 | `js/dist/` | Committed build output and `MANIFEST.txt` with SHA-256 hashes, so `cargo build` needs no Node. |
-| `bench/` | Benchmark harness: `run.py`, `kaleido_worker.py`, `compare.mjs`; phase 2 adds `native_bench.py`, `native_diff.py`, `native_pixels.py`, `fallback_memory.py` and the proxy corpus `bench/corpus/`. Phase 3 adds the realistic corpus, `approve.py` (the `auto` approval rule) and `tag_bench.py` (speed by tag). Results per phase in `bench/results/`. |
+| `bench/` | Benchmark harness: `run.py`, `kaleido_worker.py`, `compare.mjs`; phase 2 adds `native_bench.py`, `native_diff.py`, `native_pixels.py`, `fallback_memory.py` and the proxy corpus `bench/corpus/`. Phase 3 adds the realistic corpus, `approve.py` (the `auto` approval rule) and `tag_bench.py` (speed by tag). Phase 4 adds the evidence set (`bench/corpus/evidence/`), `check_inputs.py`, and the tests `test_approve.py` and `test_tag_bench.py`. Results per phase in `bench/results/`. |
 | `tools/` | `make_goldens.py` (goldens from `plotkiln inspect`), golden generators for ticks and colours, `gen_schema.py`. |
 | `docs/` | This file, plans, reviews, benchmarks, naming, known issues, the CLI reference (`docs/api/`) and the HTML site (`docs/*.html`, built by `docs/site/build.py`). |
 | `.agents/roles/` | Briefs for the agent roles that build and review the project. |
@@ -174,7 +175,10 @@ face.
 
 - **SVG:** returned as plotly.js wrote it.
 - **PNG:** usvg parses with our `Fonts` as its font resolver, resvg rasterises
-  at `scale`.
+  at `scale`. Since phase 4 (D8) an image whose pixels are all opaque is
+  written as RGB with settings measured per `--png-compression` level
+  (`balanced`: zlib level 5, filter Up); other images keep RGBA. Pixels are
+  the same either way (`bench/results/phase4/d8_png.md`).
 - **PDF:** usvg 0.51 converts text to outlines, the tree is written back to
   SVG, and svg2pdf 0.13 makes the PDF. This avoids loading a second font
   database (svg2pdf uses an older usvg). Text in PDFs is therefore not
@@ -203,8 +207,11 @@ Phase 2 built the first slice: `scatter` traces on one pair of linear axes,
 with titles, tick labels, the legend and automargin. Phase 3 added `bar`
 traces, date and category axes, explicit ranges, rich text (`<br>`, `<b>`,
 `<i>`, `<sup>`, `<sub>`, `<span style>`, entities), legend placement, line
-shapes, marker styles, fills and stack groups. Phase 4 adds log axes
-(D3) for scatter and bar, and colour scales and colour bars (D4). Everything is ported from
+shapes, marker styles, fills and stack groups. Phase 4 added log axes
+(D3), histograms (D1), box traces (D2), colour scales and colour bars (D4),
+`margin.pad` and the figure title's automargin (D10), and time and work
+limits (D9). Violin (D5), bar text (D7) and D10's other items were not
+built; development is paused. Everything is ported from
 plotly.js 4.3.1 at commit `86000aab`, function by function, and each ported
 function names its source file and function in a comment.
 
@@ -214,7 +221,8 @@ What a figure uses beyond the phase-2 base is recorded as feature tags
 (`native/tags.rs`): `rich_text`, `axis_range`, `category_axis`,
 `date_axis`, `bar`, `fill`, `legend_position`, `line_shape`,
 `marker_style`, and in phase 4 `log_axis`, `histogram`, `colorscale`,
-`colorbar`, `box` and `margin_title` (not approved for auto yet). `Tag` is `#[non_exhaustive]`, `Tag::ALL` is a slice, and a
+`colorbar`, `box` and `margin_title`. Thirteen are approved for `auto`
+(phase 4, D12); `line_shape` and `margin_title` are not. `Tag` is `#[non_exhaustive]`, `Tag::ALL` is a slice, and a
 `TagSet` holds up to 64 tags. The gate sets a tag when it admits an attribute that needs
 it; report lines list them (`features`), and `PLOTKILN_NATIVE_DENY` refuses
 figures that carry the named tags on every route. `margin_title` covers a non-zero `margin.pad` and the figure title's automargin (phase 4, D10). `auto` draws a figure
@@ -348,10 +356,12 @@ other text. The fallback still draws those (with its time limit).
 Phase 4 (D9) adds limits counted before the work they bound, and a time
 limit for what cannot be counted up front. Histograms may have at most
 5,000 bins per trace (`histogram::MAX_HIST_BINS`) and 100,000 in all
-histograms of the figure (`MAX_HIST_BINS_TOTAL`, one drawn bar weighed as
-one point), counted from each trace's start, end and size just before its
-binning loop (for month sizes, every month the span touches); past either,
-calc refuses the figure with `histogram_feature`. Every trace counts
+histograms of the figure (`MAX_HIST_BINS_TOTAL`), counted from each
+trace's start, end and size just before its binning loop (for month sizes,
+every month the span touches); past either, calc refuses the figure with
+`histogram_feature`. The total cannot be reached on the native route: a
+bin weighs 2 in the drawn-element budget below, so the budget refuses a
+figure at 50,000 drawn bins first (found in D12; kept as a second guard). Every trace counts
 against one weighted drawn-element budget of 100,000
 (`boxes::check_budget`, since the phase-4 review, R9: a scatter point 1,
 a bar or histogram bin 2, a box 10, a box mean line 4, each drawn box
@@ -382,7 +392,9 @@ steps; the histogram binning loops, the box binning, quartile and jitter
 loops, `calcTicks` and array ticks, colour-scale resolution) or directly
 (each layout round, each colour-bar draw, each tick label measured), and
 `Renderer::render` checks it again once the native SVG is written, before
-raster. On expiry the native route stops with `Failure::Deadline`: `auto`
+raster. The library sets it with `Renderer::set_native_deadline`; the CLI
+has no option for it, only `--timeout`, which can shorten it. On expiry
+the native route stops with `Failure::Deadline`: `auto`
 draws the figure with the fallback (`route_reason` `native_deadline`) and
 `--route native` fails with error kind `native` and a message that starts
 with `native_deadline`, which the report line also gives as
@@ -422,12 +434,17 @@ fails with the same message and kind. `Failure` is `#[non_exhaustive]`.
 `RouteRequest::Auto` runs the gate on every figure. A figure the gate
 accepts is drawn natively (`auto_native`) when all of its feature tags are
 in `router::AUTO_NATIVE_TAGS`; otherwise the fallback draws it and the
-report says which tags are not approved yet (`auto_native_off`). A tag is
+report says which tags are not approved (`auto_native_off`). A tag is
 approved by the rule in `docs/plan/phase-03.md` (Decisions 1): every figure
 carrying it matches plotly.js at every anchor, and on at least 10 figures
 with reference pictures from two corpora the native route is as close to
-the reference as the fallback. `bench/approve.py` applies the rule and
-`bench/collect_approvals.sh` rebuilds its inputs. If the native route
+the reference as the fallback. Phase 4 (D6 and its build review) made the
+count stricter: a proxy `tmpl_X` and mock `X` are one source, at most 4 of
+the 10 may come from the evidence set, which is never one of the two
+corpora, and tags that always occur together (`colorscale`, `colorbar`)
+are approved as a group. `bench/approve.py` applies the rule and
+`bench/collect_approvals.sh` rebuilds its inputs. Since D12,
+`AUTO_NATIVE_TAGS` holds 13 tags (`bench/results/phase4/approvals.md`). If the native route
 refuses a figure after the gate, `auto` falls back (`native_bailed` or the
 gate reason) and the report's `features` is null.
 `PLOTKILN_ROUTE=fallback` (or `native`) fixes what `auto` means without
@@ -473,6 +490,15 @@ functions:
 | `native_eligibility(json, opts)` | Runs the gate only: the feature set, or `Error::NotEligible` with the reason. |
 | `prepare(json)` | Now returns the prepared JSON and the trace types. |
 | `native::{supply_defaults, render, NotEligible, Failure, NATIVE_TRACES, FEATURE_SETS, reason}` | The native route itself. The other `native::` submodules are public for tests and tools only and may change. |
+
+Phase 4 made `native::Tag` and
+`native::Failure` `#[non_exhaustive]` (match them with a wildcard arm),
+added the tags of its new modules, `Failure::Deadline` and
+`Failure::PlotlyError`, the gate reasons `histogram_feature`,
+`box_feature`, `colorbar` and `work_limit`, the router reasons
+`native_deadline` and `plotly_throws`, `Renderer::set_native_deadline`, and
+`histogram` and `box` in `NATIVE_TRACES`. `RenderOptions` and the CLI
+flags did not change.
 
 ## Design rules that keep the two paths honest
 

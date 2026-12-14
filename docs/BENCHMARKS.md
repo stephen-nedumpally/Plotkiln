@@ -7,6 +7,9 @@ on the whole corpus. Raw files: `bench/results/phase4/`,
 `bench/results/phase3/`, `bench/results/phase2/` and
 `bench/results/phase1-rerun/`.
 
+Phase 4's numbers are the last measured: development is paused after
+phase 4.
+
 ## Native route and `auto` (phase 4)
 
 Run 2026-12-14 (D12), same 4-core machine, nothing else running, release
@@ -308,7 +311,7 @@ and 1.0 s (large treemap and icicle, `image_cat`, `heatmap_legend`, `18`,
 
 **Corpus.** plotly.js `test/image/mocks/*.json` at the pinned commit
 (package version 4.3.1): 1311 mocks. Left out: 8 on upstream's own disallow
-list and 340 with trace types Plotkiln does not draw yet (WebGL, 3D, maps).
+list and 340 with trace types Plotkiln does not draw (WebGL, 3D, maps).
 963 remain. Cold and memory passes use 40 of them, evenly spaced through the
 sorted list (`sample.txt` in the run directory).
 

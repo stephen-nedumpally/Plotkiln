@@ -6,13 +6,13 @@
 <div class="foot">Generated from the repository's Markdown by <code>docs/site/build.py</code>. Edit the sources, not this page.<br><a href="https://github.com/stephen-nedumpally/Plotkiln">Repository</a></div></nav>
 <main><h1>CLI reference <span class='badge'>v0.1.0</span></h1>
 <p>Renders Plotly figure JSON to SVG, PNG or PDF without a browser. This file is the machine-readable reference for the CLI, in the spirit of an OpenAPI document: every command, argument, default, output and exit code. The HTML page docs/cli.html is generated from it by docs/site/build.py. Keep it in step with crates/plotkiln-cli/src/main.rs.</p>
-<p><strong>Status:</strong> phase 3: fallback route (plotly.js in QuickJS) and native route for scatter and bar on linear, category and date axes (--route native); auto draws a figure natively when it passes the native gate and all its feature tags are approved (info&#x27;s auto_native_tags), and with the fallback otherwise. Source of this page: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/cli.json'>docs/api/cli.json</a>.</p>
+<p><strong>Status:</strong> phase 4, the last phase built (development is paused): fallback route (plotly.js in QuickJS) and native route for scatter, bar, histogram and box on linear, log, category and date axes, with colour scales and colour bars (--route native); auto draws a figure natively when it passes the native gate and all its feature tags are approved (info&#x27;s auto_native_tags), and with the fallback otherwise. Source of this page: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/cli.json'>docs/api/cli.json</a>.</p>
 <h2 id='interfaces'>Interfaces</h2><table><thead><tr><th>Interface</th><th>Status</th><th>Reference</th></tr></thead><tbody>
 <tr><td>CLI</td><td>built (phase 1)</td><td>this file</td></tr>
 <tr><td>Rust library (crate plotkiln)</td><td>built (phase 1)</td><td>docs/ARCHITECTURE.md#public-api-rust and `cargo doc`</td></tr>
-<tr><td>Python package</td><td>planned, not built</td><td>docs/plan/ (not before phase 4)</td></tr>
-<tr><td>MCP server for agents</td><td>planned, not built</td><td>docs/plan/</td></tr>
-<tr><td>HTTP server</td><td>planned, not built</td><td>docs/plan/</td></tr>
+<tr><td>Python package</td><td>planned, not built</td><td>not planned: development is paused after phase 4 (docs/plan/STATUS.md)</td></tr>
+<tr><td>MCP server for agents</td><td>planned, not built</td><td>not planned: development is paused after phase 4 (docs/plan/STATUS.md)</td></tr>
+<tr><td>HTTP server</td><td>planned, not built</td><td>not planned: development is paused after phase 4 (docs/plan/STATUS.md)</td></tr>
 </tbody></table>
 <h2 id='input'>Figure input</h2><p>A Plotly figure as JSON: an object with data (array of traces), layout and optionally config. Also accepted: a Jupyter MIME bundle {&quot;application/vnd.plotly.v1+json&quot;: figure}, and plotly.py&#x27;s typed arrays {&quot;dtype&quot;, &quot;bdata&quot;, &quot;shape&quot;} anywhere in the figure (decoded in Rust).</p><p><strong>Size:</strong> 700 x 500 CSS px, unless layout.autosize is unset or false and layout.width / layout.height are positive numbers. --width / --height override. Every side must be 10..=20000 px; PNG pixels after --scale at most 2^28.</p>
 <div class='cmd'><h2 id='render'>plotkiln render</h2><p>Render one figure.</p>
@@ -30,7 +30,7 @@
 <tr><td><code>--png-compression <code>fast|balanced|high</code></code></td><td>balanced</td><td>PNG compression level. Images whose pixels are all opaque are written as RGB, others as RGBA; pixels are the same at every level. Measured on the 113 native realistic figures (bench/results/phase4/d8_png.md, 2026-12-14), PNG step median per figure: fast 0.76 ms and about 1.7 times the size of balanced; balanced 2.54 ms (17.8 KB median); high 15.4 ms and about 15% smaller than balanced. Ignored for SVG and PDF.</td></tr>
 <tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
 <tr><td><code>--no-system-fonts</code></td><td>False</td><td>Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded.</td></tr>
-<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding.</td></tr>
+<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding. Since phase 4 it also caps the native route&#x27;s deadline (10 s, from the gate to raster), and a figure that falls back after a native attempt gets what is left of it (phase-4 review, R6). The native deadline has no option of its own.</td></tr>
 <tr><td><code>-v, --verbose</code></td><td>False</td><td>Print timings and the route to stderr.</td></tr>
 </tbody></table>
 <p><strong>stdout:</strong> The image when --output is -, else nothing.<br><strong>stderr:</strong> With -v: timings and route. On failure: `plotkiln: &lt;message&gt;`.</p>
@@ -62,7 +62,7 @@ plotkiln render fig.json -o fig.png --route native</code></pre></div>
 <tr><td><code>--png-compression <code>fast|balanced|high</code></code></td><td>balanced</td><td>PNG compression level. Images whose pixels are all opaque are written as RGB, others as RGBA; pixels are the same at every level. Measured on the 113 native realistic figures (bench/results/phase4/d8_png.md, 2026-12-14), PNG step median per figure: fast 0.76 ms and about 1.7 times the size of balanced; balanced 2.54 ms (17.8 KB median); high 15.4 ms and about 15% smaller than balanced. Ignored for SVG and PDF.</td></tr>
 <tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
 <tr><td><code>--no-system-fonts</code></td><td>False</td><td>Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded.</td></tr>
-<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding.</td></tr>
+<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding. Since phase 4 it also caps the native route&#x27;s deadline (10 s, from the gate to raster), and a figure that falls back after a native attempt gets what is left of it (phase-4 review, R6). The native deadline has no option of its own.</td></tr>
 </tbody></table>
 <p><strong>stdout:</strong> The report when --report is not given.<br><strong>stderr:</strong> A progress summary at the end; errors that stop the whole batch.</p>
 <h3>Exit codes</h3><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
@@ -76,7 +76,7 @@ plotkiln batch --list files.txt --no-write --jobs 8 --report timing.jsonl</code>
 <h3>Options</h3><table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
 <tr><td><code>--no-system-fonts</code></td><td>False</td><td>Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded.</td></tr>
-<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding.</td></tr>
+<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding. Since phase 4 it also caps the native route&#x27;s deadline (10 s, from the gate to raster), and a figure that falls back after a native attempt gets what is left of it (phase-4 review, R6). The native deadline has no option of its own.</td></tr>
 </tbody></table>
 <p><strong>stdout:</strong> Pretty-printed JSON (schema: docs/api/info.schema.json). A closed pipe (e.g. `| head -1`) is not an error.<br><strong>stderr:</strong> Errors only.</p>
 <h3>Exit codes</h3><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
@@ -94,7 +94,7 @@ plotkiln info --no-system-fonts --font-dir ./fonts</code></pre></div>
 <tr><td><code>--height <code>PX</code></code></td><td>size rule</td><td>Height in CSS px.</td></tr>
 <tr><td><code>--font-dir <code>DIR</code></code> (repeatable)</td><td></td><td>Extra font directory, searched in addition to system fonts.</td></tr>
 <tr><td><code>--no-system-fonts</code></td><td>False</td><td>Load only --font-dir fonts. PNG and PDF fail with error kind fonts if no face is loaded.</td></tr>
-<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding.</td></tr>
+<tr><td><code>--timeout <code>SECONDS</code></code></td><td>60</td><td>Time limit per figure for the JavaScript layout. Must be finite, &gt; 0 and &lt;= 86400. Does not cover JSON preparation or PNG/PDF encoding. Since phase 4 it also caps the native route&#x27;s deadline (10 s, from the gate to raster), and a figure that falls back after a native attempt gets what is left of it (phase-4 review, R6). The native deadline has no option of its own.</td></tr>
 </tbody></table>
 <p><strong>stdout:</strong> Pretty-printed JSON. Its shape is defined by __plotkiln_inspect in js/src/entry.js and may change between phases; it is a test tool, not a stable interface.<br><strong>stderr:</strong> Errors only.</p>
 <h3>Exit codes</h3><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
@@ -140,13 +140,13 @@ plotkiln info --no-system-fonts --font-dir ./fonts</code></pre></div>
 <tr><td><code>axis_position</code></td><td>side, anchor, position, overlaying, mirror.</td></tr>
 <tr><td><code>axis_extra</code></td><td>Range sliders, rangebreaks, minor ticks, tickson, griddash, labelalias, layer.</td></tr>
 <tr><td><code>tick_label_style</code></td><td>ticklabelposition, ticklabeloverflow, ticklabelstep, ticklabelindex, ticklabelshift, ticklabelstandoff.</td></tr>
-<tr><td><code>tickformat</code></td><td>tickformat (the d3-format subset arrives in phase 3).</td></tr>
-<tr><td><code>margin_option</code></td><td>margin.autoexpand: false. Narrowed in phase 4 (D10): margin.pad is drawn (tag axis_range).</td></tr>
-<tr><td><code>automargin_would_push</code></td><td>An automargin push the native route does not port. Since phase 4 (D10) the figure title&#x27;s automargin is drawn (paper and container references, title.pad, multi-line titles; tag axis_range), so no figure gets this code; it keeps its meaning for older reports. A title with a subtitle stays refused under layout_component.</td></tr>
+<tr><td><code>tickformat</code></td><td>tickformat (the general d3-format port was moved out of phase 4 and is not planned: development is paused).</td></tr>
+<tr><td><code>margin_option</code></td><td>margin.autoexpand: false. Narrowed in phase 4 (D10): margin.pad is drawn (tag margin_title since the phase-4 review, B2).</td></tr>
+<tr><td><code>automargin_would_push</code></td><td>An automargin push the native route does not port. Since phase 4 (D10) the figure title&#x27;s automargin is drawn (paper and container references, title.pad, multi-line titles; tag margin_title since the phase-4 review, B2), so no figure gets this code; it keeps its meaning for older reports. A title with a subtitle stays refused under layout_component.</td></tr>
 <tr><td><code>legend_layout</code></td><td>Legend placement or styling the native legend does not draw.</td></tr>
 <tr><td><code>rich_text</code></td><td>Shown text containing markup, entities, LaTeX or a template.</td></tr>
 <tr><td><code>font_feature</code></td><td>A font feature (variant, shadow, textcase, unusual weight).</td></tr>
-<tr><td><code>trace_feature</code></td><td>A scatter feature not drawn yet (fill, error bars, text mode, ...; stackgroup on a log axis since phase 4). Phase 4 (D4): marker.color and marker.line.color arrays of numbers on a colour scale are drawn; still refused: a colour scale on line.color, a scaled colour array that is not numbers (and nulls), and a scale on a legend-only trace. Also the work limits: more than 100,000 points in a figure, and (phase 4, D9) a figure with box traces over the weighted drawn-element budget of 100,000 (a box counts 2, its mean line 1, each drawn point 1, every other trace its points), counted once box calc has binned the samples.</td></tr>
+<tr><td><code>trace_feature</code></td><td>A scatter feature not drawn yet (fill, error bars, text mode, ...; stackgroup on a log axis since phase 4). Phase 4 (D4): marker.color and marker.line.color arrays of numbers on a colour scale are drawn; still refused: a colour scale on line.color, a scaled colour array that is not numbers (and nulls), and a scale on a legend-only trace. Also the work limits: more than 100,000 points in a figure, and (phase 4, D9; weights from the phase-4 review, R9) a figure over the weighted drawn-element budget of 100,000 over every trace (a scatter point counts 1, a bar or histogram bin 2, a box 10, a box mean line 4, each drawn box point 1), counted once calc has binned the samples.</td></tr>
 <tr><td><code>scattermode</code></td><td>scattermode: group.</td></tr>
 <tr><td><code>autotypenumbers</code></td><td>autotypenumbers: strict.</td></tr>
 <tr><td><code>separators</code></td><td>separators other than the default.</td></tr>

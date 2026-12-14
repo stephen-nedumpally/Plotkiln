@@ -18,8 +18,15 @@ Two paths behind one router (details in `docs/ARCHITECTURE.md`):
    Covers every 2D trace type. Built in phase 1.
 2. **Native:** plotly.js's own logic ported to Rust for the most common
    chart types, behind a gate that refuses what it does not draw
-   (`crates/plotkiln/src/native/`). Phase 2 built scatter on linear axes;
-   `--route native` uses it, `auto` does not yet. Phases 3 to 12 widen it.
+   (`crates/plotkiln/src/native/`). Phases 2 to 4 built scatter, bar,
+   histogram and box on linear, log, date and category axes, with colour
+   scales and colour bars; `auto` uses it for figures whose feature tags
+   are all approved.
+
+**Development is paused after phase 4** (owner's decision, 2026-12-14).
+No phase is planned and none is in progress; `docs/plan/STATUS.md` says
+what was built and lists candidates for anyone who picks the project up.
+Do not start a new phase or plan one unless the owner asks.
 
 ## Where things are
 
@@ -166,6 +173,8 @@ Each phase follows the same loop, so no work is repeated or missed:
    `CHANGELOG.md`, `docs/plan/STATUS.md` and any page whose facts changed,
    then rebuild the site.
 7. **Commit** with a detailed message, then move to the next phase.
+   Development is paused after phase 4: there is no next phase until the
+   owner plans one.
 
 A plan is itself reviewed before building starts: several reviewer agents
 read it from different angles (architecture, performance, correctness,

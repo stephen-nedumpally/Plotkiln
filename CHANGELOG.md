@@ -3,10 +3,32 @@
 All notable changes, newest first. Dates are UTC. The project follows
 semantic versioning once it publishes a release; nothing is published yet.
 
-## [Unreleased] - phase 4 (in progress)
+## [Unreleased] - phase 4 (2026-12-14)
 
-Entries are added as each deliverable of `docs/plan/phase-04.md` lands; the
-summary is written when the phase closes.
+The native route now draws histograms, box plots, log axes, and colour
+scales with colour bars, on a native core restructured for more trace
+types, and `auto` uses it for six more feature tags: `marker_style`,
+`log_axis`, `histogram`, `colorscale` and `colorbar` (approved as a pair)
+and `box`, 13 in all. `auto` draws 140 of 200 realistic figures natively
+(70.0%; phase 3 54.0%) and the gate admits 113 of 224 proxy figures
+(50.4%; phase 3 44.6%). Every native figure in every corpus matches
+plotly.js at every compared anchor and is pixel-identical to the fallback.
+PNG encoding of opaque images is about 1.7 times as fast, which makes the
+phase-3 native figures 21% faster at the median. The native route has a
+time limit and work caps, each worst case measured under 1 s. Evidence
+counting is stricter (twin rule, capped evidence set). A build review by
+three agents (Rust code, parity, tools) found issues in each area; every
+finding is fixed or documented (`docs/reviews/phase-04.md`). Numbers: `bench/results/phase4/README.md`.
+
+Not built: violin (D5), bar text (D7) and D10's should parts (tall
+legends, `xaxis.side` and `mirror`, minor ticks, legend group titles); not
+built, development paused. `line_shape` is one evidence source short of
+approval (9 of 10) and `margin_title` has evidence from the mocks only, so
+`auto` sends both to the fallback.
+
+**Development is paused after this phase** (owner's decision,
+2026-12-14). Phase 4 is the last phase built; no phase 5 is planned. The
+README, docs and `docs/plan/STATUS.md` describe the project as it stands.
 
 ### Added
 
@@ -255,6 +277,38 @@ summary is written when the phase closes.
   fields only it read (R14).
 - `docs/KNOWN_ISSUES.md`: the QuickJS/V8 `Math.pow` entry now says it can
   change a visible label (Q4).
+- **`auto` draws six more tags natively** (D12). `router::AUTO_NATIVE_TAGS`
+  is the set `bench/approve.py` approved on the final build: `rich_text`,
+  `axis_range`, `category_axis`, `date_axis`, `bar`, `marker_style`,
+  `fill`, `legend_position`, `log_axis`, `histogram`, `colorscale`,
+  `colorbar` and `box` (new: `marker_style`, `log_axis`, `histogram`,
+  `colorscale`, `colorbar`, `box`). `log_axis`, `marker_style`,
+  `colorscale` and `colorbar` pass only with the capped evidence set, the
+  last two only together. Not approved: `line_shape` (9 of 10 sources) and
+  `margin_title` (one corpus). Realistic `auto` 108 to 140 of 200, proxy
+  `auto` 92 to 103 of 224, mocks 74 to 106 of 1,311. `plotkiln info`'s
+  `auto_native_tags` changes accordingly. The test
+  `auto_routes_by_approved_tags` uses `line_shape` as its unapproved tag.
+- **Speed** (D12, measured 2026-12-14). Against 9ff12b7 in one session on
+  the 113 phase-3 native figures: every tag 17% to 26% faster, all figures
+  9.99 to 7.88 ms median; the gain is the PNG floor (D8). `rich_text` 8.03
+  ms and `legend_position` 7.79 ms, both under 10 ms now. Realistic corpus
+  with `auto`, one worker: 22.3 to 28.6 figures a second. `bench/results/phase4/`.
+- `bench/tag_bench.py`: two D9 limit rows were over the weighted
+  drawn-element budget after the review's weights and fell back; they sit
+  exactly at the budget now (`limit_histograms_50000_bins`, 10 histograms
+  of 5,000 bins; `limit_box_budget`, 10,000 boxes). New synthetic
+  baseline `bench/results/phase4/synthetic_baseline.json`.
+- **Docs for the end of phase 4 and the pause** (D13). README rewritten as
+  the project's front page (status, quick start, benchmarks, what it
+  renders, limits); `docs/plan/STATUS.md` gains the phase-4 section and a
+  "Development paused" section with candidates for a future maintainer;
+  `docs/plan/phase-04.md` is closed; the build review log
+  `docs/reviews/phase-04.md`; ARCHITECTURE, KNOWN_ISSUES, THIRD_PARTY,
+  AGENTS and the CLI spec (`status`, and the `margin_option`,
+  `automargin_would_push` and `trace_feature` texts, which named the tag
+  and budget weights from before the review) brought up to date; the site
+  gains the phase-4 plan page and the phase-3 and phase-4 reviews.
 
 ## [Unreleased] - phase 3 (2026-12-13)
 
