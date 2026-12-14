@@ -69,6 +69,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0",
           "transform": "translate(80,0)",
@@ -78,6 +79,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0.2",
           "transform": "translate(188,0)",
@@ -87,6 +89,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0.4",
           "transform": "translate(296,0)",
@@ -96,6 +99,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0.6",
           "transform": "translate(404,0)",
@@ -105,6 +109,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0.8",
           "transform": "translate(512,0)",
@@ -114,6 +119,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1",
           "transform": "translate(620,0)",
@@ -143,26 +149,44 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0",
           "x": 0
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0.2",
           "x": 0.2
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0.4",
           "x": 0.4
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0.6",
           "x": 0.6000000000000001
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0.8",
           "x": 0.8
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1",
           "x": 1
         }
@@ -235,6 +259,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1",
           "transform": "translate(0,420)",
@@ -244,6 +269,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1.2",
           "transform": "translate(0,356)",
@@ -253,6 +279,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1.4",
           "transform": "translate(0,292)",
@@ -262,6 +289,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1.6",
           "transform": "translate(0,228)",
@@ -271,6 +299,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1.8",
           "transform": "translate(0,164)",
@@ -280,6 +309,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2",
           "transform": "translate(0,100)",
@@ -309,26 +339,44 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1",
           "x": 1
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1.2",
           "x": 1.2000000000000002
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1.4",
           "x": 1.4000000000000001
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1.6",
           "x": 1.6
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1.8",
           "x": 1.8
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2",
           "x": 2
         }

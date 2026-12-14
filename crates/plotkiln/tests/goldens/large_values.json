@@ -70,6 +70,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1",
           "transform": "translate(110.75,0)",
@@ -79,6 +80,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2",
           "transform": "translate(230.38,0)",
@@ -88,6 +90,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "3",
           "transform": "translate(350,0)",
@@ -97,6 +100,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "4",
           "transform": "translate(469.62,0)",
@@ -106,6 +110,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "5",
           "transform": "translate(589.25,0)",
@@ -135,22 +140,37 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1",
           "x": 1
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2",
           "x": 2
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "3",
           "x": 3
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "4",
           "x": 4
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "5",
           "x": 5
         }
@@ -224,6 +244,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0",
           "transform": "translate(0,400.41)",
@@ -233,6 +254,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0.5B",
           "transform": "translate(0,333.59000000000003)",
@@ -242,6 +264,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1B",
           "transform": "translate(0,266.76)",
@@ -251,6 +274,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1.5B",
           "transform": "translate(0,199.94)",
@@ -260,6 +284,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2B",
           "transform": "translate(0,133.11)",
@@ -289,22 +314,37 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0",
           "x": 0
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0.5B",
           "x": 500000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1B",
           "x": 1000000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1.5B",
           "x": 1500000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2B",
           "x": 2000000000
         }

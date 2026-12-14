@@ -68,6 +68,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "−2",
           "transform": "translate(104.67,0)",
@@ -77,6 +78,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0",
           "transform": "translate(203.32999999999998,0)",
@@ -86,6 +88,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2",
           "transform": "translate(302,0)",
@@ -95,6 +98,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "4",
           "transform": "translate(400.67,0)",
@@ -104,6 +108,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "6",
           "transform": "translate(499.33,0)",
@@ -113,6 +118,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "8",
           "transform": "translate(598,0)",
@@ -122,6 +128,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "10",
           "transform": "translate(696.67,0)",
@@ -131,6 +138,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "12",
           "transform": "translate(795.33,0)",
@@ -160,34 +168,58 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "−2",
           "x": -2
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0",
           "x": 0
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2",
           "x": 2
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "4",
           "x": 4
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "6",
           "x": 6
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "8",
           "x": 8
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "10",
           "x": 10
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "12",
           "x": 12
         }
@@ -259,6 +291,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0",
           "transform": "translate(0,280)",
@@ -268,6 +301,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1",
           "transform": "translate(0,223)",
@@ -277,6 +311,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2",
           "transform": "translate(0,166)",
@@ -286,6 +321,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "3",
           "transform": "translate(0,109)",
@@ -315,18 +351,30 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0",
           "x": 0
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1",
           "x": 1
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2",
           "x": 2
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "3",
           "x": 3
         }

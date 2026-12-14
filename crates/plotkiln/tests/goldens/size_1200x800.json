@@ -70,6 +70,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0",
           "transform": "translate(133.35,0)",
@@ -79,6 +80,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0.5",
           "transform": "translate(244.01,0)",
@@ -88,6 +90,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1",
           "transform": "translate(354.68,0)",
@@ -97,6 +100,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1.5",
           "transform": "translate(465.34,0)",
@@ -106,6 +110,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2",
           "transform": "translate(576,0)",
@@ -115,6 +120,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2.5",
           "transform": "translate(686.66,0)",
@@ -124,6 +130,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "3",
           "transform": "translate(797.33,0)",
@@ -133,6 +140,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "3.5",
           "transform": "translate(907.99,0)",
@@ -142,6 +150,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "4",
           "transform": "translate(1018.65,0)",
@@ -171,38 +180,65 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0",
           "x": 0
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0.5",
           "x": 0.5
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1",
           "x": 1
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1.5",
           "x": 1.5
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2",
           "x": 2
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2.5",
           "x": 2.5
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "3",
           "x": 3
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "3.5",
           "x": 3.5
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "4",
           "x": 4
         }
@@ -276,6 +312,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0",
           "transform": "translate(0,708.19)",
@@ -285,6 +322,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "5",
           "transform": "translate(0,593.5)",
@@ -294,6 +332,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "10",
           "transform": "translate(0,478.81)",
@@ -303,6 +342,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "15",
           "transform": "translate(0,364.13)",
@@ -312,6 +352,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "20",
           "transform": "translate(0,249.44)",
@@ -321,6 +362,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "25",
           "transform": "translate(0,134.75)",
@@ -350,26 +392,44 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0",
           "x": 0
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "5",
           "x": 5
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "10",
           "x": 10
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "15",
           "x": 15
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "20",
           "x": 20
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "25",
           "x": 25
         }

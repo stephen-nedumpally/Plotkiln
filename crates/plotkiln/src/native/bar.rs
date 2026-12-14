@@ -35,7 +35,6 @@ use crate::native::model::{
     Axis, AxisType, Bar, BarLayout, BarMode, FullFigure, Legend, Orientation, PerPoint, Trace,
     Visible,
 };
-use crate::native::scatter::c2p;
 
 /// One calcdata item of a bar trace.
 #[derive(Clone, Debug, PartialEq)]
@@ -579,7 +578,9 @@ fn bar_color(trace: &Bar, i: usize) -> &str {
 pub fn draw(trace: &Bar, calc: &TraceCalc, xa: &AxisGeom, ya: &AxisGeom, opts: DrawOpts) -> Node {
     let horizontal = trace.orientation == Orientation::H;
     let (sa, pa) = if horizontal { (xa, ya) } else { (ya, xa) };
-    let px = |ax: &AxisGeom, v: f64| c2p(ax, v).unwrap_or(f64::NAN);
+    // getXY: `c2p(v, true)`, which clips non-positive values far off
+    // screen on a log axis (the same as `c2p(v)` on the others)
+    let px = |ax: &AxisGeom, v: f64| ax.c2p(v, true).unwrap_or(f64::NAN);
     // helpers.getLineWidth with no `mlw`.
     let lw = if trace.marker_line_width.is_nan() {
         0.0
@@ -787,7 +788,11 @@ mod tests {
             let bars = fig["data"]
                 .as_array()
                 .is_some_and(|d| d.iter().any(|t| t["type"] == "bar"));
-            if !bars {
+            // log-axis figures too: scatter.rs's own test scales linearly
+            let log = ["xaxis", "yaxis"]
+                .iter()
+                .any(|k| fig["layout"][k]["type"] == "log");
+            if !bars && !log {
                 continue;
             }
             let golden = load(t.join(format!("goldens/{name}.json")));

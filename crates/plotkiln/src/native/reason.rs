@@ -3,23 +3,27 @@
 //! Reports, the benchmark's reason histogram and the `not_eligible` error
 //! all use these strings, so they never change meaning once released. The
 //! detail that goes with a reason (an attribute path such as
-//! `data[1].fill` or `layout.xaxis.type=log`) is free text.
+//! `data[1].fill` or `layout.yaxis.minallowed`) is free text.
 
 /// A trace type the native renderer does not draw.
 pub const TRACE_TYPE: &str = "trace_type";
 /// More than one pair of cartesian axes, or traces on axes other than
 /// `x`/`y`.
 pub const SUBPLOT: &str = "subplot";
-/// An axis type other than linear.
+/// An axis type the native renderer does not draw (linear, log, date and
+/// category are drawn; log since phase 4, D3), an autotype it cannot
+/// settle, or a value the axis type cannot draw.
 pub const AXIS_TYPE: &str = "axis_type";
 /// A user attribute the defaults pass did not consume and that is not on
 /// the audited ignore list.
 pub const UNSUPPORTED_KEY: &str = "unsupported_key";
 /// A consumed attribute whose value the native renderer does not draw.
 pub const UNSUPPORTED_VALUE: &str = "unsupported_value";
-/// `range` given explicitly on an axis.
+/// `range` given explicitly on an axis; on a log axis (phase 4, D3),
+/// also `minallowed` or `maxallowed`.
 pub const AXIS_RANGE_EXPLICIT: &str = "axis_range_explicit";
-/// `autorange` other than `true` (reversed, min/max variants).
+/// `autorange` other than `true` (reversed, min/max variants). On a log
+/// axis (phase 4, D3): partial autorange and `autorangeoptions`.
 pub const AXIS_AUTORANGE_MODE: &str = "axis_autorange_mode";
 /// `constrain`, `scaleanchor`, `matches`.
 pub const AXIS_CONSTRAINT: &str = "axis_constraint";
@@ -45,7 +49,8 @@ pub const LEGEND_LAYOUT: &str = "legend_layout";
 pub const RICH_TEXT: &str = "rich_text";
 /// A font feature (variant, shadow, textcase, unusual weight).
 pub const FONT_FEATURE: &str = "font_feature";
-/// A scatter feature not drawn yet (fill, error bars, text mode, ...).
+/// A scatter feature not drawn yet (fill, error bars, text mode, ...;
+/// `stackgroup` on a log axis).
 pub const TRACE_FEATURE: &str = "trace_feature";
 /// `scattermode: group`.
 pub const SCATTERMODE: &str = "scattermode";
@@ -79,7 +84,7 @@ pub const DATE_FEATURE: &str = "date_feature";
 /// corners (`marker.cornerradius`, `barcornerradius`), `barnorm`, `base`,
 /// array `offset` / `width`, per-bar arrays other than a full list of
 /// colour strings in `marker.color`, colour scales, patterns, error bars
-/// and `cliponaxis: false`.
+/// and `cliponaxis: false`; bars whose position axis is log.
 pub const BAR_FEATURE: &str = "bar_feature";
 
 /// A feature tag the figure needs is not allowed for this render

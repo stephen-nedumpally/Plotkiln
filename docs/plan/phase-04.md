@@ -10,6 +10,11 @@ with filter Up (level 2 was faster but grew some figures by up to 24%),
 `fast` fdeflate with adaptive filters, `high` level 9 best of no filter and adaptive; pixels
 unchanged, no stored PNG hashes to re-bless; numbers in
 `bench/results/phase4/d8_png.md`.
+D3 done for scatter and bar (2026-12-14): log axes under tag `log_axis`
+(not approved for auto); 38 fixtures, the 5 evidence-set figures and 8
+corpus log figures identical in `native_diff.py`; SVG of every figure that
+was native before is byte-identical; histogram and box on log wait for
+D1 and D2.
 v1 was reviewed by four agents (architecture, parity, scope and
 measurement, performance); their 45 findings and what was decided about
 each are in [`docs/reviews/phase-04-plan.md`](../reviews/phase-04-plan.md).

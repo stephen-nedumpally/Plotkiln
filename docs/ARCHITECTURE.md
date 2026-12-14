@@ -203,7 +203,8 @@ Phase 2 built the first slice: `scatter` traces on one pair of linear axes,
 with titles, tick labels, the legend and automargin. Phase 3 added `bar`
 traces, date and category axes, explicit ranges, rich text (`<br>`, `<b>`,
 `<i>`, `<sup>`, `<sub>`, `<span style>`, entities), legend placement, line
-shapes, marker styles, fills and stack groups. Everything is ported from
+shapes, marker styles, fills and stack groups. Phase 4 adds log axes
+(D3) for scatter and bar. Everything is ported from
 plotly.js 4.3.1 at commit `86000aab`, function by function, and each ported
 function names its source file and function in a comment.
 
@@ -212,7 +213,7 @@ function names its source file and function in a comment.
 What a figure uses beyond the phase-2 base is recorded as feature tags
 (`native/tags.rs`): `rich_text`, `axis_range`, `category_axis`,
 `date_axis`, `bar`, `fill`, `legend_position`, `line_shape`,
-`marker_style`. `Tag` is `#[non_exhaustive]`, `Tag::ALL` is a slice, and a
+`marker_style`, and in phase 4 `log_axis` (not approved for auto yet). `Tag` is `#[non_exhaustive]`, `Tag::ALL` is a slice, and a
 `TagSet` holds up to 64 tags. The gate sets a tag when it admits an attribute that needs
 it; report lines list them (`features`), and `PLOTKILN_NATIVE_DENY` refuses
 figures that carry the named tags on every route. `auto` draws a figure
@@ -229,6 +230,30 @@ the tags `bench/approve.py` approved (see Routing).
 | Draw tree | `draw.rs`, `plot.rs`, `axes.rs`, `scatter.rs`, `bar.rs`, `symbols.rs`, `legend.rs`, `rich.rs`, `components/` | A small tree of groups, paths and text in plotly.js's SVG structure and class names; `Document.defs` holds clip paths and linear gradients. `rich.rs` is the port of `svg_text_utils.js` used by the gate and by every text the native route draws. `components/` is where plotly.js's shared components go (colour scale and colour bar, empty for now). |
 | SVG writer | `svg.rs` | The only place that writes SVG text. Escapes text and font names. `write` moves the fill and stroke that every point of a trace repeats onto its `g.points` group (same pixels, about a third less text); `write_plotly_text` writes every style in full, as plotly.js does, for the tests (phase 3, D12). |
 | Numbers | `jsnum.rs`, `geom.rs`, `ticks.rs` | JavaScript number behaviour reproduced: `Number.prototype.toString`, V8's `Math.log`, `Math.exp` and `Math.pow` (fdlibm ports as V8 runs them, checked bit for bit against a Node 22 table from `tools/fdlibm_values.mjs`), `toFixed`, `toPrecision`, so ticks and labels match to the digit. `geom::AxisGeom` is the axis scale (`setScale`, `c2l`/`l2c`/`c2p` with the log clip), built from a domain and an optional free position; `ticks::Dtick` is the dtick in all its forms (number, months, log `L<f>`/`D1`/`D2`), and each `Tick` carries its text, font size and offset. |
+
+**Log axes (phase 4, D3).** A log axis holds its range in log units
+(`geom::AxisGeom`, `c2l` = `toLog`). `defaults/axis.rs` admits `type: log`
+under the `log_axis` tag (plotly.js's autotype never gives log, so only an
+explicit type does), coerces `minorloglabels`, cleans a log `dtick` (a
+number of decades, or the canonical strings `D1`, `D2`, `L<f>`; other
+spellings are refused) and refuses what is not ported on log axes:
+`minallowed`/`maxallowed`, partial autorange and `autorangeoptions`,
+`stackgroup` on a log size axis and bars whose position axis is log.
+`ticks.rs` ports the log parts of `autoTicks`, `tickFirst`,
+`tickIncrement` and `calcTicks` (simple labels between decades);
+`numfmt.rs` ports all of `formatLog` (every `exponentformat`, the power
+form at 1.25 times the font size, minor digits at 0.75 with their `dx`/`dy`,
+the `fakehover` branch, `minorloglabels`) and returns a
+`numfmt::TickText` with each label's size and offset, which `axes.rs` uses
+in measurement, overlap thinning, auto-angle (skipped for `D1`/`D2`) and
+automargin. `jsnum::to_exponential` is V8's `toExponential`. Scatter
+points (`LOG_CLIP_PLUS`/`LOG_CLIP_MINUS`), fill-to-zero ends and bar
+bases go through `c2p(v, true)`, the clip mode for non-positive values;
+histogram and box will use the same calls. Log tick values, dticks and
+labels are checked bit for bit against plotly.js in V8 (log cases in
+`tools/tick_goldens.mjs`); the QuickJS goldens differ from V8 in the last
+bits of `log`/`pow`, which the axes tests allow (4 ulp, finding P2) and
+which `native_diff.py`'s pixel tolerances absorb.
 
 The two public entry points, `native::supply_defaults` and `native::render`,
 catch panics. Under `auto`, a native failure makes the fallback draw the

@@ -68,6 +68,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "Jan 142024",
           "transform": "translate(166.09,0)",
@@ -77,6 +78,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "Jan 28",
           "transform": "translate(275.65,0)",
@@ -86,6 +88,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "Feb 11",
           "transform": "translate(385.22,0)",
@@ -95,6 +98,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "Feb 25",
           "transform": "translate(494.78,0)",
@@ -104,6 +108,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "Mar 10",
           "transform": "translate(604.35,0)",
@@ -133,22 +138,37 @@
       "type": "date",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "Jan 14<br>2024",
           "x": 1705190400000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "Jan 28",
           "x": 1706400000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "Feb 11",
           "x": 1707609600000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "Feb 25",
           "x": 1708819200000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "Mar 10",
           "x": 1710028800000
         }
@@ -222,6 +242,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "10",
           "transform": "translate(0,404)",
@@ -231,6 +252,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "15",
           "transform": "translate(0,344.1)",
@@ -240,6 +262,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "20",
           "transform": "translate(0,284.2)",
@@ -249,6 +272,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "25",
           "transform": "translate(0,224.3)",
@@ -258,6 +282,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "30",
           "transform": "translate(0,164.4)",
@@ -267,6 +292,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "35",
           "transform": "translate(0,104.5)",
@@ -296,26 +322,44 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "10",
           "x": 10
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "15",
           "x": 15
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "20",
           "x": 20
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "25",
           "x": 25
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "30",
           "x": 30
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "35",
           "x": 35
         }

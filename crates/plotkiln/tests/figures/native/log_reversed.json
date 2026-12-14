@@ -1,0 +1,1 @@
+{"data": [{"x": [0, 1, 2, 3], "y": [0.05, 2, 70, 3000]}], "layout": {"width": 500, "height": 360, "yaxis": {"type": "log", "autorange": "reversed"}}}

@@ -62,6 +62,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "firstlabel",
           "transform": "translate(110.75,0) rotate(-90,-2.0999999999999996,423.4)translate(0,-7.800000000000001)",
@@ -71,6 +72,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "secondlabel",
           "transform": "translate(350,0) rotate(-90,-2.0999999999999996,423.4)translate(0,-7.800000000000001)",
@@ -80,6 +82,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "thirdlabel",
           "transform": "translate(589.25,0) rotate(-90,-2.0999999999999996,423.4)translate(0,-7.800000000000001)",
@@ -109,14 +112,23 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "first<br>label",
           "x": 1
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "second<br>label",
           "x": 2
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "third<br>label",
           "x": 3
         }
@@ -187,6 +199,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "ab",
           "transform": "translate(0,400.25) rotate(90,73,-1.8000000000000007)",
@@ -196,6 +209,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "cd",
           "transform": "translate(0,288.05) rotate(90,73,-1.8000000000000007)",
@@ -205,6 +219,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "ef",
           "transform": "translate(0,119.75) rotate(90,73,-1.8000000000000007)",
@@ -234,14 +249,23 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "a<br>b",
           "x": 3
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "c<br>d",
           "x": 5
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "e<br>f",
           "x": 8
         }

@@ -1,5 +1,5 @@
 // Writes crates/plotkiln/tests/data/ticks_golden.json: major tick values and
-// labels of linear axes as plotly.js computes them, for the unit tests of
+// labels of linear and log axes as plotly.js computes them, for the unit tests of
 // crates/plotkiln/src/native/ticks.rs.
 //
 // Each figure is rendered with plotly.js from js/dist/fallback.js (plotly.js
@@ -208,6 +208,38 @@ for (let i = 0; i < 40; i++) {
     });
 }
 
+// 13. Log axes (phase 4, D3): autoTicks' log branch (integer decades, D1,
+// D2, L<f>), tickmode linear with numeric and string dtick, tickvals and the
+// exponentformat / minorloglabels forms of formatLog. Appended last, so the
+// random draws of the sections above stay the same.
+const logRanges = [[1, 1e6], [1, 100], [1, 1000], [2, 30], [0.5, 4], [3, 7], [1e-5, 1e3],
+    [1e-12, 1e12], [0.01, 0.05], [10, 11], [1e3, 1e30], [0.2, 0.9], [1e-3, 3]];
+logRanges.forEach((r, i) => {
+    const [w, h] = sizes[i % sizes.length];
+    add(`log_auto_${i}`, [r[0], Math.sqrt(r[0] * r[1]), r[1]], {
+        width: w, height: h, x: [r[1], 1, r[0] + 1],
+        xaxis: { type: 'log', exponentformat: pick(efs), minorloglabels: pick(['small digits', 'complete', 'none']) },
+        yaxis: { type: 'log', exponentformat: pick(efs), showexponent: pick(ses) },
+    });
+});
+const logLinear = [[0, 1], [0, 2], [0.5, 0.5], [0, 'D1'], [0, 'D2'], [1, 'L2.5'], [0, 'L0.5'], [2, 3]];
+logLinear.forEach(([t0, dt], i) => {
+    const r = [[1, 1e5], [1, 1e8], [3, 3e4], [1, 100], [0.1, 1e3], [1, 30], [2, 9], [1e-3, 1e9]][i];
+    add(`log_linear_${i}`, [r[0], r[1]], {
+        width: pick([400, 700, 1000]), height: pick([300, 500]),
+        xaxis: { type: 'log', tickmode: 'linear', tick0: t0, dtick: dt },
+        yaxis: { type: 'log', tick0: t0, dtick: dt, exponentformat: pick(efs),
+            range: i % 3 === 1 ? [Math.log10(r[1]), Math.log10(r[0])] : undefined },
+    });
+});
+[{ tickvals: [1, 10, 100, 1000] }, { tickvals: [2, 5, 20, 50], ticktext: ['a', 'b'] },
+    { tickvals: [0.001, 0.3, 7, 4000], exponentformat: 'power' }].forEach((ax, i) => {
+    add(`log_array_${i}`, [0.0005, 5000], {
+        xaxis: Object.assign({ type: 'log', tickmode: 'array' }, ax),
+        yaxis: Object.assign({ type: 'log' }, ax),
+    });
+});
+
 function render(fig) {
     ctx.__fig = JSON.stringify(fig);
     vm.runInContext(`
@@ -229,7 +261,7 @@ const dump = `JSON.stringify(['xaxis', 'yaxis'].map(function (k) {
     function S(v) { return typeof v === 'number' ? String(v) : null; }
     var a = __gd._fullLayout[k];
     var linearMode = a.tickmode === 'linear';
-    return {
+    var c = {
         axis_letter: k.charAt(0),
         range: a.range.map(S),
         length: S(a._length),
@@ -261,6 +293,16 @@ const dump = `JSON.stringify(['xaxis', 'yaxis'].map(function (k) {
             texts: a._vals.filter(function (v) { return !v.minor; }).map(function (v) { return v.text; }),
         },
     };
+    // Log axes only, so the cases of linear axes stay as they were: the
+    // axis type, minorloglabels, and dtick in its string forms ('D1',
+    // 'L0.5'), which S() would drop.
+    if (a.type === 'log') {
+        c.type = 'log';
+        c.minorloglabels = a.minorloglabels;
+        c.dtick_in = linearMode ? String(a._dtickInit) : null;
+        c.out.dtick_out = String(a.dtick);
+    }
+    return c;
 }))`;
 
 const cases = [];

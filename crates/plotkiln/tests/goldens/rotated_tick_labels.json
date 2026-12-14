@@ -70,6 +70,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1,000,000",
           "transform": "translate(90.75,0) rotate(90,0,227)",
@@ -79,6 +80,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1,500,000",
           "transform": "translate(102.6,0) rotate(90,0,227)",
@@ -88,6 +90,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2,000,000",
           "transform": "translate(114.45,0) rotate(90,0,227)",
@@ -97,6 +100,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2,500,000",
           "transform": "translate(126.3,0) rotate(90,0,227)",
@@ -106,6 +110,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "3,000,000",
           "transform": "translate(138.15,0) rotate(90,0,227)",
@@ -115,6 +120,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "3,500,000",
           "transform": "translate(150,0) rotate(90,0,227)",
@@ -124,6 +130,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "4,000,000",
           "transform": "translate(161.85,0) rotate(90,0,227)",
@@ -133,6 +140,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "4,500,000",
           "transform": "translate(173.7,0) rotate(90,0,227)",
@@ -142,6 +150,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "5,000,000",
           "transform": "translate(185.55,0) rotate(90,0,227)",
@@ -151,6 +160,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "5,500,000",
           "transform": "translate(197.4,0) rotate(90,0,227)",
@@ -160,6 +170,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "6,000,000",
           "transform": "translate(209.25,0) rotate(90,0,227)",
@@ -189,46 +200,79 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1,000,000",
           "x": 1000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1,500,000",
           "x": 1500000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2,000,000",
           "x": 2000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2,500,000",
           "x": 2500000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "3,000,000",
           "x": 3000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "3,500,000",
           "x": 3500000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "4,000,000",
           "x": 4000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "4,500,000",
           "x": 4500000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "5,000,000",
           "x": 5000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "5,500,000",
           "x": 5500000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "6,000,000",
           "x": 6000000
         }
@@ -302,6 +346,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1",
           "transform": "translate(0,210.25)",
@@ -311,6 +356,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1.5",
           "transform": "translate(0,185.13)",
@@ -320,6 +366,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2",
           "transform": "translate(0,160)",
@@ -329,6 +376,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2.5",
           "transform": "translate(0,134.88)",
@@ -338,6 +386,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "3",
           "transform": "translate(0,109.75)",
@@ -367,22 +416,37 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1",
           "x": 1
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1.5",
           "x": 1.5
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2",
           "x": 2
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2.5",
           "x": 2.5
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "3",
           "x": 3
         }

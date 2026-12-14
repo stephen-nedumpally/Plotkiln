@@ -70,6 +70,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1×10​15​",
           "transform": "translate(110.75,0)",
@@ -79,6 +80,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1.5×10​15​",
           "transform": "translate(230.38,0)",
@@ -88,6 +90,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2×10​15​",
           "transform": "translate(350,0)",
@@ -97,6 +100,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2.5×10​15​",
           "transform": "translate(469.63,0)",
@@ -106,6 +110,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "3×10​15​",
           "transform": "translate(589.25,0)",
@@ -135,22 +140,37 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1×10<sup>15</sup>",
           "x": 1000000000000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1.5×10<sup>15</sup>",
           "x": 1500000000000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2×10<sup>15</sup>",
           "x": 2000000000000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2.5×10<sup>15</sup>",
           "x": 2500000000000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "3×10<sup>15</sup>",
           "x": 3000000000000000
         }
@@ -224,6 +244,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0",
           "transform": "translate(0,401.38)",
@@ -233,6 +254,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "0.5×10​20​",
           "transform": "translate(0,345.05)",
@@ -242,6 +264,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1×10​20​",
           "transform": "translate(0,288.73)",
@@ -251,6 +274,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1.5×10​20​",
           "transform": "translate(0,232.4)",
@@ -260,6 +284,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2×10​20​",
           "transform": "translate(0,176.07999999999998)",
@@ -269,6 +294,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2.5×10​20​",
           "transform": "translate(0,119.75)",
@@ -298,26 +324,44 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0",
           "x": 0
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "0.5×10<sup>20</sup>",
           "x": 5e+19
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1×10<sup>20</sup>",
           "x": 1e+20
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1.5×10<sup>20</sup>",
           "x": 1.5e+20
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2×10<sup>20</sup>",
           "x": 2e+20
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2.5×10<sup>20</sup>",
           "x": 2.5e+20
         }

@@ -68,6 +68,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2024-01-14",
           "transform": "translate(140,0) rotate(29.999999999999996,0,427)",
@@ -77,6 +78,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2024-01-28",
           "transform": "translate(204.62,0) rotate(29.999999999999996,0,427)",
@@ -86,6 +88,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2024-02-11",
           "transform": "translate(269.23,0) rotate(29.999999999999996,0,427)",
@@ -95,6 +98,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2024-02-25",
           "transform": "translate(333.85,0) rotate(29.999999999999996,0,427)",
@@ -104,6 +108,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2024-03-10",
           "transform": "translate(398.46,0) rotate(29.999999999999996,0,427)",
@@ -113,6 +118,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2024-03-24",
           "transform": "translate(463.08,0) rotate(29.999999999999996,0,427)",
@@ -122,6 +128,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2024-04-07",
           "transform": "translate(527.69,0) rotate(29.999999999999996,0,427)",
@@ -131,6 +138,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2024-04-21",
           "transform": "translate(592.31,0) rotate(29.999999999999996,0,427)",
@@ -160,34 +168,58 @@
       "type": "date",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2024-01-14",
           "x": 1705190400000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2024-01-28",
           "x": 1706400000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2024-02-11",
           "x": 1707609600000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2024-02-25",
           "x": 1708819200000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2024-03-10",
           "x": 1710028800000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2024-03-24",
           "x": 1711238400000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2024-04-07",
           "x": 1712448000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2024-04-21",
           "x": 1713657600000
         }
@@ -261,6 +293,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "10",
           "transform": "translate(0,404)",
@@ -270,6 +303,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "12",
           "transform": "translate(0,366.81)",
@@ -279,6 +313,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "14",
           "transform": "translate(0,329.63)",
@@ -288,6 +323,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "16",
           "transform": "translate(0,292.44)",
@@ -297,6 +333,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "18",
           "transform": "translate(0,255.26)",
@@ -306,6 +343,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "20",
           "transform": "translate(0,218.07)",
@@ -315,6 +353,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "22",
           "transform": "translate(0,180.89)",
@@ -324,6 +363,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "24",
           "transform": "translate(0,143.7)",
@@ -333,6 +373,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "26",
           "transform": "translate(0,106.52)",
@@ -362,38 +403,65 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "10",
           "x": 10
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "12",
           "x": 12
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "14",
           "x": 14
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "16",
           "x": 16
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "18",
           "x": 18
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "20",
           "x": 20
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "22",
           "x": 22
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "24",
           "x": 24
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "26",
           "x": 26
         }

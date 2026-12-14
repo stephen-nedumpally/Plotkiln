@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "orientation": "h", "y": ["p", "q", "r", "s"], "x": [0.5, 20, 0, 4000]}], "layout": {"width": 500, "height": 360, "xaxis": {"type": "log"}}}

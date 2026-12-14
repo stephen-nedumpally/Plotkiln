@@ -58,6 +58,11 @@ pub struct Extremes {
 /// `LOG_CLIP` (src/constants/numerical.ts): how many axis lengths past the
 /// negative edge a non-positive value is clipped to on a log axis.
 pub const LOG_CLIP: f64 = 10.0;
+/// `LOG_CLIP_PLUS` of src/traces/scatter/line_points.js (`LOG_CLIP +
+/// 0.5`): scales a line point clipped on both log axes.
+pub const LOG_CLIP_PLUS: f64 = LOG_CLIP + 0.5;
+/// `LOG_CLIP_MINUS` of src/traces/scatter/line_points.js (`LOG_CLIP - 0.5`).
+pub const LOG_CLIP_MINUS: f64 = LOG_CLIP - 0.5;
 
 /// An axis after `setScale`: its type, range and pixel scale. `l2p(v) =
 /// m * v + b` gives px inside the plot area (from its left or top edge);

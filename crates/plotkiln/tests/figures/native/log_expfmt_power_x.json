@@ -1,0 +1,1 @@
+{"data": [{"x": [1e-05, 0.01, 1, 1000.0, 1000000.0], "y": [1, 2, 3, 4, 5]}], "layout": {"width": 500, "height": 360, "xaxis": {"type": "log", "exponentformat": "power"}}}

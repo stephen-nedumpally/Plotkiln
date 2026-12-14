@@ -9,7 +9,7 @@
 use serde_json::Value;
 
 use super::tags::TagSet;
-use super::ticks::{TickFormat, TickMode};
+use super::ticks::{Dtick, MinorLogLabels, TickFormat, TickMode};
 
 /// Deprecated feature-set name: a figure with no feature tags (the phase-2
 /// base, scatter traces on one pair of linear axes).
@@ -258,6 +258,12 @@ pub struct Axis {
     /// Date axes in linear mode: `dtick` `'M<n>'` as `n` (ticks every `n`
     /// months). `None` otherwise.
     pub dtick_months: Option<f64>,
+    /// Log axes in linear mode: a `dtick` of `'L<f>'`, `'D1'` or `'D2'`
+    /// (then `dtick` is NaN and `tick0` 0). `None` otherwise (phase 4, D3).
+    pub dtick_log: Option<Dtick>,
+    /// Log axes: `minorloglabels` (`'small digits'` unless set, and when
+    /// tick labels are off).
+    pub minorloglabels: MinorLogLabels,
     /// Date axes: `tickformat` (the ported subset of d3-time-format,
     /// checked by the defaults pass). Empty otherwise.
     pub tickformat: String,

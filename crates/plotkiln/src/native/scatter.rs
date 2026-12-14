@@ -39,7 +39,7 @@
 use crate::native::autorange::{find_extremes, ExtremeOpts, ExtremesAxis, Pad};
 use crate::native::convert::make_calcdata;
 use crate::native::draw::{num, Group, Node, Path, Style};
-use crate::native::geom::{AxisGeom, Extremes};
+use crate::native::geom::{AxisGeom, Extremes, LOG_CLIP_MINUS, LOG_CLIP_PLUS};
 use crate::native::jsnum::js_round;
 use crate::native::model::{
     Axis, AxisType, Fill, GroupNorm, LineShape, MarkerSize, Orientation, PerPoint, Scatter,
@@ -772,12 +772,14 @@ pub fn draw_layer(items: &[LayerTrace<'_>], xa: &AxisGeom, ya: &AxisGeom) -> Vec
                     let last_seg = &segments[segments.len() - 1];
                     let last = last_seg[last_seg.len() - 1];
                     let (mut p0, mut p1) = ((first.x, first.y), (last.x, last.y));
+                    // `fillAxisZero = ya.c2p(0, true)`: clipped far off
+                    // screen on a log axis
                     if dir == 'y' {
-                        let z = c2p(ya, 0.0).unwrap_or(f64::NAN);
+                        let z = ya.c2p(0.0, true).unwrap_or(f64::NAN);
                         p0.1 = z;
                         p1.1 = z;
                     } else {
-                        let z = c2p(xa, 0.0).unwrap_or(f64::NAN);
+                        let z = xa.c2p(0.0, true).unwrap_or(f64::NAN);
                         p0.0 = z;
                         p1.0 = z;
                     }
@@ -1360,10 +1362,49 @@ impl LinePoints<'_> {
     }
 
     /// `getPt`: one calcdata point in pixels; `None` (false) for a gap.
+    /// On a log axis a non-positive value is set very far off screen
+    /// (`c2p(v, true)` times 1000), so the line looks straight from the
+    /// previous point (phase 4, D3).
     fn get_pt(&mut self, index: usize) -> Option<Pt> {
-        let (x, y) = (*self.d.get(index)?)?;
-        let x = c2p(self.xa, x)?;
-        let y = c2p(self.ya, y)?;
+        let (dx, dy) = (*self.d.get(index)?)?;
+        let (xa, ya) = (self.xa, self.ya);
+        let x_log = xa.kind == AxisType::Log;
+        let y_log = ya.kind == AxisType::Log;
+        let y0 = c2p(ya, dy);
+        let x = match c2p(xa, dx) {
+            Some(x) => x,
+            None => {
+                if !x_log {
+                    return None;
+                }
+                let mut x = xa.c2p(dx, true)?;
+                // If BOTH were bad log values, make the line follow a
+                // constant exponent rather than a constant slope
+                if y_log && y0.is_none() {
+                    let cx = if xa.m > 0.0 {
+                        LOG_CLIP_PLUS
+                    } else {
+                        LOG_CLIP_MINUS
+                    };
+                    let cy = if ya.m > 0.0 {
+                        LOG_CLIP_PLUS
+                    } else {
+                        LOG_CLIP_MINUS
+                    };
+                    x *= (xa.m * self.y_len * cx / (ya.m * self.x_len * cy)).abs();
+                }
+                x * 1000.0
+            }
+        };
+        let y = match y0 {
+            Some(y) => y,
+            None => {
+                if !y_log {
+                    return None;
+                }
+                ya.c2p(dy, true)? * 1000.0
+            }
+        };
         Some(self.new_pt(x, y))
     }
 
@@ -1985,11 +2026,15 @@ mod tests {
             }
             let figure = load(t.join(format!("figures/native/{name}.json")));
             // figures with bars go through the whole layout in bar.rs's
-            // tests: their autorange needs the bar extremes
+            // tests: their autorange needs the bar extremes. So do figures
+            // with a log axis: this test's scale and autorange are linear.
             let bars = figure["data"]
                 .as_array()
                 .is_some_and(|d| d.iter().any(|t| t["type"] == "bar"));
-            if bars {
+            let log = ["xaxis", "yaxis"]
+                .iter()
+                .any(|k| figure["layout"][k]["type"] == "log");
+            if bars || log {
                 continue;
             }
             out.push(Fixture {

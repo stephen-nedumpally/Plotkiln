@@ -49,6 +49,8 @@ pub enum Tag {
     /// `x`, `y`, anchors, `itemwidth`, `entrywidth`, a trace's
     /// `legendwidth` or a `title.side` other than top (phase 3, D9).
     LegendPosition,
+    /// An axis with `type: 'log'` (phase 4, D3).
+    LogAxis,
 }
 
 impl Tag {
@@ -64,6 +66,7 @@ impl Tag {
         Tag::Fill,
         Tag::LineShape,
         Tag::LegendPosition,
+        Tag::LogAxis,
     ];
 
     /// The stable name.
@@ -78,6 +81,7 @@ impl Tag {
             Tag::Fill => "fill",
             Tag::LineShape => "line_shape",
             Tag::LegendPosition => "legend_position",
+            Tag::LogAxis => "log_axis",
         }
     }
 
@@ -114,6 +118,7 @@ pub const TAGS: &[Tag] = &[
     Tag::Fill,
     Tag::LineShape,
     Tag::LegendPosition,
+    Tag::LogAxis,
 ];
 
 // `TagSet` has one bit per tag.

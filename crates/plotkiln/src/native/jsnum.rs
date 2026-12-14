@@ -907,6 +907,40 @@ pub fn to_precision(x: f64, p: u32) -> String {
     format!("{sign}{body}")
 }
 
+/// `Number.prototype.toExponential(f)` (ECMA-262 21.1.3.2), `f` 0..=100:
+/// the exact binary value rounded to `f + 1` significant digits, ties to
+/// the larger `n` (what V8 does): `to_exponential(25.0, 0)` is `"3e+1"`,
+/// `to_exponential(0.001, 0)` is `"1e-3"` (phase 4, D3: `formatLog`).
+pub fn to_exponential(x: f64, f: u32) -> String {
+    if !x.is_finite() {
+        return js_string(x);
+    }
+    let f = f as i32;
+    let (sign, x) = if x < 0.0 { ("-", -x) } else { ("", x) };
+    let (m, e): (Vec<u8>, i32) = if x == 0.0 {
+        (vec![b'0'; f as usize + 1], 0)
+    } else {
+        let (d, exp10) = exact_decimal(x);
+        let e0 = d.len() as i32 - 1 + exp10;
+        let mut n = round_to_pos(&d, exp10, e0 - f);
+        let mut e = e0;
+        if n.len() as i32 > f + 1 {
+            n.pop();
+            e += 1;
+        }
+        (n, e)
+    };
+    let m = ascii(m);
+    let (a, b) = m.split_at(1);
+    let mut s = a.to_string();
+    if f != 0 {
+        s.push('.');
+        s.push_str(b);
+    }
+    let c = if e >= 0 { '+' } else { '-' };
+    format!("{sign}{s}e{c}{}", e.abs())
+}
+
 /// The shortest digits that read back as `x` (positive, finite), and `n`
 /// such that `x` is about `0.digits * 10^n`. Rust's shortest formatting
 /// gives the digits; when the exact value lies halfway between two
@@ -1102,6 +1136,33 @@ mod tests {
         ];
         for &(x, d, want) in cases {
             assert_eq!(to_fixed(x, d), want, "({x}).toFixed({d})");
+        }
+    }
+
+    #[test]
+    fn to_exponential_matches_node() {
+        // from Node 22: `x.toExponential(0)` and `x.toExponential(2)`
+        let cases: &[(f64, &str, &str)] = &[
+            (25.0, "3e+1", "2.50e+1"),
+            (0.001, "1e-3", "1.00e-3"),
+            (9.5, "1e+1", "9.50e+0"),
+            (0.95, "9e-1", "9.50e-1"),
+            (2.5, "3e+0", "2.50e+0"),
+            (1e21, "1e+21", "1.00e+21"),
+            (123456.0, "1e+5", "1.23e+5"),
+            (1.5e-7, "1e-7", "1.50e-7"),
+            (5e-324, "5e-324", "4.94e-324"),
+            (1.7976931348623157e308, "2e+308", "1.80e+308"),
+            (999.9999976974148, "1e+3", "1.00e+3"),
+            (0.0, "0e+0", "0.00e+0"),
+            (7.999999999999999, "8e+0", "8.00e+0"),
+            (0.15, "1e-1", "1.50e-1"),
+            (0.25, "3e-1", "2.50e-1"),
+            (4.5e15, "5e+15", "4.50e+15"),
+        ];
+        for &(x, want0, want2) in cases {
+            assert_eq!(to_exponential(x, 0), want0, "({x}).toExponential(0)");
+            assert_eq!(to_exponential(x, 2), want2, "({x}).toExponential(2)");
         }
     }
 

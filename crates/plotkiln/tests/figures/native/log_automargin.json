@@ -1,0 +1,1 @@
+{"data": [{"x": [0, 1, 2], "y": [1e-15, 1, 1000000000000000.0], "mode": "markers"}], "layout": {"width": 500, "height": 360, "yaxis": {"type": "log", "automargin": true, "exponentformat": "none"}}}

@@ -69,6 +69,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "100,000",
           "transform": "translate(98.25,0) rotate(29.999999999999996,0,277)",
@@ -78,6 +79,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "200,000",
           "transform": "translate(134.46,0) rotate(29.999999999999996,0,277)",
@@ -87,6 +89,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "300,000",
           "transform": "translate(170.68,0) rotate(29.999999999999996,0,277)",
@@ -96,6 +99,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "400,000",
           "transform": "translate(206.89,0) rotate(29.999999999999996,0,277)",
@@ -105,6 +109,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "500,000",
           "transform": "translate(243.11,0) rotate(29.999999999999996,0,277)",
@@ -114,6 +119,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "600,000",
           "transform": "translate(279.32,0) rotate(29.999999999999996,0,277)",
@@ -123,6 +129,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "700,000",
           "transform": "translate(315.53999999999996,0) rotate(29.999999999999996,0,277)",
@@ -132,6 +139,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "800,000",
           "transform": "translate(351.75,0) rotate(29.999999999999996,0,277)",
@@ -161,34 +169,58 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "100,000",
           "x": 100000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "200,000",
           "x": 200000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "300,000",
           "x": 300000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "400,000",
           "x": 400000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "500,000",
           "x": 500000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "600,000",
           "x": 600000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "700,000",
           "x": 700000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "800,000",
           "x": 800000
         }
@@ -262,6 +294,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1",
           "transform": "translate(0,257.75)",
@@ -271,6 +304,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "1.5",
           "transform": "translate(0,221.38)",
@@ -280,6 +314,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2",
           "transform": "translate(0,185)",
@@ -289,6 +324,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "2.5",
           "transform": "translate(0,148.63)",
@@ -298,6 +334,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "3",
           "transform": "translate(0,112.25)",
@@ -327,22 +364,37 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1",
           "x": 1
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "1.5",
           "x": 1.5
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2",
           "x": 2
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "2.5",
           "x": 2.5
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "3",
           "x": 3
         }

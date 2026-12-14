@@ -50,7 +50,7 @@ use crate::native::reason;
 use crate::native::rich::{self, Rich, TBox};
 use crate::native::tags::Tag;
 use crate::native::text::{Measurer, CAP_SHIFT, LINE_SPACING, MID_SHIFT};
-use crate::native::ticks::{calc_ticks, DateSpec, TickSpec, Ticks};
+use crate::native::ticks::{calc_ticks, DateSpec, Dtick, LogSpec, TickSpec, Ticks};
 use crate::native::NotEligible;
 
 /// `FP_SAFE` (src/constants/numerical.ts): `Number.MAX_VALUE * 1e-4`.
@@ -569,9 +569,8 @@ impl LabelFns {
         }
     }
 
-    /// `xFn(d)` with `d.dx = 0`.
-    fn x(&self, font_size: f64) -> f64 {
-        let dx = 0.0;
+    /// `xFn(d)` for a label of `d.fontSize` `font_size` and `d.dx` `dx`.
+    fn x(&self, font_size: f64, dx: f64) -> f64 {
         if self.letter == 'x' {
             dx + self.x0 + self.x_q * font_size
         } else {
@@ -579,9 +578,8 @@ impl LabelFns {
         }
     }
 
-    /// `yFn(d)` with `d.dy = 0`.
-    fn y(&self, font_size: f64) -> f64 {
-        let dy = 0.0;
+    /// `yFn(d)` for a label of `d.fontSize` `font_size` and `d.dy` `dy`.
+    fn y(&self, font_size: f64, dy: f64) -> f64 {
         if self.letter == 'x' {
             dy + self.y0 + font_size * self.ff
         } else {
@@ -630,6 +628,10 @@ pub struct TickLabel {
     pub lines: usize,
     /// `d.fontSize` ([`Tick::font_size`](crate::native::ticks::Tick)).
     pub font_size: f64,
+    /// `d.dx`: horizontal offset `formatLog` gives some labels.
+    pub dx: f64,
+    /// `d.dy`: vertical offset `formatLog` gives some labels.
+    pub dy: f64,
     /// The `<text>`'s `x` attribute (`labelFns.xFn`).
     pub x: f64,
     /// The `<text>`'s `y` attribute (`labelFns.yFn`).
@@ -760,7 +762,9 @@ impl LabelCtx<'_> {
     /// `positionLabels(tickLabels, angle)` for one label, then the overflow
     /// check of `_adjustTickLabelsOverflow` ('hide past div').
     fn position(&self, l: &mut TickLabel, angle: Option<f64>, m: &Measurer) {
-        let fs = self.ax.tickfont.size;
+        // `d.fontSize`: the tick font's size, or formatLog's per label
+        let fs = l.font_size;
+        let font = label_font(self.ax, fs);
         l.anchor = self.fns.anchor(angle);
         let (tx, ty) = self.trans(l.value);
         let mut transform = str_translate(tx, ty);
@@ -769,8 +773,8 @@ impl LabelCtx<'_> {
             ops.push(Op::Translate(tx, ty));
         }
         if let Some(a) = angle.filter(|a| *a != 0.0 && !a.is_nan()) {
-            let cy = self.fns.y(fs) - fs / 2.0;
-            let cx = self.fns.x(fs);
+            let cy = self.fns.y(fs, l.dy) - fs / 2.0;
+            let cx = self.fns.x(fs, l.dx);
             transform.push_str(&format!(" rotate({},{},{})", num(a), num(cx), num(cy)));
             ops.push(Op::Rotate(a, cx, cy));
         }
@@ -784,7 +788,7 @@ impl LabelCtx<'_> {
         }
         l.transform = transform;
         l.ops = ops;
-        l.bbox = group_bbox(&l.rich, &self.ax.tickfont, m, l.x, l.y, l.anchor, &l.ops);
+        l.bbox = group_bbox(&l.rich, &font, m, l.x, l.y, l.anchor, &l.ops);
         // _adjustTickLabelsOverflow: 'allow' hides nothing, 'hide past div'
         // hides labels past the figure edge.
         let bb = &l.bbox;
@@ -803,6 +807,20 @@ impl LabelCtx<'_> {
     }
 }
 
+/// The font of a tick label (`Drawing.font` with `size: d.fontSize`): the
+/// axis tick font at the label's own size (log labels change it per label,
+/// phase 4, D3).
+fn label_font(ax: &Axis, font_size: f64) -> Font {
+    if font_size == ax.tickfont.size {
+        ax.tickfont.clone()
+    } else {
+        Font {
+            size: font_size,
+            ..ax.tickfont.clone()
+        }
+    }
+}
+
 /// The tick spec `calcTicks` reads.
 fn tick_spec(ax: &Axis, geom: &AxisGeom) -> TickSpec {
     TickSpec {
@@ -813,7 +831,15 @@ fn tick_spec(ax: &Axis, geom: &AxisGeom) -> TickSpec {
         nticks: ax.nticks,
         tick0: ax.tick0,
         dtick: ax.dtick,
-        tickvals: ax.tickvals.clone(),
+        // `tickVal2l` is `ax.d2l`: toLog (no clip) on a log axis
+        tickvals: if ax.kind == AxisType::Log {
+            ax.tickvals
+                .iter()
+                .map(|&v| geom.c2l(v, false).unwrap_or(f64::NAN))
+                .collect()
+        } else {
+            ax.tickvals.clone()
+        },
         ticktext: ax.ticktext.clone(),
         format: ax.format.clone(),
         categories: (ax.kind == AxisType::Category).then(|| ax.categories.names.clone()),
@@ -823,6 +849,10 @@ fn tick_spec(ax: &Axis, geom: &AxisGeom) -> TickSpec {
             tickformat: ax.tickformat.clone(),
         }),
         min_dtick: ax.min_dtick,
+        log: (ax.kind == AxisType::Log).then_some(LogSpec {
+            minorloglabels: ax.minorloglabels,
+            dtick: ax.dtick_log,
+        }),
     }
 }
 
@@ -864,20 +894,23 @@ pub fn layout_redraw(
     let fns = LabelFns::new(axis, shift);
 
     // drawLabels: `vals = opts.vals.filter(function(d) { return d.text; })`
-    // (`d.x`, `d.text`, `d.fontSize`)
-    let vals: Vec<(f64, &str, f64)> = ticks
+    // (`d.x`, `d.text`, `d.fontSize`, `d.dx`, `d.dy`)
+    let vals: Vec<(f64, &str, f64, f64, f64)> = ticks
         .ticks
         .iter()
         .filter(|t| !t.text.is_empty())
-        .map(|t| (t.value, t.text.as_str(), t.font_size))
+        .map(|t| (t.value, t.text.as_str(), t.font_size, t.dx, t.dy))
         .collect();
     // exponentformat 'power' writes 1×10<sup>6</sup>, and the gate tagged
     // the figure rich_text for it. 'B' past 1e15 and 'SI' past 1e24 write
     // the same markup, which the gate cannot foresee: those figures carry no
     // rich_text tag, so they stay refused here.
     // Date labels put the date's head on a second line with <br>.
-    let rich_ok = fig.features.contains(Tag::RichText);
-    for (_, t, _) in &vals {
+    // Log labels write 10<sup>6</sup> (formatLog's power form) as part of
+    // the log_axis tag (phase 4, D3).
+    let rich_ok = fig.features.contains(Tag::RichText)
+        || (axis.kind == AxisType::Log && fig.features.contains(Tag::LogAxis));
+    for (_, t, _, _, _) in &vals {
         let date_head = axis.kind == AxisType::Date && !t.replace("<br>", "").contains('<');
         // A `<` that starts no tag ("a < b") is plain text to plotly.js too.
         let plain = || matches!(Rich::parse(t), Ok(r) if r.as_plain() == Some(*t));
@@ -894,14 +927,16 @@ pub fn layout_redraw(
 
     let mut labels: Vec<TickLabel> = if axis.showticklabels {
         vals.iter()
-            .map(|&(value, text, font_size)| TickLabel {
+            .map(|&(value, text, font_size, dx, dy)| TickLabel {
                 value,
                 text: text.to_string(),
                 rich: rich::admitted(text),
                 lines: rich::admitted(text).line_count(),
                 font_size,
-                x: fns.x(font_size),
-                y: fns.y(font_size),
+                dx,
+                dy,
+                x: fns.x(font_size, dx),
+                y: fns.y(font_size, dy),
                 anchor: "middle",
                 transform: String::new(),
                 hidden: false,
@@ -945,7 +980,9 @@ pub fn layout_redraw(
     } else {
         // fixLabelOverlaps
         position_all(&mut labels, tick_angle_attr);
-        if !vals.is_empty() && !autotickangles.is_empty() {
+        // don't auto-angle at all for log axes with base and digit format
+        let log_digits = axis.kind == AxisType::Log && matches!(ticks.dtick, Dtick::D1 | Dtick::D2);
+        if !vals.is_empty() && !autotickangles.is_empty() && !log_digits {
             autoangle = Some(autotickangles[0]);
             let mut max_font_size: f64 = 0.0;
             let mut max_lines: f64 = 1.0;
@@ -957,9 +994,16 @@ pub fn layout_redraw(
                 let w = if l.hidden {
                     0.0
                 } else {
-                    text_box(&l.rich, &axis.tickfont, m, 0.0, 0.0, l.anchor)
-                        .to_box()
-                        .width
+                    text_box(
+                        &l.rich,
+                        &label_font(axis, l.font_size),
+                        m,
+                        0.0,
+                        0.0,
+                        l.anchor,
+                    )
+                    .to_box()
+                    .width
                 };
                 max_lines = js_max(max_lines, l.lines as f64);
                 lbb.push(LabelBox {
@@ -1033,7 +1077,7 @@ pub fn layout_redraw(
             width: right - left,
         }
     } else {
-        let (top, left) = (fns.y(0.0), fns.x(0.0));
+        let (top, left) = (fns.y(0.0, 0.0), fns.x(0.0, 0.0));
         let (bottom, right) = (top, left);
         LabelBox {
             top,
@@ -1600,7 +1644,7 @@ pub fn draw(
                 anchor: l.anchor,
                 dy: None,
                 transform: (!l.transform.is_empty()).then(|| l.transform.clone()),
-                font: axis.tickfont.clone(),
+                font: label_font(axis, l.font_size),
                 fill: axis.tickfont.color.clone(),
                 text: l.rich.clone(),
             })]
@@ -1962,6 +2006,24 @@ mod tests {
         }
     }
 
+    /// `ours` as [`n`] writes it, or the golden's own text when both are
+    /// within 4 ulp: on log axes (phase 4, D3) the native route takes
+    /// `Math.log` and `Math.pow` as V8 computes them, the goldens come from
+    /// QuickJS's C library, and the two differ in the last bits for some
+    /// inputs (phase-4 plan, decision 4).
+    fn ulp4(ours: f64, theirs: Option<&Value>) -> String {
+        let t: f64 = text(theirs).parse().unwrap_or(f64::NAN);
+        let close = ours.is_finite()
+            && t.is_finite()
+            && (ours < 0.0) == (t < 0.0)
+            && ours.to_bits().abs_diff(t.to_bits()) <= 4;
+        if close && ours != t {
+            text(theirs)
+        } else {
+            n(ours)
+        }
+    }
+
     fn on(x: Option<f64>) -> String {
         x.map(n).unwrap_or_else(|| "null".into())
     }
@@ -2313,14 +2375,22 @@ mod tests {
         d: Option<f64>,
         g: &Value,
     ) {
+        // log axes: within 4 ulp (`ulp4`)
+        let lg = |x: f64, k: &str| {
+            if ax.kind == AxisType::Log {
+                ulp4(x, g.get(k))
+            } else {
+                n(x)
+            }
+        };
         r.check(
             "setScale",
             ctx,
             &[
                 ("_length", n(al.geom.length), text(g.get("_length"))),
                 ("_offset", n(al.geom.offset), text(g.get("_offset"))),
-                ("_m", n(al.geom.m), text(g.get("_m"))),
-                ("_b", n(al.geom.b), text(g.get("_b"))),
+                ("_m", lg(al.geom.m, "_m"), text(g.get("_m"))),
+                ("_b", lg(al.geom.b, "_b"), text(g.get("_b"))),
             ],
         );
         if ax.kind == AxisType::Date {
@@ -2331,6 +2401,16 @@ mod tests {
                 &[
                     ("dtick", al.ticks.dtick_js(), text(g.get("dtick"))),
                     ("tick0", n(al.ticks.tick0), date_ms(g.get("tick0"))),
+                ],
+            );
+        } else if ax.kind == AxisType::Log {
+            // dtick is a number of decades, 'L<f>', 'D1' or 'D2'
+            r.check(
+                "dtick, tick0",
+                ctx,
+                &[
+                    ("dtick", al.ticks.dtick_js(), text(g.get("dtick"))),
+                    ("tick0", n(al.ticks.tick0), text(g.get("tick0"))),
                 ],
             );
         } else {
@@ -2344,15 +2424,42 @@ mod tests {
             );
         }
         let gv = g["vals"].as_array().cloned().unwrap_or_default();
+        // phase 4 (D11): each label's font size and offsets too (NaN, as
+        // undefined, when tick labels are off)
+        let nn = |x: f64| if x.is_nan() { "null".to_string() } else { n(x) };
         let ours: Vec<String> = al
             .ticks
             .ticks
             .iter()
-            .map(|t| format!("{}:{}", n(t.value), t.text))
+            .enumerate()
+            .map(|(i, t)| {
+                let value = if ax.kind == AxisType::Log {
+                    ulp4(t.value, gv.get(i).and_then(|v| v.get("x")))
+                } else {
+                    n(t.value)
+                };
+                format!(
+                    "{}:{}:{}:{}:{}",
+                    value,
+                    t.text,
+                    nn(t.font_size),
+                    nn(t.dx),
+                    nn(t.dy)
+                )
+            })
             .collect();
         let theirs: Vec<String> = gv
             .iter()
-            .map(|v| format!("{}:{}", text(v.get("x")), text(v.get("text"))))
+            .map(|v| {
+                format!(
+                    "{}:{}:{}:{}:{}",
+                    text(v.get("x")),
+                    text(v.get("text")),
+                    text(v.get("fontSize")),
+                    text(v.get("dx")),
+                    text(v.get("dy"))
+                )
+            })
             .collect();
         r.check(
             "tick values and texts",
@@ -2686,12 +2793,20 @@ mod tests {
                         text(v)
                     }
                 };
+                // log axes: within 4 ulp (`ulp4`)
+                let ours = |x: f64, v: Option<&Value>| {
+                    if ax.kind == AxisType::Log {
+                        ulp4(x, v)
+                    } else {
+                        n(x)
+                    }
+                };
                 r.check(
                     "autorange",
                     &format!("{ctx} {letter}"),
                     &[
-                        ("range[0]", n(rng[0]), end(gr.first())),
-                        ("range[1]", n(rng[1]), end(gr.get(1))),
+                        ("range[0]", ours(rng[0], gr.first()), end(gr.first())),
+                        ("range[1]", ours(rng[1], gr.get(1)), end(gr.get(1))),
                     ],
                 );
             }

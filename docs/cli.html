@@ -128,11 +128,11 @@ plotkiln info --no-system-fonts --font-dir ./fonts</code></pre></div>
 <h2 id='gate-reasons'>Gate reasons</h2><p>Stable codes for why the native gate refused a figure (report field route_reason, error message of not_eligible). The list is also printed by `plotkiln info` (gate_reasons). Phase 2. The text of each code is taken from crates/plotkiln/src/native/reason.rs.</p><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>trace_type</code></td><td>A trace type the native renderer does not draw.</td></tr>
 <tr><td><code>subplot</code></td><td>More than one pair of cartesian axes, or traces on axes other than x/y.</td></tr>
-<tr><td><code>axis_type</code></td><td>An axis type other than linear, category or date (log and other unported types), or a value the axis type cannot draw (a non-number on a linear axis). Narrowed in phase 3: category axes (D5) and date axes (D6) are native.</td></tr>
+<tr><td><code>axis_type</code></td><td>An axis type other than linear, log, category or date, an autotype the gate cannot settle, or a value the axis type cannot draw (a non-number on a linear axis). Narrowed in phase 3: category axes (D5) and date axes (D6) are native; in phase 4 log axes (D3, tag log_axis) are native.</td></tr>
 <tr><td><code>unsupported_key</code></td><td>A user attribute the defaults pass did not consume and that is not on the audited ignore list.</td></tr>
 <tr><td><code>unsupported_value</code></td><td>A consumed attribute whose value the native renderer does not draw.</td></tr>
-<tr><td><code>axis_range_explicit</code></td><td>range given explicitly on an axis.</td></tr>
-<tr><td><code>axis_autorange_mode</code></td><td>autorange other than true (reversed, min/max variants).</td></tr>
+<tr><td><code>axis_range_explicit</code></td><td>range given explicitly on an axis; on a log axis (phase 4), also minallowed or maxallowed.</td></tr>
+<tr><td><code>axis_autorange_mode</code></td><td>autorange other than true (reversed, min/max variants). On a log axis (phase 4): partial autorange (min, max, ...) and autorangeoptions.</td></tr>
 <tr><td><code>axis_constraint</code></td><td>constrain, scaleanchor, matches.</td></tr>
 <tr><td><code>axis_domain</code></td><td>An axis domain other than [0, 1].</td></tr>
 <tr><td><code>axis_position</code></td><td>side, anchor, position, overlaying, mirror.</td></tr>
@@ -144,7 +144,7 @@ plotkiln info --no-system-fonts --font-dir ./fonts</code></pre></div>
 <tr><td><code>legend_layout</code></td><td>Legend placement or styling the native legend does not draw.</td></tr>
 <tr><td><code>rich_text</code></td><td>Shown text containing markup, entities, LaTeX or a template.</td></tr>
 <tr><td><code>font_feature</code></td><td>A font feature (variant, shadow, textcase, unusual weight).</td></tr>
-<tr><td><code>trace_feature</code></td><td>A scatter feature not drawn yet (fill, error bars, text mode, ...).</td></tr>
+<tr><td><code>trace_feature</code></td><td>A scatter feature not drawn yet (fill, error bars, text mode, ...; stackgroup on a log axis since phase 4).</td></tr>
 <tr><td><code>scattermode</code></td><td>scattermode: group.</td></tr>
 <tr><td><code>autotypenumbers</code></td><td>autotypenumbers: strict.</td></tr>
 <tr><td><code>separators</code></td><td>separators other than the default.</td></tr>
@@ -152,7 +152,7 @@ plotkiln info --no-system-fonts --font-dir ./fonts</code></pre></div>
 <tr><td><code>layout_component</code></td><td>A layout component that is not drawn natively (shapes, annotations, images, sliders, updatemenus, colorbars, ...).</td></tr>
 <tr><td><code>category_feature</code></td><td>A category-axis feature not drawn natively: multicategory, by-value categoryorder (total, sum, min, max, mean, median, geometric mean), tickson: boundaries, x0/dx steps on a category axis, booleans, objects or Object.prototype names as category values, or a sorted order with a trace that has no array on that axis (plotly.js throws). Phase 3.</td></tr>
 <tr><td><code>date_feature</code></td><td>A date-axis feature not drawn natively: non-gregorian calendars (axis calendar or layout.calendar), ticklabelmode: period, rangebreaks, a range selector, tickformatstops, a tickformat plotly.js&#x27;s d3 cannot read, minallowed/maxallowed or partial autorange on a date axis, numeric (millisecond) range ends, tick0, tickvals or data values (plotly.js reads them in the local time zone), two-digit years (their century depends on the clock), implicit x0/dx steps on a date axis (an explicit string x0 still stops at axis_type), or a data value that is not a date string or null. Phase 3.</td></tr>
-<tr><td><code>bar_feature</code></td><td>A bar-trace feature not drawn natively: text drawn on the bars (any text or a texttemplate when textposition is inside, outside or auto; textposition: none is drawn), rounded corners (marker.cornerradius, barcornerradius), barnorm, base, offset or width given as arrays, textposition as an array, marker.color as an array that is shorter than the trace or holds a non-colour, colour scales on the marker or its line, marker.line.color, marker.line.width or marker.opacity as arrays, patterns, and error bars. Phase 3.</td></tr>
+<tr><td><code>bar_feature</code></td><td>A bar-trace feature not drawn natively: text drawn on the bars (any text or a texttemplate when textposition is inside, outside or auto; textposition: none is drawn), rounded corners (marker.cornerradius, barcornerradius), barnorm, base, offset or width given as arrays, textposition as an array, marker.color as an array that is shorter than the trace or holds a non-colour, colour scales on the marker or its line, marker.line.color, marker.line.width or marker.opacity as arrays, patterns, and error bars. Phase 3. Phase 4: bars whose position axis is log (a log size axis is drawn).</td></tr>
 <tr><td><code>tag_denied</code></td><td>A feature tag the figure needs is refused for this run (PLOTKILN_NATIVE_DENY); the detail names the tag and the path. Phase 3.</td></tr>
 </tbody></table>
 <h2 id='report-line-schema-json'>Schema: plotkiln batch report line</h2><p>One JSON object per input figure, one per line, written by `plotkiln batch` to --report (or stdout). Lines come in completion order, not input order. Since 0.1.0 (phase 1); the route, stage and memory fields were added in phase 2. File: <a href='https://github.com/stephen-nedumpally/Plotkiln/blob/main/docs/api/report-line.schema.json'>docs/api/report-line.schema.json</a>.</p>

@@ -1,0 +1,6 @@
+{
+"traces": [
+"<g class=\"trace scatter trace41ea15\" style=\"stroke-miterlimit: 2; opacity: 1;\"><g class=\"fills\"/><g class=\"errorbars\"/><g class=\"lines\"><path class=\"js-line\" d=\"M0,171L53.17,100.6L53.27349593422804,3780L0,3780L159.3945076282991,3780.000000000233L159.5,30.19L159.6054923717009,3780.0000000000005L0,3780L265.72709895454057,3780L265.83,121.79L319,51.39\" style=\"vector-effect: none; fill: none; stroke: rgb(31, 119, 180); stroke-opacity: 1; stroke-width: 2px; opacity: 1;\"/></g><g class=\"points\"/><g class=\"text\"/></g>",
+"<g class=\"trace scatter trace488670\" style=\"stroke-miterlimit: 2; opacity: 1;\"><g class=\"fills\"/><g class=\"errorbars\"/><g class=\"lines\"><path class=\"js-line\" d=\"M0,149.81L53.17,137.41L53.272462520515845,3779.9999999999995L0,3780L159.39391268529852,3780L159.5,9L159.6060873147015,3779.9999999999995L0,3780L265.7269425808819,3779.999999999767L265.83,116.22L319,111.5\" style=\"vector-effect: none; fill: none; stroke: rgb(255, 127, 14); stroke-opacity: 1; stroke-width: 2px; opacity: 1;\"/></g><g class=\"points\"/><g class=\"text\"/></g>"
+]
+}

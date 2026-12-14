@@ -1085,6 +1085,246 @@
     "hash": "5238c98981bc0794",
     "tags": []
   },
+  "fixtures/log_automargin.json": {
+    "hash": "cb0f9de85d98204f",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_bar_group.json": {
+    "hash": "e2028dc1d67d1c8e",
+    "tags": [
+      "bar",
+      "log_axis"
+    ]
+  },
+  "fixtures/log_bar_h.json": {
+    "hash": "7f54549723925c79",
+    "tags": [
+      "category_axis",
+      "bar",
+      "log_axis"
+    ]
+  },
+  "fixtures/log_bar_stack.json": {
+    "hash": "e3745feac32abcdf",
+    "tags": [
+      "bar",
+      "log_axis"
+    ]
+  },
+  "fixtures/log_bar_y.json": {
+    "hash": "282414cef2aef1e8",
+    "tags": [
+      "category_axis",
+      "bar",
+      "log_axis"
+    ]
+  },
+  "fixtures/log_both_nonpositive.json": {
+    "hash": "bf32b1c3c56d9c56",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_dtick_D1.json": {
+    "hash": "910edf623999bb75",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_dtick_D2.json": {
+    "hash": "507f8d3dcfca026c",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_dtick_L.json": {
+    "hash": "12821c6bcf5330c8",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_dtick_half.json": {
+    "hash": "f1451748297fe415",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_dtick_int.json": {
+    "hash": "817b429a45d42f84",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_expfmt_b.json": {
+    "hash": "bd7b43779cc38092",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_expfmt_e.json": {
+    "hash": "cb16c8b81ff21c7b",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_expfmt_e_cap.json": {
+    "hash": "c8d42c3dab8184fb",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_expfmt_none.json": {
+    "hash": "956b6dde04816443",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_expfmt_power.json": {
+    "hash": "df1ab86a2aee24c0",
+    "tags": [
+      "rich_text",
+      "log_axis"
+    ]
+  },
+  "fixtures/log_expfmt_power_x.json": {
+    "hash": "ef90aa1f713ae17d",
+    "tags": [
+      "rich_text",
+      "log_axis"
+    ]
+  },
+  "fixtures/log_expfmt_si.json": {
+    "hash": "126c6d4520f8a623",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_fill_tozerox.json": {
+    "hash": "9f3efe26a43999c6",
+    "tags": [
+      "fill",
+      "log_axis"
+    ]
+  },
+  "fixtures/log_fill_tozeroy.json": {
+    "hash": "1d7a14d7683d7b72",
+    "tags": [
+      "fill",
+      "log_axis"
+    ]
+  },
+  "fixtures/log_lines_gaps.json": {
+    "hash": "1f8be5ba0485a78a",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_minor_complete.json": {
+    "hash": "32b54397a553b2be",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_minor_none.json": {
+    "hash": "f12aa2ee8d96fa60",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_nticks.json": {
+    "hash": "47ed4f311d1091f1",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_prefix_suffix.json": {
+    "hash": "61bad5de4c44f139",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_range_explicit.json": {
+    "hash": "ae047bc546a6e1be",
+    "tags": [
+      "axis_range",
+      "log_axis"
+    ]
+  },
+  "fixtures/log_reversed.json": {
+    "hash": "14c06808f188e560",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_scatter_bar_mix.json": {
+    "hash": "12dd297c4d7262d7",
+    "tags": [
+      "bar",
+      "log_axis"
+    ]
+  },
+  "fixtures/log_showexponent_none.json": {
+    "hash": "164eac185ac863ea",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_si_big.json": {
+    "hash": "c7a3280e21f9e2ab",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_tickvals.json": {
+    "hash": "5cd596b6393fca1e",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_tickvals_notext.json": {
+    "hash": "80e6b0357ec6909c",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_x.json": {
+    "hash": "5f491ce814b8d23d",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_x_angle.json": {
+    "hash": "362fc760903fc9cd",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_x_tall_D1.json": {
+    "hash": "56ab6f5da749867c",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_y_decades.json": {
+    "hash": "c851cbd59ec121dc",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_y_small_range.json": {
+    "hash": "b26292616e06c479",
+    "tags": [
+      "log_axis"
+    ]
+  },
+  "fixtures/log_y_two_decades.json": {
+    "hash": "e43ad2b6c9bf40b0",
+    "tags": [
+      "log_axis"
+    ]
+  },
   "fixtures/marker_color_opacity.json": {
     "hash": "39df85816391ea75",
     "tags": []
@@ -1690,6 +1930,13 @@
       "category_axis"
     ]
   },
+  "proxy/tmpl_axes_enumerated_ticks.json": {
+    "hash": "f45701d6ffd326a5",
+    "tags": [
+      "rich_text",
+      "log_axis"
+    ]
+  },
   "proxy/tmpl_axes_line_noticklabels.json": {
     "hash": "01ba76e4abfdfc45",
     "tags": []
@@ -1703,6 +1950,12 @@
   "proxy/tmpl_axes_range_mode.json": {
     "hash": "f4193159d0a67e05",
     "tags": []
+  },
+  "proxy/tmpl_axes_range_type.json": {
+    "hash": "7562da922a82b16f",
+    "tags": [
+      "log_axis"
+    ]
   },
   "proxy/tmpl_axes_reversed.json": {
     "hash": "c32eaa0d634ab670",
@@ -2322,6 +2575,12 @@
     "hash": "481a2dec79e15fc2",
     "tags": []
   },
+  "realistic/line_gap_china_us_gdp.json": {
+    "hash": "444a4652a525039b",
+    "tags": [
+      "log_axis"
+    ]
+  },
   "realistic/line_gap_continent_means.json": {
     "hash": "9226efcf45392a43",
     "tags": [
@@ -2537,16 +2796,35 @@
       "legend_position"
     ]
   },
+  "realistic/scatter_gap_1952_log.json": {
+    "hash": "febc6dcdccfc10c9",
+    "tags": [
+      "log_axis"
+    ]
+  },
   "realistic/scatter_gap_1977.json": {
     "hash": "9c601d40eae9bc45",
     "tags": [
       "axis_range"
     ]
   },
+  "realistic/scatter_gap_1977_log.json": {
+    "hash": "5d8162405840310a",
+    "tags": [
+      "log_axis"
+    ]
+  },
   "realistic/scatter_gap_2007.json": {
     "hash": "a288699759240bf4",
     "tags": [
       "legend_position"
+    ]
+  },
+  "realistic/scatter_gap_2007_log.json": {
+    "hash": "559048d24bc71c67",
+    "tags": [
+      "rich_text",
+      "log_axis"
     ]
   },
   "realistic/scatter_go_carshare.json": {

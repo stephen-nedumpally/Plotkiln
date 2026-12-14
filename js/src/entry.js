@@ -231,7 +231,9 @@
         'position', 'color', '_depth',
         // phase 3 (D10): categories, dates, explicit ranges
         '_categories', '_tmin', '_tmax', 'categoryorder', 'categoryarray',
-        'calendar', 'tickformat', 'ticklabelmode', 'autotypenumbers', '_r'
+        'calendar', 'tickformat', 'ticklabelmode', 'autotypenumbers', '_r',
+        // phase 4 (D3): log axes
+        'minorloglabels'
     ];
 
     function inspectAxis(ax, svgNode) {
@@ -244,7 +246,12 @@
         out.title = ax.title ? pick(ax.title, ['text', 'font', 'standoff']) : null;
         // major ticks only: calcTicks returns minor ticks in the same list
         out.vals = (ax._vals || []).filter(function (d) { return !d.minor; }).map(function (d) {
-            return { text: d.text === undefined ? null : String(d.text), x: plain(d.x) };
+            // phase 4 (D11): per-label font size and offsets (formatLog
+            // sets them per label on log axes)
+            return {
+                dx: plain(d.dx), dy: plain(d.dy), fontSize: plain(d.fontSize),
+                text: d.text === undefined ? null : String(d.text), x: plain(d.x)
+            };
         });
         var letter = ax._id.charAt(0);
         // tick labels as drawn: <g class="xtick"><text .../></g>, in the
@@ -254,6 +261,10 @@
             if (!t) return null;
             var p = textPos(t);
             p.group_transform = strAttr(gEl, 'transform');
+            // phase 4 (D11): the label's own font size (formatLog sets it
+            // per label on log axes)
+            var fs = t.style ? t.style.getPropertyValue('font-size') : '';
+            p.font_size = fs ? parseFloat(fs) : null;
             return p;
         }).filter(function (p) { return p !== null; });
         var titleEl = findAll(svgNode, 'text', ax._id + 'title')[0] ||

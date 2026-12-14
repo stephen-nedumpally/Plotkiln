@@ -67,6 +67,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "x start",
           "transform": "translate(151,0)",
@@ -76,6 +77,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "x end",
           "transform": "translate(373,0)",
@@ -105,10 +107,16 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "x start",
           "x": 0
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "x end",
           "x": 10
         }
@@ -179,6 +187,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 40,
           "group_transform": null,
           "text": "bottom",
           "transform": "translate(0,258.85)",
@@ -188,6 +197,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 40,
           "group_transform": null,
           "text": "top",
           "transform": "translate(0,40.15)",
@@ -217,10 +227,16 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 40,
           "text": "bottom",
           "x": 0
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 40,
           "text": "top",
           "x": 10
         }

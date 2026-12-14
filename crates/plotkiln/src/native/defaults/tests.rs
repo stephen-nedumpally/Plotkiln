@@ -647,10 +647,8 @@ fn gate_rejects_what_is_not_drawn() {
         gate_reason(base(json!({"xaxis": {"range": ["a", 1]}}))),
         Some(reason::AXIS_RANGE_EXPLICIT)
     );
-    assert_eq!(
-        gate_reason(base(json!({"xaxis": {"type": "log"}}))),
-        Some(reason::AXIS_TYPE)
-    );
+    // log axes are drawn under the log_axis tag (phase 4, D3)
+    assert_eq!(gate_reason(base(json!({"xaxis": {"type": "log"}}))), None);
     assert_eq!(
         gate_reason(base(json!({"title": {"text": "<a href='x'>x</a>"}}))),
         Some(reason::RICH_TEXT)
@@ -1105,4 +1103,86 @@ fn gate_draws_marker_styles_and_refuses_the_rest() {
     for t in refused {
         assert_eq!(sc(t.clone()), Some(reason::TRACE_FEATURE), "{t}");
     }
+}
+
+#[test]
+fn gate_admits_log_axes_and_refuses_what_is_not_ported() {
+    use crate::native::tags::{Tag, TagSet};
+    let fig =
+        |layout: Value| json!({"data": [{"x": [1, 10, 100], "y": [1, 2, 3]}], "layout": layout});
+    let log = |ax: Value| {
+        let mut a = json!({"type": "log"});
+        for (k, v) in ax.as_object().unwrap() {
+            a[k] = v.clone();
+        }
+        fig(json!({ "xaxis": a }))
+    };
+    // admitted, and recorded with the log_axis tag
+    let full = supply(&log(json!({})), 700.0, 500.0).unwrap();
+    assert!(full.features.contains(Tag::LogAxis));
+    assert_eq!(
+        crate::native::supply_defaults_with(
+            &log(json!({})),
+            700.0,
+            500.0,
+            TagSet::landed().difference(TagSet::from_tags(&[Tag::LogAxis]))
+        )
+        .err()
+        .map(|e| e.reason),
+        Some(reason::TAG_DENIED)
+    );
+    // canonical string dticks and numbers pass; other spellings are refused
+    for d in [
+        json!("D1"),
+        json!("D2"),
+        json!("L0.5"),
+        json!(2),
+        json!(0.5),
+    ] {
+        assert_eq!(gate_reason(log(json!({"dtick": d.clone()}))), None, "{d}");
+    }
+    for d in [json!("D01"), json!("L.5"), json!("L 2")] {
+        assert_eq!(
+            gate_reason(log(json!({"dtick": d.clone()}))),
+            Some(reason::UNSUPPORTED_VALUE),
+            "{d}"
+        );
+    }
+    assert_eq!(
+        gate_reason(log(json!({"minorloglabels": "complete"}))),
+        None
+    );
+    assert_eq!(gate_reason(log(json!({"range": [0, 3]}))), None);
+    assert_eq!(gate_reason(log(json!({"autorange": "reversed"}))), None);
+    // range limits and partial autorange are not ported for log axes
+    assert_eq!(
+        gate_reason(log(json!({"minallowed": 1}))),
+        Some(reason::AXIS_RANGE_EXPLICIT)
+    );
+    assert_eq!(
+        gate_reason(log(json!({"autorange": "max"}))),
+        Some(reason::AXIS_AUTORANGE_MODE)
+    );
+    assert_eq!(
+        gate_reason(log(json!({"autorangeoptions": {"minallowed": 1}}))),
+        Some(reason::AXIS_AUTORANGE_MODE)
+    );
+    // stacked scatter on a log size axis, and bars whose position axis is
+    // log, are refused
+    assert_eq!(
+        gate_reason(json!({"data": [{"y": [1, 2], "stackgroup": "a"}],
+            "layout": {"yaxis": {"type": "log"}}})),
+        Some(reason::TRACE_FEATURE)
+    );
+    assert_eq!(
+        gate_reason(json!({"data": [{"type": "bar", "x": [1, 10], "y": [1, 2]}],
+            "layout": {"xaxis": {"type": "log"}}})),
+        Some(reason::BAR_FEATURE)
+    );
+    // bars on a log size axis are drawn
+    assert_eq!(
+        gate_reason(json!({"data": [{"type": "bar", "x": [1, 10], "y": [1, 2]}],
+            "layout": {"yaxis": {"type": "log"}}})),
+        None
+    );
 }

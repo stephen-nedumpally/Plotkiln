@@ -1,18 +1,19 @@
-//! Tick label text for linear axes.
+//! Tick label text for linear, category and log axes.
 //!
 //! Contains code ported from plotly.js (MIT, Copyright (c) 2021 Plotly, Inc.)
 //! at commit 86000aab7b90ac1a6855ba09bbfe26551fc8c712 (v4.3.1), from
-//! `src/plots/cartesian/axes.js` (`tickText`, `formatLinear`, `numFormat`,
-//! `autoTickRound`, `beyondSI`, `beyondSIExtended`,
-//! `shouldSwitchSIToPowerFormat`) and `src/lib/index.js` (`numSeparate`).
+//! `src/plots/cartesian/axes.js` (`tickText`, `tickTextObj`, `formatLinear`,
+//! `formatLog`, `numFormat`, `autoTickRound`, `beyondSI`, `beyondSIExtended`,
+//! `shouldSwitchSIToPowerFormat`), `src/lib/index.js` (`numSeparate`) and
+//! `src/lib/mod.ts` (`mod`).
 //!
 //! The strings are exactly what plotly.js stores in a tick's `text`: the
 //! power format gives `"2×10<sup>−9</sup>"`, and the caller turns the
 //! `<sup>` markup into a superscript as plotly.js's `svgTextUtils` does.
 //! `tickformat` (d3-format) is not supported: it is a gate reason.
 
-use super::jsnum::{js_round, js_string, log10_js, pow10, to_fixed};
-use super::ticks::{ExponentFormat, ShowExponent, TickFormat, TickMode};
+use super::jsnum::{js_round, js_string, log10_js, pow10, pow_js, to_exponential, to_fixed};
+use super::ticks::{Dtick, ExponentFormat, MinorLogLabels, ShowExponent, TickFormat, TickMode};
 
 /// U+2212, the minus sign plotly.js puts in tick labels
 /// (`constants/numerical.js` `MINUS_SIGN`).
@@ -118,6 +119,38 @@ pub fn auto_tick_round(dtick: f64, range: [f64; 2], fmt: NumFmt, minexponent: f6
     }
 }
 
+/// Port of src/plots/cartesian/axes.js `autoTickRound` for a non-date
+/// axis with `dtick` in any of its forms: a number or `'L<f>'` (`f` taken
+/// as the number) go through [`auto_tick_round`]; `'D1'` and `'D2'` give
+/// `_tickround = null` (NaN here) and no exponent. `range` is
+/// `ax.range.map(ax.r2d)` (data values on a log axis).
+pub fn auto_tick_round_dtick(
+    dtick: Dtick,
+    range: [f64; 2],
+    fmt: NumFmt,
+    minexponent: f64,
+) -> TickRound {
+    match dtick {
+        Dtick::Num(d) => auto_tick_round(d, range, fmt, minexponent),
+        Dtick::Log(f) => auto_tick_round(f, range, fmt, minexponent),
+        // D1, D2 (and months, which no number axis holds)
+        _ => TickRound {
+            tickround: f64::NAN,
+            tickexponent: 0.0,
+        },
+    }
+}
+
+/// Port of src/lib/mod.ts `mod`: `v % d` moved into `[0, d)`.
+pub fn js_mod(v: f64, d: f64) -> f64 {
+    let out = v % d;
+    if out < 0.0 {
+        out + d
+    } else {
+        out
+    }
+}
+
 /// Port of src/lib/index.js `numSeparate`: replaces the decimal point of a
 /// number string with `separators[0]` and, when `separators[1]` is not
 /// `'\0'`, groups the integer digits in threes with it. Integers of four
@@ -181,18 +214,19 @@ fn strip_trailing_zeros(s: &str) -> &str {
     t.strip_suffix('.').unwrap_or(t)
 }
 
-/// Everything `tickText` reads from a linear axis: the settings and the
-/// values `prepTicks` computed.
+/// Everything `tickText` reads from a linear, category or log axis: the
+/// settings and the values `prepTicks` computed.
 #[derive(Clone, Copy, Debug)]
 pub struct LinearAxis<'a> {
     /// Label settings.
     pub format: &'a TickFormat,
     /// `ax.tickmode`.
     pub tickmode: TickMode,
-    /// `ax.range` (linear: the numbers themselves).
+    /// `ax.range` (linear: the numbers themselves; log: in log units).
     pub range: [f64; 2],
-    /// `ax.dtick` after `prepTicks`.
-    pub dtick: f64,
+    /// `ax.dtick` after `prepTicks` (and, in array mode on a log axis,
+    /// after `arrayTicks` set it to `'L<f>'`).
+    pub dtick: Dtick,
     /// `ax._tickround` after `prepTicks`.
     pub tickround: f64,
     /// `ax._tickexponent` after `prepTicks`.
@@ -203,6 +237,28 @@ pub struct LinearAxis<'a> {
     pub ticktext: &'a [String],
     /// `ax._categories` on a category axis (labels by `formatCategory`).
     pub categories: Option<&'a [String]>,
+    /// A log axis (labels by `formatLog`): `Some(ax.minorloglabels)`.
+    pub log: Option<MinorLogLabels>,
+    /// `'x'` or `'y'` (`ax._id.charAt(0)`): `formatLog` offsets labels
+    /// differently on the two.
+    pub letter: char,
+    /// `ax.tickfont.size`, the `fontSize` of `tickTextObj` (NaN when tick
+    /// labels are off).
+    pub font_size: f64,
+}
+
+/// What axes.js `tickText` returns: the label and its per-label font size
+/// and offsets (`tickTextObj`; `formatLog` changes them).
+#[derive(Clone, Debug, PartialEq)]
+pub struct TickText {
+    /// `text`.
+    pub text: String,
+    /// `fontSize`.
+    pub font_size: f64,
+    /// `dx`.
+    pub dx: f64,
+    /// `dy`.
+    pub dy: f64,
 }
 
 /// Port of `isHidden` inside axes.js `tickText` (with `hover` false).
@@ -221,6 +277,35 @@ impl LinearAxis<'_> {
     /// `last` are the position flags for showexponent / showtickprefix /
     /// showticksuffix `'first'` and `'last'`.
     pub fn tick_text(&self, x: f64, no_suffix_prefix: bool, first: bool, last: bool) -> String {
+        self.tick_text_obj(x, no_suffix_prefix, first, last).text
+    }
+
+    /// [`LinearAxis::tick_text`] with the label's font size and offsets.
+    pub fn tick_text_obj(
+        &self,
+        x: f64,
+        no_suffix_prefix: bool,
+        first: bool,
+        last: bool,
+    ) -> TickText {
+        let mut out = TickText {
+            text: String::new(),
+            font_size: self.font_size,
+            dx: 0.0,
+            dy: 0.0,
+        };
+        out.text = self.tick_text_inner(x, no_suffix_prefix, first, last, &mut out);
+        out
+    }
+
+    fn tick_text_inner(
+        &self,
+        x: f64,
+        no_suffix_prefix: bool,
+        first: bool,
+        last: bool,
+        out: &mut TickText,
+    ) -> String {
         let array_mode = self.tickmode == TickMode::Array;
         let extra_precision = array_mode;
 
@@ -248,11 +333,15 @@ impl LinearAxis<'_> {
             } else {
                 String::new()
             }
+        } else if let Some(mll) = self.log {
+            let hide =
+                f.exponentformat != ExponentFormat::None && is_hidden(f.showexponent, first, last);
+            self.format_log(x, out, extra_precision, hide, mll)
         } else {
             // formatLinear
             let mut hide =
                 f.exponentformat != ExponentFormat::None && is_hidden(f.showexponent, first, last);
-            if f.showexponent == ShowExponent::All && (x / self.dtick).abs() < 1e-6 {
+            if f.showexponent == ShowExponent::All && (x / self.dtick.num()).abs() < 1e-6 {
                 hide = true;
             }
             self.num_format(x, hide, extra_precision)
@@ -287,14 +376,20 @@ impl LinearAxis<'_> {
         if hover {
             // a dummy axis to get the rounding and exponent for this value
             let (dtick, range) = if f.showexponent == ShowExponent::None {
-                (self.dtick, self.range)
+                // `ax.range.map(ax.r2d)`: fromLog on a log axis
+                let range = if self.log.is_some() {
+                    self.range.map(|r| pow_js(10.0, r))
+                } else {
+                    self.range
+                };
+                (self.dtick, range)
             } else {
                 let v1 = if v == 0.0 || v.is_nan() { 1.0 } else { v };
                 let dt = if v.is_finite() { v.abs() } else { 1.0 };
                 let dt = if dt == 0.0 || dt.is_nan() { 1.0 } else { dt };
-                (dt, [0.0, v1])
+                (Dtick::Num(dt), [0.0, v1])
             };
-            let ah = auto_tick_round(dtick, range, fmt, f.minexponent);
+            let ah = auto_tick_round_dtick(dtick, range, fmt, f.minexponent);
             let tr = if ah.tickround.is_nan() {
                 0.0
             } else {
@@ -376,6 +471,111 @@ impl LinearAxis<'_> {
         } else {
             s
         }
+    }
+}
+
+impl LinearAxis<'_> {
+    /// Port of src/plots/cartesian/axes.js `formatLog` with `hover` false:
+    /// the label of a log axis tick at `x` (log units), with the font size
+    /// and offsets it sets in `out`. `hide` is `hideexp === 'hide'`;
+    /// `extra_precision` is array mode. `tickformat` is refused by the
+    /// gate.
+    fn format_log(
+        &self,
+        x: f64,
+        out: &mut TickText,
+        extra_precision: bool,
+        hide: bool,
+        mll: MinorLogLabels,
+    ) -> String {
+        let mut dtick = self.dtick;
+        if extra_precision && !matches!(dtick, Dtick::Log(_)) {
+            dtick = Dtick::Log(3.0);
+        }
+        let decade = js_mod(x + 0.01, 1.0) < 0.1;
+        let text = match dtick {
+            // numFormat reads `ax.dtick`, not the extra-precision `'L3'`
+            Dtick::Log(_) => self.num_format(pow_js(10.0, x), hide, extra_precision),
+            Dtick::Num(_) | Dtick::D1 | Dtick::D2
+                if matches!(dtick, Dtick::Num(_)) || mll == MinorLogLabels::Complete || decade =>
+            {
+                if mll == MinorLogLabels::Complete && !decade {
+                    out.font_size *= 0.75;
+                }
+                let exponential = to_exponential(pow_js(10.0, x), 0);
+                let (mant, exp) = exponential.split_once('e').unwrap_or((&exponential, ""));
+                // `+parts[1]`
+                let p: f64 = exp.parse().unwrap_or(f64::NAN);
+                let abs_p = p.abs();
+                let ef = self.format.exponentformat;
+                let fmt = NumFmt::Exp(ef);
+                let power = ef == ExponentFormat::Power
+                    || (is_si_format(fmt) && ef != ExponentFormat::SIExtended && beyond_si(p))
+                    || (is_si_format(fmt)
+                        && ef == ExponentFormat::SIExtended
+                        && beyond_si_extended(p));
+                if power {
+                    let mut t = mant.to_string();
+                    if abs_p > 0.0 {
+                        t.push_str("x10");
+                    }
+                    if t == "1x10" {
+                        t = "10".into();
+                    }
+                    if p != 0.0 && p != 1.0 {
+                        let sign = if p > 0.0 { "" } else { MINUS_SIGN };
+                        t.push_str(&format!("<sup>{sign}{}</sup>", js_string(abs_p)));
+                    }
+                    out.font_size *= 1.25;
+                    t
+                } else if matches!(ef, ExponentFormat::LowerE | ExponentFormat::UpperE)
+                    && abs_p > 2.0
+                {
+                    let e = if ef == ExponentFormat::LowerE {
+                        'e'
+                    } else {
+                        'E'
+                    };
+                    let sign = if p > 0.0 { "+" } else { MINUS_SIGN };
+                    format!("{mant}{e}{sign}{}", js_string(abs_p))
+                } else {
+                    // numFormat(Math.pow(10, x), ax, '', 'fakehover')
+                    let t = self.num_format(pow_js(10.0, x), false, true);
+                    if dtick == Dtick::D1 && self.letter == 'y' {
+                        out.dy -= out.font_size / 6.0;
+                    }
+                    t
+                }
+            }
+            _ => {
+                // D1, D2 between the decades
+                out.font_size *= 0.75;
+                if mll == MinorLogLabels::None {
+                    String::new()
+                } else {
+                    js_string(js_round(pow_js(10.0, js_mod(x, 1.0))))
+                }
+            }
+        };
+        // if 9's are printed on log scale, move the 10's away a bit
+        // (`ax.dtick`, not the extra-precision one)
+        if self.dtick == Dtick::D1 {
+            let first = text.chars().next();
+            if first == Some('0') || first == Some('1') {
+                if self.letter == 'y' {
+                    out.dx -= out.font_size / 4.0;
+                } else {
+                    out.dy += out.font_size / 2.0;
+                    let dir = if self.range[1] > self.range[0] {
+                        1.0
+                    } else {
+                        -1.0
+                    };
+                    out.dx += dir * out.font_size * (if x < 0.0 { 0.5 } else { 0.25 });
+                }
+            }
+        }
+        text
     }
 }
 

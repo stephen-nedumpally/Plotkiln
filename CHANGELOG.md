@@ -24,6 +24,26 @@ summary is written when the phase closes.
   tests in `bench/test_approve.py`. Result: `marker_style` is approved (8
   twin-free sources plus 4 from the set), `line_shape` has 9 of 10; the
   seven phase-3 tags still pass. `bench/results/phase4/README.md`.
+- **Log axes on the native route** (D3 and its part of D11; review findings
+  P2, P3, P8). `type: 'log'` for scatter and bar under the new tag
+  `log_axis`, which is not approved for `auto` yet. Ports of the log parts
+  of the axis defaults, `setConvert` (with the clip mode for non-positive
+  values in scatter points, fill-to-zero paths and bar bases), autorange,
+  `autoTicks` (`D1`, `D2`, integer decades, `L<f>`), `tickFirst`,
+  `tickIncrement`, `calcTicks` and all of `formatLog`, with a port of V8's
+  `toExponential`; each tick label's font size and offset is used in
+  measurement, overlap thinning and automargin. `plotkiln inspect` now
+  dumps each tick label's font size and `dx`/`dy` and `minorloglabels`
+  (all goldens regenerated), and `native_diff.py` compares label font
+  sizes. 38 new fixtures and the 5 evidence-set log figures are identical
+  in `native_diff.py`; 48 log cases in `tools/tick_goldens.mjs` match
+  plotly.js in V8 bit for bit; 6 corpus figures and 2 mocks become native,
+  and the SVG of every figure that was native before is unchanged. Still
+  refused on log axes: `minallowed`/`maxallowed` (`axis_range_explicit`),
+  partial autorange and `autorangeoptions` (`axis_autorange_mode`),
+  `stackgroup` on a log size axis (`trace_feature`), bars with a log
+  position axis (`bar_feature`) and non-canonical string `dtick`s
+  (`unsupported_value`).
 
 ### Changed
 

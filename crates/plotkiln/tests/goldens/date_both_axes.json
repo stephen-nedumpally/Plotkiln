@@ -68,6 +68,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "Mar 22024",
           "transform": "translate(179.11,0)",
@@ -77,6 +78,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "Mar 4",
           "transform": "translate(315.82,0)",
@@ -86,6 +88,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "Mar 6",
           "transform": "translate(452.54,0)",
@@ -95,6 +98,7 @@
         {
           "anchor": "middle",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "Mar 8",
           "transform": "translate(589.25,0)",
@@ -124,18 +128,30 @@
       "type": "date",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "Mar 2<br>2024",
           "x": 1709337600000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "Mar 4",
           "x": 1709510400000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "Mar 6",
           "x": 1709683200000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "Mar 8",
           "x": 1709856000000
         }
@@ -207,6 +223,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "09:00Jan 1, 2024",
           "transform": "translate(0,400.25)translate(0,-7.800000000000001)",
@@ -216,6 +233,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "09:30",
           "transform": "translate(0,360.18)",
@@ -225,6 +243,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "10:00",
           "transform": "translate(0,320.11)",
@@ -234,6 +253,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "10:30",
           "transform": "translate(0,280.03999999999996)",
@@ -243,6 +263,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "11:00",
           "transform": "translate(0,239.96)",
@@ -252,6 +273,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "11:30",
           "transform": "translate(0,199.89)",
@@ -261,6 +283,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "12:00",
           "transform": "translate(0,159.82)",
@@ -270,6 +293,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "12:30",
           "transform": "translate(0,119.75)",
@@ -299,34 +323,58 @@
       "type": "date",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "09:00<br>Jan 1, 2024",
           "x": 1704099600000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "09:30",
           "x": 1704101400000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "10:00",
           "x": 1704103200000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "10:30",
           "x": 1704105000000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "11:00",
           "x": 1704106800000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "11:30",
           "x": 1704108600000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "12:00",
           "x": 1704110400000
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "12:30",
           "x": 1704112200000
         }

@@ -35,7 +35,9 @@ use crate::native::model::{
 use crate::native::reason;
 use crate::native::schema::{Lit, Table};
 use crate::native::tags::Tag;
-use crate::native::ticks::{ExponentFormat, ShowExponent, TickFormat, TickMode};
+use crate::native::ticks::{
+    Dtick, ExponentFormat, MinorLogLabels, ShowExponent, TickFormat, TickMode,
+};
 
 /// `layout._dfltTitle.x` and `.y`: placeholders drawn only in edit mode.
 pub(crate) const PLACEHOLDER_X: &str = "Click to enter X axis title";
@@ -160,11 +162,16 @@ fn axis(
             gate.feature(Tag::DateAxis, &co.path("type"))?;
             AxisType::Date
         }
+        "log" => {
+            gate.feature(Tag::LogAxis, &co.path("type"))?;
+            AxisType::Log
+        }
         "multicategory" => return fail(reason::CATEGORY_FEATURE, co.path("type")),
         _ => return fail(reason::AXIS_TYPE, format!("{}={ty}", co.path("type"))),
     };
     let is_cat = kind == AxisType::Category;
     let is_date = kind == AxisType::Date;
+    let is_log = kind == AxisType::Log;
 
     // ---- axis_defaults.js ----
     let visible = co.coerce(gate, "visible", Some(Value::Bool(true)));
@@ -328,7 +335,10 @@ fn axis(
             "tickfont",
             Some(&font_dflt.clone().with(None, Some(tf_color))),
         )?;
-        if num(&co.coerce(gate, "ticklabelstep", None)) != 1.0 {
+        // `axType !== 'log'`: not coerced on log axes
+        if is_log {
+            co.skip(gate, "ticklabelstep");
+        } else if num(&co.coerce(gate, "ticklabelstep", None)) != 1.0 {
             return fail(reason::TICK_LABEL_STYLE, co.path("ticklabelstep"));
         }
         let ta = co.coerce(gate, "tickangle", None);
@@ -380,7 +390,18 @@ fn axis(
             co.skip(gate, a);
         }
     }
-    co.skip(gate, "minorloglabels");
+    // `if(!options.noMinorloglabels && axType === 'log')`, inside
+    // `if(showTickLabels)`
+    let minorloglabels = if showticklabels && is_log {
+        match js_str(&co.coerce(gate, "minorloglabels", None)).as_str() {
+            "complete" => MinorLogLabels::Complete,
+            "none" => MinorLogLabels::None,
+            _ => MinorLogLabels::SmallDigits,
+        }
+    } else {
+        co.skip(gate, "minorloglabels");
+        MinorLogLabels::SmallDigits
+    };
 
     // ---- tick_mark_defaults.js (major) ----
     let (ticklen, len_given) = co.coerce2(gate, "ticklen", None);
@@ -636,6 +657,8 @@ fn axis(
         tick0: tv.tick0,
         dtick: tv.dtick,
         dtick_months: tv.dtick_months,
+        dtick_log: tv.dtick_log,
+        minorloglabels,
         tickformat,
         tickvals: tv.tickvals,
         ticktext: tv.ticktext,
@@ -798,6 +821,7 @@ struct TickValues {
     dtick: f64,
     /// Date axes: `dtick` `'M<n>'` as `n`.
     dtick_months: Option<f64>,
+    dtick_log: Option<Dtick>,
     /// Linear axes: the values. Category axes: filled in by
     /// [`finish_categories`] from `tickvals_in`.
     tickvals: Vec<f64>,
@@ -846,6 +870,7 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str, kind: AxisType) -> Gated<
         tick0: 0.0,
         dtick: 1.0,
         dtick_months: None,
+        dtick_log: None,
         tickvals: Vec::new(),
         tickvals_in: Vec::new(),
         ticktext: Vec::new(),
@@ -875,6 +900,30 @@ fn tick_values(gate: &mut Gate, co: &Co, prefix: &str, kind: AxisType) -> Gated<
             let dflt = date_tick0(u32::from(sunday));
             let path = || co.path(&format!("{prefix}tick0"));
             tv.tick0 = clean_date(tick0_in.as_ref(), dflt, path)?;
+            skip(gate, &["nticks", "tickvals", "ticktext"]);
+        }
+        "linear" if kind == AxisType::Log => {
+            tv.mode = TickMode::Linear;
+            let path = || co.path(&format!("{prefix}dtick"));
+            match clean_dtick_log(dtick_in.as_ref(), path)? {
+                Dtick::Num(d) => {
+                    tv.dtick = d;
+                    tv.tick0 = match &tick0_in {
+                        Some(v) if is_numeric(v) => js_to_number(v),
+                        _ => 0.0,
+                    };
+                }
+                d => {
+                    tv.dtick = f64::NAN;
+                    tv.dtick_log = Some(d);
+                    // `D1` and `D2` ignore tick0 (undefined, then 0 in
+                    // prepTicks); `'L<f>'` keeps a numeric one
+                    tv.tick0 = match (&tick0_in, d) {
+                        (Some(v), Dtick::Log(_)) if is_numeric(v) => js_to_number(v),
+                        _ => 0.0,
+                    };
+                }
+            }
             skip(gate, &["nticks", "tickvals", "ticktext"]);
         }
         "linear" => {
@@ -1034,6 +1083,42 @@ fn clean_dtick(v: Option<&Value>, kind: AxisType) -> f64 {
         }
         _ => 1.0,
     }
+}
+
+/// Port of src/plots/cartesian/clean_ticks.js `dtick` for a log axis: a
+/// positive number of decades, `'L<f>'` with `f > 0`, `'D1'` or `'D2'`;
+/// anything else is 1. String forms that JavaScript would keep but print
+/// differently from the number they hold (`'L2.50'`, `'D1.0'`) are refused:
+/// plotly.js compares `dtick === 'D1'` later and keeps the string as given.
+fn clean_dtick_log(v: Option<&Value>, path: impl Fn() -> String) -> Gated<Dtick> {
+    let Some(d) = v.filter(|d| truthy(d)) else {
+        return Ok(Dtick::Num(1.0));
+    };
+    if is_numeric(d) {
+        let n = js_to_number(d);
+        return Ok(Dtick::Num(if n <= 0.0 { 1.0 } else { n }));
+    }
+    let Value::String(s) = d else {
+        return Ok(Dtick::Num(1.0));
+    };
+    let mut chars = s.chars();
+    let prefix = chars.next();
+    let rest = Value::String(chars.as_str().to_string());
+    let n = if is_numeric(&rest) {
+        js_to_number(&rest)
+    } else {
+        0.0
+    };
+    let out = match prefix {
+        Some('L') if n > 0.0 => Dtick::Log(n),
+        Some('D') if n == 1.0 => Dtick::D1,
+        Some('D') if n == 2.0 => Dtick::D2,
+        _ => return Ok(Dtick::Num(1.0)),
+    };
+    if out.js() != *s {
+        return fail(reason::UNSUPPORTED_VALUE, path());
+    }
+    Ok(out)
 }
 
 /// Port of type_defaults.js `setAutoType` with axis_autotype.js `autoType`
@@ -1347,6 +1432,7 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
 
     let is_date = kind == AxisType::Date;
     let is_cat = kind == AxisType::Category;
+    let is_log = kind == AxisType::Log;
     // A range item: a number, or on a date axis a date string (in ms).
     let item = |path: &dyn Fn() -> String, v: &Value, code: &'static str| -> Gated<Option<f64>> {
         if !is_date {
@@ -1371,6 +1457,10 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
         }
         if is_cat && !v.is_null() {
             return fail(reason::CATEGORY_FEATURE, co.path(a));
+        }
+        // limitRange on a log axis: not ported
+        if is_log && !v.is_null() {
+            return fail(reason::AXIS_RANGE_EXPLICIT, co.path(a));
         }
         allowed[i] = range_number(|| co.path(a), &v, reason::AXIS_RANGE_EXPLICIT)?;
         if allowed[i].is_some() {
@@ -1397,7 +1487,8 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
         }
         _ => None,
     };
-    if range.is_none() {
+    // `if(!options.noInsiderange && axType !== 'log')`
+    if range.is_none() && !is_log {
         let insiderange = co.coerce(gate, "insiderange", None);
         if truthy(&insiderange) {
             return fail(reason::AXIS_RANGE_EXPLICIT, co.path("insiderange"));
@@ -1453,6 +1544,10 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
         if is_date && autorange != AutoRange::Off {
             return fail(reason::DATE_FEATURE, co.path("autorange"));
         }
+        // partial autorange on a log axis: not ported
+        if is_log && autorange != AutoRange::Off {
+            return fail(reason::AXIS_AUTORANGE_MODE, co.path("autorange"));
+        }
         tag(gate, "autorange")?;
     }
 
@@ -1480,6 +1575,10 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
             }
             if is_cat && given {
                 return fail(reason::CATEGORY_FEATURE, co.path(&path));
+            }
+            // read through `ax.d2l` (toLog) on a log axis: not ported
+            if is_log && given {
+                return fail(reason::AXIS_AUTORANGE_MODE, co.path(&path));
             }
             let v = co.coerce(gate, &path, dflt);
             let x = range_number(|| co.path(&path), &v, reason::AXIS_AUTORANGE_MODE)?;
@@ -1524,6 +1623,9 @@ fn range_defaults(gate: &mut Gate, co: &Co, letter: char, kind: AxisType) -> Gat
         if !options.include.is_empty() {
             if is_date {
                 return fail(reason::DATE_FEATURE, co.path(path));
+            }
+            if is_log {
+                return fail(reason::AXIS_AUTORANGE_MODE, co.path(path));
             }
             if is_cat {
                 return fail(reason::CATEGORY_FEATURE, co.path(path));

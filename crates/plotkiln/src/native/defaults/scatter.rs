@@ -711,9 +711,9 @@ pub(crate) fn check_columns(traces: &[TraceOut], x: AxisType, y: AxisType) -> Ga
         ] {
             let path = format!("data[{}].{letter}", t.index);
             match kind {
-                // log axes are not admitted yet (phase 4, D3)
-                AxisType::Log => return fail(reason::AXIS_TYPE, path),
-                AxisType::Linear => {
+                // a log axis reads its columns as a linear one does (d2c is
+                // cleanNumber; c2l takes the logarithm later)
+                AxisType::Linear | AxisType::Log => {
                     let Some(Column::Values(a)) = drawn_col else {
                         continue;
                     };
@@ -769,11 +769,26 @@ pub(crate) fn check_columns(traces: &[TraceOut], x: AxisType, y: AxisType) -> Ga
             }
         }
         check_stack_positions(t, x, y)?;
+        // Bars along a log position axis (widths and offsets in log
+        // units) are not ported; bars whose size axis is log are.
+        if let Some(Trace::Bar(b)) = &t.drawn {
+            let (pos_axis, letter) = match b.orientation {
+                Orientation::V => (x, 'x'),
+                Orientation::H => (y, 'y'),
+            };
+            if pos_axis == AxisType::Log {
+                return fail(
+                    reason::BAR_FEATURE,
+                    format!("data[{}].{letter} (log position axis)", t.index),
+                );
+            }
+        }
     }
     Ok(())
 }
 
-/// A stacked trace (its size axis linear) needs a point with a position:
+/// A stacked trace on a log size axis is refused. A stacked trace (its
+/// size axis linear) needs a point with a position:
 /// plotly.js's cross-trace calc would otherwise read the placeholder
 /// calcdata point `{x: BADNUM, y: BADNUM}` as a position. Once the axis
 /// types are checked, a position is valid exactly when it is not null.
@@ -788,6 +803,14 @@ fn check_stack_positions(t: &TraceOut, x: AxisType, y: AxisType) -> Gated<()> {
         Orientation::V => (y, &sc.x),
         Orientation::H => (x, &sc.y),
     };
+    // calc.js stacks on linear and log size axes; the native stacking
+    // (scatter.rs `stack_opts`) is ported for linear ones only
+    if size_axis == AxisType::Log {
+        return fail(
+            reason::TRACE_FEATURE,
+            format!("data[{}].stackgroup (log axis)", t.index),
+        );
+    }
     if size_axis != AxisType::Linear {
         return Ok(());
     }

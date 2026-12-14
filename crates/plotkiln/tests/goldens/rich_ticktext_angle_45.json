@@ -62,6 +62,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "alphaone",
           "transform": "translate(110.75,0) rotate(45,0,427)",
@@ -71,6 +72,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "betatwo",
           "transform": "translate(270.25,0) rotate(45,0,427)",
@@ -80,6 +82,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "gammathree",
           "transform": "translate(429.75,0) rotate(45,0,427)",
@@ -89,6 +92,7 @@
         {
           "anchor": "start",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "deltafour",
           "transform": "translate(589.25,0) rotate(45,0,427)",
@@ -118,18 +122,30 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "alpha<br>one",
           "x": 1
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "beta<br>two",
           "x": 2
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "gamma<br>three",
           "x": 3
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "delta<br>four",
           "x": 4
         }
@@ -200,6 +216,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "foursq",
           "transform": "translate(0,344.15) rotate(-45,79,-1.8000000000000007)translate(0,-15.600000000000001)",
@@ -209,6 +226,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "ninesq",
           "transform": "translate(0,250.65) rotate(-45,79,-1.8000000000000007)translate(0,-15.600000000000001)",
@@ -218,6 +236,7 @@
         {
           "anchor": "end",
           "dy": null,
+          "font_size": 12,
           "group_transform": null,
           "text": "sixteensq",
           "transform": "translate(0,119.75) rotate(-45,79,-1.8000000000000007)translate(0,-15.600000000000001)",
@@ -247,14 +266,23 @@
       "type": "linear",
       "vals": [
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "four<br>sq",
           "x": 4
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "nine<br>sq",
           "x": 9
         },
         {
+          "dx": 0,
+          "dy": 0,
+          "fontSize": 12,
           "text": "sixteen<br>sq",
           "x": 16
         }

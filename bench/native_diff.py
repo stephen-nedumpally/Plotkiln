@@ -15,8 +15,8 @@ and compares the anchors (phase-2 plan, decision 3):
            its <clipPath class="plotclip"> rect, against the axes' _offset
            and _length
   ticks    every tick label of every axis: text exactly; drawn anchor point
-           (x, y after the text's and its group's transforms), rotation and
-           text-anchor
+           (x, y after the text's and its group's transforms), rotation,
+           text-anchor and (phase 4, D11) font size
   titles   figure title and axis titles: text, anchor point, rotation
   legend   legend box (g.legend translate plus rect.bg, against the
            legend's _width and _effHeight) and every item's text and
@@ -208,7 +208,8 @@ def anchors_from_inspect(d):
         for k in ("x", "y", "w", "h"):
             out["plot/%s/%s" % (sp, k)] = r[k]
     for axid, ax in sorted((d.get("axes") or {}).items()):
-        labels = [text_anchor(t, t.get("group_transform")) for t in ax.get("ticklabels") or []]
+        labels = [dict(text_anchor(t, t.get("group_transform")), size=t.get("font_size"))
+                  for t in ax.get("ticklabels") or []]
         put_list(out, "ticks/" + axid, labels)
         if ax.get("title_drawn"):
             for k, v in text_anchor(ax["title_drawn"]).items():
@@ -278,6 +279,12 @@ def svg_pos(el):
     }
 
 
+def svg_font_size(el):
+    """The font-size (px) of a <text>'s style, None without one."""
+    m = re.search(r"font-size:\s*([0-9.eE+-]+)px", el.get("style") or "")
+    return float(m.group(1)) if m else None
+
+
 def anchors_from_svg(svg):
     root = ET.fromstring(svg)
     out = {}
@@ -319,7 +326,9 @@ def anchors_from_svg(svg):
                 continue
             t = next((x for x in e if tag(x) == "text"), None)
             if t is not None:
-                ticks.setdefault(m.group(1), []).append(text_anchor(svg_pos(t), e.get("transform")))
+                a = text_anchor(svg_pos(t), e.get("transform"))
+                a["size"] = svg_font_size(t)
+                ticks.setdefault(m.group(1), []).append(a)
     for axid, labels in sorted(ticks.items()):
         put_list(out, "ticks/" + axid, labels)
 

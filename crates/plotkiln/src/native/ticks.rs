@@ -1,12 +1,12 @@
-//! Major tick values and labels of linear, category and date axes.
+//! Major tick values and labels of linear, category, date and log axes.
 //!
 //! Contains code ported from plotly.js (MIT, Copyright (c) 2021 Plotly, Inc.)
 //! at commit 86000aab7b90ac1a6855ba09bbfe26551fc8c712 (v4.3.1), from
 //! `src/plots/cartesian/axes.js` (`expandRange`, `snapToGrid`, `prepTicks`,
 //! `calcTicks`, `arrayTicks`, `roundDTick`, `autoTicks`, `tickIncrement`,
-//! `tickFirst`, `autoTickRound`, `formatCategory`, `formatDate`) and
+//! `tickFirst`, `autoTickRound`, `formatCategory`, `formatDate`),
 //! `src/lib/search.js` (`roundUp`), `src/lib/index.js` (`constrain`,
-//! `bigFont`).
+//! `bigFont`) and d3 v3's `d3.round`. Log axes: phase 4, D3.
 //!
 //! Only what a cartesian axis with major ticks uses is ported: no minor
 //! ticks, rangebreaks, `ticklabelstep`, `ticklabelindex`, period labels,
@@ -18,8 +18,8 @@ use super::dates::{
     date_tick0, format_date, increment_month, ms_to_date_time, DateRound, ONEAVGMONTH, ONEAVGYEAR,
     ONEDAY, ONEHOUR, ONEMIN, ONESEC,
 };
-use super::jsnum::{increment, is_numeric, js_round, js_string, log10_js, pow10};
-use super::numfmt::{auto_tick_round, is_hidden, LinearAxis, NumFmt};
+use super::jsnum::{increment, is_numeric, js_round, js_string, log10_js, pow10, pow_js};
+use super::numfmt::{auto_tick_round_dtick, is_hidden, js_mod, LinearAxis, NumFmt};
 
 /// `ax.tickmode`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -62,6 +62,29 @@ pub enum ShowExponent {
     Last,
     /// `'none'`.
     None,
+}
+
+/// `ax.minorloglabels` (log axes): how `formatLog` labels the ticks
+/// between the decades of a `'D1'` or `'D2'` axis.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MinorLogLabels {
+    /// `'small digits'` (the default): `2`, `5` at 0.75 size.
+    SmallDigits,
+    /// `'complete'`: the full value, at 0.75 size.
+    Complete,
+    /// `'none'`: no label.
+    None,
+}
+
+/// What a log axis adds to [`TickSpec`] (phase 4, D3).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LogSpec {
+    /// `ax.minorloglabels`.
+    pub minorloglabels: MinorLogLabels,
+    /// A `dtick` of `'L<f>'`, `'D1'` or `'D2'` (linear mode): the string
+    /// form, and [`TickSpec::dtick`] is then NaN. `None` for a number of
+    /// decades.
+    pub dtick: Option<Dtick>,
 }
 
 /// Tick label settings of an axis, as the defaults pass coerced them.
@@ -142,6 +165,9 @@ pub struct TickSpec {
     /// `ax._minDtick` and `ax._forceTick0` as bar cross-trace calc left
     /// them (`Axes.minDtick`); `None` when calc set none.
     pub min_dtick: Option<(f64, f64)>,
+    /// Log axes; `None` on the others. `range` and `tickvals` are then in
+    /// log units (`ax.d2l`), `tick0` a data value.
+    pub log: Option<LogSpec>,
 }
 
 /// What a date axis adds to [`TickSpec`].
@@ -181,6 +207,17 @@ impl Tick {
             font_size: spec.tickfont_size.unwrap_or(f64::NAN),
             dx: 0.0,
             dy: 0.0,
+        }
+    }
+
+    /// A tick from `tickText`'s object.
+    fn from_obj(value: f64, t: super::numfmt::TickText) -> Tick {
+        Tick {
+            value,
+            text: t.text,
+            font_size: t.font_size,
+            dx: t.dx,
+            dy: t.dy,
         }
     }
 }
@@ -226,6 +263,8 @@ struct Ax<'a> {
     tickexponent: f64,
     /// Date axes: `dtick` is `'M<n>'` (and `dtick` NaN).
     months: Option<f64>,
+    /// Log axes: `dtick` is `'L<f>'`, `'D1'` or `'D2'` (and `dtick` NaN).
+    logd: Option<Dtick>,
     date_round: Option<DateRound>,
 }
 
@@ -316,6 +355,108 @@ pub fn auto_ticks(rough_dtick: f64) -> (f64, f64) {
         dtick = 1.0;
     }
     (0.0, dtick)
+}
+
+/// Port of src/plots/cartesian/axes.js `autoTicks` (the log branch, major
+/// ticks): `rng` is the range in log units. Ticks every `ceil` decades
+/// when the rough spacing is over 0.7 decades; within one decade, `'L<f>'`
+/// ticks linear in data; otherwise `'D2'` or `'D1'`.
+pub fn auto_ticks_log(rough_dtick: f64, rng: [f64; 2]) -> (f64, Dtick) {
+    let dtick = if rough_dtick > 0.7 {
+        // only show powers of 10
+        Dtick::Num(rough_dtick.ceil())
+    } else if (rng[1] - rng[0]).abs() < 1.0 {
+        // span is less than one power of 10
+        let nt = 1.5 * ((rng[1] - rng[0]) / rough_dtick).abs();
+        // ticks on a linear scale, labeled fully (getBase reads the new
+        // roughDTick)
+        let rough = (pow_js(10.0, rng[1]) - pow_js(10.0, rng[0])).abs() / nt;
+        let base = pow10(log10_js(rough).floor());
+        Dtick::Log(round_dtick(rough, base, &ROUND_BASE10))
+    } else if rough_dtick > 0.3 {
+        // include intermediates between powers of 10, labeled with small
+        // digits: 2 and 5
+        Dtick::D2
+    } else {
+        // all digits
+        Dtick::D1
+    };
+    // `if(ax.dtick === 0) ax.dtick = 1`
+    let dtick = if dtick == Dtick::Num(0.0) {
+        Dtick::Num(1.0)
+    } else {
+        dtick
+    };
+    (0.0, dtick)
+}
+
+/// `roundLog1` in axes.js: approximate positions of the digits 1 to 9 in
+/// a decade.
+const ROUND_LOG1: [f64; 11] = [
+    -0.046, 0.0, 0.301, 0.477, 0.602, 0.699, 0.778, 0.845, 0.903, 0.954, 1.0,
+];
+/// `roundLog2` in axes.js: approximate positions of 1, 2 and 5.
+const ROUND_LOG2: [f64; 5] = [-0.301, 0.0, 0.301, 0.699, 1.0];
+
+/// d3 v3 `d3.round(x, n)`.
+fn d3_round(x: f64, n: i32) -> f64 {
+    if n != 0 {
+        let k = pow_js(10.0, f64::from(n));
+        js_round(x * k) / k
+    } else {
+        js_round(x)
+    }
+}
+
+/// `Math.log(v) / Math.LN10`.
+fn log10(v: f64) -> f64 {
+    log10_js(v)
+}
+
+/// Port of src/plots/cartesian/axes.js `tickIncrement` for a log axis:
+/// `x` in log units; a number of decades, `'L<f>'` (`f` in data units) or
+/// `'D1'` / `'D2'`.
+pub fn tick_increment_log(x: f64, dtick: Dtick, axrev: bool) -> f64 {
+    let ax_sign = if axrev { -1.0 } else { 1.0 };
+    match dtick {
+        Dtick::Num(d) => increment(x, ax_sign * d),
+        Dtick::Log(f) => log10(pow_js(10.0, x) + ax_sign * f),
+        Dtick::D1 | Dtick::D2 => {
+            let tickset: &[f64] = if dtick == Dtick::D2 {
+                &ROUND_LOG2
+            } else {
+                &ROUND_LOG1
+            };
+            let x2 = x + ax_sign * 0.01;
+            let frac = round_up(js_mod(x2, 1.0), tickset, axrev);
+            x2.floor() + log10(d3_round(pow_js(10.0, frac), 1))
+        }
+        // not a log dtick
+        Dtick::Months(_) => f64::NAN,
+    }
+}
+
+/// Port of src/plots/cartesian/axes.js `tickFirst` for a log axis:
+/// `range` in log units, `tick0` the data value (`r2l` is `cleanNumber`).
+pub fn tick_first_log(range: [f64; 2], tick0: f64, dtick: Dtick) -> f64 {
+    let axrev = range[1] < range[0];
+    let r0 = expand_range(range)[0];
+    let s_round = |v: f64| if axrev { v.floor() } else { v.ceil() };
+    match dtick {
+        Dtick::Num(d) => tick_first(range, tick0, d),
+        Dtick::Log(f) => log10(s_round((pow_js(10.0, r0) - tick0) / f) * f + tick0),
+        Dtick::D1 | Dtick::D2 => {
+            let tickset: &[f64] = if dtick == Dtick::D2 {
+                &ROUND_LOG2
+            } else {
+                &ROUND_LOG1
+            };
+            let frac = round_up(js_mod(r0, 1.0), tickset, axrev);
+            r0.floor() + log10(d3_round(pow_js(10.0, frac), 1))
+        }
+        // not a log dtick
+        Dtick::Months(_) => f64::NAN,
+    }
 }
 
 /// `ax.dtick` in the forms plotly.js holds it (phase 4, D0 (a)): a number
@@ -505,7 +646,9 @@ impl Ax<'_> {
         let spec = self.spec;
         let rng = spec.range;
         // `!ax.dtick`: in array mode dtick is never coerced (undefined)
-        let has_dtick = self.months.is_some() || (self.dtick != 0.0 && !self.dtick.is_nan());
+        let has_dtick = self.months.is_some()
+            || self.logd.is_some()
+            || (self.dtick != 0.0 && !self.dtick.is_nan());
         if spec.tickmode == TickMode::Auto || !has_dtick {
             let mut nt = if spec.tickmode == TickMode::Auto {
                 spec.nticks as f64
@@ -540,15 +683,23 @@ impl Ax<'_> {
                 self.force_min_dtick();
                 return self.prep_date_end();
             }
-            let (tick0, dtick) = if spec.categories.is_some() {
-                // autoTicks, category branch
-                (0.0, self.rough_dtick.max(1.0).ceil())
+            if spec.log.is_some() {
+                // autoTicks, log branch; `_minDtick` is 0 on log axes
+                // (`Axes.minDtick`), so nothing is forced
+                let (tick0, dtick) = auto_ticks_log(self.rough_dtick, rng);
+                self.tick0 = tick0;
+                self.set_log_dtick(dtick);
             } else {
-                auto_ticks(self.rough_dtick)
-            };
-            self.tick0 = tick0;
-            self.dtick = dtick;
-            self.force_min_dtick();
+                let (tick0, dtick) = if spec.categories.is_some() {
+                    // autoTicks, category branch
+                    (0.0, self.rough_dtick.max(1.0).ceil())
+                } else {
+                    auto_ticks(self.rough_dtick)
+                };
+                self.tick0 = tick0;
+                self.dtick = dtick;
+                self.force_min_dtick();
+            }
         }
         if spec.date.is_some() {
             return self.prep_date_end();
@@ -563,9 +714,15 @@ impl Ax<'_> {
             self.tickexponent = 0.0;
             return;
         }
-        let tr = auto_tick_round(
-            self.dtick,
-            rng,
+        // `ax.range.map(ax.r2d)`: fromLog on a log axis
+        let range_d = if spec.log.is_some() {
+            rng.map(|r| pow_js(10.0, r))
+        } else {
+            rng
+        };
+        let tr = auto_tick_round_dtick(
+            self.dtick_form(),
+            range_d,
             NumFmt::Exp(spec.format.exponentformat),
             spec.format.minexponent,
         );
@@ -587,10 +744,26 @@ impl Ax<'_> {
         }
     }
 
-    fn date_dtick(&self) -> Dtick {
-        match self.months {
-            Some(n) => Dtick::Months(n),
-            None => Dtick::Num(self.dtick),
+    /// `ax.dtick` as plotly.js holds it.
+    fn dtick_form(&self) -> Dtick {
+        match (self.months, self.logd) {
+            (Some(n), _) => Dtick::Months(n),
+            (None, Some(d)) => d,
+            (None, None) => Dtick::Num(self.dtick),
+        }
+    }
+
+    /// Sets `ax.dtick` on a log axis.
+    fn set_log_dtick(&mut self, d: Dtick) {
+        match d {
+            Dtick::Num(v) => {
+                self.dtick = v;
+                self.logd = None;
+            }
+            _ => {
+                self.dtick = f64::NAN;
+                self.logd = Some(d);
+            }
         }
     }
 
@@ -626,7 +799,7 @@ impl Ax<'_> {
         }
         self.tickround = f64::NAN;
         self.tickexponent = 0.0;
-        self.date_round = Some(date_tick_round(self.tick0, self.date_dtick()));
+        self.date_round = Some(date_tick_round(self.tick0, self.dtick_form()));
     }
 
     /// Port of src/plots/cartesian/axes.js `tickText` with axes.js
@@ -707,18 +880,27 @@ impl Ax<'_> {
             format: &self.spec.format,
             tickmode: self.spec.tickmode,
             range: self.spec.range,
-            dtick: self.dtick,
+            dtick: self.dtick_form(),
             tickround: self.tickround,
             tickexponent: self.tickexponent,
             tickvals: &self.spec.tickvals,
             ticktext: &self.spec.ticktext,
             categories: self.spec.categories.as_deref(),
+            log: self.spec.log.map(|l| l.minorloglabels),
+            letter: self.spec.axis_letter,
+            font_size: self.spec.tickfont_size.unwrap_or(f64::NAN),
         }
     }
 
     /// Port of src/plots/cartesian/axes.js `arrayTicks` (major ticks).
-    fn array_ticks(&self) -> Vec<Tick> {
+    fn array_ticks(&mut self) -> Vec<Tick> {
         let spec = self.spec;
+        // array ticks on log axes always show the full number (if no
+        // explicit ticktext overrides it)
+        if spec.log.is_some() && !matches!(self.logd, Some(Dtick::Log(_))) {
+            let lo = spec.range[0].min(spec.range[1]);
+            self.set_log_dtick(Dtick::Log(pow10(lo.floor() - 1.0)));
+        }
         let ex = expand_range(spec.range);
         let tick_min = ex[0].min(ex[1]);
         let tick_max = ex[0].max(ex[1]);
@@ -742,12 +924,11 @@ impl Ax<'_> {
                     Some(i) == first_idx,
                     Some(i) == last_idx,
                 );
-                let text = if spec.date.is_some() {
-                    self.date_text(v, nsp, first, last, &mut head)
+                if spec.date.is_some() {
+                    Tick::new(spec, v, self.date_text(v, nsp, first, last, &mut head))
                 } else {
-                    f.tick_text(v, nsp, first, last)
-                };
-                Tick::new(spec, v, text)
+                    Tick::from_obj(v, f.tick_text_obj(v, nsp, first, last))
+                }
             })
             .collect()
     }
@@ -780,6 +961,10 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
             (Some(d), TickMode::Linear) => d.months,
             _ => None,
         },
+        logd: match (&spec.log, spec.tickmode) {
+            (Some(l), TickMode::Linear) => l.dtick,
+            _ => None,
+        },
         date_round: None,
     };
     ax.prep_ticks();
@@ -787,7 +972,7 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
     if spec.tickmode == TickMode::Array {
         let ticks = ax.array_ticks();
         return Ticks {
-            dtick: ax.date_dtick(),
+            dtick: ax.dtick_form(),
             tick0: ax.tick0,
             ticks,
             tickround: ax.tickround,
@@ -803,9 +988,14 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
     let mut end_tick = ex[1];
     let dtick = ax.dtick;
     let is_date = spec.date.is_some();
-    let ddtick = ax.date_dtick();
+    let is_log = spec.log.is_some();
+    let ddtick = ax.dtick_form();
+    // D1 / D2: labels between the decades get no prefix or suffix
+    let is_dlog = is_log && matches!(ddtick, Dtick::D1 | Dtick::D2);
     let mut x0 = if is_date {
         tick_first_date(rng, ax.tick0, ddtick)
+    } else if is_log {
+        tick_first_log(rng, ax.tick0, ddtick)
     } else {
         tick_first(rng, ax.tick0, dtick)
     };
@@ -815,8 +1005,8 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
     }
     let tmin = Some(x0);
 
-    // (value, first)
-    let mut vals: Vec<(f64, bool)> = Vec::new();
+    // (value, first, simpleLabel)
+    let mut vals: Vec<(f64, bool, bool)> = Vec::new();
     // No visible ticks? Quit.
     if (x0 < start_tick) == axrev {
         if let Some(cats) = &spec.categories {
@@ -837,10 +1027,14 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
             prev_x = Some(x);
             if is_date {
                 // snapToGrid only on linear axes (tick0l undefined)
-                vals.push((x, x == x0));
+                vals.push((x, x == x0, false));
                 x = tick_increment_date(x, ddtick, axrev);
+            } else if is_log {
+                // `isDLog && (x !== (x | 0))`
+                vals.push((x, x == x0, is_dlog && x != x.trunc()));
+                x = tick_increment_log(x, ddtick, axrev);
             } else {
-                vals.push((snap_to_grid(x, tick0l, dtick), x == x0));
+                vals.push((snap_to_grid(x, tick0l, dtick), x == x0, false));
                 x = tick_increment(x, dtick, axrev);
             }
         }
@@ -857,17 +1051,17 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
     let ticks = vals
         .iter()
         .enumerate()
-        .map(|(i, &(value, first))| {
-            let text = if is_date {
-                ax.date_text(value, false, first, i + 1 == n, &mut head)
+        .map(|(i, &(value, first, simple))| {
+            if is_date {
+                let text = ax.date_text(value, false, first, i + 1 == n, &mut head);
+                Tick::new(spec, value, text)
             } else {
-                f.tick_text(value, false, first, i + 1 == n)
-            };
-            Tick::new(spec, value, text)
+                Tick::from_obj(value, f.tick_text_obj(value, simple, first, i + 1 == n))
+            }
         })
         .collect();
     Ticks {
-        dtick: ax.date_dtick(),
+        dtick: ax.dtick_form(),
         tick0: ax.tick0,
         ticks,
         tickround: ax.tickround,
@@ -910,6 +1104,18 @@ mod tests {
     fn spec_of(c: &Value) -> TickSpec {
         let f = &c["format"];
         let seps: Vec<char> = f["separators"].as_str().unwrap_or(".,").chars().collect();
+        let is_log = c["type"].as_str() == Some("log");
+        // A log case's string dtick ('D1', 'L0.5') goes in LogSpec, and
+        // TickSpec::dtick is then NaN; tickvals are data, d2l'd as
+        // axes.rs tick_spec does.
+        let log_dtick = c["dtick_in"].as_str().and_then(|d| match d {
+            "D1" => Some(Dtick::D1),
+            "D2" => Some(Dtick::D2),
+            _ => d
+                .strip_prefix('L')
+                .map(|f| Dtick::Log(crate::native::jsnum::parse_js(f))),
+        });
+        let tickvals: Vec<f64> = c["tickvals"].as_array().unwrap().iter().map(num).collect();
         TickSpec {
             axis_letter: c["axis_letter"].as_str().unwrap().chars().next().unwrap(),
             range: [num(&c["range"][0]), num(&c["range"][1])],
@@ -921,8 +1127,20 @@ mod tests {
             },
             nticks: c["nticks"].as_u64().unwrap_or(0) as u32,
             tick0: num(&c["tick0"]),
-            dtick: num(&c["dtick"]),
-            tickvals: c["tickvals"].as_array().unwrap().iter().map(num).collect(),
+            dtick: match (log_dtick, &c["dtick_in"]) {
+                (Some(_), _) => f64::NAN,
+                (None, Value::String(d)) => crate::native::jsnum::parse_js(d),
+                _ => num(&c["dtick"]),
+            },
+            tickvals: if is_log {
+                let r = [num(&c["range"][0]), num(&c["range"][1])];
+                tickvals
+                    .iter()
+                    .map(|&v| crate::native::geom::to_log(v, false, r).unwrap_or(f64::NAN))
+                    .collect()
+            } else {
+                tickvals
+            },
             ticktext: c["ticktext"]
                 .as_array()
                 .unwrap()
@@ -955,6 +1173,14 @@ mod tests {
             tickfont_size: Some(12.0),
             date: None,
             min_dtick: None,
+            log: is_log.then(|| LogSpec {
+                minorloglabels: match c["minorloglabels"].as_str() {
+                    Some("complete") => MinorLogLabels::Complete,
+                    Some("none") => MinorLogLabels::None,
+                    _ => MinorLogLabels::SmallDigits,
+                },
+                dtick: log_dtick,
+            }),
         }
     }
 
@@ -1006,7 +1232,11 @@ mod tests {
             if got_text != want_text {
                 problems.push(short(format!("texts {got_text:?} != {want_text:?}")));
             }
-            if !same(got.dtick.num(), num(&out["dtick"])) {
+            if let Some(d) = out["dtick_out"].as_str() {
+                if got.dtick.js() != d {
+                    problems.push(format!("dtick {} != {d}", got.dtick.js()));
+                }
+            } else if !same(got.dtick.num(), num(&out["dtick"])) {
                 problems.push(format!("dtick {} != {}", got.dtick.js(), out["dtick"]));
             }
             if !same(got.tick0, num(&out["tick0"])) {
@@ -1072,6 +1302,7 @@ mod tests {
             tickfont_size: Some(12.0),
             date: None,
             min_dtick: None,
+            log: None,
         };
         let t = calc_ticks(&spec);
         assert_eq!(t.dtick, Dtick::Num(0.5));

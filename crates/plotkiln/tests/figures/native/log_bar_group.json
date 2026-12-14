@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "x": [1, 2, 3], "y": [10, 200, 0]}, {"type": "bar", "x": [1, 2, 3], "y": [5, -1, 3000]}], "layout": {"width": 500, "height": 360, "barmode": "group", "yaxis": {"type": "log"}}}
