@@ -1,6 +1,15 @@
 # Phase 4 plan: histograms, boxes, log axes and colour scales
 
 Status: reviewed, v2 (2026-12-14). Building.
+D6 done (2026-12-14): proxy and evidence-set references, twin
+rule, capped evidence set, `bench/test_approve.py`; results in
+`bench/results/phase4/README.md` (`marker_style` approved, `line_shape` one
+source short).
+D8 done (2026-12-14): opaque PNGs written as RGB; `balanced` is level 5
+with filter Up (level 2 was faster but grew some figures by up to 24%),
+`fast` fdeflate with adaptive filters, `high` level 9 best of no filter and adaptive; pixels
+unchanged, no stored PNG hashes to re-bless; numbers in
+`bench/results/phase4/d8_png.md`.
 v1 was reviewed by four agents (architecture, parity, scope and
 measurement, performance); their 45 findings and what was decided about
 each are in [`docs/reviews/phase-04-plan.md`](../reviews/phase-04-plan.md).

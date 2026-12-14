@@ -13,9 +13,18 @@ plotly.express could not be run; its output shape was copied from
 plotly 6.6.0's source (`plotly/express/_core.py`, `_chart_types.py`,
 `_plotly_utils/utils.py`).
 
-**No baselines.** There are no Chrome/Kaleido reference images for these
-figures. The benchmark compares the native route with the fallback route
-(plotly.js in QuickJS) on them instead.
+**Reference pictures** (phase 4, D6): PNG and SVG from Kaleido (Chrome)
+running the pinned plotly.js build, written to `bench/corpus/proxy_refs/`
+(not committed; regenerate with the command below).
+`bench/corpus/proxy_refs.json` (committed) records the hash of every
+reference and the Kaleido and plotly.js versions. A `tmpl_<mock>` figure
+and its source mock count as one source in `bench/approve.py` (twin rule).
+
+```sh
+bench/.venv/bin/python bench/kaleido_worker.py refs --list bench/corpus/proxy.txt \
+    --out-dir bench/corpus/proxy_refs --manifest bench/corpus/proxy_refs.json \
+    --plotlyjs /home/claude/plotly/plotly.js/dist/plotly.min.js
+```
 
 The template is `plotly/package_data/templates/plotly.json` from plotly
 6.6.0, copied verbatim into every figure.

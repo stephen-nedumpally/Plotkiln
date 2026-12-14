@@ -14,6 +14,33 @@ summary is written when the phase closes.
   axes, colour scales and colour bars on a reworked native core, stricter
   evidence counting, faster PNG encoding and native time and work limits.
   Its review by four agents (45 findings) is `docs/reviews/phase-04-plan.md`.
+- **Evidence rules** (D6, review findings S1, S2, S8, S11). Kaleido
+  references for the 224 proxy figures, so the proxy corpus counts as
+  evidence; the twin rule in `bench/approve.py` (a proxy `tmpl_X` and mock
+  `X` are one source, belonging to the mocks); a frozen evidence set of 45
+  one-call plotly express figures (`bench/corpus/evidence/`, 5 per tag for
+  nine tags, hashes in `bench/corpus/evidence.json`) that counts for at
+  most 4 of a tag's 10 sources and is never one of the two corpora; 16
+  tests in `bench/test_approve.py`. Result: `marker_style` is approved (8
+  twin-free sources plus 4 from the set), `line_shape` has 9 of 10; the
+  seven phase-3 tags still pass. `bench/results/phase4/README.md`.
+
+### Changed
+
+- **PNG encoding of opaque images** (D8, review finding F2). When every
+  pixel is opaque, the PNG is written as RGB instead of RGBA, without
+  demultiplying; the opacity check is fused with the RGB copy. Settings
+  per `--png-compression`, chosen by measurement on the realistic corpus:
+  `balanced` zlib level 5 with filter Up, `fast` fdeflate with adaptive
+  filters, `high` level 9
+  with no filter and with adaptive filters, smaller kept. Images with
+  transparency keep the old RGBA settings. On the 113 native realistic
+  figures (median, 2026-12-14): `balanced` PNG step 4.37 to 2.54 ms and
+  19,003 to 17,770 B; `fast` 1.17 to 0.76 ms and 31,830 to 29,719 B; `high` 9.40 to 15.39 ms and 19,336 to
+  15,966 B. PNG bytes change; pixels do not (all 927 realistic outputs
+  across routes and levels decode to identical RGBA; quick benchmark
+  within 0.1% and within 1% unchanged at 80.0% and 96.7%). Numbers in
+  `bench/results/phase4/d8_png.md`.
 
 ## [Unreleased] - phase 3 (2026-12-13)
 

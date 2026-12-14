@@ -59,17 +59,25 @@ impl std::str::FromStr for Format {
 }
 
 /// How hard the PNG encoder compresses. The pixels are the same; only file
-/// size and time change. Measured on a 700x500 scatter (phase-2 plan review):
-/// fast 0.5 ms, balanced 3.2 ms.
+/// size and time change. An image whose pixels are all opaque is written as
+/// RGB, anything else as RGBA. Measured on the 113 native realistic figures
+/// (2026-12-14, `bench/results/phase4/d8_png.md`), PNG step median per
+/// figure: fast 0.76 ms (29.7 KB), balanced 2.54 ms (17.8 KB), high
+/// 15.4 ms (16.0 KB).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PngCompression {
-    /// zlib's fastest setting; larger files.
+    /// The fast setting: fdeflate with adaptive filters, for opaque and
+    /// transparent images alike; files about 1.7 times `Balanced`'s.
     Fast,
-    /// The png crate's default, and what phase 1 produced.
+    /// The default: zlib level 5 with filter Up for opaque images, about
+    /// half the time of phase 3's default (zlib level 6, adaptive filters,
+    /// still used for images with transparency) with smaller files.
     #[default]
     Balanced,
-    /// Smallest files, slowest.
+    /// Smallest files, slowest: zlib level 9, writing an opaque image with
+    /// no filter and with adaptive filters and keeping the smaller (adaptive
+    /// filters only for images with transparency).
     High,
 }
 
@@ -105,7 +113,8 @@ pub struct PngTimings {
     pub parse: std::time::Duration,
     /// resvg rasterisation.
     pub raster: std::time::Duration,
-    /// Un-premultiplying and PNG encoding.
+    /// Copying the pixels (un-premultiplying them when not every pixel is
+    /// opaque) and PNG encoding.
     pub png: std::time::Duration,
 }
 
@@ -179,32 +188,123 @@ pub fn svg_to_png_timed(
     ))
 }
 
-/// Encodes a premultiplied pixmap as an 8-bit RGBA PNG, as
-/// `tiny_skia::Pixmap::encode_png` does, but with a chosen compression.
+/// Deflate level for opaque images under [`PngCompression::Balanced`]
+/// (filter Up). Chosen in phase 4 (D8): about half the phase-3 default's
+/// time with smaller files at the median and in total, and no figure more
+/// than 15% larger (level 2 was faster still but grew some figures by up
+/// to 24%); numbers in `bench/results/phase4/d8_png.md`.
+const BALANCED_OPAQUE_LEVEL: u8 = 5;
+
+/// Encodes a premultiplied pixmap as an 8-bit PNG with a chosen compression.
+///
+/// When every pixel is opaque (alpha 255), premultiplied and straight
+/// colour are the same, so the alpha channel is dropped and an RGB PNG is
+/// written with settings measured for opaque charts (phase 4, D8). The
+/// check is fused with the RGB copy, one row at a time, and stops at the
+/// first row with a transparent pixel. Otherwise the pixels are
+/// demultiplied into an RGBA PNG as `tiny_skia::Pixmap::encode_png` does.
 fn encode_pixmap(
     pixmap: &tiny_skia::Pixmap,
     compression: PngCompression,
 ) -> Result<Vec<u8>, Error> {
+    let (w, h) = (pixmap.width(), pixmap.height());
+    if let Some(rgb) = opaque_rgb(pixmap.data(), w as usize) {
+        return encode_opaque(w, h, &rgb, compression);
+    }
     let mut rgba = Vec::with_capacity(pixmap.data().len());
     for p in pixmap.pixels() {
         let c = p.demultiply();
         rgba.extend_from_slice(&[c.red(), c.green(), c.blue(), c.alpha()]);
     }
+    let simple = match compression {
+        PngCompression::Fast => png::Compression::Fast,
+        PngCompression::Balanced => png::Compression::Balanced,
+        PngCompression::High => png::Compression::High,
+    };
+    write_png(w, h, png::ColorType::Rgba, &rgba, |enc| {
+        enc.set_compression(simple)
+    })
+}
+
+/// The RGB bytes of premultiplied RGBA8 `data` if every alpha is 255.
+fn opaque_rgb(data: &[u8], width: usize) -> Option<Vec<u8>> {
+    let row = width * 4;
+    let mut rgb = vec![0u8; data.len() / 4 * 3];
+    if row == 0 {
+        return Some(rgb);
+    }
+    for (src, dst) in data.chunks_exact(row).zip(rgb.chunks_exact_mut(width * 3)) {
+        let mut alpha = 255u8;
+        for (s, d) in src.chunks_exact(4).zip(dst.chunks_exact_mut(3)) {
+            d.copy_from_slice(&s[..3]);
+            alpha &= s[3];
+        }
+        if alpha != 255 {
+            return None;
+        }
+    }
+    Some(rgb)
+}
+
+/// Encodes opaque RGB8 pixels. Settings measured on the realistic corpus
+/// (phase 4, D8): `Fast` is fdeflate with adaptive filters (filter Up was
+/// faster but doubled the file size);
+/// `Balanced` is zlib level [`BALANCED_OPAQUE_LEVEL`] with filter Up;
+/// `High` writes level 9 with no filter and level 9 with adaptive filters
+/// and keeps the smaller (no filter wins on scatter plots, adaptive on
+/// large flat areas such as bars and heatmaps).
+fn encode_opaque(
+    w: u32,
+    h: u32,
+    rgb: &[u8],
+    compression: PngCompression,
+) -> Result<Vec<u8>, Error> {
+    let with = |deflate: png::DeflateCompression, filter: png::Filter| {
+        write_png(w, h, png::ColorType::Rgb, rgb, |enc| {
+            enc.set_deflate_compression(deflate);
+            enc.set_filter(filter);
+        })
+    };
+    match compression {
+        PngCompression::Fast => with(
+            png::DeflateCompression::FdeflateUltraFast,
+            png::Filter::Adaptive,
+        ),
+        PngCompression::Balanced => with(
+            png::DeflateCompression::Level(BALANCED_OPAQUE_LEVEL),
+            png::Filter::Up,
+        ),
+        PngCompression::High => {
+            let plain = with(png::DeflateCompression::Level(9), png::Filter::NoFilter)?;
+            let adaptive = with(png::DeflateCompression::Level(9), png::Filter::Adaptive)?;
+            Ok(if adaptive.len() < plain.len() {
+                adaptive
+            } else {
+                plain
+            })
+        }
+    }
+}
+
+/// Writes one 8-bit PNG image after `configure` sets its compression.
+fn write_png(
+    w: u32,
+    h: u32,
+    color: png::ColorType,
+    data: &[u8],
+    configure: impl FnOnce(&mut png::Encoder<&mut Vec<u8>>),
+) -> Result<Vec<u8>, Error> {
     let mut out = Vec::new();
     {
-        let mut enc = png::Encoder::new(&mut out, pixmap.width(), pixmap.height());
-        enc.set_color(png::ColorType::Rgba);
+        let mut enc = png::Encoder::new(&mut out, w, h);
+        enc.set_color(color);
         enc.set_depth(png::BitDepth::Eight);
-        enc.set_compression(match compression {
-            PngCompression::Fast => png::Compression::Fast,
-            PngCompression::Balanced => png::Compression::Balanced,
-            PngCompression::High => png::Compression::High,
-        });
+        configure(&mut enc);
         let mut writer = enc
             .write_header()
             .map_err(|e| Error::Svg(format!("png encoding: {e}")))?;
         writer
-            .write_image_data(&rgba)
+            .write_image_data(data)
             .map_err(|e| Error::Svg(format!("png encoding: {e}")))?;
     }
     Ok(out)
@@ -301,6 +401,70 @@ mod tests {
         let (w, h, back) = decode_data_uri_rgba(&uri).unwrap();
         assert_eq!((w, h), (2, 1));
         assert_eq!(back, px);
+    }
+
+    /// Decodes a PNG to its colour type and straight RGBA8 pixels.
+    fn decode(png_bytes: &[u8]) -> (png::ColorType, Vec<u8>) {
+        let mut dec = png::Decoder::new(std::io::Cursor::new(png_bytes));
+        dec.set_transformations(png::Transformations::IDENTITY);
+        let mut reader = dec.read_info().unwrap();
+        let mut buf = vec![0; reader.output_buffer_size().unwrap()];
+        let info = reader.next_frame(&mut buf).unwrap();
+        buf.truncate(info.buffer_size());
+        let rgba = match info.color_type {
+            png::ColorType::Rgba => buf,
+            png::ColorType::Rgb => buf
+                .chunks_exact(3)
+                .flat_map(|p| [p[0], p[1], p[2], 255])
+                .collect(),
+            t => panic!("unexpected colour type {t:?}"),
+        };
+        (info.color_type, rgba)
+    }
+
+    fn pixmap(w: u32, h: u32, alpha_at: Option<usize>) -> tiny_skia::Pixmap {
+        let mut pm = tiny_skia::Pixmap::new(w, h).unwrap();
+        for (i, p) in pm.pixels_mut().iter_mut().enumerate() {
+            let a = if Some(i) == alpha_at { 128 } else { 255 };
+            let c = tiny_skia::ColorU8::from_rgba((i * 7) as u8, (i * 13) as u8, (i * 29) as u8, a);
+            *p = c.premultiply();
+        }
+        pm
+    }
+
+    const ALL: [PngCompression; 3] = [
+        PngCompression::Fast,
+        PngCompression::Balanced,
+        PngCompression::High,
+    ];
+
+    #[test]
+    fn opaque_pixmap_is_written_as_rgb_with_same_pixels() {
+        let pm = pixmap(37, 11, None);
+        for c in ALL {
+            let (ct, rgba) = decode(&encode_pixmap(&pm, c).unwrap());
+            assert_eq!(ct, png::ColorType::Rgb, "{c:?}");
+            assert_eq!(rgba, pm.data(), "{c:?}");
+        }
+    }
+
+    #[test]
+    fn transparent_pixel_keeps_rgba_and_demultiplies() {
+        // first pixel of the last row, so the opacity check runs to the end
+        let pm = pixmap(37, 11, Some(37 * 10));
+        let expected: Vec<u8> = pm
+            .pixels()
+            .iter()
+            .flat_map(|p| {
+                let c = p.demultiply();
+                [c.red(), c.green(), c.blue(), c.alpha()]
+            })
+            .collect();
+        for c in ALL {
+            let (ct, rgba) = decode(&encode_pixmap(&pm, c).unwrap());
+            assert_eq!(ct, png::ColorType::Rgba, "{c:?}");
+            assert_eq!(rgba, expected, "{c:?}");
+        }
     }
 
     #[test]

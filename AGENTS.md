@@ -86,7 +86,13 @@ python3 bench/native_pixels.py --threshold 0 # native vs fallback pixels
 python3 bench/native_bench.py --skip-kaleido # speed, compression, memory
 python3 bench/tag_bench.py --baseline bench/results/phase3/synthetic_baseline.json # speed by tag, auto batches
 PLOTLY_JS=/path/to/plotly.js bench/collect_approvals.sh /tmp/approvals # rebuild inputs, run bench/approve.py
+python3 bench/test_approve.py                # the approval rule: twin rule, evidence-set cap, two corpora
 ```
+
+`collect_approvals.sh` needs the Kaleido references of the proxy and
+realistic corpora and the evidence set (`bench/corpus/*_refs/`, not
+committed; the command is in each corpus README) and writes to
+`bench/results/phase4/` unless given another output directory.
 
 A new figure in `crates/plotkiln/tests/figures/native/` needs its golden
 (`python3 tools/make_goldens.py`) and its expected scatter paths

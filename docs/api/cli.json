@@ -93,7 +93,7 @@
       "name": "--png-compression",
       "value": "fast|balanced|high",
       "default": "balanced",
-      "description": "PNG compression level. Measured on the native set (bench/results/phase2/native-bench.md): fast is about 35% quicker and about 80% larger than balanced; high is about 50% slower for no smaller files. Ignored for SVG and PDF."
+      "description": "PNG compression level. Images whose pixels are all opaque are written as RGB, others as RGBA; pixels are the same at every level. Measured on the 113 native realistic figures (bench/results/phase4/d8_png.md, 2026-12-14), PNG step median per figure: fast 0.76 ms and about 1.7 times the size of balanced; balanced 2.54 ms (17.8 KB median); high 15.4 ms and about 15% smaller than balanced. Ignored for SVG and PDF."
     }
   ],
   "commands": [

@@ -34,8 +34,17 @@ Writes bench/corpus/realistic/*.json, bench/corpus/realistic/README.md and
 bench/corpus/realistic.txt (one path per line, relative to the repository
 root). Kaleido references are made separately by
 `bench/kaleido_worker.py refs` (see bench/corpus/realistic/README.md).
+
+`--set evidence` writes the phase-4 evidence set instead (D6 (c); rule in
+EVIDENCE_RULE below): bench/corpus/evidence/*.json, its README.md,
+bench/corpus/evidence.txt and bench/corpus/evidence.json (the sha256 of
+every figure file, committed so the set is frozen). `--set evidence
+--check` regenerates the set in memory and fails if any byte differs from
+the committed files or their hashes.
 """
 
+import argparse
+import hashlib
 import json
 import os
 import random
@@ -652,5 +661,219 @@ def write_readme(specs, rows):
         f.write("\n".join(lines) + "\n")
 
 
+# ---------------------------------------------------------------------------
+# Evidence set (phase 4, D6 (c))
+# ---------------------------------------------------------------------------
+
+EV_OUT = os.path.join(HERE, "evidence")
+EV_LIST = os.path.join(HERE, "evidence.txt")
+EV_MANIFEST = os.path.join(HERE, "evidence.json")
+EV_PER_TAG = 5
+# px.scatter and px.line draw more than this many rows with WebGL by default
+# (render_mode="auto"), which neither route draws; one limit for every tag.
+EV_MAX_ROWS = 1000
+EV_MAX_CATEGORIES = 12
+EV_LINE_SHAPES = ["spline", "hv", "vh", "hvh", "vhv"]
+
+EVIDENCE_RULE = """\
+Written by rule before any phase-4 feature landed (D6 (c)); nothing here was
+chosen by looking at how a figure renders.
+
+- Datasets: every dataset bundled with plotly.py that `px.data` loads
+  without arguments and that has at most 1000 rows (px.scatter and px.line
+  switch to WebGL above that by default), in alphabetical order: carshare,
+  election, experiment, iris, medals_long, medals_wide, stocks, tips, wind
+  (gapminder, 1704 rows, is left out).
+- Column roles, in each dataset's own column order: *numeric* = integer or
+  float columns except ids (names ending `_id`); *categorical* = string
+  columns other than `date` with at most 12 distinct values; *date* = the
+  column named `date`.
+- Each tag takes the first 5 datasets in that order that have the columns
+  its call needs, and makes one figure per dataset with one plotly express
+  call, every argument at its default except the columns and the one
+  argument that sets the tag (num[i] is the i-th numeric column, cat[0]
+  the first categorical one):
+  - `marker_style`: `px.scatter(x=num[0], y=num[1], symbol=cat[0])`
+  - `line_shape`: `px.line(x=date or num[0], y=the next numeric column,
+    line_shape=...)`, shapes spline, hv, vh, hvh, vhv in that order
+  - `log_axis`: `px.scatter(x=num[0], y=the first later numeric column
+    whose values are all positive, log_y=True)`
+  - `colorscale`: `px.scatter(x=num[0], y=num[1], color=num[2])`
+  - `colorbar`: `px.bar(x=cat[0], y=num[0], color=num[1])` (px's vertical
+    colour bar on `layout.coloraxis`)
+  - `box`: `px.box(x=cat[0], y=num[0])`
+  - `histogram`: `px.histogram(x=num[0])`
+  - `violin`: `px.violin(x=cat[0], y=num[0])`
+  - `bar_text`: `px.bar(x=cat[0], y=num[0], text_auto=True)`
+- Every generated figure is a carrier of its tag and is reported by
+  `bench/approve.py`, whatever the route does with it; none is dropped.
+- The set is never one of the two corpora an approval needs, and at most 4
+  of a tag's 10 evidence figures may come from it (`bench/approve.py`).
+"""
+
+
+def ev_roles(df):
+    num = [c for c in df.columns if df[c].dtype.kind in "iuf" and not c.endswith("_id")]
+    date = "date" if "date" in df.columns else None
+    cat = [c for c in df.columns
+           if c != "date" and df[c].dtype.kind not in "iufbmM" and df[c].nunique() <= EV_MAX_CATEGORIES]
+    return num, cat, date
+
+
+def ev_datasets():
+    names = ["carshare", "election", "experiment", "gapminder", "iris", "medals_long", "medals_wide", "stocks",
+             "tips", "wind"]
+    out = []
+    for n in sorted(names):
+        df = getattr(px.data, n)()
+        if len(df) <= EV_MAX_ROWS:
+            out.append((n, df))
+    return out
+
+
+def ev_calls(df, num, cat, date):
+    """Tag -> (call text, kwargs, px function) for one dataset, or None
+    where the dataset lacks the columns."""
+
+    def c(fn, **kw):
+        return (fn, kw)
+
+    out = {}
+    if len(num) >= 2 and cat:
+        out["marker_style"] = c("scatter", x=num[0], y=num[1], symbol=cat[0])
+    if date and num:
+        out["line_shape"] = c("line", x=date, y=num[0])
+    elif len(num) >= 2:
+        out["line_shape"] = c("line", x=num[0], y=num[1])
+    pos = [n for n in num[1:] if (df[n] > 0).all()]
+    if num and pos:
+        out["log_axis"] = c("scatter", x=num[0], y=pos[0], log_y=True)
+    if len(num) >= 3:
+        out["colorscale"] = c("scatter", x=num[0], y=num[1], color=num[2])
+    if cat and len(num) >= 2:
+        out["colorbar"] = c("bar", x=cat[0], y=num[0], color=num[1])
+    if cat and num:
+        out["box"] = c("box", x=cat[0], y=num[0])
+        out["violin"] = c("violin", x=cat[0], y=num[0])
+        out["bar_text"] = c("bar", x=cat[0], y=num[0], text_auto=True)
+    if num:
+        out["histogram"] = c("histogram", x=num[0])
+    return out
+
+
+EV_TAGS = ["marker_style", "line_shape", "log_axis", "colorscale", "colorbar", "box", "histogram", "violin",
+           "bar_text"]
+
+
+def ev_specs():
+    """The evidence figures by rule: [(name, tag, dataset, call text, figure)]."""
+    sets = ev_datasets()
+    calls = [(n, df, ev_calls(df, *ev_roles(df))) for n, df in sets]
+    out = []
+    for tag in EV_TAGS:
+        picked = [(n, df, cs[tag]) for n, df, cs in calls if tag in cs][:EV_PER_TAG]
+        if len(picked) != EV_PER_TAG:
+            sys.exit(f"evidence: {tag} has {len(picked)} datasets, needs {EV_PER_TAG}")
+        for i, (n, df, (fn, kw)) in enumerate(picked, 1):
+            if tag == "line_shape":
+                kw = dict(kw, line_shape=EV_LINE_SHAPES[i - 1])
+            args = ", ".join(f"{k}={v!r}" for k, v in kw.items())
+            text = f"px.{fn}(px.data.{n}(), {args})"
+            fig = getattr(px, fn)(df, **kw)
+            out.append((f"{tag}_{i}_{n}", tag, n, text, fig))
+    return out
+
+
+def ev_bytes(fig):
+    obj = json.loads(fig.to_json())
+    return (json.dumps(obj, separators=(",", ":"), sort_keys=True) + "\n").encode()
+
+
+def evidence_main(check):
+    specs = ev_specs()
+    files = {name: ev_bytes(fig) for name, _, _, _, fig in specs}
+    rel = {name: os.path.relpath(os.path.join(EV_OUT, name + ".json"), ROOT) for name in files}
+    manifest = {
+        "plotly": plotly.__version__,
+        "pandas": pd.__version__,
+        "numpy": np.__version__,
+        "figures": {rel[name]: {"tag": tag, "dataset": ds, "call": text,
+                                "sha256": hashlib.sha256(files[name]).hexdigest()}
+                    for name, tag, ds, text, _ in specs},
+    }
+    if check:
+        with open(EV_MANIFEST) as f:
+            committed = json.load(f)
+        bad = []
+        for path, entry in manifest["figures"].items():
+            want = committed["figures"].get(path, {}).get("sha256")
+            disk = os.path.join(ROOT, path)
+            have = hashlib.sha256(open(disk, "rb").read()).hexdigest() if os.path.exists(disk) else None
+            if not (entry["sha256"] == want == have):
+                bad.append(path)
+        extra = set(committed["figures"]) - set(manifest["figures"])
+        if bad or extra:
+            sys.exit(f"evidence set differs from bench/corpus/evidence.json: {sorted(bad) + sorted(extra)}")
+        print(f"evidence set matches its manifest ({len(files)} figures)")
+        return
+    if os.path.isdir(EV_OUT):
+        shutil.rmtree(EV_OUT)
+    os.makedirs(EV_OUT)
+    for name, data in files.items():
+        with open(os.path.join(EV_OUT, name + ".json"), "wb") as f:
+            f.write(data)
+    with open(EV_LIST, "w") as f:
+        f.write("\n".join(sorted(rel.values())) + "\n")
+    with open(EV_MANIFEST, "w") as f:
+        json.dump(manifest, f, indent=1, sort_keys=True)
+        f.write("\n")
+    lines = [
+        "# Evidence set (phase 4, D6)",
+        "",
+        "Generated by `bench/corpus/make_realistic.py --set evidence`; do not edit by hand. "
+        f"plotly.py {plotly.__version__}, pandas {pd.__version__}, numpy {np.__version__}. "
+        "`bench/corpus/evidence.json` (committed) holds the sha256 of every figure file; "
+        "`make_realistic.py --set evidence --check` fails if a regenerated figure differs.",
+        "",
+        "## Rule",
+        "",
+        EVIDENCE_RULE.rstrip(),
+        "",
+        "## Kaleido references",
+        "",
+        "PNG and SVG from Kaleido (Chrome) running the pinned plotly.js build, written to "
+        "`bench/corpus/evidence_refs/` (not committed; regenerate with):",
+        "",
+        "```sh",
+        "bench/.venv/bin/python bench/kaleido_worker.py refs --list bench/corpus/evidence.txt \\",
+        "    --out-dir bench/corpus/evidence_refs --manifest bench/corpus/evidence_refs.json \\",
+        "    --plotlyjs /home/claude/plotly/plotly.js/dist/plotly.min.js",
+        "```",
+        "",
+        "## Figures",
+        "",
+        "| file | tag | call | sha256 (first 16) |",
+        "|---|---|---|---|",
+    ]
+    for name, tag, ds, text, _ in specs:
+        lines.append(f"| {name}.json | {tag} | `{text}` | {manifest['figures'][rel[name]]['sha256'][:16]} |")
+    with open(os.path.join(EV_OUT, "README.md"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"wrote {len(files)} evidence figures to {os.path.relpath(EV_OUT, ROOT)}")
+
+
+def cli():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--set", choices=["realistic", "evidence"], default="realistic")
+    ap.add_argument("--check", action="store_true", help="evidence set only: compare with the committed files")
+    a = ap.parse_args()
+    if a.set == "evidence":
+        evidence_main(a.check)
+    elif a.check:
+        ap.error("--check is for --set evidence")
+    else:
+        main()
+
+
 if __name__ == "__main__":
-    main()
+    cli()

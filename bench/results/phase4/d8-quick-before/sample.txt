@@ -1,0 +1,5 @@
+/home/claude/plotly/plotly.js/test/image/mocks/0.json
+/home/claude/plotly/plotly.js/test/image/mocks/boxplots_undefined_vals.json
+/home/claude/plotly/plotly.js/test/image/mocks/heatmap-text-color-on-missing-data.json
+/home/claude/plotly/plotly.js/test/image/mocks/parcats_reordered.json
+/home/claude/plotly/plotly.js/test/image/mocks/sunburst_first.json

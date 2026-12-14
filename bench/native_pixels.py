@@ -75,6 +75,7 @@ def render(path, tmp, i):
 
 
 def main():
+    global BINARY  # --binary: collect_approvals.sh pins one build for a whole run
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dirs", nargs="*", help="directories of figure JSON")
     ap.add_argument("--list", help="file with one figure path per line, relative to the repository")
@@ -83,7 +84,9 @@ def main():
     ap.add_argument("--md", help="write a Markdown summary here")
     ap.add_argument("--json", help="write per-figure results here")
     ap.add_argument("--baselines", help="directory of upstream baseline PNGs named after the figures")
+    ap.add_argument("--binary", default=BINARY, help="plotkiln binary (default: target/release/plotkiln)")
     args = ap.parse_args()
+    BINARY = args.binary
 
     paths = figures(args)
     with tempfile.TemporaryDirectory() as tmp:

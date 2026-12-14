@@ -1,0 +1,1459 @@
+{
+ "approved": [
+  "axis_range",
+  "bar",
+  "category_axis",
+  "date_axis",
+  "fill",
+  "legend_position",
+  "marker_style",
+  "rich_text"
+ ],
+ "approved_without_evidence_set": [
+  "axis_range",
+  "bar",
+  "category_axis",
+  "date_axis",
+  "fill",
+  "legend_position",
+  "rich_text"
+ ],
+ "evidence_set": {
+  "bar_text_1_election": {
+   "outcome": "refused: bar_feature (data[0].texttemplate)",
+   "tag": "bar_text"
+  },
+  "bar_text_2_experiment": {
+   "outcome": "refused: bar_feature (data[0].texttemplate)",
+   "tag": "bar_text"
+  },
+  "bar_text_3_iris": {
+   "outcome": "refused: bar_feature (data[0].texttemplate)",
+   "tag": "bar_text"
+  },
+  "bar_text_4_medals_long": {
+   "outcome": "refused: bar_feature (data[0].texttemplate)",
+   "tag": "bar_text"
+  },
+  "bar_text_5_medals_wide": {
+   "outcome": "refused: bar_feature (data[0].texttemplate)",
+   "tag": "bar_text"
+  },
+  "box_1_election": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "box"
+  },
+  "box_2_experiment": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "box"
+  },
+  "box_3_iris": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "box"
+  },
+  "box_4_medals_long": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "box"
+  },
+  "box_5_medals_wide": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "box"
+  },
+  "colorbar_1_election": {
+   "outcome": "refused: bar_feature (data[0].marker.color)",
+   "tag": "colorbar"
+  },
+  "colorbar_2_experiment": {
+   "outcome": "refused: bar_feature (data[0].marker.color)",
+   "tag": "colorbar"
+  },
+  "colorbar_3_iris": {
+   "outcome": "refused: bar_feature (data[0].marker.color)",
+   "tag": "colorbar"
+  },
+  "colorbar_4_medals_wide": {
+   "outcome": "refused: bar_feature (data[0].marker.color)",
+   "tag": "colorbar"
+  },
+  "colorbar_5_tips": {
+   "outcome": "refused: bar_feature (data[0].marker.color)",
+   "tag": "colorbar"
+  },
+  "colorscale_1_carshare": {
+   "outcome": "refused: trace_feature (data[0].marker.color)",
+   "tag": "colorscale"
+  },
+  "colorscale_2_election": {
+   "outcome": "refused: trace_feature (data[0].marker.color)",
+   "tag": "colorscale"
+  },
+  "colorscale_3_experiment": {
+   "outcome": "refused: trace_feature (data[0].marker.color)",
+   "tag": "colorscale"
+  },
+  "colorscale_4_iris": {
+   "outcome": "refused: trace_feature (data[0].marker.color)",
+   "tag": "colorscale"
+  },
+  "colorscale_5_medals_wide": {
+   "outcome": "refused: trace_feature (data[0].marker.color)",
+   "tag": "colorscale"
+  },
+  "histogram_1_carshare": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "histogram"
+  },
+  "histogram_2_election": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "histogram"
+  },
+  "histogram_3_experiment": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "histogram"
+  },
+  "histogram_4_iris": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "histogram"
+  },
+  "histogram_5_medals_long": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "histogram"
+  },
+  "line_shape_1_carshare": {
+   "outcome": "native (line_shape); compared, no difference",
+   "tag": "line_shape"
+  },
+  "line_shape_2_election": {
+   "outcome": "native (line_shape); compared, no difference",
+   "tag": "line_shape"
+  },
+  "line_shape_3_experiment": {
+   "outcome": "native (line_shape); compared, no difference",
+   "tag": "line_shape"
+  },
+  "line_shape_4_iris": {
+   "outcome": "native (line_shape); compared, no difference",
+   "tag": "line_shape"
+  },
+  "line_shape_5_medals_wide": {
+   "outcome": "native (line_shape); compared, no difference",
+   "tag": "line_shape"
+  },
+  "log_axis_1_carshare": {
+   "outcome": "refused: axis_type (layout.yaxis.type=log)",
+   "tag": "log_axis"
+  },
+  "log_axis_2_election": {
+   "outcome": "refused: axis_type (layout.yaxis.type=log)",
+   "tag": "log_axis"
+  },
+  "log_axis_3_experiment": {
+   "outcome": "refused: axis_type (layout.yaxis.type=log)",
+   "tag": "log_axis"
+  },
+  "log_axis_4_iris": {
+   "outcome": "refused: axis_type (layout.yaxis.type=log)",
+   "tag": "log_axis"
+  },
+  "log_axis_5_medals_wide": {
+   "outcome": "refused: axis_type (layout.yaxis.type=log)",
+   "tag": "log_axis"
+  },
+  "marker_style_1_election": {
+   "outcome": "native (marker_style); compared, no difference",
+   "tag": "marker_style"
+  },
+  "marker_style_2_experiment": {
+   "outcome": "native (marker_style); compared, no difference",
+   "tag": "marker_style"
+  },
+  "marker_style_3_iris": {
+   "outcome": "native (marker_style); compared, no difference",
+   "tag": "marker_style"
+  },
+  "marker_style_4_medals_wide": {
+   "outcome": "native (marker_style); compared, no difference",
+   "tag": "marker_style"
+  },
+  "marker_style_5_tips": {
+   "outcome": "native (marker_style); compared, no difference",
+   "tag": "marker_style"
+  },
+  "violin_1_election": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "violin"
+  },
+  "violin_2_experiment": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "violin"
+  },
+  "violin_3_iris": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "violin"
+  },
+  "violin_4_medals_long": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "violin"
+  },
+  "violin_5_medals_wide": {
+   "outcome": "refused: trace_type (data[0].type)",
+   "tag": "violin"
+  }
+ },
+ "groups": {
+  "call:evidence/evidence": {
+   "approved": 5,
+   "auto_figures": 45,
+   "auto_native": 0,
+   "eligible": 10,
+   "figures": 45
+  },
+  "call:fixtures/fixtures": {
+   "approved": 243,
+   "eligible": 249,
+   "figures": 250
+  },
+  "call:mocks/mocks": {
+   "approved": 77,
+   "auto_figures": 1311,
+   "auto_native": 74,
+   "eligible": 79,
+   "figures": 1311
+  },
+  "call:proxy/px": {
+   "approved": 36,
+   "auto_figures": 36,
+   "auto_native": 33,
+   "eligible": 36,
+   "figures": 36
+  },
+  "call:proxy/tmpl": {
+   "approved": 62,
+   "auto_figures": 188,
+   "auto_native": 59,
+   "eligible": 64,
+   "figures": 188
+  },
+  "call:realistic/go": {
+   "approved": 26,
+   "auto_figures": 39,
+   "auto_native": 26,
+   "eligible": 26,
+   "figures": 39
+  },
+  "call:realistic/px": {
+   "approved": 84,
+   "auto_figures": 157,
+   "auto_native": 82,
+   "eligible": 87,
+   "figures": 157
+  },
+  "call:realistic/subplots": {
+   "approved": 0,
+   "auto_figures": 4,
+   "auto_native": 0,
+   "eligible": 0,
+   "figures": 4
+  },
+  "corpus:evidence": {
+   "approved": 5,
+   "auto_figures": 45,
+   "auto_native": 0,
+   "eligible": 10,
+   "figures": 45
+  },
+  "corpus:fixtures": {
+   "approved": 243,
+   "eligible": 249,
+   "figures": 250
+  },
+  "corpus:mocks": {
+   "approved": 77,
+   "auto_figures": 1311,
+   "auto_native": 74,
+   "eligible": 79,
+   "figures": 1311
+  },
+  "corpus:proxy": {
+   "approved": 98,
+   "auto_figures": 224,
+   "auto_native": 92,
+   "eligible": 100,
+   "figures": 224
+  },
+  "corpus:realistic": {
+   "approved": 110,
+   "auto_figures": 200,
+   "auto_native": 108,
+   "eligible": 113,
+   "figures": 200
+  },
+  "tag:(base)": {
+   "approved": 135,
+   "auto_figures": 90,
+   "auto_native": 90,
+   "eligible": 135,
+   "figures": 135
+  },
+  "tag:axis_range": {
+   "approved": 79,
+   "auto_figures": 55,
+   "auto_native": 53,
+   "eligible": 79,
+   "figures": 79
+  },
+  "tag:bar": {
+   "approved": 99,
+   "auto_figures": 56,
+   "auto_native": 56,
+   "eligible": 99,
+   "figures": 99
+  },
+  "tag:category_axis": {
+   "approved": 116,
+   "auto_figures": 65,
+   "auto_native": 65,
+   "eligible": 116,
+   "figures": 116
+  },
+  "tag:date_axis": {
+   "approved": 73,
+   "auto_figures": 34,
+   "auto_native": 32,
+   "eligible": 75,
+   "figures": 75
+  },
+  "tag:fill": {
+   "approved": 47,
+   "auto_figures": 19,
+   "auto_native": 17,
+   "eligible": 51,
+   "figures": 51
+  },
+  "tag:legend_position": {
+   "approved": 79,
+   "auto_figures": 45,
+   "auto_native": 44,
+   "eligible": 80,
+   "figures": 80
+  },
+  "tag:line_shape": {
+   "approved": 0,
+   "auto_figures": 12,
+   "auto_native": 0,
+   "eligible": 18,
+   "figures": 18
+  },
+  "tag:marker_style": {
+   "approved": 22,
+   "auto_figures": 16,
+   "auto_native": 0,
+   "eligible": 22,
+   "figures": 22
+  },
+  "tag:rich_text": {
+   "approved": 31,
+   "auto_figures": 20,
+   "auto_native": 20,
+   "eligible": 31,
+   "figures": 31
+  }
+ },
+ "tags": {
+  "axis_range": {
+   "approved": true,
+   "carriers": 79,
+   "carriers_by_corpus": {
+    "fixtures": 24,
+    "mocks": 21,
+    "proxy": 15,
+    "realistic": 19
+   },
+   "compared": 79,
+   "counted": 40,
+   "evidence": 55,
+   "evidence_by_corpus": {
+    "mocks": 21,
+    "proxy": 15,
+    "realistic": 19
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 54,
+   "fallback_1%": 55,
+   "mismatches": [],
+   "native_0.1%": 54,
+   "native_1%": 55,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 21,
+    "realistic": 19
+   },
+   "tag": "axis_range",
+   "twin_free": 40,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "bar": {
+   "approved": true,
+   "carriers": 99,
+   "carriers_by_corpus": {
+    "fixtures": 43,
+    "mocks": 15,
+    "realistic": 41
+   },
+   "compared": 99,
+   "counted": 56,
+   "evidence": 56,
+   "evidence_by_corpus": {
+    "mocks": 15,
+    "realistic": 41
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 54,
+   "fallback_1%": 56,
+   "mismatches": [],
+   "native_0.1%": 54,
+   "native_1%": 56,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 15,
+    "realistic": 41
+   },
+   "tag": "bar",
+   "twin_free": 56,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "bar_text": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "bar_text",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "box": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "box",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "category_axis": {
+   "approved": true,
+   "carriers": 116,
+   "carriers_by_corpus": {
+    "fixtures": 51,
+    "mocks": 19,
+    "proxy": 13,
+    "realistic": 33
+   },
+   "compared": 116,
+   "counted": 53,
+   "evidence": 65,
+   "evidence_by_corpus": {
+    "mocks": 19,
+    "proxy": 13,
+    "realistic": 33
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 58,
+   "fallback_1%": 65,
+   "mismatches": [],
+   "native_0.1%": 58,
+   "native_1%": 65,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 20,
+    "realistic": 33
+   },
+   "tag": "category_axis",
+   "twin_free": 53,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "colorbar": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "colorbar",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "colorscale": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "colorscale",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "date_axis": {
+   "approved": true,
+   "carriers": 75,
+   "carriers_by_corpus": {
+    "fixtures": 41,
+    "mocks": 2,
+    "proxy": 4,
+    "realistic": 28
+   },
+   "compared": 75,
+   "counted": 30,
+   "evidence": 32,
+   "evidence_by_corpus": {
+    "mocks": 2,
+    "proxy": 4,
+    "realistic": 26
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 28,
+   "fallback_1%": 32,
+   "mismatches": [],
+   "native_0.1%": 28,
+   "native_1%": 32,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 2,
+    "proxy": 2,
+    "realistic": 26
+   },
+   "tag": "date_axis",
+   "twin_free": 30,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "fill": {
+   "approved": true,
+   "carriers": 51,
+   "carriers_by_corpus": {
+    "fixtures": 32,
+    "mocks": 6,
+    "proxy": 6,
+    "realistic": 7
+   },
+   "compared": 51,
+   "counted": 12,
+   "evidence": 17,
+   "evidence_by_corpus": {
+    "mocks": 5,
+    "proxy": 5,
+    "realistic": 7
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 16,
+   "fallback_1%": 17,
+   "mismatches": [],
+   "native_0.1%": 16,
+   "native_1%": 17,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 5,
+    "realistic": 7
+   },
+   "tag": "fill",
+   "twin_free": 12,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "histogram": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "histogram",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "legend_position": {
+   "approved": true,
+   "carriers": 80,
+   "carriers_by_corpus": {
+    "fixtures": 35,
+    "mocks": 20,
+    "proxy": 17,
+    "realistic": 8
+   },
+   "chrome_text": {
+    "anchors": 1228,
+    "figures": 25,
+    "largest_px": 1.02,
+    "over_0.5px": 29,
+    "over_2px": 0
+   },
+   "compared": 80,
+   "counted": 27,
+   "evidence": 44,
+   "evidence_by_corpus": {
+    "mocks": 20,
+    "proxy": 17,
+    "realistic": 7
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 44,
+   "fallback_1%": 44,
+   "mismatches": [],
+   "native_0.1%": 44,
+   "native_1%": 44,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 20,
+    "realistic": 7
+   },
+   "tag": "legend_position",
+   "twin_free": 27,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "line_shape": {
+   "approved": false,
+   "carriers": 18,
+   "carriers_by_corpus": {
+    "evidence": 5,
+    "fixtures": 6,
+    "mocks": 2,
+    "proxy": 2,
+    "realistic": 3
+   },
+   "compared": 18,
+   "counted": 9,
+   "evidence": 12,
+   "evidence_by_corpus": {
+    "evidence": 5,
+    "mocks": 2,
+    "proxy": 2,
+    "realistic": 3
+   },
+   "evidence_set": 5,
+   "evidence_set_counted": 4,
+   "evidence_set_figures": [
+    "line_shape_1_carshare",
+    "line_shape_2_election",
+    "line_shape_3_experiment",
+    "line_shape_4_iris",
+    "line_shape_5_medals_wide"
+   ],
+   "fallback_0.1%": 12,
+   "fallback_1%": 12,
+   "mismatches": [],
+   "native_0.1%": 12,
+   "native_1%": 12,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 2,
+    "realistic": 3
+   },
+   "tag": "line_shape",
+   "twin_free": 5,
+   "why_not": [
+    "9 evidence sources (5 twin-free, 4 from the evidence set; needs 10)"
+   ],
+   "without_reference": 0
+  },
+  "log_axis": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "log_axis",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "marker_style": {
+   "approved": true,
+   "carriers": 22,
+   "carriers_by_corpus": {
+    "evidence": 5,
+    "fixtures": 6,
+    "mocks": 3,
+    "proxy": 6,
+    "realistic": 2
+   },
+   "compared": 22,
+   "counted": 12,
+   "evidence": 16,
+   "evidence_by_corpus": {
+    "evidence": 5,
+    "mocks": 3,
+    "proxy": 6,
+    "realistic": 2
+   },
+   "evidence_set": 5,
+   "evidence_set_counted": 4,
+   "evidence_set_figures": [
+    "marker_style_1_election",
+    "marker_style_2_experiment",
+    "marker_style_3_iris",
+    "marker_style_4_medals_wide",
+    "marker_style_5_tips"
+   ],
+   "fallback_0.1%": 14,
+   "fallback_1%": 16,
+   "mismatches": [],
+   "native_0.1%": 14,
+   "native_1%": 16,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 3,
+    "proxy": 3,
+    "realistic": 2
+   },
+   "tag": "marker_style",
+   "twin_free": 8,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "rich_text": {
+   "approved": true,
+   "carriers": 31,
+   "carriers_by_corpus": {
+    "fixtures": 11,
+    "mocks": 5,
+    "proxy": 5,
+    "realistic": 10
+   },
+   "chrome_text": {
+    "anchors": 690,
+    "figures": 15,
+    "largest_px": 1.0,
+    "over_0.5px": 27,
+    "over_2px": 0
+   },
+   "compared": 31,
+   "counted": 15,
+   "evidence": 20,
+   "evidence_by_corpus": {
+    "mocks": 5,
+    "proxy": 5,
+    "realistic": 10
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 15,
+   "fallback_1%": 20,
+   "mismatches": [],
+   "native_0.1%": 15,
+   "native_1%": 20,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 5,
+    "realistic": 10
+   },
+   "tag": "rich_text",
+   "twin_free": 15,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "violin": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "violin",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  }
+ },
+ "tags_without_evidence_set": {
+  "axis_range": {
+   "approved": true,
+   "carriers": 79,
+   "carriers_by_corpus": {
+    "fixtures": 24,
+    "mocks": 21,
+    "proxy": 15,
+    "realistic": 19
+   },
+   "compared": 79,
+   "counted": 39,
+   "evidence": 53,
+   "evidence_by_corpus": {
+    "mocks": 20,
+    "proxy": 14,
+    "realistic": 19
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 52,
+   "fallback_1%": 53,
+   "mismatches": [],
+   "native_0.1%": 52,
+   "native_1%": 53,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 20,
+    "realistic": 19
+   },
+   "tag": "axis_range",
+   "twin_free": 39,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "bar": {
+   "approved": true,
+   "carriers": 99,
+   "carriers_by_corpus": {
+    "fixtures": 43,
+    "mocks": 15,
+    "realistic": 41
+   },
+   "compared": 99,
+   "counted": 56,
+   "evidence": 56,
+   "evidence_by_corpus": {
+    "mocks": 15,
+    "realistic": 41
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 54,
+   "fallback_1%": 56,
+   "mismatches": [],
+   "native_0.1%": 54,
+   "native_1%": 56,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 15,
+    "realistic": 41
+   },
+   "tag": "bar",
+   "twin_free": 56,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "bar_text": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "bar_text",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "box": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "box",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "category_axis": {
+   "approved": true,
+   "carriers": 116,
+   "carriers_by_corpus": {
+    "fixtures": 51,
+    "mocks": 19,
+    "proxy": 13,
+    "realistic": 33
+   },
+   "compared": 116,
+   "counted": 53,
+   "evidence": 65,
+   "evidence_by_corpus": {
+    "mocks": 19,
+    "proxy": 13,
+    "realistic": 33
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 58,
+   "fallback_1%": 65,
+   "mismatches": [],
+   "native_0.1%": 58,
+   "native_1%": 65,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 20,
+    "realistic": 33
+   },
+   "tag": "category_axis",
+   "twin_free": 53,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "colorbar": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "colorbar",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "colorscale": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "colorscale",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "date_axis": {
+   "approved": true,
+   "carriers": 75,
+   "carriers_by_corpus": {
+    "fixtures": 41,
+    "mocks": 2,
+    "proxy": 4,
+    "realistic": 28
+   },
+   "compared": 75,
+   "counted": 30,
+   "evidence": 32,
+   "evidence_by_corpus": {
+    "mocks": 2,
+    "proxy": 4,
+    "realistic": 26
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 28,
+   "fallback_1%": 32,
+   "mismatches": [],
+   "native_0.1%": 28,
+   "native_1%": 32,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 2,
+    "proxy": 2,
+    "realistic": 26
+   },
+   "tag": "date_axis",
+   "twin_free": 30,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "fill": {
+   "approved": true,
+   "carriers": 51,
+   "carriers_by_corpus": {
+    "fixtures": 32,
+    "mocks": 6,
+    "proxy": 6,
+    "realistic": 7
+   },
+   "compared": 51,
+   "counted": 12,
+   "evidence": 17,
+   "evidence_by_corpus": {
+    "mocks": 5,
+    "proxy": 5,
+    "realistic": 7
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 16,
+   "fallback_1%": 17,
+   "mismatches": [],
+   "native_0.1%": 16,
+   "native_1%": 17,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 5,
+    "realistic": 7
+   },
+   "tag": "fill",
+   "twin_free": 12,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "histogram": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "histogram",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "legend_position": {
+   "approved": true,
+   "carriers": 80,
+   "carriers_by_corpus": {
+    "fixtures": 35,
+    "mocks": 20,
+    "proxy": 17,
+    "realistic": 8
+   },
+   "chrome_text": {
+    "anchors": 1228,
+    "figures": 25,
+    "largest_px": 1.02,
+    "over_0.5px": 29,
+    "over_2px": 0
+   },
+   "compared": 80,
+   "counted": 27,
+   "evidence": 44,
+   "evidence_by_corpus": {
+    "mocks": 20,
+    "proxy": 17,
+    "realistic": 7
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 44,
+   "fallback_1%": 44,
+   "mismatches": [],
+   "native_0.1%": 44,
+   "native_1%": 44,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 20,
+    "realistic": 7
+   },
+   "tag": "legend_position",
+   "twin_free": 27,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "line_shape": {
+   "approved": false,
+   "carriers": 18,
+   "carriers_by_corpus": {
+    "evidence": 5,
+    "fixtures": 6,
+    "mocks": 2,
+    "proxy": 2,
+    "realistic": 3
+   },
+   "compared": 18,
+   "counted": 5,
+   "evidence": 7,
+   "evidence_by_corpus": {
+    "mocks": 2,
+    "proxy": 2,
+    "realistic": 3
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 7,
+   "fallback_1%": 7,
+   "mismatches": [],
+   "native_0.1%": 7,
+   "native_1%": 7,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 2,
+    "realistic": 3
+   },
+   "tag": "line_shape",
+   "twin_free": 5,
+   "why_not": [
+    "5 evidence sources (5 twin-free, 0 from the evidence set; needs 10)"
+   ],
+   "without_reference": 0
+  },
+  "log_axis": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "log_axis",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  },
+  "marker_style": {
+   "approved": false,
+   "carriers": 22,
+   "carriers_by_corpus": {
+    "evidence": 5,
+    "fixtures": 6,
+    "mocks": 3,
+    "proxy": 6,
+    "realistic": 2
+   },
+   "compared": 22,
+   "counted": 8,
+   "evidence": 11,
+   "evidence_by_corpus": {
+    "mocks": 3,
+    "proxy": 6,
+    "realistic": 2
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 9,
+   "fallback_1%": 11,
+   "mismatches": [],
+   "native_0.1%": 9,
+   "native_1%": 11,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 3,
+    "proxy": 3,
+    "realistic": 2
+   },
+   "tag": "marker_style",
+   "twin_free": 8,
+   "why_not": [
+    "8 evidence sources (8 twin-free, 0 from the evidence set; needs 10)"
+   ],
+   "without_reference": 0
+  },
+  "rich_text": {
+   "approved": true,
+   "carriers": 31,
+   "carriers_by_corpus": {
+    "fixtures": 11,
+    "mocks": 5,
+    "proxy": 5,
+    "realistic": 10
+   },
+   "chrome_text": {
+    "anchors": 690,
+    "figures": 15,
+    "largest_px": 1.0,
+    "over_0.5px": 27,
+    "over_2px": 0
+   },
+   "compared": 31,
+   "counted": 15,
+   "evidence": 20,
+   "evidence_by_corpus": {
+    "mocks": 5,
+    "proxy": 5,
+    "realistic": 10
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 15,
+   "fallback_1%": 20,
+   "mismatches": [],
+   "native_0.1%": 15,
+   "native_1%": 20,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {
+    "mocks": 5,
+    "realistic": 10
+   },
+   "tag": "rich_text",
+   "twin_free": 15,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "violin": {
+   "approved": false,
+   "carriers": 0,
+   "carriers_by_corpus": {},
+   "compared": 0,
+   "counted": 0,
+   "evidence": 0,
+   "evidence_by_corpus": {},
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 0,
+   "fallback_1%": 0,
+   "mismatches": [],
+   "native_0.1%": 0,
+   "native_1%": 0,
+   "native_errors": [],
+   "not_compared": [],
+   "sources_by_corpus": {},
+   "tag": "violin",
+   "twin_free": 0,
+   "why_not": [
+    "no figure carries it natively (the gate refuses it)",
+    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
+    "0 corpus (needs 2; the evidence set is not one)"
+   ],
+   "without_reference": 0
+  }
+ },
+ "untagged_native_errors": []
+}

@@ -1,0 +1,187 @@
+{
+ "figures": {
+  "bench/corpus/evidence/bar_text_1_election.json": {
+   "png": "8318e5b1775434ae33c96c215812c04ec493e0732ab0e56ea71bcc00e51e43b2",
+   "svg": "3de7605a43545ebe199a91a5fe1afdb431cbdfd25151588f08a7f7ea03ab762f"
+  },
+  "bench/corpus/evidence/bar_text_2_experiment.json": {
+   "png": "a0113e8b06d5ca24806fb4ba0b940d0a0126dcf9a326b486f9c8bf5c1042bd63",
+   "svg": "1d05cf7c758db8c58febe888fae43c416bddc847c84a147b1e41e85632ff01cd"
+  },
+  "bench/corpus/evidence/bar_text_3_iris.json": {
+   "png": "4cc44c0c3b842b37418fa112574d8696be6c236da47b751e0e32d6c95b1a4006",
+   "svg": "8d761355faeaf9904c5de09625a3d0d30952ff15c012706a2294fc9e3c4d35af"
+  },
+  "bench/corpus/evidence/bar_text_4_medals_long.json": {
+   "png": "a27a51e6ecb9165ae40a517a748e650bd24fe074fc9e69defee7abf3abfc398e",
+   "svg": "e346f0f26f556f54296fb96c4387c2bc1f64cf8ecbd721dfd59f0f54c72e8da0"
+  },
+  "bench/corpus/evidence/bar_text_5_medals_wide.json": {
+   "png": "3168f470dd6540f5fe48ebfd30879b3a3c47ca00ac59fb9612d4603fd940443f",
+   "svg": "bf72326aa0effe6cbc1c10027512ed4a429e881fd6fd717fdf23b47a0f5d580a"
+  },
+  "bench/corpus/evidence/box_1_election.json": {
+   "png": "04b0ef0a0eefd15c208a894c0cde45ef62f3351ae659c08d90243e8aeae16403",
+   "svg": "c3ef0a20a4a2da1cb2b226a24b5de64e4189f35631b72e8f74a1566892f20b80"
+  },
+  "bench/corpus/evidence/box_2_experiment.json": {
+   "png": "2c5e85497e88a55f7507cbc2375c14f9675704bfe8ea8bdf8b670c0d9cc3c645",
+   "svg": "18039e068892508251afd4d0ce8b762dfb3d1ea33001bb1e0a56a65962b3edfc"
+  },
+  "bench/corpus/evidence/box_3_iris.json": {
+   "png": "1648d8056becac39f78572c8a871db05b7050f347d4c0122232db51143acfb89",
+   "svg": "e34ff67a77d372fff33dc5744fe83ad7d91dfdb7725f603c1a74ea07b0b822e5"
+  },
+  "bench/corpus/evidence/box_4_medals_long.json": {
+   "png": "9804eb76d7f848c86c5cc8d3b6bb2ebf585dcef6669046d88d41a1d7c15473c7",
+   "svg": "8576b5c7328e94c72ec4bb9288829d045f996b4466a31cfaf02d59afbae5fe14"
+  },
+  "bench/corpus/evidence/box_5_medals_wide.json": {
+   "png": "8e98cbfcd85035c2ea1260d9d585e5ffdb3aa5538f95d002a370b5976151a7d5",
+   "svg": "c07738dc2dbb4216c5659074794580794f558038a9028127b12fc143c4150124"
+  },
+  "bench/corpus/evidence/colorbar_1_election.json": {
+   "png": "6deaae0bb9035316a93f7ba69c0283d0e8772a7024074cd329123a64963a416f",
+   "svg": "c5391e1673e698541fee232125380b12baca85063391678cc6cd27a76e874475"
+  },
+  "bench/corpus/evidence/colorbar_2_experiment.json": {
+   "png": "064c2d35426825e514d939f5c3b1933169e62d0e7014a8a52dd6b5602c1cb0d9",
+   "svg": "a0933284cfe0a747bafcfd9d96b35737291cb3907c79ae0977f063ec06cda9ce"
+  },
+  "bench/corpus/evidence/colorbar_3_iris.json": {
+   "png": "25d372169ae7f41b5f94b90ee8849ef85c4db6dd1c8c42125664475477ba8bf7",
+   "svg": "94a49e13e824229f7edade2daabf6733978cb4fa416341a97f4bcc5d2071cef4"
+  },
+  "bench/corpus/evidence/colorbar_4_medals_wide.json": {
+   "png": "7ff1420e448e822d3321dcd9d4db1067d62c4e04dd8567c76cdce63e92a60f24",
+   "svg": "ddba248ee71ad60e044b86c00bfe0499babb0a1a9821337d249d6aaeefbe0515"
+  },
+  "bench/corpus/evidence/colorbar_5_tips.json": {
+   "png": "bc66ab1de8fb664b971ae3c4e9bd801c5c84e2694be58e3af49471357ae22a38",
+   "svg": "b48b06105f0ee5cdc4380c2443dd5ee947694884d66877f88230b60c0a6ab22c"
+  },
+  "bench/corpus/evidence/colorscale_1_carshare.json": {
+   "png": "a12695bd5d759ebe6a1cf7695704b731d4ab54cc1fb722643be971aa8eb693fc",
+   "svg": "1a433251bcbae90ac374c1c60e3872bcb007ae400f90e51e52c1e4f385a2c3d3"
+  },
+  "bench/corpus/evidence/colorscale_2_election.json": {
+   "png": "5a760620fce2457435fc8081dfb0ccfb08ccb284d2ba54d4717f8457f4df5c08",
+   "svg": "9ab6aa31c4acd44e893841abcc44281d4326bbd7b12b01ce52222209cef9cf09"
+  },
+  "bench/corpus/evidence/colorscale_3_experiment.json": {
+   "png": "21edf1238c8ae5d32840027cddc156dd39d49973bdac72147dfa0ef1b119a732",
+   "svg": "f15ed46934367933b64db3ca71ae139d43d137753c9a15c3390ec5b162021024"
+  },
+  "bench/corpus/evidence/colorscale_4_iris.json": {
+   "png": "fee175ba970189ddfcde7e412cd566816ba2f79a1fef7b094151de925ef85715",
+   "svg": "51d624e236408fdf186469dbbca2cd132db5ca783fb9c1bf3477521110fa7600"
+  },
+  "bench/corpus/evidence/colorscale_5_medals_wide.json": {
+   "png": "ad2aede374584e418fd5726cc0ccc5800bf2b8b54e255ba8fdf1ba7d6661cf89",
+   "svg": "845e7082c12dbfaa85d8d55727786970c19768472f38537f8bea88733b8f12cb"
+  },
+  "bench/corpus/evidence/histogram_1_carshare.json": {
+   "png": "43433f6bdd7164bea48223871618d0e808535a0c33066ca1216f9d13bb3b53ce",
+   "svg": "9bb20d07c0b4d9d34dab6a644693380ccc33a5e104196a4f9e9b4aaac2051ab0"
+  },
+  "bench/corpus/evidence/histogram_2_election.json": {
+   "png": "dbbade7498de9083cd9631c975303a582376a9fa1f8a414b73691b18434ab50a",
+   "svg": "a9a3294c558c1bf072fbd2a410922e8710472bdd52123846d46dc260b8729732"
+  },
+  "bench/corpus/evidence/histogram_3_experiment.json": {
+   "png": "7e06c8ff27e07de45be564d1bcc4ec4cd11aee5ad39255044b41633e4f74efb0",
+   "svg": "1523ecee972e3042aa93ef802ed208a5ca26cb1e4a28cac65fa292f30cc41d42"
+  },
+  "bench/corpus/evidence/histogram_4_iris.json": {
+   "png": "18867d59fc65bab5ee1e31cb3b673ff9e6b15e5f4f1142cc1b1c4e5e8519375b",
+   "svg": "870188b49643656d34230f07c2e5257ba4cc4f3a2e83ed7abe70d95f0d53c228"
+  },
+  "bench/corpus/evidence/histogram_5_medals_long.json": {
+   "png": "c71ea4caaae40d8412f0f2804001690c3f7a07b568e56800d736f347b0256495",
+   "svg": "dd6181cc9b9a22d3b818836471c34118c03bba3f13ba20ba61ae16b759f48b43"
+  },
+  "bench/corpus/evidence/line_shape_1_carshare.json": {
+   "png": "32a1d5ac80d251b1e3f6dd987d488f88ceeb485f97969ebbb140f3c051cb5ef9",
+   "svg": "56cc197ec813ab3f81847286de8e48ce5fbd504512600c6a3c97c49c7223242b"
+  },
+  "bench/corpus/evidence/line_shape_2_election.json": {
+   "png": "7029dda59fd305a0d9b1fd4d003ada8eee43090fe7dfec6fe8cc839163518fe4",
+   "svg": "74e21138bc9fe7869f6bb3a9e032cffa1299286e3cb5570329cdb04f5eb39dea"
+  },
+  "bench/corpus/evidence/line_shape_3_experiment.json": {
+   "png": "a338b8233b68fd7f61b5fde0a750533488bf061e04e6adc230341ed646ea49d3",
+   "svg": "71c04d8e35ce74e3a501585735b2ab7cf970ca47610f002a05263a1b9c955b03"
+  },
+  "bench/corpus/evidence/line_shape_4_iris.json": {
+   "png": "c0394173315cb3dfa3e4057511abb5d89d96e9e3ba1ec59f168a17293849e664",
+   "svg": "04b6e5e9fad1e11c0428e4a0641bca82123c799134b42850fe29c12cd11d69f9"
+  },
+  "bench/corpus/evidence/line_shape_5_medals_wide.json": {
+   "png": "e79692ff68dd0c2e736e0cd79f07c0be597bbfed8ab6c8d3499883b9f8ee8372",
+   "svg": "3853485cbd038fab992128f1c1af22a82fc137109442dd9b5108e05e4cbad397"
+  },
+  "bench/corpus/evidence/log_axis_1_carshare.json": {
+   "png": "551ff2eac1d5657a0c3baf62c67e57fc976cc0882eb9584fe7dc1d23fb9a74e0",
+   "svg": "0910959bfca6756df7fa7f3ac408a1255dcdf99c8b555ad58c5c4a5fd36cfc67"
+  },
+  "bench/corpus/evidence/log_axis_2_election.json": {
+   "png": "26cf6f47c3e0619155c42543913558ed7518a23c1d03dd91c59eadbc5915ae75",
+   "svg": "14b01de7a331a3a93c90959f6d30704691dbfc1c80eb9c5442860ab100e3ac82"
+  },
+  "bench/corpus/evidence/log_axis_3_experiment.json": {
+   "png": "96d170aaee24950960fb2103d179333fae89777dd961876ec6bd10e3de3d92a4",
+   "svg": "09c8697e768724d7a167d8da51c97c72a6fe39fd3460a2c7a1ebcc854f4a0c1a"
+  },
+  "bench/corpus/evidence/log_axis_4_iris.json": {
+   "png": "adc90d52df5f0d58f5b4c370dd63d99606c0f305600d6a7512e9ea0b5b42e89e",
+   "svg": "7e1ba305b9be2ef6a65b160899b474121f2c0e6209b53e66626a6ef921a21eb5"
+  },
+  "bench/corpus/evidence/log_axis_5_medals_wide.json": {
+   "png": "46966c8cccb145632867d1d0d8591a7631b66a678adf825c14550a6f7640bc0d",
+   "svg": "0c2affe38df550d71d4ebc01484e7bd5f43b76fbf41887d67e7de5c80d55a138"
+  },
+  "bench/corpus/evidence/marker_style_1_election.json": {
+   "png": "3563c217eca7777a28d75e2cb106dd62feaf2a8f60917efacc41911f47b4735b",
+   "svg": "8f63ca7eab9cb16efe68f2526ecb821d344e15c47a673a069a7b68851d581075"
+  },
+  "bench/corpus/evidence/marker_style_2_experiment.json": {
+   "png": "db8e7ef4acb658d1fca3078e614e547dc73e111f040782dc42c653db5c197d8a",
+   "svg": "7e28ca9b5c26b69bd3a7b5eb4efb56554694d4b1a847802dc78c8b6cbc700bf9"
+  },
+  "bench/corpus/evidence/marker_style_3_iris.json": {
+   "png": "030f4f602f61a3e5e85fc80daa4e19a4d369abf8b8e5d54331d6eca4b1b7f7ea",
+   "svg": "6d79732ccc33c20c0339190041a0306319bb5671bee040b2ac40a3fb74fc2afd"
+  },
+  "bench/corpus/evidence/marker_style_4_medals_wide.json": {
+   "png": "276ab53140ba1aad9dced0239b8f138c66cf9428fdcc725b82953a5ed1e4176e",
+   "svg": "869102713dae32074f964b2262ffb993aafb0d1a5b270c3611a09f9e685dcd41"
+  },
+  "bench/corpus/evidence/marker_style_5_tips.json": {
+   "png": "0c57ce9df3d9710260e0b652e2d304eb12bbca2aea18aadc9fccad279d255293",
+   "svg": "e50b4bada89d6f705a6a1938fd8c694c4b6c4bc877b92447f94af9c58723ed9d"
+  },
+  "bench/corpus/evidence/violin_1_election.json": {
+   "png": "a6e7d8fd2dc6b10d980bfc7d28f072d812a8697cd03f1259e925993662e01370",
+   "svg": "c3d522a7db2cf416900981261c6656aa1285c4b7b2bad05ce4d8cff7dc6a8230"
+  },
+  "bench/corpus/evidence/violin_2_experiment.json": {
+   "png": "238a6d1379489de1588377407215df30d5ab457cf617fa500d13cdcfac508092",
+   "svg": "305082372039bd2470b09ffc9c2de69266383e96b5c07c5771f2a99aa58f991d"
+  },
+  "bench/corpus/evidence/violin_3_iris.json": {
+   "png": "4beb73c7ecf8b5cbb29a54131dd591875ad4360b2de5eb4a20ace8a583062a03",
+   "svg": "fcaaf8450aa996075d95e8143b138185443d9e9cd19dba13cc46183178341e9f"
+  },
+  "bench/corpus/evidence/violin_4_medals_long.json": {
+   "png": "2e6ae9944dc3627c3ff780a3c0cdfe9a75b7a7b9e66d581f281e9cece7379434",
+   "svg": "808bffcb987ea3c00fcca0beba3f1271fef67ab8a3feedf2df87a4138b468aaa"
+  },
+  "bench/corpus/evidence/violin_5_medals_wide.json": {
+   "png": "8e98cbfcd85035c2ea1260d9d585e5ffdb3aa5538f95d002a370b5976151a7d5",
+   "svg": "40b301171035a0438a5f1eb36cd294162625a4b3564eb4a33eb16ab6e4cbfe82"
+  }
+ },
+ "kaleido": "1.5.2",
+ "plotlyjs": "plotly.min.js",
+ "plotlyjs_sha256": "367a0bf2901fce0962aa5eb7b2313b80b09e07fb14a2b19703218717bb21db4f"
+}

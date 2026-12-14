@@ -1,0 +1,277 @@
+{
+ "figures": {
+  "bench/corpus/evidence/bar_text_1_election.json": {
+   "call": "px.bar(px.data.election(), x='winner', y='Coderre', text_auto=True)",
+   "dataset": "election",
+   "sha256": "6057ee91317f401c43b485ea8139935fa01f3715f476e14408cfbdbd85ca8d96",
+   "tag": "bar_text"
+  },
+  "bench/corpus/evidence/bar_text_2_experiment.json": {
+   "call": "px.bar(px.data.experiment(), x='gender', y='experiment_1', text_auto=True)",
+   "dataset": "experiment",
+   "sha256": "5950cadf9d5c1dc0b9acea9b1ba8c4446c178a2b58928317fe6d058e9bea15e6",
+   "tag": "bar_text"
+  },
+  "bench/corpus/evidence/bar_text_3_iris.json": {
+   "call": "px.bar(px.data.iris(), x='species', y='sepal_length', text_auto=True)",
+   "dataset": "iris",
+   "sha256": "2aaf8a0f76e5bd94d2d0badb639a0d66014416d61a9ccfc9991be66a1d13f289",
+   "tag": "bar_text"
+  },
+  "bench/corpus/evidence/bar_text_4_medals_long.json": {
+   "call": "px.bar(px.data.medals_long(), x='nation', y='count', text_auto=True)",
+   "dataset": "medals_long",
+   "sha256": "c3e8f73f61c34d0d7febe1162b9245d73d4c45c814bde4b401e923d2aa3eb504",
+   "tag": "bar_text"
+  },
+  "bench/corpus/evidence/bar_text_5_medals_wide.json": {
+   "call": "px.bar(px.data.medals_wide(), x='nation', y='gold', text_auto=True)",
+   "dataset": "medals_wide",
+   "sha256": "0df264fa4f30368e1c6f14ac7804682ff4c851560efc19082d7a6d5f5b7a9428",
+   "tag": "bar_text"
+  },
+  "bench/corpus/evidence/box_1_election.json": {
+   "call": "px.box(px.data.election(), x='winner', y='Coderre')",
+   "dataset": "election",
+   "sha256": "5319988e5a27157796762abd7d7c745ad8520583455d6905d527c9ab28457da3",
+   "tag": "box"
+  },
+  "bench/corpus/evidence/box_2_experiment.json": {
+   "call": "px.box(px.data.experiment(), x='gender', y='experiment_1')",
+   "dataset": "experiment",
+   "sha256": "90f8e353c3e2dcfd78838f0d24405a42bff92e720c347235a2be8f9f2a71bbca",
+   "tag": "box"
+  },
+  "bench/corpus/evidence/box_3_iris.json": {
+   "call": "px.box(px.data.iris(), x='species', y='sepal_length')",
+   "dataset": "iris",
+   "sha256": "b84e74f1e7a8b870d38685e2280cea418e569ead3980e59cac444832ab86c131",
+   "tag": "box"
+  },
+  "bench/corpus/evidence/box_4_medals_long.json": {
+   "call": "px.box(px.data.medals_long(), x='nation', y='count')",
+   "dataset": "medals_long",
+   "sha256": "89cbec97d06dc61a0ed4a9f3b088f9ee5e3c2a702ac66002f0e47759da010f27",
+   "tag": "box"
+  },
+  "bench/corpus/evidence/box_5_medals_wide.json": {
+   "call": "px.box(px.data.medals_wide(), x='nation', y='gold')",
+   "dataset": "medals_wide",
+   "sha256": "1e1795fbcfe6fad29e5caadb2312fe3a3acb587a2d5a7928b63f380b383b76fe",
+   "tag": "box"
+  },
+  "bench/corpus/evidence/colorbar_1_election.json": {
+   "call": "px.bar(px.data.election(), x='winner', y='Coderre', color='Bergeron')",
+   "dataset": "election",
+   "sha256": "c559a72dc7eabc53972a3ed0f1d0d5833fe04db38b5224d74e5e78bca87eee55",
+   "tag": "colorbar"
+  },
+  "bench/corpus/evidence/colorbar_2_experiment.json": {
+   "call": "px.bar(px.data.experiment(), x='gender', y='experiment_1', color='experiment_2')",
+   "dataset": "experiment",
+   "sha256": "6c83c4ee29b0caa90d679075caa027fd2b5b3830ac0d10de51111ecb37e4d7e4",
+   "tag": "colorbar"
+  },
+  "bench/corpus/evidence/colorbar_3_iris.json": {
+   "call": "px.bar(px.data.iris(), x='species', y='sepal_length', color='sepal_width')",
+   "dataset": "iris",
+   "sha256": "e91e3cba118cefc8e3f2541522021d1dbc548a51c881f584c15ee01d895aa2a3",
+   "tag": "colorbar"
+  },
+  "bench/corpus/evidence/colorbar_4_medals_wide.json": {
+   "call": "px.bar(px.data.medals_wide(), x='nation', y='gold', color='silver')",
+   "dataset": "medals_wide",
+   "sha256": "769a95aba363f1e39d1e393601fd1401c58e2243d60c6f189f160fe3033586eb",
+   "tag": "colorbar"
+  },
+  "bench/corpus/evidence/colorbar_5_tips.json": {
+   "call": "px.bar(px.data.tips(), x='sex', y='total_bill', color='tip')",
+   "dataset": "tips",
+   "sha256": "a920892193e11e8c27041f0c043371f05af3a473cbecf89f8bdb7d6cedc30a3c",
+   "tag": "colorbar"
+  },
+  "bench/corpus/evidence/colorscale_1_carshare.json": {
+   "call": "px.scatter(px.data.carshare(), x='centroid_lat', y='centroid_lon', color='car_hours')",
+   "dataset": "carshare",
+   "sha256": "44b92d8ffd6300731e666c67b8e441a0607e3da55f7881edb6b5366e1903acc0",
+   "tag": "colorscale"
+  },
+  "bench/corpus/evidence/colorscale_2_election.json": {
+   "call": "px.scatter(px.data.election(), x='Coderre', y='Bergeron', color='Joly')",
+   "dataset": "election",
+   "sha256": "71f5b00a11195ee19ee5d9e466bcb9f73b07f6c4d46b5a15331ce5443889689c",
+   "tag": "colorscale"
+  },
+  "bench/corpus/evidence/colorscale_3_experiment.json": {
+   "call": "px.scatter(px.data.experiment(), x='experiment_1', y='experiment_2', color='experiment_3')",
+   "dataset": "experiment",
+   "sha256": "236d9e9175c4157c6d23c809e91b23e68001422f2e93133e8e44df6c5dcb6a72",
+   "tag": "colorscale"
+  },
+  "bench/corpus/evidence/colorscale_4_iris.json": {
+   "call": "px.scatter(px.data.iris(), x='sepal_length', y='sepal_width', color='petal_length')",
+   "dataset": "iris",
+   "sha256": "ead58117c8900f4a070c0ecb848deca1f75e2d93612f43395d662bbc4a779101",
+   "tag": "colorscale"
+  },
+  "bench/corpus/evidence/colorscale_5_medals_wide.json": {
+   "call": "px.scatter(px.data.medals_wide(), x='gold', y='silver', color='bronze')",
+   "dataset": "medals_wide",
+   "sha256": "acfd7372d160b6706521da6d69a84aea47b080f43773462afddbb09c9781f27f",
+   "tag": "colorscale"
+  },
+  "bench/corpus/evidence/histogram_1_carshare.json": {
+   "call": "px.histogram(px.data.carshare(), x='centroid_lat')",
+   "dataset": "carshare",
+   "sha256": "47a1506851e66f77683e14caf8fa840c180137ee84736c193d2374e94021900f",
+   "tag": "histogram"
+  },
+  "bench/corpus/evidence/histogram_2_election.json": {
+   "call": "px.histogram(px.data.election(), x='Coderre')",
+   "dataset": "election",
+   "sha256": "68899f02219e3bb2a0a0cb6184c972d2e62230021099dc3ad1704b478655ec1e",
+   "tag": "histogram"
+  },
+  "bench/corpus/evidence/histogram_3_experiment.json": {
+   "call": "px.histogram(px.data.experiment(), x='experiment_1')",
+   "dataset": "experiment",
+   "sha256": "7404d98eb8ac46246d6b88a5f78b11abb063fed27d6113889a4634cc1f04b6ec",
+   "tag": "histogram"
+  },
+  "bench/corpus/evidence/histogram_4_iris.json": {
+   "call": "px.histogram(px.data.iris(), x='sepal_length')",
+   "dataset": "iris",
+   "sha256": "37f27e08ae2afd26ee68e240c07e64d9408316b2cff2a532da360d2aff360be2",
+   "tag": "histogram"
+  },
+  "bench/corpus/evidence/histogram_5_medals_long.json": {
+   "call": "px.histogram(px.data.medals_long(), x='count')",
+   "dataset": "medals_long",
+   "sha256": "3ea38988b1c7b3d53812ae699e38af35fef246df16e457fafda29e87d4713840",
+   "tag": "histogram"
+  },
+  "bench/corpus/evidence/line_shape_1_carshare.json": {
+   "call": "px.line(px.data.carshare(), x='centroid_lat', y='centroid_lon', line_shape='spline')",
+   "dataset": "carshare",
+   "sha256": "4e32aa8f7b3610bde2b03589a3a4ceb1df6d0c8df4504da111f96e145ba62005",
+   "tag": "line_shape"
+  },
+  "bench/corpus/evidence/line_shape_2_election.json": {
+   "call": "px.line(px.data.election(), x='Coderre', y='Bergeron', line_shape='hv')",
+   "dataset": "election",
+   "sha256": "7e7f2a86087b4de06c77bd86a2e5eed2557b8f7efa94c0fa99d500065b7d8e87",
+   "tag": "line_shape"
+  },
+  "bench/corpus/evidence/line_shape_3_experiment.json": {
+   "call": "px.line(px.data.experiment(), x='experiment_1', y='experiment_2', line_shape='vh')",
+   "dataset": "experiment",
+   "sha256": "d5d3061c47f80fd204660af4484c47a55e7b33cfb3c54cabed817a45333359a1",
+   "tag": "line_shape"
+  },
+  "bench/corpus/evidence/line_shape_4_iris.json": {
+   "call": "px.line(px.data.iris(), x='sepal_length', y='sepal_width', line_shape='hvh')",
+   "dataset": "iris",
+   "sha256": "d7803622858fef42520a85543b639c1e6e1bfcc4a048b3e6614b527eff8859af",
+   "tag": "line_shape"
+  },
+  "bench/corpus/evidence/line_shape_5_medals_wide.json": {
+   "call": "px.line(px.data.medals_wide(), x='gold', y='silver', line_shape='vhv')",
+   "dataset": "medals_wide",
+   "sha256": "c46ab679042ec02418f8df232138e55f20191980faab696543a9123da7f8ccf0",
+   "tag": "line_shape"
+  },
+  "bench/corpus/evidence/log_axis_1_carshare.json": {
+   "call": "px.scatter(px.data.carshare(), x='centroid_lat', y='car_hours', log_y=True)",
+   "dataset": "carshare",
+   "sha256": "b51b830f29c535644bd437c14213286693f52734aca6350c072162e648ffc3a9",
+   "tag": "log_axis"
+  },
+  "bench/corpus/evidence/log_axis_2_election.json": {
+   "call": "px.scatter(px.data.election(), x='Coderre', y='Bergeron', log_y=True)",
+   "dataset": "election",
+   "sha256": "1ae59c8defa31d7866c66f5366ebadb6cd7bdb117c4019cc4dcca4a6759dc0e1",
+   "tag": "log_axis"
+  },
+  "bench/corpus/evidence/log_axis_3_experiment.json": {
+   "call": "px.scatter(px.data.experiment(), x='experiment_1', y='experiment_2', log_y=True)",
+   "dataset": "experiment",
+   "sha256": "f8968ecc6ff99012f8d5031a38ccaac0257bbab78e61c50f78f3a20256e92580",
+   "tag": "log_axis"
+  },
+  "bench/corpus/evidence/log_axis_4_iris.json": {
+   "call": "px.scatter(px.data.iris(), x='sepal_length', y='sepal_width', log_y=True)",
+   "dataset": "iris",
+   "sha256": "7860c6b375d6c4d409eaae6484b3479fa22ee37e03fda428f20dc419870751f3",
+   "tag": "log_axis"
+  },
+  "bench/corpus/evidence/log_axis_5_medals_wide.json": {
+   "call": "px.scatter(px.data.medals_wide(), x='gold', y='silver', log_y=True)",
+   "dataset": "medals_wide",
+   "sha256": "c8ba9972fcc1be84d17c579c4b3d116546a237acb73b5edd592d2df461229fb1",
+   "tag": "log_axis"
+  },
+  "bench/corpus/evidence/marker_style_1_election.json": {
+   "call": "px.scatter(px.data.election(), x='Coderre', y='Bergeron', symbol='winner')",
+   "dataset": "election",
+   "sha256": "a80e8f579e3d39cb93ccc49f96943e59289b9c08d773789ebb47ec613f30fea6",
+   "tag": "marker_style"
+  },
+  "bench/corpus/evidence/marker_style_2_experiment.json": {
+   "call": "px.scatter(px.data.experiment(), x='experiment_1', y='experiment_2', symbol='gender')",
+   "dataset": "experiment",
+   "sha256": "980a220a0d701091eafd6d7db35c746de43883d006cd91374beb52b0329836b2",
+   "tag": "marker_style"
+  },
+  "bench/corpus/evidence/marker_style_3_iris.json": {
+   "call": "px.scatter(px.data.iris(), x='sepal_length', y='sepal_width', symbol='species')",
+   "dataset": "iris",
+   "sha256": "7ce28223ba1a38fcdf15e33c7d1fc2a8fd7e88ac35b0dbde73ba7d578065013a",
+   "tag": "marker_style"
+  },
+  "bench/corpus/evidence/marker_style_4_medals_wide.json": {
+   "call": "px.scatter(px.data.medals_wide(), x='gold', y='silver', symbol='nation')",
+   "dataset": "medals_wide",
+   "sha256": "9a139d2ad69666b2cd2c5af8a47706c92b63cd0baa88c284758f9a8bf11d004e",
+   "tag": "marker_style"
+  },
+  "bench/corpus/evidence/marker_style_5_tips.json": {
+   "call": "px.scatter(px.data.tips(), x='total_bill', y='tip', symbol='sex')",
+   "dataset": "tips",
+   "sha256": "9d902d8bfc1fbf74aef8e47e8dede9f06c270a8789f3b25603869f8b4fdd1ffd",
+   "tag": "marker_style"
+  },
+  "bench/corpus/evidence/violin_1_election.json": {
+   "call": "px.violin(px.data.election(), x='winner', y='Coderre')",
+   "dataset": "election",
+   "sha256": "2a334f63b4f4d1e4bb63f981c401b8863b5b709d7b06b1e5bb6ad7c6ab9ad337",
+   "tag": "violin"
+  },
+  "bench/corpus/evidence/violin_2_experiment.json": {
+   "call": "px.violin(px.data.experiment(), x='gender', y='experiment_1')",
+   "dataset": "experiment",
+   "sha256": "44426c55ea05f96292b6e2d07700d81dff25150a9d6e974c148e4e9fe374bf5b",
+   "tag": "violin"
+  },
+  "bench/corpus/evidence/violin_3_iris.json": {
+   "call": "px.violin(px.data.iris(), x='species', y='sepal_length')",
+   "dataset": "iris",
+   "sha256": "0972341961d5a3312ef5556277cf00347591bb0cc713ceb23bc4f7cfde8e2914",
+   "tag": "violin"
+  },
+  "bench/corpus/evidence/violin_4_medals_long.json": {
+   "call": "px.violin(px.data.medals_long(), x='nation', y='count')",
+   "dataset": "medals_long",
+   "sha256": "44c336bcefe23e22289db82b227ec5181473669fa8fa8d8db5ad0f42588dbfb5",
+   "tag": "violin"
+  },
+  "bench/corpus/evidence/violin_5_medals_wide.json": {
+   "call": "px.violin(px.data.medals_wide(), x='nation', y='gold')",
+   "dataset": "medals_wide",
+   "sha256": "beb89ea7c2489d03b5c22d39448223d37e8177f9f194c117b6535eb7dcf6ba3b",
+   "tag": "violin"
+  }
+ },
+ "numpy": "2.5.3",
+ "pandas": "3.0.5",
+ "plotly": "6.6.0"
+}

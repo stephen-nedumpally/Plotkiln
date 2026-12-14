@@ -89,16 +89,31 @@ gate, 47 of them from the proxy corpus. Run-to-run noise is up to about
   than the fallback. Only the mocks have baselines; the proxy corpus and
   the test figures do not.
 
-### PNG compression (decision D12)
+### PNG compression (decision D12; encoding changed in phase 4, D8)
 
-| Level | Median ms | PNG bytes (median) |
-|---|---|---|
-| fast | 4.8 | 29,530 |
-| balanced (default) | 7.3 | 16,239 |
-| high | 11.4 | 16,486 |
+Since phase 4 (D8) an image whose pixels are all opaque is written as RGB
+instead of RGBA, without demultiplying, and each level uses settings
+measured for opaque charts; images with transparency keep the phase-2
+settings. Pixels are unchanged; PNG bytes changed. Measured 2026-12-14 on
+the 113 native realistic figures, `--route native`, three runs each,
+median; source `bench/results/phase4/d8_png.md`.
 
-`balanced` stays the default: `fast` is quicker but the files are 80%
-larger, and `high` is slower with no gain.
+| Level | Opaque image settings | PNG step median ms (before D8) | PNG bytes median (before D8) |
+|---|---|---|---|
+| fast | fdeflate, adaptive filters | 0.76 (1.17) | 29,719 (31,830) |
+| balanced (default) | zlib level 5, filter Up | 2.54 (4.37) | 17,770 (19,003) |
+| high | zlib level 9, no filter or adaptive, smaller kept | 15.39 (9.40) | 15,966 (19,336) |
+
+`balanced` stays the default. The PNG step takes a little over half its old
+time and files are 6% smaller at the median and 5% in total; no figure grows
+by more than 15%. Level 2 was 0.3 ms faster but grew some figures by up to
+24%, so it was not used. `fast` is faster and slightly smaller than before
+(filter Up alone would halve its time again but double the files); `high`
+gives the smallest files, about 10% under `balanced`, at 6 times its time.
+
+Phase 2's measurement (RGBA, adaptive filters, native proxy set) was fast
+4.8 ms and 29,530 B, balanced 7.3 ms and 16,239 B, high 11.4 ms and
+16,486 B (`bench/results/phase2/native-bench.md`).
 
 ### Fallback memory over a long run (decision D13)
 
@@ -307,6 +322,7 @@ machine above.
 
 | Run | Date | Notes |
 |---|---|---|
+| `phase4/d8_png.md` | 2026-12-14 | PNG encoding (D8): opaque images as RGB; settings per compression level chosen by measurement on the realistic corpus; pixels unchanged. |
 | `phase3` | 2026-12-13 | `auto` and native per tag on the realistic corpus; approvals. Measured again after the phase-3 review (B1 to B11 in `docs/reviews/phase-03.md`): three runs per batch row, stricter approval tool, axis-line anchors. |
 | `phase2` | 2026-12-13 | Native route: speed, accuracy, compression, memory; fallback memory budget. Reworked after the phase-2 review (B1 to B12 in `docs/reviews/phase-02.md`): targets judged on the proxy corpus, not on the test figures. |
 | `phase1-rerun` | 2026-12-13 | First valid comparison. Same plotly.js for both, PSS memory, separate timing and memory passes. |

@@ -24,3 +24,5 @@ __pycache__/
 /bench/results/*/logs/
 /bench/results/*/corpus_with_warmup.txt
 /bench/corpus/realistic_refs/
+/bench/corpus/proxy_refs/
+/bench/corpus/evidence_refs/
