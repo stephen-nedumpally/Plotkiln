@@ -1,6 +1,5 @@
-//! Trace defaults for scatter traces: ports of src/plots/plots.js
-//! `supplyDataDefaults` (colour counting, the trace templater) and
-//! `supplyTraceDefaults`, and of src/traces/scatter `defaults.js`,
+//! Trace defaults for scatter traces: ports of src/traces/scatter
+//! `defaults.js`, `cross_trace_defaults.js`,
 //! `xy_defaults.js`, `marker_defaults.js`, `line_defaults.js`,
 //! `line_shape_defaults.js`, `stack_defaults.js`, `period_defaults.js`,
 //! src/components/errorbars/defaults.js (the `visible` decision) and
@@ -11,7 +10,7 @@
 
 use serde_json::Value;
 
-use super::layout::Globals;
+use super::trace::{Common, TraceOut};
 use super::{fail, js_str, num, truthy, Co, Gate, Gated};
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
@@ -19,10 +18,9 @@ use crate::native::convert::clean_junk;
 use crate::native::dates::{date_time_2ms, DateMs};
 use crate::native::model::{
     AxisType, Column, Fill, GroupNorm, LineShape, MarkerSize, Mode, Orientation, PerPoint, Scatter,
-    StackOpts, Trace, Visible,
+    StackOpts, Trace,
 };
 use crate::native::reason;
-use crate::native::schema::Table;
 use crate::native::symbols::{self, symbol_number};
 use crate::native::tags::Tag;
 
@@ -30,139 +28,12 @@ use crate::native::tags::Tag;
 /// `lines` alone.
 const PTS_LINESONLY: usize = 20;
 
-/// One entry of `gd._fullData` as later steps need it.
-#[derive(Debug)]
-pub(crate) struct TraceOut<'a> {
-    /// `trace.index`.
-    pub index: usize,
-    /// `traceOut.visible` truthy after defaults (true or legendonly).
-    pub visible: bool,
-    /// `traceOut.showlegend`.
-    pub showlegend: bool,
-    /// `trace._input.showlegend === true`.
-    pub input_showlegend_true: bool,
-    /// `traceOut.legendgroup`.
-    pub legendgroup: String,
-    /// `traceOut.x` (the coerced array) for axis autotype and category
-    /// order. Set for every trace with `visible` truthy, also one whose
-    /// `_length` is 0 (plotly.js turns it invisible after coercing `x`).
-    pub x: Option<&'a Vec<Value>>,
-    /// `traceOut.y`.
-    pub y: Option<&'a Vec<Value>>,
-    /// `traceOut.x0` truthy (autotype reads it when `x` is missing).
-    pub x0: Option<Value>,
-    /// `traceOut.y0`.
-    pub y0: Option<Value>,
-    /// The trace as the native renderer draws it (visible traces only).
-    pub drawn: Option<Trace>,
-    /// The position axis of an `'oriented'` (bar) trace: `'y'` for
-    /// `orientation: 'h'`, else `'x'` (also when the trace is invisible or
-    /// `_length` is 0, where orientation was never coerced). Cartesian
-    /// layout_defaults.js turns grid lines off by default there (`noGrids`).
-    pub position_axis: Option<char>,
-}
-
-/// `traceTemplater`: the template lists per trace type, each with its own
-/// counter.
-struct Templater<'a> {
-    data: Option<&'a Value>,
-    counts: std::collections::HashMap<String, usize>,
-}
-
-impl<'a> Templater<'a> {
-    fn new(data_template: Option<&'a Value>) -> Templater<'a> {
-        Templater {
-            data: data_template,
-            counts: std::collections::HashMap::new(),
-        }
-    }
-
-    /// Port of plot_template.js `traceTemplater` `newTrace`: the template
-    /// item for the next trace of type `ty`, cycling through
-    /// `template.data[ty]`.
-    fn next(&mut self, ty: &str) -> Option<&'a Value> {
-        let list = self
-            .data
-            .and_then(|d| d.get(ty))
-            .and_then(Value::as_array)
-            .filter(|a| !a.is_empty())?;
-        let count = self.counts.entry(ty.to_string()).or_insert(0);
-        let item = &list[*count % list.len()];
-        *count += 1;
-        item.is_object().then_some(item)
-    }
-}
-
-/// Port of `plots.supplyDataDefaults` / `supplyTraceDefaults` for scatter
-/// and bar traces.
-pub(crate) fn data<'a>(
-    gate: &mut Gate,
-    data: &'a [Value],
-    data_template: Option<&'a Value>,
-    bases: &'a [String],
-    globals: &Globals,
-) -> Gated<Vec<TraceOut<'a>>> {
-    let mut templater = Templater::new(data_template);
-    let mut color_cnt = 0usize;
-    let mut stacks = StackState::default();
-    let mut out: Vec<TraceOut<'a>> = Vec::with_capacity(data.len());
-    for (i, trace_in) in data.iter().enumerate() {
-        if !trace_in.is_object() {
-            return fail(reason::UNSUPPORTED_VALUE, bases[i].clone());
-        }
-        let ty = trace_in
-            .get("type")
-            .and_then(Value::as_str)
-            .unwrap_or("scatter");
-        let table = match ty {
-            "scatter" => Table::Scatter,
-            "bar" => Table::Bar,
-            _ => return fail(reason::TRACE_TYPE, format!("{}.type", bases[i])),
-        };
-        let template = templater.next(ty);
-        let co = Co::new(trace_in, template, table, &bases[i]);
-        co.mark_read(gate, "type");
-        if ty == "bar" {
-            gate.feature(Tag::Bar, &co.path("type"))?;
-        }
-        let t = trace_defaults(gate, &co, ty, i, color_cnt, globals, &mut stacks)?;
-        // `if(fullTrace._input.visible !== false) colorCnt++;`
-        if trace_in.get("visible") != Some(&Value::Bool(false)) {
-            color_cnt += 1;
-        }
-        // stack_defaults.js: an `orientation` found after the group's first
-        // trace changes the default fill of the traces before it.
-        if let Some((members, fill)) = stacks.reset.take() {
-            for m in members {
-                if let Some(Trace::Scatter(sc)) = &mut out[m].drawn {
-                    // `if(trace2._input.fill !== trace2.fill)`
-                    if data[m].get("fill") != Some(&Value::from(sc.fill.as_str())) {
-                        sc.fill = fill;
-                    }
-                }
-            }
-        }
-        out.push(t);
-    }
-    // Every trace of a group uses the group's options as the last trace
-    // left them (`layout._scatterStackOpts`).
-    for t in &mut out {
-        if let Some(Trace::Scatter(sc)) = &mut t.drawn {
-            if let Some(st) = &mut sc.stack {
-                *st = stacks.opts(&st.group);
-            }
-        }
-    }
-    cross_trace_defaults(&mut out);
-    Ok(out)
-}
-
 /// Port of src/traces/scatter/cross_trace_defaults.js (`scattermode` is
 /// `'overlay'`): a scatter trace filled to zero or to the next trace has no
 /// `opacity` (its group and legend item get none), nor does the scatter
 /// trace before one filled `tonexty` or `tonextx`. Traces with `visible:
 /// false` have no axes there, so they are skipped.
-fn cross_trace_defaults(out: &mut [TraceOut<'_>]) {
+pub(super) fn cross_trace_defaults(out: &mut [TraceOut<'_>]) {
     for i in 0..out.len() {
         let Some(Trace::Scatter(si)) = &mut out[i].drawn else {
             continue;
@@ -194,7 +65,7 @@ pub(super) struct StackState {
     groups: Vec<StackGroup>,
     /// Set when a trace's `orientation` reset the fill default: the earlier
     /// traces of its group (data indices) and their new default fill.
-    reset: Option<(Vec<usize>, Fill)>,
+    pub(super) reset: Option<(Vec<usize>, Fill)>,
 }
 
 /// One stack group's options.
@@ -287,7 +158,7 @@ impl StackState {
     }
 
     /// The options of group `name` as they stand.
-    fn opts(&self, name: &str) -> StackOpts {
+    pub(super) fn opts(&self, name: &str) -> StackOpts {
         let g = self
             .groups
             .iter()
@@ -300,181 +171,6 @@ impl StackState {
             interpolate: g.interpolate,
         }
     }
-}
-
-fn trace_defaults<'a>(
-    gate: &mut Gate,
-    co: &Co<'a>,
-    ty: &str,
-    index: usize,
-    color_index: usize,
-    globals: &Globals,
-    stacks: &mut StackState,
-) -> Gated<TraceOut<'a>> {
-    let colorway = &globals.colorway;
-    let default_color = colorway[color_index % colorway.len()].clone();
-
-    let visible_v = co.coerce(gate, "visible", None);
-    let name = js_str(&co.coerce(gate, "name", Some(Value::from(format!("trace {index}")))));
-
-    let xaxis = js_str(&co.coerce(gate, "xaxis", None));
-    let yaxis = js_str(&co.coerce(gate, "yaxis", None));
-    if xaxis != "x" {
-        return fail(reason::SUBPLOT, co.path("xaxis"));
-    }
-    if yaxis != "y" {
-        return fail(reason::SUBPLOT, co.path("yaxis"));
-    }
-
-    let mut t = TraceOut {
-        index,
-        visible: false,
-        showlegend: false,
-        input_showlegend_true: co.peek("showlegend") == Some(&Value::Bool(true)),
-        legendgroup: String::new(),
-        x: None,
-        y: None,
-        x0: None,
-        y0: None,
-        drawn: None,
-        position_axis: None,
-    };
-
-    if !truthy(&visible_v) {
-        // plotly.js reads nothing else of an invisible trace, but it still
-        // coerces `xaxis`/`yaxis` ("even invisible traces make their
-        // would-be subplots visible"), so cartesian layout_defaults puts an
-        // invisible bar's position axis on `noGrids`. `orientation` is never
-        // coerced for it, so that axis is always x.
-        if ty == "bar" {
-            t.position_axis = Some('x');
-        }
-        co.consume_all(gate);
-        return Ok(t);
-    }
-    let visible = if visible_v == "legendonly" {
-        Visible::LegendOnly
-    } else {
-        Visible::Yes
-    };
-
-    // showLegend traits (`Registry.traceIs(traceOut, 'showLegend')`).
-    let showlegend = truthy(&co.coerce(gate, "showlegend", None));
-    let legend = js_str(&co.coerce(gate, "legend", None));
-    if legend != "legend" {
-        return fail(reason::LEGEND_LAYOUT, co.path("legend"));
-    }
-    // `trace.legendwidth || legend.entrywidth` (undefined when unset).
-    if co.peek("legendwidth").is_some() {
-        gate.feature(Tag::LegendPosition, &co.path("legendwidth"))?;
-    }
-    let legendwidth = num(&co.coerce(gate, "legendwidth", None));
-    let legendwidth = if legendwidth.is_nan() {
-        0.0
-    } else {
-        legendwidth
-    };
-    let legendgroup = js_str(&co.coerce(gate, "legendgroup", None));
-    let group_title = js_str(&co.coerce(gate, "legendgrouptitle.text", None));
-    if !group_title.is_empty() {
-        return fail(reason::LEGEND_LAYOUT, co.path("legendgrouptitle.text"));
-    }
-    // Group title fonts are coerced by the legend only for shown traces,
-    // and drawn only with a group title.
-    co.skip(gate, "legendgrouptitle");
-    let legendrank = num(&co.coerce(gate, "legendrank", None));
-
-    // ---- the module's supplyDefaults ----
-    let (xy, drawn) = if ty == "bar" {
-        let (xy, b) = super::bar::bar_defaults(gate, co, &default_color, visible)?;
-        (xy, b.map(Module::Bar))
-    } else {
-        let (xy, sd) = scatter_defaults(gate, co, &default_color, index, stacks)?;
-        (xy, sd.map(Module::Scatter))
-    };
-    t.x = xy.x;
-    t.y = xy.y;
-    t.x0 = xy.x0;
-    t.y0 = xy.y0;
-    if ty == "bar" {
-        t.position_axis = Some(match &drawn {
-            Some(Module::Bar(b)) if b.orientation == Orientation::H => 'y',
-            _ => 'x',
-        });
-    }
-
-    let Some(md) = drawn else {
-        // `if(!len) traceOut.visible = false;` then return: nothing else is
-        // read. Opacity and hover are still coerced by supplyTraceDefaults.
-        co.coerce(gate, "opacity", None);
-        co.consume_all(gate);
-        return Ok(t);
-    };
-
-    let opacity = num(&co.coerce(gate, "opacity", None));
-
-    // selectedpoints: coerced for modules with selectPoints.
-    if co.peek("selectedpoints").is_some() {
-        return fail(reason::TRACE_FEATURE, co.path("selectedpoints"));
-    }
-
-    t.visible = true;
-    t.showlegend = showlegend;
-    t.legendgroup = legendgroup.clone();
-    let common = super::bar::Common {
-        index,
-        visible,
-        name,
-        showlegend,
-        legendgroup,
-        legendrank,
-        legendwidth,
-        opacity,
-    };
-    t.drawn = Some(match md {
-        Module::Bar(b) => Trace::Bar(b.finish(common)),
-        Module::Scatter(sd) => Trace::Scatter(Scatter {
-            index,
-            visible: common.visible,
-            name: common.name,
-            showlegend,
-            legendgroup: common.legendgroup,
-            legendrank,
-            legendwidth,
-            len: sd.len,
-            x: sd.x,
-            y: sd.y,
-            mode: sd.mode,
-            opacity: Some(opacity),
-            marker_symbol: sd.marker_symbol,
-            marker_color: sd.marker_color,
-            marker_opacity: sd.marker_opacity,
-            marker_size: sd.marker_size,
-            marker_sizeref: sd.marker_sizeref,
-            marker_sizemin: sd.marker_sizemin,
-            marker_sizemode_area: sd.marker_sizemode_area,
-            marker_line_width: sd.marker_line_width,
-            marker_line_color: sd.marker_line_color,
-            line_color: sd.line_color,
-            line_width: sd.line_width,
-            line_dash: sd.line_dash,
-            line_shape: sd.line_shape,
-            line_smoothing: sd.line_smoothing,
-            line_simplify: sd.line_simplify,
-            connectgaps: sd.connectgaps,
-            line_backoff: sd.line_backoff_auto,
-            fill: sd.fill,
-            fillcolor: sd.fillcolor,
-            stack: sd.stack,
-        }),
-    });
-    Ok(t)
-}
-
-/// What a module's `supplyDefaults` filled in.
-enum Module {
-    Scatter(ScatterDefaults),
-    Bar(super::bar::BarDefaults),
 }
 
 /// What xy_defaults.js leaves on the trace, also when `_length` is 0.
@@ -518,7 +214,7 @@ impl XyIn<'_> {
 }
 
 /// What `scatter_defaults` fills in.
-struct ScatterDefaults {
+pub(super) struct ScatterDefaults {
     len: usize,
     x: Column,
     y: Column,
@@ -543,6 +239,46 @@ struct ScatterDefaults {
     fill: Fill,
     fillcolor: String,
     stack: Option<StackOpts>,
+}
+
+impl ScatterDefaults {
+    /// The scatter trace.
+    pub(super) fn finish(self, c: Common) -> Scatter {
+        Scatter {
+            index: c.index,
+            visible: c.visible,
+            name: c.name,
+            showlegend: c.showlegend,
+            legendgroup: c.legendgroup,
+            legendrank: c.legendrank,
+            legendwidth: c.legendwidth,
+            len: self.len,
+            x: self.x,
+            y: self.y,
+            mode: self.mode,
+            opacity: Some(c.opacity),
+            marker_symbol: self.marker_symbol,
+            marker_color: self.marker_color,
+            marker_opacity: self.marker_opacity,
+            marker_size: self.marker_size,
+            marker_sizeref: self.marker_sizeref,
+            marker_sizemin: self.marker_sizemin,
+            marker_sizemode_area: self.marker_sizemode_area,
+            marker_line_width: self.marker_line_width,
+            marker_line_color: self.marker_line_color,
+            line_color: self.line_color,
+            line_width: self.line_width,
+            line_dash: self.line_dash,
+            line_shape: self.line_shape,
+            line_smoothing: self.line_smoothing,
+            line_simplify: self.line_simplify,
+            connectgaps: self.connectgaps,
+            line_backoff: self.line_backoff_auto,
+            fill: self.fill,
+            fillcolor: self.fillcolor,
+            stack: self.stack,
+        }
+    }
 }
 
 /// Port of src/traces/scatter/xy_defaults.js (and the calendars
@@ -657,7 +393,7 @@ pub(super) fn error_bar_defaults(gate: &mut Gate, co: &Co, code: &'static str) -
 
 /// Port of src/traces/scatter/defaults.js `supplyDefaults`. `None` when
 /// the trace has no points (plotly.js sets `visible: false`).
-fn scatter_defaults<'a>(
+pub(super) fn scatter_defaults<'a>(
     gate: &mut Gate,
     co: &Co<'a>,
     default_color: &str,
@@ -975,6 +711,8 @@ pub(crate) fn check_columns(traces: &[TraceOut], x: AxisType, y: AxisType) -> Ga
         ] {
             let path = format!("data[{}].{letter}", t.index);
             match kind {
+                // log axes are not admitted yet (phase 4, D3)
+                AxisType::Log => return fail(reason::AXIS_TYPE, path),
                 AxisType::Linear => {
                     let Some(Column::Values(a)) = drawn_col else {
                         continue;

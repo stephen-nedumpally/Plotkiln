@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 
 use crate::native::color;
-use crate::native::draw::{num, Document, Group, Node};
+use crate::native::draw::{num, Document, Group, LinearGradient, Node};
 use crate::native::jsnum::js_string;
 
 /// The SVG text of `doc`. Points of one trace that repeat the same fill
@@ -34,9 +34,9 @@ fn write_doc(doc: &Document, share: bool) -> String {
         bg.color,
         bg.opacity_text()
     );
-    if !doc.clips.is_empty() {
+    if !doc.defs.is_empty() {
         s.push_str("<defs>");
-        for c in &doc.clips {
+        for c in &doc.defs.clips {
             let _ = write!(
                 s,
                 r#"<clipPath id="{}"><rect x="{}" y="{}" width="{}" height="{}"/></clipPath>"#,
@@ -46,6 +46,9 @@ fn write_doc(doc: &Document, share: bool) -> String {
                 num(c.width),
                 num(c.height)
             );
+        }
+        for g in &doc.defs.gradients {
+            linear_gradient(&mut s, g);
         }
         s.push_str("</defs>");
     }
@@ -58,6 +61,32 @@ fn write_doc(doc: &Document, share: bool) -> String {
     }
     s.push_str("</svg>");
     s
+}
+
+/// `<linearGradient>` with its stops, attributes in the order
+/// `gradientWithBounds` sets them.
+fn linear_gradient(s: &mut String, g: &LinearGradient) {
+    s.push_str("<linearGradient");
+    attr(s, "x1", &g.x1);
+    attr(s, "y1", &g.y1);
+    attr(s, "x2", &g.x2);
+    attr(s, "y2", &g.y2);
+    let units = if g.user_space {
+        "userSpaceOnUse"
+    } else {
+        "objectBoundingBox"
+    };
+    attr(s, "gradientUnits", units);
+    attr(s, "id", &g.id);
+    s.push('>');
+    for st in &g.stops {
+        s.push_str("<stop");
+        attr(s, "offset", &st.offset);
+        attr(s, "stop-color", &st.color);
+        attr(s, "stop-opacity", &js_string(st.opacity));
+        s.push_str("/>");
+    }
+    s.push_str("</linearGradient>");
 }
 
 fn attr(s: &mut String, name: &str, value: &str) {
@@ -432,7 +461,46 @@ fn escape_into(out: &mut String, v: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::native::draw::Path;
+    use crate::native::draw::{Defs, GradientStop, Path};
+
+    #[test]
+    fn defs_hold_gradients_and_vanish_when_empty() {
+        let mut doc = Document {
+            width: 10.0,
+            height: 10.0,
+            paper_bgcolor: "#fff".into(),
+            defs: Defs::default(),
+            children: Vec::new(),
+        };
+        assert!(!write(&doc).contains("<defs>"));
+        doc.defs.gradients.push(LinearGradient {
+            id: "g1-cb".into(),
+            x1: "0%".into(),
+            y1: "100%".into(),
+            x2: "0%".into(),
+            y2: "0%".into(),
+            user_space: false,
+            stops: vec![
+                GradientStop {
+                    offset: "0%".into(),
+                    color: "rgb(0, 0, 255)".into(),
+                    opacity: 1.0,
+                },
+                GradientStop {
+                    offset: "100%".into(),
+                    color: "rgb(255, 0, 0)".into(),
+                    opacity: 0.5,
+                },
+            ],
+        });
+        let svg = write(&doc);
+        assert!(svg.contains(concat!(
+            r#"<defs><linearGradient x1="0%" y1="100%" x2="0%" y2="0%" gradientUnits="objectBoundingBox" id="g1-cb">"#,
+            r#"<stop offset="0%" stop-color="rgb(0, 0, 255)" stop-opacity="1"/>"#,
+            r#"<stop offset="100%" stop-color="rgb(255, 0, 0)" stop-opacity="0.5"/>"#,
+            "</linearGradient></defs>"
+        )));
+    }
 
     fn point(style: &str) -> Node {
         Node::Path(Path {

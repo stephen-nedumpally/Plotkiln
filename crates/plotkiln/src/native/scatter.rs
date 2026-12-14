@@ -36,18 +36,16 @@
 //! marker symbols with a backoff (arrows), which the gate refuses when lines
 //! are drawn, so `applyBackoff` never moves a point and is not ported.
 
+use crate::native::autorange::{find_extremes, ExtremeOpts, ExtremesAxis, Pad};
 use crate::native::convert::make_calcdata;
 use crate::native::draw::{num, Group, Node, Path, Style};
-use crate::native::geom::{AxisGeom, Bound, Extremes};
+use crate::native::geom::{AxisGeom, Extremes};
 use crate::native::jsnum::js_round;
 use crate::native::model::{
     Axis, AxisType, Fill, GroupNorm, LineShape, MarkerSize, Orientation, PerPoint, Scatter,
     StackOpts, Trace,
 };
 use crate::native::symbols::{is_open, make_point_path};
-
-/// `FP_SAFE` in src/constants/numerical.ts: `Number.MAX_VALUE * 1e-4`.
-const FP_SAFE: f64 = f64::MAX * 1e-4;
 
 /// `minTolerance` in src/traces/scatter/constants.ts.
 const MIN_TOLERANCE: f64 = 0.2;
@@ -158,15 +156,6 @@ fn is_numeric(x: f64) -> bool {
 // ---------------------------------------------------------------------------
 // calc
 
-/// `ppad` as `calcMarkerSize` returns it.
-#[derive(Clone, Debug, PartialEq)]
-pub(crate) enum Ppad {
-    /// One padding for every point.
-    Scalar(f64),
-    /// One padding per point (bubble charts).
-    Array(Vec<f64>),
-}
-
 /// `getStackOpts` (src/traces/scatter/calc.js): the trace's stack group
 /// options when it has one and the group's size axis is linear (stacking
 /// needs a numeric axis; the native route has no log axes).
@@ -199,17 +188,8 @@ pub(crate) fn calc(trace: &Scatter, xa: &Axis, ya: &Axis, ctx: CalcCtx) -> Trace
     }
 
     let ppad = calc_marker_size(trace, serieslen);
-    let linear = [xa.kind == AxisType::Linear, ya.kind == AxisType::Linear];
-    let (xe, ye) = calc_axis_expansion(
-        trace,
-        x,
-        y,
-        ppad,
-        ctx.first_scatter,
-        None,
-        serieslen,
-        linear,
-    );
+    let axes = [ExtremesAxis::of(xa), ExtremesAxis::of(ya)];
+    let (xe, ye) = calc_axis_expansion(trace, x, y, ppad, ctx.first_scatter, None, serieslen, axes);
 
     let points = (0..serieslen)
         .map(|i| match (x[i], y[i]) {
@@ -330,7 +310,7 @@ pub(crate) fn cross_trace_calc(
     calcs: &mut [Option<TraceCalc>],
     stacked: &[(usize, &StackOpts)],
     first: &[bool],
-    linear: [bool; 2],
+    axes: [ExtremesAxis; 2],
 ) {
     // `for(var stackGroup in subplotStackOpts)`: groups are independent.
     let mut names: Vec<&str> = Vec::new();
@@ -346,7 +326,7 @@ pub(crate) fn cross_trace_calc(
             .map(|(i, st)| (*i, *st))
             .collect();
         let opts = members[0].1;
-        stack_group(traces, calcs, &members, opts, first, linear);
+        stack_group(traces, calcs, &members, opts, first, axes);
     }
 }
 
@@ -357,7 +337,7 @@ fn stack_group(
     members: &[(usize, &StackOpts)],
     opts: &StackOpts,
     first: &[bool],
-    linear: [bool; 2],
+    axes: [ExtremesAxis; 2],
 ) {
     let interpolate = opts.interpolate;
     let is_v = opts.orientation == Orientation::V;
@@ -434,9 +414,9 @@ fn stack_group(
             .as_scatter()
             .expect("a stacked trace is a scatter trace");
         let mut ppad = calc_marker_size(trace, trace.len);
-        if let (Some(Ppad::Scalar(p)), true) = (&ppad, has_any_blanks[m]) {
+        if let (Some(Pad::Scalar(p)), true) = (&ppad, has_any_blanks[m]) {
             let p = *p;
-            ppad = Some(Ppad::Array(
+            ppad = Some(Pad::Array(
                 cd.iter().map(|q| if q.gap { 0.0 } else { p }).collect(),
             ));
         }
@@ -454,7 +434,7 @@ fn stack_group(
             first[idx],
             Some(opts.orientation),
             len,
-            linear,
+            axes,
         );
         let c = calcs[idx].as_mut().expect("a stacked trace has a calc");
         c.x = xe;
@@ -530,7 +510,7 @@ fn merge_array_cast_positive(a: &[Option<f64>], len: usize) -> Vec<Option<f64>> 
 
 /// Port of src/traces/scatter/calc.js `calcMarkerSize`: the pixel padding
 /// each marker needs (`None` without markers).
-fn calc_marker_size(trace: &Scatter, serieslen: usize) -> Option<Ppad> {
+fn calc_marker_size(trace: &Scatter, serieslen: usize) -> Option<Pad> {
     if !trace.mode.markers {
         return None;
     }
@@ -549,57 +529,45 @@ fn calc_marker_size(trace: &Scatter, serieslen: usize) -> Option<Ppad> {
     match &trace.marker_size {
         // `ax.makeCalcdata(trace.marker, 'size')` on a linear axis:
         // `cleanNumber` per entry, `marker.size.length` long.
-        MarkerSize::Array(s) => Some(Ppad::Array(
+        MarkerSize::Array(s) => Some(Pad::Array(
             (0..serieslen)
                 .map(|i| marker_trans(s.get(i).copied().flatten()))
                 .collect(),
         )),
-        MarkerSize::Scalar(v) => Some(Ppad::Scalar(marker_trans(Some(*v)))),
+        MarkerSize::Scalar(v) => Some(Pad::Scalar(marker_trans(Some(*v)))),
     }
-}
-
-/// Options of `findExtremes` that scatter sets.
-pub(crate) struct ExtremeOpts {
-    /// `padded`.
-    pub padded: bool,
-    /// `ppad`.
-    pub ppad: Option<Ppad>,
-    /// `tozero` (fills to zero and stacks; bars set it for their size
-    /// axis).
-    pub tozero: bool,
 }
 
 /// Port of src/traces/scatter/calc.js `calcAxisExpansion` for a trace with
 /// no text and no error bars. `serieslen` is `trace._length`, which only
 /// decides whether the trace is open-ended (`x` and `y` may be longer or
-/// shorter on the first trace of a stack). `linear` says whether the x and
-/// y axes are linear: plotly.js's `findExtremes` honours `tozero` only there
-/// (autorange.js: `opts.tozero && (ax.type === 'linear' || ax.type === '-')`).
+/// shorter on the first trace of a stack). `axes` are the x and y axes as
+/// `findExtremes` reads them (it honours `tozero` on linear axes only).
 #[allow(clippy::too_many_arguments)]
 fn calc_axis_expansion(
     trace: &Scatter,
     x: &[Option<f64>],
     y: &[Option<f64>],
-    ppad: Option<Ppad>,
+    ppad: Option<Pad>,
     first_scatter: bool,
     stack_orientation: Option<Orientation>,
     serieslen: usize,
-    linear: [bool; 2],
+    axes: [ExtremesAxis; 2],
 ) -> (Extremes, Extremes) {
     // `if(ppad) xOptions.ppad = yOptions.ppad = ppad;`
     let ppad = match ppad {
-        Some(Ppad::Scalar(v)) if !truthy(v) => None,
+        Some(Pad::Scalar(v)) if !truthy(v) => None,
         p => p,
     };
     let mut x_opts = ExtremeOpts {
         padded: true,
         ppad: ppad.clone(),
-        tozero: false,
+        ..ExtremeOpts::default()
     };
     let mut y_opts = ExtremeOpts {
         padded: true,
         ppad,
-        tozero: false,
+        ..ExtremeOpts::default()
     };
     let fill = trace.fill;
     // `x[0] !== x[serieslen - 1]`: undefined past the end of the array.
@@ -621,7 +589,7 @@ fn calc_axis_expansion(
         // no error bars or text: x is tight for a fill to y or without
         // markers
         x_opts.padded = false;
-        x_opts.ppad = Some(Ppad::Scalar(0.0));
+        x_opts.ppad = Some(Pad::Scalar(0.0));
     }
 
     if open_ended
@@ -634,149 +602,16 @@ fn calc_axis_expansion(
         // tight y: any x fill
         y_opts.padded = false;
     }
-    x_opts.tozero &= linear[0];
-    y_opts.tozero &= linear[1];
-    (find_extremes(x, &x_opts), find_extremes(y, &y_opts))
+    (
+        find_extremes(&axes[0], x, x_opts),
+        find_extremes(&axes[1], y, y_opts),
+    )
 }
-
-/// Port of src/plots/cartesian/autorange.js `findExtremes` for a linear
-/// axis with the options scatter passes (`padded`, symmetric `ppad`,
-/// `tozero`; no `vpad`). Symmetric padding makes the result independent of
-/// the sign of `ax._m`, so no axis is needed.
-pub(crate) fn find_extremes(data: &[Option<f64>], opts: &ExtremeOpts) -> Extremes {
-    let mut min_array: Vec<Bound> = Vec::new();
-    let mut max_array: Vec<Bound> = Vec::new();
-    let extrapad = opts.padded;
-    let tozero = opts.tozero;
-
-    // makePadAccessor: `Math.max(Number(item || 0), 0)`.
-    let pad_of = |v: f64| js_max(or(v, 0.0), 0.0);
-    let ppad = |i: usize| -> f64 {
-        match &opts.ppad {
-            None => 0.0,
-            Some(Ppad::Scalar(v)) => pad_of(*v),
-            Some(Ppad::Array(a)) => pad_of(a.get(i).copied().unwrap_or(0.0)),
-        }
-    };
-    let has_array_option = matches!(opts.ppad, Some(Ppad::Array(_)));
-
-    let reduced: Vec<Option<f64>>;
-    let data: &[Option<f64>] = if !has_array_option {
-        // Only the extreme data points matter.
-        let mut vmin = f64::INFINITY;
-        let mut vmax = f64::NEG_INFINITY;
-        for v in data.iter().flatten() {
-            if *v < vmin && *v > -FP_SAFE {
-                vmin = *v;
-            }
-            if *v > vmax && *v < FP_SAFE {
-                vmax = *v;
-            }
-        }
-        reduced = vec![Some(vmin), Some(vmax)];
-        &reduced
-    } else {
-        data
-    };
-    let len = data.len();
-
-    let mut add_item = |i: usize| {
-        let Some(di) = data[i] else { return };
-        if !is_numeric(di) {
-            return;
-        }
-        let ppadiplus = ppad(i);
-        let ppadiminus = ppad(i);
-        // `vmin = di - vpadminus(i)` with no vpad; `ax.c2l` is the identity.
-        let mut dmin = di - 0.0;
-        let mut dmax = di + 0.0;
-        if tozero {
-            dmin = js_min(0.0, dmin);
-            dmax = js_max(0.0, dmax);
-        }
-        if good_number(dmin) {
-            collapse_array(
-                &mut min_array,
-                dmin,
-                ppadiminus,
-                tozero,
-                extrapad,
-                |a, b| a <= b,
-            );
-        }
-        if good_number(dmax) {
-            collapse_array(&mut max_array, dmax, ppadiplus, tozero, extrapad, |a, b| {
-                a >= b
-            });
-        }
-    };
-
-    // A few points at both ends first, then the middle.
-    let i_max = len.min(6);
-    for i in 0..i_max {
-        add_item(i);
-    }
-    for i in (i_max..len).rev() {
-        add_item(i);
-    }
-
-    Extremes {
-        min: min_array,
-        max: max_array,
-    }
-}
-
-/// Port of src/plots/cartesian/autorange.js `goodNumber`.
-fn good_number(v: f64) -> bool {
-    is_numeric(v) && v.abs() < FP_SAFE
-}
-
-/// Port of src/plots/cartesian/autorange.js `collapseArray`
-/// (`collapseMinArray` with `<=`, `collapseMaxArray` with `>=`).
-fn collapse_array(
-    array: &mut Vec<Bound>,
-    new_val: f64,
-    new_pad: f64,
-    tozero: bool,
-    extrapad: bool,
-    at_least_as_extreme: impl Fn(f64, f64) -> bool,
-) {
-    let mut include_this = true;
-    let mut j = 0;
-    while j < array.len() && include_this {
-        let v = array[j];
-        if at_least_as_extreme(v.val, new_val) && v.pad >= new_pad && (v.extrapad || !extrapad) {
-            include_this = false;
-            break;
-        } else if at_least_as_extreme(new_val, v.val)
-            && v.pad <= new_pad
-            && (extrapad || !v.extrapad)
-        {
-            array.remove(j);
-            continue;
-        }
-        j += 1;
-    }
-    if include_this {
-        let clip_at_zero = tozero && new_val == 0.0;
-        array.push(Bound {
-            val: new_val,
-            pad: if clip_at_zero { 0.0 } else { new_pad },
-            extrapad: if clip_at_zero { false } else { extrapad },
-        });
-    }
-}
-
-// ---------------------------------------------------------------------------
-// drawing
 
 /// Port of src/plots/cartesian/set_convert.js `l2p` (= `c2p` on a linear
 /// axis): `d3.round(ax._b + ax._m * v, 2)`; `None` is BADNUM.
 pub(crate) fn c2p(ax: &AxisGeom, v: f64) -> Option<f64> {
-    if !is_numeric(v) {
-        return None;
-    }
-    Some(js_round((ax.b + ax.m * v) * 100.0) / 100.0)
+    ax.c2p(v, false)
 }
 
 /// One trace of the scatter layer: a trace with `visible: true` and
@@ -2066,8 +1901,9 @@ mod tests {
     use serde_json::Value;
 
     use super::*;
-    use crate::native::draw::Document;
-    use crate::native::geom::Size;
+    use crate::native::autorange::collapse_array;
+    use crate::native::draw::{Defs, Document};
+    use crate::native::geom::{Bound, Size};
     use crate::native::model::{AutoRange, AutoRangeOptions};
     use crate::native::model::{FullFigure, RangeMode, Visible};
 
@@ -2247,14 +2083,10 @@ mod tests {
         let mut max_array = Vec::new();
         for e in extremes {
             for d in &e.min {
-                collapse_array(&mut min_array, d.val, d.pad, false, d.extrapad, |a, b| {
-                    a <= b
-                });
+                collapse_array(&mut min_array, d.val, d.pad, false, d.extrapad, true);
             }
             for d in &e.max {
-                collapse_array(&mut max_array, d.val, d.pad, false, d.extrapad, |a, b| {
-                    a >= b
-                });
+                collapse_array(&mut max_array, d.val, d.pad, false, d.extrapad, false);
             }
         }
         if min_array.is_empty() || max_array.is_empty() {
@@ -2537,7 +2369,7 @@ mod tests {
             width: w,
             height: h,
             paper_bgcolor: "#fff".into(),
-            clips: Vec::new(),
+            defs: Defs::default(),
             children: vec![node],
         };
         let s = svg::write_plotly_text(&doc);

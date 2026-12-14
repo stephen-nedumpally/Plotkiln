@@ -26,6 +26,7 @@ use crate::native::jsnum::js_string;
 use crate::native::model::{
     Bar, Fill, Font, FullFigure, Legend, MarkerSize, PerPoint, Scatter, Trace, Visible,
 };
+use crate::native::plot::PlotCtx;
 use crate::native::reason;
 use crate::native::rich::{self, Rich};
 use crate::native::scatter::{single_point_style, PointLook};
@@ -374,12 +375,8 @@ fn trace_width(
 /// pass, so the wrapping follows the plot width the margins leave, as it
 /// does in plotly.js. A legend that would scroll (taller than
 /// `_maxHeight`) is not eligible.
-pub fn measure(
-    legend: &Legend,
-    fig: &FullFigure,
-    size: &Size,
-    m: &Measurer,
-) -> Result<LegendLayout, NotEligible> {
+pub fn measure(legend: &Legend, ctx: PlotCtx, size: &Size) -> Result<LegendLayout, NotEligible> {
+    let (fig, m) = (ctx.fig, ctx.m);
     let data = legend_data(legend, fig);
     let mut ll = LegendLayout::default();
     if data.is_empty() {
@@ -994,14 +991,8 @@ fn bar_swatch(trace: &Bar, legend: &Legend, item: &LegendItem) -> Node {
 /// `setupTraceToggle` (the transparent click rectangles plotly.js draws even
 /// in static plots) and `style` (src/components/legend/style.js), on the
 /// no-scrollbar branch.
-pub fn draw(
-    legend: &Legend,
-    ll: &LegendLayout,
-    fig: &FullFigure,
-    size: &Size,
-    m: &Measurer,
-) -> (Node, Vec<Clip>) {
-    let _ = m;
+pub fn draw(legend: &Legend, ll: &LegendLayout, ctx: PlotCtx, size: &Size) -> (Node, Vec<Clip>) {
+    let fig = ctx.fig;
     if ll.is_empty() {
         // draw.js removes the legend group; an empty group paints nothing.
         return (Node::Group(Group::new("legend", Vec::new())), Vec::new());
@@ -1124,7 +1115,8 @@ mod tests {
 
     use super::*;
     use crate::fonts::{FontConfig, Fonts};
-    use crate::native::draw::Document;
+    use crate::native::calc::calc_figure;
+    use crate::native::draw::{Defs, Document};
     use crate::native::jsnum::js_round;
     use crate::native::supply_defaults as supply;
     use crate::native::svg;
@@ -1552,7 +1544,14 @@ mod tests {
                 }
             };
             let size = golden_size(&golden);
-            let mut ll = match measure(legend, &fig, &size, &m) {
+            let out = calc_figure(&fig);
+            let ctx = PlotCtx {
+                fig: &fig,
+                calcs: &out.calcs,
+                state: &out.state,
+                m: &m,
+            };
+            let mut ll = match measure(legend, ctx, &size) {
                 Ok(ll) => ll,
                 Err(e) => {
                     // plotly.js (staticPlot) cuts such a legend at _effHeight.
@@ -1632,7 +1631,7 @@ mod tests {
                     ll.uid = rest[..rest.find('"').unwrap()].to_string();
                 }
             }
-            let (node, clips) = draw(legend, &ll, &fig, &size, &m);
+            let (node, clips) = draw(legend, &ll, ctx, &size);
             let Node::Group(root) = &node else {
                 panic!("legend is not a group")
             };
@@ -1736,7 +1735,10 @@ mod tests {
                     width: fig.width,
                     height: fig.height,
                     paper_bgcolor: fig.paper_bgcolor.clone(),
-                    clips,
+                    defs: Defs {
+                        clips,
+                        gradients: Vec::new(),
+                    },
                     children: vec![node.clone()],
                 };
                 let ours = svg::write(&doc);
@@ -1809,7 +1811,15 @@ mod tests {
             h: 320.0,
             p: 0.0,
         };
-        let ll = measure(legend, &f, &size, &measurer()).expect("measure");
+        let out = calc_figure(&f);
+        let m = measurer();
+        let ctx = PlotCtx {
+            fig: &f,
+            calcs: &out.calcs,
+            state: &out.state,
+            m: &m,
+        };
+        let ll = measure(legend, ctx, &size).expect("measure");
         assert!(ll.is_empty());
         assert_eq!(push(legend, &ll, &f, &size), None);
     }

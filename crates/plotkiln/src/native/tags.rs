@@ -20,7 +20,11 @@
 use std::fmt;
 
 /// One feature beyond the phase-2 base.
+///
+/// Non-exhaustive: later phases add tags (phase 4, D0 (h)), so code
+/// outside this crate matches with a wildcard arm.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Tag {
     /// Pseudo-HTML in text: `<br>`, `<b>`, `<i>`, `<sup>`, `<sub>`,
     /// `<span style>` and entities (phase 3, D3).
@@ -49,7 +53,8 @@ pub enum Tag {
 
 impl Tag {
     /// Every declared tag, in a fixed order (the order reports list them).
-    pub const ALL: [Tag; 9] = [
+    /// A slice, so adding a tag changes no type (phase 4, D0 (h)).
+    pub const ALL: &'static [Tag] = &[
         Tag::RichText,
         Tag::AxisRange,
         Tag::CategoryAxis,
@@ -78,7 +83,7 @@ impl Tag {
 
     /// The tag with this stable name, declared or not yet landed.
     pub fn from_name(name: &str) -> Option<Tag> {
-        Tag::ALL.into_iter().find(|t| t.as_str() == name)
+        Tag::ALL.iter().copied().find(|t| t.as_str() == name)
     }
 
     /// Whether this build's gate can record the tag (its feature landed).
@@ -86,8 +91,8 @@ impl Tag {
         TAGS.contains(&self)
     }
 
-    fn bit(self) -> u32 {
-        1 << (self as u32)
+    fn bit(self) -> u64 {
+        1 << (self as u64)
     }
 }
 
@@ -111,9 +116,12 @@ pub const TAGS: &[Tag] = &[
     Tag::LegendPosition,
 ];
 
-/// A set of tags.
+// `TagSet` has one bit per tag.
+const _: () = assert!(Tag::ALL.len() <= 64, "TagSet holds 64 tags");
+
+/// A set of tags, one bit per [`Tag`]: room for 64 tags.
 #[derive(Copy, Clone, Default, PartialEq, Eq, Hash)]
-pub struct TagSet(u32);
+pub struct TagSet(u64);
 
 impl TagSet {
     /// No tags: the phase-2 base only.
@@ -167,7 +175,7 @@ impl TagSet {
 
     /// The tags, in [`Tag::ALL`] order.
     pub fn iter(self) -> impl Iterator<Item = Tag> {
-        Tag::ALL.into_iter().filter(move |t| self.contains(*t))
+        Tag::ALL.iter().copied().filter(move |t| self.contains(*t))
     }
 
     /// The stable names, in [`Tag::ALL`] order.
@@ -227,7 +235,7 @@ mod tests {
     #[test]
     fn names_round_trip_and_are_unique() {
         let mut seen = std::collections::HashSet::new();
-        for t in Tag::ALL {
+        for &t in Tag::ALL {
             assert_eq!(Tag::from_name(t.as_str()), Some(t));
             assert!(seen.insert(t.as_str()));
             assert!(t
@@ -240,7 +248,7 @@ mod tests {
 
     #[test]
     fn landed_tags_are_in_declared_order() {
-        let order: Vec<Tag> = Tag::ALL.into_iter().filter(|t| t.landed()).collect();
+        let order: Vec<Tag> = Tag::ALL.iter().copied().filter(|t| t.landed()).collect();
         assert_eq!(order, TAGS);
     }
 

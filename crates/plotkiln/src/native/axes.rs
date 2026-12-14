@@ -628,6 +628,8 @@ pub struct TickLabel {
     pub rich: Rich,
     /// `svgTextUtils.lineCount` of the label.
     pub lines: usize,
+    /// `d.fontSize` ([`Tick::font_size`](crate::native::ticks::Tick)).
+    pub font_size: f64,
     /// The `<text>`'s `x` attribute (`labelFns.xFn`).
     pub x: f64,
     /// The `<text>`'s `y` attribute (`labelFns.yFn`).
@@ -854,20 +856,20 @@ pub fn layout_redraw(
     m: &Measurer,
     redraw: Redraw,
 ) -> Result<AxisLayout, NotEligible> {
-    let geom = AxisGeom::new(axis.letter, range, size);
+    let geom = AxisGeom::build(axis.letter, axis.kind, range, size, [0.0, 1.0], None);
     let ticks = calc_ticks(&tick_spec(axis, &geom));
     let lw = lw(axis);
     let main_line_position = line_position(axis, size, side(axis)) + 0.0;
     let shift = main_line_position;
     let fns = LabelFns::new(axis, shift);
-    let fs = axis.tickfont.size;
 
     // drawLabels: `vals = opts.vals.filter(function(d) { return d.text; })`
-    let vals: Vec<(f64, &str)> = ticks
+    // (`d.x`, `d.text`, `d.fontSize`)
+    let vals: Vec<(f64, &str, f64)> = ticks
         .ticks
         .iter()
         .filter(|t| !t.text.is_empty())
-        .map(|t| (t.value, t.text.as_str()))
+        .map(|t| (t.value, t.text.as_str(), t.font_size))
         .collect();
     // exponentformat 'power' writes 1×10<sup>6</sup>, and the gate tagged
     // the figure rich_text for it. 'B' past 1e15 and 'SI' past 1e24 write
@@ -875,7 +877,7 @@ pub fn layout_redraw(
     // rich_text tag, so they stay refused here.
     // Date labels put the date's head on a second line with <br>.
     let rich_ok = fig.features.contains(Tag::RichText);
-    for (_, t) in &vals {
+    for (_, t, _) in &vals {
         let date_head = axis.kind == AxisType::Date && !t.replace("<br>", "").contains('<');
         // A `<` that starts no tag ("a < b") is plain text to plotly.js too.
         let plain = || matches!(Rich::parse(t), Ok(r) if r.as_plain() == Some(*t));
@@ -892,13 +894,14 @@ pub fn layout_redraw(
 
     let mut labels: Vec<TickLabel> = if axis.showticklabels {
         vals.iter()
-            .map(|&(value, text)| TickLabel {
+            .map(|&(value, text, font_size)| TickLabel {
                 value,
                 text: text.to_string(),
                 rich: rich::admitted(text),
                 lines: rich::admitted(text).line_count(),
-                x: fns.x(fs),
-                y: fns.y(fs),
+                font_size,
+                x: fns.x(font_size),
+                y: fns.y(font_size),
                 anchor: "middle",
                 transform: String::new(),
                 hidden: false,
@@ -948,7 +951,7 @@ pub fn layout_redraw(
             let mut max_lines: f64 = 1.0;
             let mut lbb: Vec<LabelBox> = Vec::with_capacity(labels.len());
             for l in &labels {
-                max_font_size = js_max(max_font_size, fs);
+                max_font_size = js_max(max_font_size, l.font_size);
                 let x = l2p(&geom, l.value);
                 // Drawing.bBox of the <text>: hidden text measures 0
                 let w = if l.hidden {
@@ -1509,7 +1512,7 @@ pub fn draw(
                 let is_zero = if array_mode {
                     !truthy(xi)
                 } else {
-                    xi.abs() < al.ticks.dtick / 100.0
+                    xi.abs() < al.ticks.dtick.num() / 100.0
                 };
                 if is_zero {
                     major.remove(i);
@@ -1838,7 +1841,7 @@ mod tests {
     use super::*;
     use crate::fonts::{FontConfig, Fonts};
     use crate::native::autorange::autorange;
-    use crate::native::draw::Document;
+    use crate::native::draw::{Defs, Document};
     use crate::native::geom::{Bound, Extremes};
     use crate::native::jsnum::js_string;
     use crate::native::model::RangeMode;
@@ -2335,7 +2338,7 @@ mod tests {
                 "dtick, tick0",
                 ctx,
                 &[
-                    ("dtick", n(al.ticks.dtick), text(g.get("dtick"))),
+                    ("dtick", n(al.ticks.dtick.num()), text(g.get("dtick"))),
                     ("tick0", n(al.ticks.tick0), text(g.get("tick0"))),
                 ],
             );
@@ -2576,7 +2579,7 @@ mod tests {
             width: fig.width,
             height: fig.height,
             paper_bgcolor: fig.paper_bgcolor.clone(),
-            clips: Vec::new(),
+            defs: Defs::default(),
             children: nodes,
         };
         let ours = parse_svg(&svg::write(&doc));
@@ -2784,6 +2787,7 @@ mod tests {
                 pad: 0.0,
                 extrapad: false,
             }],
+            ..Extremes::default()
         };
         assert_eq!(autorange(&x, &[&one], 540.0), [1.0, 3.0]);
         x.rangemode = RangeMode::NonNegative;

@@ -25,6 +25,8 @@
 
 use std::collections::HashMap;
 
+use crate::native::autorange::{find_extremes, ExtremeOpts, ExtremesAxis};
+use crate::native::calc::{CalcState, MinDtick};
 use crate::native::convert::make_calcdata;
 use crate::native::draw::{num, Group, Node, Path, Style};
 use crate::native::geom::{AxisGeom, Extremes};
@@ -33,7 +35,7 @@ use crate::native::model::{
     Axis, AxisType, Bar, BarLayout, BarMode, FullFigure, Legend, Orientation, PerPoint, Trace,
     Visible,
 };
-use crate::native::scatter::{c2p, find_extremes, ExtremeOpts};
+use crate::native::scatter::c2p;
 
 /// One calcdata item of a bar trace.
 #[derive(Clone, Debug, PartialEq)]
@@ -59,41 +61,6 @@ pub struct TraceCalc {
     pub poffset: f64,
     /// `t.barwidth` after `applyAttributes`.
     pub barwidth: f64,
-}
-
-/// `ax._minDtick` and `ax._forceTick0` as cross-trace calc leaves them.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct MinDtick(Option<(f64, f64)>);
-
-impl MinDtick {
-    /// The forced minimum dtick and its tick0, when `_minDtick > 0`.
-    pub fn get(self) -> Option<(f64, f64)> {
-        self.0.filter(|(d, _)| *d > 0.0)
-    }
-
-    /// Port of `Axes.minDtick` (src/plots/cartesian/axes.js).
-    fn update(&mut self, kind: AxisType, new_diff: f64, new_first: f64, allow: bool) {
-        if kind == AxisType::Category || !allow {
-            let f0 = self.0.map_or(f64::NAN, |(_, f)| f);
-            self.0 = Some((0.0, f0));
-            return;
-        }
-        match self.0 {
-            None => self.0 = Some((new_diff, new_first)),
-            Some((md, f0)) if md != 0.0 && !md.is_nan() => {
-                if (md / new_diff + 1e-6) % 1.0 < 2e-6
-                    && (((new_first - f0) / new_diff % 1.0) + 1.000001) % 1.0 < 2e-6
-                {
-                    self.0 = Some((new_diff, new_first));
-                } else if (new_diff / md + 1e-6) % 1.0 > 2e-6
-                    || (((new_first - f0) / md % 1.0) + 1.000001) % 1.0 > 2e-6
-                {
-                    self.0 = Some((0.0, f0));
-                }
-            }
-            Some(_) => {}
-        }
-    }
 }
 
 /// Port of src/traces/bar/calc.js `calc`: positions and sizes from the
@@ -260,11 +227,11 @@ struct Cross<'a> {
 }
 
 impl Cross<'_> {
+    /// The bar-like trace `i` (only bar-like traces are in a sieve).
     fn bar(&self, i: usize) -> &Bar {
-        match &self.fig.traces[i] {
-            Trace::Bar(b) => b,
-            _ => unreachable!("only bar traces are in a sieve"),
-        }
+        self.fig.traces[i]
+            .bar_like()
+            .expect("only bar-like traces are in a sieve")
     }
 
     /// Port of `setOffsetAndWidth` (with `applyAttributes`,
@@ -357,26 +324,19 @@ impl Cross<'_> {
                     pts.push(Some(l + t.barwidth));
                 }
             }
-            let ext = find_extremes(
-                &pts,
-                &ExtremeOpts {
-                    padded: false,
-                    ppad: None,
-                    tozero: false,
-                },
-            );
-            self.set_extremes(ti, pos_letter(self.bar(ti).orientation), ext);
+            let letter = pos_letter(self.bar(ti).orientation);
+            let ext = find_extremes(&self.extremes_axis(letter), &pts, ExtremeOpts::default());
+            self.set_extremes(ti, letter, ext);
         }
     }
 
-    /// Whether trace `ti`'s size axis is linear: `findExtremes` honours
-    /// `tozero` only there (autorange.js).
-    fn size_linear(&self, ti: usize) -> bool {
-        let ax = match size_letter(self.bar(ti).orientation) {
-            'x' => &self.fig.xaxis,
-            _ => &self.fig.yaxis,
-        };
-        ax.kind == AxisType::Linear
+    /// The axis of `letter` as `findExtremes` reads it.
+    fn extremes_axis(&self, letter: char) -> ExtremesAxis {
+        ExtremesAxis::of(if letter == 'x' {
+            &self.fig.xaxis
+        } else {
+            &self.fig.yaxis
+        })
     }
 
     fn set_extremes(&mut self, ti: usize, letter: char, ext: Extremes) {
@@ -398,16 +358,15 @@ impl Cross<'_> {
                 .collect();
             // `!bar.hasB || !bar.b`: no bar has a base. `findExtremes` honours
             // `tozero` on a linear axis only.
-            let tozero = !c.bars.is_empty() && self.size_linear(ti);
-            let ext = find_extremes(
-                &pts,
-                &ExtremeOpts {
-                    padded: true,
-                    ppad: None,
-                    tozero,
-                },
-            );
-            self.set_extremes(ti, size_letter(self.bar(ti).orientation), ext);
+            let tozero = !c.bars.is_empty();
+            let letter = size_letter(self.bar(ti).orientation);
+            let opts = ExtremeOpts {
+                padded: true,
+                tozero,
+                ..ExtremeOpts::default()
+            };
+            let ext = find_extremes(&self.extremes_axis(letter), &pts, opts);
+            self.set_extremes(ti, letter, ext);
         }
     }
 
@@ -424,15 +383,14 @@ impl Cross<'_> {
                 bar.b = base;
                 pts.push(Some(base + value));
             }
-            let ext = find_extremes(
-                &pts,
-                &ExtremeOpts {
-                    padded: true,
-                    ppad: None,
-                    tozero: self.size_linear(ti),
-                },
-            );
-            self.set_extremes(ti, size_letter(self.bar(ti).orientation), ext);
+            let letter = size_letter(self.bar(ti).orientation);
+            let opts = ExtremeOpts {
+                padded: true,
+                tozero: true,
+                ..ExtremeOpts::default()
+            };
+            let ext = find_extremes(&self.extremes_axis(letter), &pts, opts);
+            self.set_extremes(ti, letter, ext);
         }
     }
 
@@ -525,14 +483,17 @@ fn size_letter(o: Orientation) -> char {
 
 /// Port of src/traces/bar/cross_trace_calc.js `crossTraceCalc` for the one
 /// subplot. `calcs` holds the calc result of every trace of `fig` (entries
-/// of other trace types are ignored); returns the bar calcs, in the same
-/// order (`None` for other traces), and `_minDtick` of x and y.
+/// of other trace types are ignored); returns the calcs of the bar-like
+/// traces ([`Trace::bar_like`]: bars, and histograms when they land), in
+/// the same order (`None` for other traces). `Axes.minDtick` updates
+/// `state`'s `_minDtick` of the position axes.
 pub fn cross_trace_calc(
     fig: &FullFigure,
     calcs: Vec<Option<TraceCalc>>,
-) -> (Vec<Option<TraceCalc>>, MinDtick, MinDtick) {
+    state: &mut CalcState,
+) -> Vec<Option<TraceCalc>> {
     let Some(layout) = fig.bar else {
-        return (calcs, MinDtick::default(), MinDtick::default());
+        return calcs;
     };
     let n = fig.traces.len();
     let present: Vec<bool> = calcs.iter().map(Option::is_some).collect();
@@ -552,7 +513,7 @@ pub fn cross_trace_calc(
     let mut vert = Vec::new();
     let mut horz = Vec::new();
     for (i, t) in fig.traces.iter().enumerate() {
-        if let Trace::Bar(b) = t {
+        if let Some(b) = t.bar_like() {
             if b.visible == Visible::Yes {
                 match b.orientation {
                     Orientation::V => vert.push(i),
@@ -561,17 +522,14 @@ pub fn cross_trace_calc(
             }
         }
     }
-    let mut xmd = MinDtick::default();
-    let mut ymd = MinDtick::default();
-    cross.set_group_positions(&fig.xaxis, &mut xmd, &vert);
-    cross.set_group_positions(&fig.yaxis, &mut ymd, &horz);
-    let out = cross
+    cross.set_group_positions(&fig.xaxis, &mut state.min_dtick[0], &vert);
+    cross.set_group_positions(&fig.yaxis, &mut state.min_dtick[1], &horz);
+    cross
         .calcs
         .into_iter()
         .zip(present)
         .map(|(c, p)| p.then_some(c))
-        .collect();
-    (out, xmd, ymd)
+        .collect()
 }
 
 /// What the bar drawing needs from the figure: `style.js` sets

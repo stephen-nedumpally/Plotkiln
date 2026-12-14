@@ -129,6 +129,56 @@ pub struct Clip {
     pub height: f64,
 }
 
+/// One `<stop>` of a gradient, as drawing/index.js `gradientWithBounds`
+/// writes it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GradientStop {
+    /// `offset`: the `stopFormatter` text with its `%`.
+    pub offset: String,
+    /// `stop-color`: `Color.rgb` of the colour.
+    pub color: String,
+    /// `stop-opacity`: the colour's alpha.
+    pub opacity: f64,
+}
+
+/// One `<linearGradient>` (drawing/index.js `gradientWithBounds`, type
+/// `'linear'`), referenced by a fill or stroke `url(#id)`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LinearGradient {
+    /// `id` (`'g' + _uid + '-' + gradientID`).
+    pub id: String,
+    /// `x1`, `y1`, `x2`, `y2` as written (numbers in user space,
+    /// percentages in the bounding box).
+    pub x1: String,
+    /// See `x1`.
+    pub y1: String,
+    /// See `x1`.
+    pub x2: String,
+    /// See `x1`.
+    pub y2: String,
+    /// `gradientUnits`: `userSpaceOnUse` when true, else
+    /// `objectBoundingBox`.
+    pub user_space: bool,
+    /// The stops, in offset order.
+    pub stops: Vec<GradientStop>,
+}
+
+/// What goes in `<defs>`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Defs {
+    /// Clip paths referenced by groups.
+    pub clips: Vec<Clip>,
+    /// Gradients referenced by fills (colour bars, gradient markers).
+    pub gradients: Vec<LinearGradient>,
+}
+
+impl Defs {
+    /// No definitions: the writer then leaves `<defs>` out.
+    pub fn is_empty(&self) -> bool {
+        self.clips.is_empty() && self.gradients.is_empty()
+    }
+}
+
 /// A whole figure.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Document {
@@ -138,8 +188,8 @@ pub struct Document {
     pub height: f64,
     /// `paper_bgcolor`.
     pub paper_bgcolor: String,
-    /// Clip paths referenced by groups.
-    pub clips: Vec<Clip>,
+    /// Clip paths and gradients.
+    pub defs: Defs,
     /// Content in paint order (after the paper background).
     pub children: Vec<Node>,
 }

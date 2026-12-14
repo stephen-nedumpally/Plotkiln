@@ -162,13 +162,34 @@ pub struct Tick {
     pub value: f64,
     /// Label: `text`, with plotly.js's markup (`<sup>`) left in.
     pub text: String,
+    /// `fontSize`: the label's font size. The axis tick font's size on
+    /// every axis drawn so far (log labels change it per label, phase 4,
+    /// D3); NaN when tick labels are off (`tickfont` not coerced).
+    pub font_size: f64,
+    /// `dx`: horizontal label offset in px (0 until log labels).
+    pub dx: f64,
+    /// `dy`: vertical label offset in px (0 until log labels).
+    pub dy: f64,
+}
+
+impl Tick {
+    /// A tick with the axis tick font and no offsets (`tickText`).
+    fn new(spec: &TickSpec, value: f64, text: String) -> Tick {
+        Tick {
+            value,
+            text,
+            font_size: spec.tickfont_size.unwrap_or(f64::NAN),
+            dx: 0.0,
+            dy: 0.0,
+        }
+    }
 }
 
 /// Result of [`calc_ticks`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct Ticks {
     /// `ax.dtick` after `prepTicks`.
-    pub dtick: f64,
+    pub dtick: Dtick,
     /// `ax.tick0` after `prepTicks`.
     pub tick0: f64,
     /// Major ticks in the order of `ax._vals` (from `range[0]` toward
@@ -183,8 +204,6 @@ pub struct Ticks {
     pub tmin: Option<f64>,
     /// `ax._tmax`: the value of the last major tick, `None` without ticks.
     pub tmax: Option<f64>,
-    /// Date axes: a `dtick` of `'M<n>'` as `Some(n)` (`dtick` is then NaN).
-    pub months: Option<f64>,
     /// Date axes: `ax._tickround`, `None` elsewhere (`tickround` is then
     /// NaN on a date axis).
     pub date_round: Option<DateRound>,
@@ -193,10 +212,7 @@ pub struct Ticks {
 impl Ticks {
     /// `ax.dtick` as plotly.js holds it: a number, or `'M<n>'`.
     pub fn dtick_js(&self) -> String {
-        match self.months {
-            Some(n) => format!("M{}", js_string(n)),
-            None => js_string(self.dtick),
-        }
+        self.dtick.js()
     }
 }
 
@@ -302,44 +318,75 @@ pub fn auto_ticks(rough_dtick: f64) -> (f64, f64) {
     (0.0, dtick)
 }
 
-/// A date axis `dtick`: ms, or `'M<n>'` months.
+/// `ax.dtick` in the forms plotly.js holds it (phase 4, D0 (a)): a number
+/// (linear units; ms on date axes), `'M<n>'` months on date axes, and on
+/// log axes `'L<f>'` (ticks `f` apart in data units) and `'D1'` / `'D2'`
+/// (digits 1 to 9, or 2 and 5, of each decade).
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum DateDtick {
-    /// A number of ms.
-    Ms(f64),
-    /// `'M<n>'`.
+pub enum Dtick {
+    /// A number: linear units, ms on a date axis, decades on a log axis.
+    Num(f64),
+    /// `'M<n>'` (date axes).
     Months(f64),
+    /// `'L<f>'` (log axes).
+    Log(f64),
+    /// `'D1'` (log axes): every digit of each decade.
+    D1,
+    /// `'D2'` (log axes): 1, 2 and 5 of each decade.
+    D2,
+}
+
+impl Dtick {
+    /// The numeric `dtick`, NaN for the string forms (what arithmetic on
+    /// a string `dtick` gives in JavaScript).
+    pub fn num(self) -> f64 {
+        match self {
+            Dtick::Num(v) => v,
+            _ => f64::NAN,
+        }
+    }
+
+    /// `ax.dtick` as JavaScript prints it: the number, or the string.
+    pub fn js(self) -> String {
+        match self {
+            Dtick::Num(v) => js_string(v),
+            Dtick::Months(n) => format!("M{}", js_string(n)),
+            Dtick::Log(f) => format!("L{}", js_string(f)),
+            Dtick::D1 => "D1".to_string(),
+            Dtick::D2 => "D2".to_string(),
+        }
+    }
 }
 
 /// Port of src/plots/cartesian/axes.js `autoTicks` (the date branch, major
 /// ticks, gregorian calendar, no rangebreaks): returns `(tick0, dtick)`
 /// with `tick0` in ms. `tickformat` moves week ticks to Monday when it
 /// shows a weekday number or week of the year (`/%[uVW]/`).
-pub fn auto_ticks_date(rough_dtick: f64, tickformat: &str) -> (f64, DateDtick) {
+pub fn auto_ticks_date(rough_dtick: f64, tickformat: &str) -> (f64, Dtick) {
     // getBase uses the (divided) rough dtick
     let get_base = |r: f64| pow10(log10_js(r).floor());
     let rough_x2 = 2.0 * rough_dtick;
     let mut tick0 = date_tick0(0);
     let dtick = if rough_x2 > ONEAVGYEAR {
         let r = rough_dtick / ONEAVGYEAR;
-        DateDtick::Months(12.0 * round_dtick(r, get_base(r), &ROUND_BASE10))
+        Dtick::Months(12.0 * round_dtick(r, get_base(r), &ROUND_BASE10))
     } else if rough_x2 > ONEAVGMONTH {
         let r = rough_dtick / ONEAVGMONTH;
-        DateDtick::Months(round_dtick(r, 1.0, &ROUND_BASE24))
+        Dtick::Months(round_dtick(r, 1.0, &ROUND_BASE24))
     } else if rough_x2 > ONEDAY {
         // get week ticks on Sunday (Monday for %u, %V, %W)
         let monday = ["%u", "%V", "%W"].iter().any(|p| tickformat.contains(p));
         tick0 = date_tick0(if monday { 2 } else { 1 });
-        DateDtick::Ms(round_dtick(rough_dtick, ONEDAY, &ROUND_DAYS))
+        Dtick::Num(round_dtick(rough_dtick, ONEDAY, &ROUND_DAYS))
     } else if rough_x2 > ONEHOUR {
-        DateDtick::Ms(round_dtick(rough_dtick, ONEHOUR, &ROUND_BASE24))
+        Dtick::Num(round_dtick(rough_dtick, ONEHOUR, &ROUND_BASE24))
     } else if rough_x2 > ONEMIN {
-        DateDtick::Ms(round_dtick(rough_dtick, ONEMIN, &ROUND_BASE60))
+        Dtick::Num(round_dtick(rough_dtick, ONEMIN, &ROUND_BASE60))
     } else if rough_x2 > ONESEC {
-        DateDtick::Ms(round_dtick(rough_dtick, ONESEC, &ROUND_BASE60))
+        Dtick::Num(round_dtick(rough_dtick, ONESEC, &ROUND_BASE60))
     } else {
         // milliseconds
-        DateDtick::Ms(round_dtick(
+        Dtick::Num(round_dtick(
             rough_dtick,
             get_base(rough_dtick),
             &ROUND_BASE10,
@@ -351,7 +398,7 @@ pub fn auto_ticks_date(rough_dtick: f64, tickformat: &str) -> (f64, DateDtick) {
 /// Port of the date branch of src/plots/cartesian/axes.js `autoTickRound`:
 /// how much of the date the labels show, from `dtick` and how specific
 /// `tick0` is.
-pub fn date_tick_round(tick0: f64, dtick: DateDtick) -> DateRound {
+pub fn date_tick_round(tick0: f64, dtick: Dtick) -> DateRound {
     // take off a leading minus (year < 0) so the length is consistent;
     // ms2DateTime's BADNUM would throw in plotly.js (`.replace` of
     // undefined); the gate keeps tick0 in range
@@ -365,7 +412,7 @@ pub fn date_tick_round(tick0: f64, dtick: DateDtick) -> DateRound {
     let tick0str = strip(tick0);
     let len = tick0str.len();
     match dtick {
-        DateDtick::Months(n) => {
+        Dtick::Months(n) => {
             // any tick0 more specific than a year: always show the full date
             if len > 10 || tick0str.get(5..).unwrap_or("") != "01-01" {
                 DateRound::Day
@@ -376,7 +423,7 @@ pub fn date_tick_round(tick0: f64, dtick: DateDtick) -> DateRound {
                 DateRound::Month
             }
         }
-        DateDtick::Ms(d) => {
+        Dtick::Num(d) => {
             if (d >= ONEDAY && len <= 10) || d >= ONEDAY * 15.0 {
                 DateRound::Day
             } else if (d >= ONEMIN && len <= 16) || d >= ONEHOUR {
@@ -391,23 +438,29 @@ pub fn date_tick_round(tick0: f64, dtick: DateDtick) -> DateRound {
                 DateRound::Digits(if tr < 0 { 4 } else { tr as u32 })
             }
         }
+        // not a date dtick
+        Dtick::Log(_) | Dtick::D1 | Dtick::D2 => DateRound::Day,
     }
 }
 
 /// Port of src/plots/cartesian/axes.js `tickIncrement` for a date `dtick`.
-pub fn tick_increment_date(x: f64, dtick: DateDtick, axrev: bool) -> f64 {
+pub fn tick_increment_date(x: f64, dtick: Dtick, axrev: bool) -> f64 {
     let ax_sign = if axrev { -1.0 } else { 1.0 };
     match dtick {
-        DateDtick::Ms(d) => increment(x, ax_sign * d),
-        DateDtick::Months(n) => increment_month(x, ax_sign * n),
+        Dtick::Num(d) => increment(x, ax_sign * d),
+        Dtick::Months(n) => increment_month(x, ax_sign * n),
+        // not a date dtick
+        Dtick::Log(_) | Dtick::D1 | Dtick::D2 => f64::NAN,
     }
 }
 
 /// Port of src/plots/cartesian/axes.js `tickFirst` for a date `dtick`.
-pub fn tick_first_date(range: [f64; 2], tick0: f64, dtick: DateDtick) -> f64 {
+pub fn tick_first_date(range: [f64; 2], tick0: f64, dtick: Dtick) -> f64 {
     let n = match dtick {
-        DateDtick::Ms(d) => return tick_first(range, tick0, d),
-        DateDtick::Months(n) => n,
+        Dtick::Num(d) => return tick_first(range, tick0, d),
+        Dtick::Months(n) => n,
+        // not a date dtick
+        Dtick::Log(_) | Dtick::D1 | Dtick::D2 => return f64::NAN,
     };
     let axrev = range[1] < range[0];
     let r0 = expand_range(range)[0];
@@ -423,7 +476,7 @@ pub fn tick_first_date(range: [f64; 2], tick0: f64, dtick: DateDtick) -> f64 {
         }
         let mult = (r0 - (t0 + t1) / 2.0) / (t1 - t0);
         let k = js_round(mult).abs();
-        let new_dtick = DateDtick::Months(if k == 0.0 || k.is_nan() { 1.0 } else { k } * n);
+        let new_dtick = Dtick::Months(if k == 0.0 || k.is_nan() { 1.0 } else { k } * n);
         t0 = tick_increment_date(t0, new_dtick, if mult < 0.0 { !axrev } else { axrev });
     }
     // Lib.error('tickFirst did not converge')
@@ -534,22 +587,27 @@ impl Ax<'_> {
         }
     }
 
-    fn date_dtick(&self) -> DateDtick {
+    fn date_dtick(&self) -> Dtick {
         match self.months {
-            Some(n) => DateDtick::Months(n),
-            None => DateDtick::Ms(self.dtick),
+            Some(n) => Dtick::Months(n),
+            None => Dtick::Num(self.dtick),
         }
     }
 
-    fn set_date_dtick(&mut self, d: DateDtick) {
+    fn set_date_dtick(&mut self, d: Dtick) {
         match d {
-            DateDtick::Ms(v) => {
+            Dtick::Num(v) => {
                 self.dtick = v;
                 self.months = None;
             }
-            DateDtick::Months(n) => {
+            Dtick::Months(n) => {
                 self.dtick = f64::NAN;
                 self.months = Some(n);
+            }
+            // not a date dtick
+            Dtick::Log(_) | Dtick::D1 | Dtick::D2 => {
+                self.dtick = f64::NAN;
+                self.months = None;
             }
         }
     }
@@ -684,14 +742,12 @@ impl Ax<'_> {
                     Some(i) == first_idx,
                     Some(i) == last_idx,
                 );
-                Tick {
-                    value: v,
-                    text: if spec.date.is_some() {
-                        self.date_text(v, nsp, first, last, &mut head)
-                    } else {
-                        f.tick_text(v, nsp, first, last)
-                    },
-                }
+                let text = if spec.date.is_some() {
+                    self.date_text(v, nsp, first, last, &mut head)
+                } else {
+                    f.tick_text(v, nsp, first, last)
+                };
+                Tick::new(spec, v, text)
             })
             .collect()
     }
@@ -731,14 +787,13 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
     if spec.tickmode == TickMode::Array {
         let ticks = ax.array_ticks();
         return Ticks {
-            dtick: ax.dtick,
+            dtick: ax.date_dtick(),
             tick0: ax.tick0,
             ticks,
             tickround: ax.tickround,
             tickexponent: ax.tickexponent,
             tmin: None,
             tmax: None,
-            months: ax.months,
             date_round: ax.date_round,
         };
     }
@@ -802,24 +857,23 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
     let ticks = vals
         .iter()
         .enumerate()
-        .map(|(i, &(value, first))| Tick {
-            value,
-            text: if is_date {
+        .map(|(i, &(value, first))| {
+            let text = if is_date {
                 ax.date_text(value, false, first, i + 1 == n, &mut head)
             } else {
                 f.tick_text(value, false, first, i + 1 == n)
-            },
+            };
+            Tick::new(spec, value, text)
         })
         .collect();
     Ticks {
-        dtick: ax.dtick,
+        dtick: ax.date_dtick(),
         tick0: ax.tick0,
         ticks,
         tickround: ax.tickround,
         tickexponent: ax.tickexponent,
         tmin,
         tmax,
-        months: ax.months,
         date_round: ax.date_round,
     }
 }
@@ -952,8 +1006,8 @@ mod tests {
             if got_text != want_text {
                 problems.push(short(format!("texts {got_text:?} != {want_text:?}")));
             }
-            if !same(got.dtick, num(&out["dtick"])) {
-                problems.push(format!("dtick {} != {}", got.dtick, out["dtick"]));
+            if !same(got.dtick.num(), num(&out["dtick"])) {
+                problems.push(format!("dtick {} != {}", got.dtick.js(), out["dtick"]));
             }
             if !same(got.tick0, num(&out["tick0"])) {
                 problems.push(format!("tick0 {} != {}", got.tick0, out["tick0"]));
@@ -1020,7 +1074,7 @@ mod tests {
             min_dtick: None,
         };
         let t = calc_ticks(&spec);
-        assert_eq!(t.dtick, 0.5);
+        assert_eq!(t.dtick, Dtick::Num(0.5));
         let texts: Vec<&str> = t.ticks.iter().map(|t| t.text.as_str()).collect();
         assert_eq!(texts, ["0", "0.5", "1", "1.5", "2"]);
     }

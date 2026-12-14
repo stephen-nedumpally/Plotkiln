@@ -2,6 +2,15 @@
 //! extremes and margin pushes. Field names follow plotly.js
 //! (`fullLayout._size`, `ax._m`, `ax._b`, `ax._extremes`, `Plots.autoMargin`
 //! options) so ported code reads like its source.
+//!
+//! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
+//! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`:
+//! `setScale`, `c2l`, `l2c`, `l2p`, `c2p`, `toLog` and `fromLog` of
+//! src/plots/cartesian/set_convert.js.
+
+use crate::native::autorange::{ExtremeOpts, FP_SAFE};
+use crate::native::jsnum::{js_round, log10_js, pow_js};
+use crate::native::model::AxisType;
 
 /// `fullLayout._size`: margins and the plot area, in px.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -42,60 +51,166 @@ pub struct Extremes {
     pub min: Vec<Bound>,
     /// `max` list.
     pub max: Vec<Bound>,
+    /// The options `findExtremes` was called with (`opts`).
+    pub opts: ExtremeOpts,
 }
 
-/// A linear axis after `setScale`: `l2p(v) = m * v + b` gives px inside the
-/// plot area (from its left or top edge).
+/// `LOG_CLIP` (src/constants/numerical.ts): how many axis lengths past the
+/// negative edge a non-positive value is clipped to on a log axis.
+pub const LOG_CLIP: f64 = 10.0;
+
+/// An axis after `setScale`: its type, range and pixel scale. `l2p(v) =
+/// m * v + b` gives px inside the plot area (from its left or top edge);
+/// [`c2l`](AxisGeom::c2l), [`l2c`](AxisGeom::l2c) and
+/// [`c2p`](AxisGeom::c2p) are the conversions of set_convert.js for the
+/// axis type (phase 4, D0 (a)).
+///
+/// Built from a domain (a fraction of the plot area) and, for an axis not
+/// tied to a subplot such as a colour bar's, a free position
+/// ([`AxisGeom::build`]; D0 (e)).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AxisGeom {
     /// `'x'` or `'y'`.
     pub letter: char,
+    /// `ax.type`: decides `c2l` and `l2c`.
+    pub kind: AxisType,
     /// `ax.range` after autorange (`[start, end]`; reversed when start > end).
+    /// Linearised: log axes hold powers of ten.
     pub range: [f64; 2],
-    /// `ax._length`: plot-area width (x) or height (y).
+    /// `ax._length`: plot-area width (x) or height (y) times the domain.
     pub length: f64,
-    /// `ax._offset`: plot-area left (x) or top (y) in the figure.
+    /// `ax._offset`: left (x) or top (y) edge in the figure.
     pub offset: f64,
     /// `ax._m`.
     pub m: f64,
     /// `ax._b`.
     pub b: f64,
+    /// `ax.domain`: the fraction of the plot area the axis spans.
+    pub domain: [f64; 2],
+    /// `ax.position` of a free axis (`anchor: 'free'`): where it sits across
+    /// the plot area, as a fraction. `None` for an axis anchored to its
+    /// subplot.
+    pub position: Option<f64>,
 }
 
 impl AxisGeom {
     /// Port of `setScale` in src/plots/cartesian/set_convert.js for a
-    /// linear axis on a plot area of `size`.
+    /// linear axis spanning the plot area of `size`.
     pub fn new(letter: char, range: [f64; 2], size: &Size) -> AxisGeom {
-        let (length, offset) = if letter == 'x' {
-            (size.w, size.l)
+        AxisGeom::build(letter, AxisType::Linear, range, size, [0.0, 1.0], None)
+    }
+
+    /// Port of `setScale` (src/plots/cartesian/set_convert.js): an axis of
+    /// type `kind` over `domain` of the plot area of `size`, anchored to
+    /// its subplot (`position` `None`) or free at `position`.
+    pub fn build(
+        letter: char,
+        kind: AxisType,
+        range: [f64; 2],
+        size: &Size,
+        domain: [f64; 2],
+        position: Option<f64>,
+    ) -> AxisGeom {
+        // `rl0 = ax.r2l(ax.range[0])`: the range is linearised already.
+        let [rl0, rl1] = range;
+        let (length, offset, m, b) = if letter == 'y' {
+            let offset = size.t + (1.0 - domain[1]) * size.h;
+            let length = size.h * (domain[1] - domain[0]);
+            let m = length / (rl0 - rl1);
+            (length, offset, m, -m * rl1)
         } else {
-            (size.h, size.t)
-        };
-        let (m, b) = if letter == 'x' {
-            let m = length / (range[1] - range[0]);
-            (m, -m * range[0])
-        } else {
-            let m = length / (range[0] - range[1]);
-            (m, -m * range[1])
+            let offset = size.l + domain[0] * size.w;
+            let length = size.w * (domain[1] - domain[0]);
+            let m = length / (rl1 - rl0);
+            (length, offset, m, -m * rl0)
         };
         AxisGeom {
             letter,
+            kind,
             range,
             length,
             offset,
             m,
             b,
+            domain,
+            position,
         }
     }
 
-    /// `ax.l2p` / `c2p` for a linear axis: px inside the plot area.
-    pub fn l2p(&self, v: f64) -> f64 {
-        self.b + self.m * v
+    /// Port of `ax.c2l` (set_convert.js): `toLog(v, clip)` on a log axis,
+    /// `ensureNumber` otherwise. `None` is BADNUM. On a log axis a
+    /// non-positive `v` with `clip` lands `LOG_CLIP` axis lengths past the
+    /// negative edge of the range.
+    pub fn c2l(&self, v: f64, clip: bool) -> Option<f64> {
+        if self.kind == AxisType::Log {
+            to_log(v, clip, self.range)
+        } else {
+            ensure_number(v)
+        }
+    }
+
+    /// Port of `ax.l2c`: `fromLog` (`Math.pow(10, v)`) on a log axis,
+    /// `ensureNumber` otherwise.
+    pub fn l2c(&self, v: f64) -> Option<f64> {
+        if self.kind == AxisType::Log {
+            Some(pow_js(10.0, v))
+        } else {
+            ensure_number(v)
+        }
+    }
+
+    /// Port of `l2p`: `d3.round(ax._b + ax._m * v, 2)`, px inside the plot
+    /// area. `None` is BADNUM (a value that is not a finite number).
+    pub fn l2p(&self, v: f64) -> Option<f64> {
+        if !v.is_finite() {
+            return None;
+        }
+        Some(self.l2p_unrounded(v))
+    }
+
+    /// `l2p` without the BADNUM check, as plotly.js's callers that pass
+    /// numbers only see it.
+    pub fn l2p_unrounded(&self, v: f64) -> f64 {
+        js_round((self.b + self.m * v) * 100.0) / 100.0
+    }
+
+    /// Port of `ax.c2p`: `l2p(toLog(v, clip))` on a log axis, `l2p`
+    /// otherwise (no `ensureNumber` on the way).
+    pub fn c2p(&self, v: f64, clip: bool) -> Option<f64> {
+        if self.kind == AxisType::Log {
+            to_log(v, clip, self.range).and_then(|l| self.l2p(l))
+        } else {
+            self.l2p(v)
+        }
     }
 
     /// `ax.p2l`.
     pub fn p2l(&self, px: f64) -> f64 {
         (px - self.b) / self.m
+    }
+}
+
+/// Port of `toLog` in set_convert.js: `Math.log(v) / Math.LN10` for a
+/// positive `v`; with `clip`, a non-positive `v` goes `LOG_CLIP` range
+/// lengths past the negative edge; BADNUM otherwise.
+pub(crate) fn to_log(v: f64, clip: bool, range: [f64; 2]) -> Option<f64> {
+    if v > 0.0 {
+        Some(log10_js(v))
+    } else if v <= 0.0 && clip {
+        let [r0, r1] = range;
+        Some(0.5 * (r0 + r1 - 2.0 * LOG_CLIP * (r0 - r1).abs()))
+    } else {
+        None
+    }
+}
+
+/// Port of src/lib/index.js `ensureNumber` for a number: BADNUM when not
+/// finite or beyond `FP_SAFE`.
+pub fn ensure_number(v: f64) -> Option<f64> {
+    if !v.is_finite() || !(-FP_SAFE..=FP_SAFE).contains(&v) {
+        None
+    } else {
+        Some(v)
     }
 }
 

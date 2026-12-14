@@ -1,21 +1,20 @@
 //! Defaults for bar traces: ports of src/traces/bar/defaults.js
 //! (`supplyDefaults`, `crossTraceDefaults`, `handleText`,
 //! `validateCornerradius`), src/traces/bar/style_defaults.js,
-//! src/traces/bar/layout_defaults.js, src/traces/scatter/grouping_defaults.js
-//! and `Lib.coercePattern`, with the gate for the bar features the native
-//! renderer does not draw yet (`bar_feature`).
+//! src/traces/bar/layout_defaults.js and `Lib.coercePattern`, with the
+//! gate for the bar features the native renderer does not draw yet
+//! (`bar_feature`). Grouping goes through [`super::grouping`].
 //!
 //! Contains code ported from plotly.js (MIT License, Copyright (c) 2021
 //! Plotly, Inc.) at commit `86000aab7b90ac1a6855ba09bbfe26551fc8c712`.
 
-use std::collections::HashMap;
-
 use serde_json::Value;
 
+use super::grouping::AlignmentGroups;
 use super::scatter::{
-    error_bar_defaults, has_colorscale, period_defaults, xy_defaults, zorder_defaults, TraceOut,
-    XyIn,
+    error_bar_defaults, has_colorscale, period_defaults, xy_defaults, zorder_defaults, XyIn,
 };
+use super::trace::{Common, TraceOut};
 use super::{fail, js_str, num, truthy, Co, Gate, Gated};
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
@@ -25,18 +24,6 @@ use crate::native::model::{
 };
 use crate::native::reason;
 use crate::native::schema::Table;
-
-/// What `supplyTraceDefaults` sets on every trace with points.
-pub(super) struct Common {
-    pub index: usize,
-    pub visible: Visible,
-    pub name: String,
-    pub showlegend: bool,
-    pub legendgroup: String,
-    pub legendrank: f64,
-    pub legendwidth: f64,
-    pub opacity: f64,
-}
 
 /// What [`bar_defaults`] fills in.
 pub(super) struct BarDefaults {
@@ -57,7 +44,7 @@ pub(super) struct BarDefaults {
 
 impl BarDefaults {
     /// The bar trace, with the grouping indices still to be filled in by
-    /// [`grouping`].
+    /// [`cross_trace_defaults`].
     pub(super) fn finish(self, c: Common) -> Bar {
         Bar {
             index: c.index,
@@ -325,30 +312,26 @@ pub(crate) fn layout(
     }))
 }
 
-/// Port of src/traces/scatter/grouping_defaults.js for the bar traces of
-/// the one subplot, in `data` order: sets `_offsetIndex` and, once every
-/// trace is placed, the number of offset groups of each trace's alignment
-/// group (crossTraceCalc reads it after all defaults).
-pub(crate) fn grouping(traces: &mut [TraceOut], mode: BarMode) {
-    // (orientation, alignmentgroup) → offsetgroup → offsetIndex
-    let mut groups: HashMap<(Orientation, String), HashMap<String, usize>> = HashMap::new();
+/// The grouping part of src/traces/bar/defaults.js `crossTraceDefaults`
+/// (`marker.cornerradius` is read with the layout): every bar trace with
+/// points, in `data` order, through grouping_defaults.js, which sets
+/// `_offsetIndex`.
+pub(super) fn cross_trace_defaults(
+    traces: &mut [TraceOut],
+    mode: BarMode,
+    groups: &mut AlignmentGroups,
+) {
     for t in traces.iter_mut() {
         let Some(Trace::Bar(b)) = t.drawn.as_mut() else {
             continue;
         };
-        let offset_groups = groups
-            .entry((b.orientation, b.alignmentgroup.clone()))
-            .or_default();
-        b.offset_index = 0;
-        if mode != BarMode::Group || !b.offsetgroup.is_empty() {
-            let n = offset_groups.len();
-            b.offset_index = *offset_groups.entry(b.offsetgroup.clone()).or_insert(n);
-        }
-    }
-    for t in traces.iter_mut() {
-        if let Some(Trace::Bar(b)) = t.drawn.as_mut() {
-            b.n_offset_groups = groups[&(b.orientation, b.alignmentgroup.clone())].len();
-        }
+        b.offset_index = groups.handle(
+            t.index,
+            b.orientation,
+            &b.alignmentgroup,
+            &b.offsetgroup,
+            mode == BarMode::Group,
+        );
     }
 }
 

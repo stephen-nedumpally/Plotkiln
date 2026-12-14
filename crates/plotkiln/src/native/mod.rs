@@ -41,6 +41,8 @@ pub mod coerce;
 #[doc(hidden)]
 pub mod color;
 #[doc(hidden)]
+pub mod components;
+#[doc(hidden)]
 pub mod convert;
 #[doc(hidden)]
 pub mod dates;

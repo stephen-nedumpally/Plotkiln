@@ -23,9 +23,11 @@
 
 mod axis;
 mod bar;
+mod grouping;
 mod layout;
 mod legend;
 mod scatter;
+mod trace;
 
 use std::collections::HashSet;
 
@@ -100,7 +102,7 @@ pub fn supply(
 
     // The user paths `data[i]`, kept here because the traces borrow them.
     let bases: Vec<String> = (0..data.len()).map(|i| format!("data[{i}]")).collect();
-    let traces = scatter::data(&mut gate, data, tmpl_data, &bases, &globals)?;
+    let traces = trace::data(&mut gate, data, tmpl_data, &bases, &globals)?;
 
     let (mut xaxis, mut yaxis, plot_bgcolor) =
         axis::axes(&mut gate, &layout_in, tmpl_layout, &globals, &traces)?;
@@ -111,12 +113,10 @@ pub fn supply(
     let (xaxis, yaxis) = (xaxis.axis, yaxis.axis);
 
     // supplyLayoutModuleDefaults: the bar module's layout defaults, then
-    // crossTraceDefaults' grouping (it reads `barmode`).
+    // the crossTraceDefaults stage (bar's reads `barmode`).
     let mut traces = traces;
     let bar = bar::layout(&mut gate, &layout_in, tmpl_layout, &traces)?;
-    if let Some(b) = &bar {
-        bar::grouping(&mut traces, b.mode);
-    }
+    trace::cross_trace_defaults(&mut traces, bar.as_ref());
     let stack_bars = bar.is_some_and(|b| b.mode == super::model::BarMode::Stack);
 
     let legend = legend::legend(

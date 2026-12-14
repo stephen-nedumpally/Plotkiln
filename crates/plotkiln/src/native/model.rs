@@ -161,6 +161,9 @@ pub enum AxisType {
     Date,
     /// `'category'`.
     Category,
+    /// `'log'`: calc values are data, linear values their base-10
+    /// logarithm (phase 4, D0 (a)). The gate does not admit it yet.
+    Log,
 }
 
 impl AxisType {
@@ -170,6 +173,7 @@ impl AxisType {
             AxisType::Linear => "linear",
             AxisType::Date => "date",
             AxisType::Category => "category",
+            AxisType::Log => "log",
         }
     }
 }
@@ -795,6 +799,16 @@ pub enum Trace {
 }
 
 impl Trace {
+    /// The bar fields of a bar-like trace: a trace bar's cross-trace calc
+    /// and drawing take (phase 4, D0 (c)). Bars now; a histogram (D1) is
+    /// bar-like too and answers here with its bar part.
+    pub fn bar_like(&self) -> Option<&Bar> {
+        match self {
+            Trace::Bar(b) => Some(b),
+            Trace::Scatter(_) => None,
+        }
+    }
+
     /// The trace layer class (`_module.layerName || name + 'layer'`).
     pub fn layer_class(&self) -> &'static str {
         match self {

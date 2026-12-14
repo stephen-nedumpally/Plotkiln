@@ -10,7 +10,7 @@
 use serde_json::Value;
 
 use super::layout::Globals;
-use super::scatter::TraceOut;
+use super::trace::TraceOut;
 use super::{check_text, fail, js_str, num, number, truthy, Co, FontDflt, Gate, Gated};
 use crate::native::jsnum::js_round;
 use crate::native::model::{Fill, Font, Legend};

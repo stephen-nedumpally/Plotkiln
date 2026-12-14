@@ -12,19 +12,13 @@ use crate::native::autorange::FP_SAFE;
 use crate::native::coerce::{is_js_space, is_numeric, js_to_number};
 use crate::native::dates::{clean_date_range, date_time_2ms, DateMs};
 use crate::native::geom::AxisGeom;
-use crate::native::jsnum::{js_round, js_string, math_max as js_max, math_min as js_min};
+use crate::native::jsnum::{js_string, math_max as js_max, math_min as js_min};
 use crate::native::model::{Axis, AxisType, Column, RangeMode};
 
 /// `DFLTRANGEX` (src/plots/cartesian/constants.ts).
 const DFLTRANGEX: [f64; 2] = [-1.0, 6.0];
 /// `DFLTRANGEY`.
 const DFLTRANGEY: [f64; 2] = [-1.0, 4.0];
-
-/// d3 v3 `d3.round(x, n)`: `Math.round(x * 10^n) / 10^n`.
-fn d3_round(x: f64, n: i32) -> f64 {
-    let p = 10f64.powi(n);
-    js_round(x * p) / p
-}
 
 /// Port of `ax.d2c` for one value: `None` where plotly.js gives `BADNUM`.
 ///
@@ -33,7 +27,8 @@ fn d3_round(x: f64, n: i32) -> f64 {
 /// [`Categories`](crate::native::model::Categories)); null has none.
 pub fn d2c(ax: &Axis, v: &Value) -> Option<f64> {
     match ax.kind {
-        AxisType::Linear => clean_number(v),
+        // log axes keep data as calc values (`c2l` takes the logarithm)
+        AxisType::Linear | AxisType::Log => clean_number(v),
         AxisType::Category => category_key(v)
             .and_then(|k| ax.categories.get(&k))
             .map(|i| i as f64),
@@ -199,5 +194,5 @@ pub fn set_scale_range(axis: &Axis, range: [f64; 2]) -> [f64; 2] {
 /// area, rounded to 2 decimals with `d3.round` (`AxisGeom::l2p` does not
 /// round).
 pub fn l2p(geom: &AxisGeom, v: f64) -> f64 {
-    d3_round(geom.b + geom.m * v, 2)
+    geom.l2p_unrounded(v)
 }

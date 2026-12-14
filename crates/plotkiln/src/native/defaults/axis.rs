@@ -14,7 +14,8 @@
 use serde_json::Value;
 
 use super::layout::Globals;
-use super::scatter::{category_value_ok, TraceOut};
+use super::scatter::category_value_ok;
+use super::trace::TraceOut;
 use super::{
     check_text, check_title_text, enumerated, fail, js_str, num, truthy, Co, FontDflt, Gate, Gated,
 };
@@ -1040,23 +1041,10 @@ fn clean_dtick(v: Option<&Value>, kind: AxisType) -> f64 {
 /// this axis decides. `None` when a sampled value might or might not be a
 /// date (see [`DateTest::Unsure`]).
 fn auto_type(traces: &[TraceOut], letter: char, convert_numeric: bool) -> Option<&'static str> {
-    for t in traces {
-        let (arr, start) = if letter == 'x' {
-            (t.x, &t.x0)
-        } else {
-            (t.y, &t.y0)
-        };
-        let nonempty = arr.is_some_and(|a| !a.is_empty()) || start.as_ref().is_some_and(truthy);
-        if !nonempty {
-            continue;
-        }
-        let values: Vec<Value> = match arr {
-            Some(a) => a.clone(),
-            None => vec![start.clone().unwrap_or(Value::Null)],
-        };
-        return auto_type_values(&values, convert_numeric);
+    match traces.iter().find_map(|t| t.autotype_sample(letter)) {
+        Some(values) => auto_type_values(&values, convert_numeric),
+        None => Some("-"),
     }
-    Some("-")
 }
 
 /// Port of axis_autotype.js `autoType` (gregorian calendar, scatter
@@ -1186,7 +1174,7 @@ fn category_order(
             // Every trace is on the axis (an invisible one too, with no
             // array at all).
             for t in traces {
-                let arr = if letter == 'x' { t.x } else { t.y };
+                let arr = t.coords(letter);
                 if arr.is_none() {
                     return fail(
                         reason::CATEGORY_FEATURE,
@@ -1247,7 +1235,7 @@ pub(crate) fn finish_categories(
             let mut keys: Vec<String> = Vec::new();
             let mut seen = std::collections::HashSet::new();
             for t in traces {
-                let arr = if letter == 'x' { t.x } else { t.y };
+                let arr = t.coords(letter);
                 for v in arr.into_iter().flatten() {
                     if let Some(k) = category_key(v) {
                         if seen.insert(k.clone()) {

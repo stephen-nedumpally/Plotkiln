@@ -30,11 +30,11 @@ use std::sync::Arc;
 
 use crate::fonts::Fonts;
 use crate::native::autorange;
-use crate::native::axes::{self, AxisNodes, Redraw};
+use crate::native::axes::{self, AxisLayout, AxisNodes, Redraw};
 use crate::native::bar;
-use crate::native::calc::{self, Calc};
+use crate::native::calc::{self, Calc, CalcState};
 use crate::native::color;
-use crate::native::draw::{Clip, Document, Group, Node, Rect, Style};
+use crate::native::draw::{Clip, Defs, Document, Group, Node, Rect, Style};
 use crate::native::geom::Size;
 use crate::native::legend;
 use crate::native::margins::{self, AutoMargin, Opts};
@@ -62,18 +62,49 @@ struct LegendDrawn {
     clips: Vec<Clip>,
 }
 
+/// What the steps after calc read (plotly.js keeps it all on `gd`): the
+/// full figure, each trace's calc data, the state the modules shared in
+/// calc (`_minDtick`, colour axes, box and violin counts) and the text
+/// measurer.
+#[derive(Clone, Copy)]
+pub struct PlotCtx<'a> {
+    /// `gd._fullLayout` and `gd._fullData`.
+    pub fig: &'a FullFigure,
+    /// `gd.calcdata`, one entry per entry of `fig.traces`.
+    pub calcs: &'a [Calc],
+    /// What the modules shared in calc.
+    pub state: &'a CalcState,
+    /// Measures text as the browser would.
+    pub m: &'a Measurer,
+}
+
+/// The axis layouts the last `drawAxes` left (`ax._vals`, `_offset`,
+/// `_length`, the tick labels), x then y.
+#[derive(Clone, Copy)]
+pub struct AxesDrawn<'a> {
+    /// The x axis.
+    pub x: &'a AxisLayout,
+    /// The y axis.
+    pub y: &'a AxisLayout,
+}
+
 /// `marginPushers` in plot_api.js: legend, allowed ids, `doAutoMargin`.
+/// `axes` are the axes as the previous pass drew them (none in the first
+/// pass), which margin pushers that size themselves on an axis read.
 fn margin_pushers(
-    fig: &FullFigure,
+    ctx: PlotCtx,
+    axes: Option<AxesDrawn>,
     am: &mut AutoMargin,
     size: &mut Size,
-    m: &Measurer,
 ) -> Result<Option<LegendDrawn>, NotEligible> {
+    let fig = ctx.fig;
+    // No margin pusher reads the axes yet (colour bars will).
+    let _ = axes;
     am.clear_ids();
     // subroutines.drawMarginPushers -> Legend.draw
     let drawn = match (&fig.legend, fig.showlegend) {
         (Some(lg), true) => {
-            let mut ll = legend::measure(lg, fig, size, m)?;
+            let mut ll = legend::measure(lg, ctx, size)?;
             ll.uid = LAYOUT_UID.to_string();
             am.set(
                 fig,
@@ -83,7 +114,7 @@ fn margin_pushers(
             if ll.is_empty() {
                 None
             } else {
-                let (node, clips) = legend::draw(lg, &ll, fig, size, m);
+                let (node, clips) = legend::draw(lg, &ll, ctx, size);
                 Some(LegendDrawn { node, clips })
             }
         }
@@ -106,6 +137,10 @@ fn margin_pushers(
 struct Pass {
     size: Size,
     legend: Option<LegendDrawn>,
+    /// The axes as `drawAxes` laid them out.
+    xl: AxisLayout,
+    /// See `xl`.
+    yl: AxisLayout,
     xn: AxisNodes,
     yn: AxisNodes,
     title: Option<Node>,
@@ -137,12 +172,9 @@ const TRACE_LAYER_CLASSES: &[&str] = &[
 /// traces with no points), in `traceLayerClasses` order, each holding its
 /// traces in `data` order (the scatter layer in the order `linkTraces`
 /// leaves them).
-fn draw_layers(
-    fig: &FullFigure,
-    calcs: &[Calc],
-    xg: &crate::native::geom::AxisGeom,
-    yg: &crate::native::geom::AxisGeom,
-) -> Vec<Node> {
+fn draw_layers(ctx: PlotCtx, axes: AxesDrawn) -> Vec<Node> {
+    let (fig, calcs) = (ctx.fig, ctx.calcs);
+    let (xg, yg) = (&axes.x.geom, &axes.y.geom);
     let mut layers = Vec::new();
     let bar_opts = bar::DrawOpts::new(fig);
     for class in TRACE_LAYER_CLASSES {
@@ -177,7 +209,8 @@ fn draw_layers(
 }
 
 /// Runs `_doPlot` until the margins settle and returns the last pass.
-fn run(fig: &FullFigure, calcs: &[Calc], m: &Measurer) -> Result<Pass, NotEligible> {
+fn run(ctx: PlotCtx) -> Result<Pass, NotEligible> {
+    let (fig, calcs, m) = (ctx.fig, ctx.calcs, ctx.m);
     let xext = calc::shown_extremes(fig, calcs, 'x');
     let yext = calc::shown_extremes(fig, calcs, 'y');
 
@@ -186,12 +219,14 @@ fn run(fig: &FullFigure, calcs: &[Calc], m: &Measurer) -> Result<Pass, NotEligib
     let mut prev_angles: (Option<f64>, Option<f64>) = (None, None);
     // `ax.range` as each pass leaves it (doAutoRange writes it back).
     let mut ranges = (fig.xaxis.range, fig.yaxis.range);
+    let mut last: Option<Pass> = None;
     loop {
         let old = size;
+        let prev = last.as_ref().map(|p| AxesDrawn { x: &p.xl, y: &p.yl });
         // 1, 2: marginPushers, marginPushersAgain
-        let mut legend = margin_pushers(fig, &mut am, &mut size, m)?;
+        let mut legend = margin_pushers(ctx, prev, &mut am, &mut size)?;
         if margins::did_margin_change(&old, &size) {
-            legend = margin_pushers(fig, &mut am, &mut size, m)?;
+            legend = margin_pushers(ctx, prev, &mut am, &mut size)?;
         }
         // 3: positionAndAutorange
         let xr = autorange::autorange_from(&fig.xaxis, &xext, size.w, ranges.0);
@@ -216,10 +251,12 @@ fn run(fig: &FullFigure, calcs: &[Calc], m: &Measurer) -> Result<Pass, NotEligib
         let xn = axes::draw(&fig.xaxis, &xl, fig, &size, m);
         let yn = axes::draw(&fig.yaxis, &yl, fig, &size, m);
         // 6: drawData
-        let layers = draw_layers(fig, calcs, &xl.geom, &yl.geom);
+        let layers = draw_layers(ctx, AxesDrawn { x: &xl, y: &yl });
         let pass = Pass {
             size,
             legend,
+            xl,
+            yl,
             xn,
             yn,
             title,
@@ -231,6 +268,7 @@ fn run(fig: &FullFigure, calcs: &[Calc], m: &Measurer) -> Result<Pass, NotEligib
             am.redraws += 1;
             if am.redraws < am.max_redraws() {
                 size = new;
+                last = Some(pass);
                 continue;
             }
             // 'Too many auto-margin redraws': _size goes back to `size`.
@@ -255,8 +293,13 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, N
     // prepTicks.
     let with_dtick = out.with_min_dtick(fig);
     let fig = with_dtick.as_ref().unwrap_or(fig);
-    let calcs = out.calcs;
-    let p = run(fig, &calcs, &m)?;
+    let ctx = PlotCtx {
+        fig,
+        calcs: &out.calcs,
+        state: &out.state,
+        m: &m,
+    };
+    let p = run(ctx)?;
     let gs = p.size;
 
     let plot_clip = format!("clip{LAYOUT_UID}xyplot");
@@ -347,7 +390,10 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, N
         width: fig.width,
         height: fig.height,
         paper_bgcolor: fig.paper_bgcolor.clone(),
-        clips,
+        defs: Defs {
+            clips,
+            gradients: Vec::new(),
+        },
         children,
     })
 }
