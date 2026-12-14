@@ -118,6 +118,29 @@ summary is written when the phase closes.
   and plotly.js's legend SVG is recorded for the four D4 fixtures with a
   legend (`colorbar_bar_legend`, `colorbar_coloraxis_shared`,
   `colorbar_two_bars`, `colorscale_scatter_legend`); all match.
+- **`margin.pad` and figure title automargin on the native route** (D10,
+  its two must parts). `margin.pad` is ported as plotly.js draws it
+  (`_size.p = Math.round(margin.pad)` in `plots.js`; `lsInner`'s
+  `getLinePosition`, the pad-extended axis line paths and the plot
+  background rectangle), for linear, category, date and log axes, with and
+  without automargin, with legends and colour bars. The figure title's
+  `title.automargin` is ported from `titles`/`plot_api`'s `drawMainTitle`
+  path: the `y`/`yanchor` defaults when automargin is on,
+  `needsMarginPush`, `applyTitleAutoMargin` (a push for `yref: 'paper'`
+  outside the container, a reserved margin for `yref: 'container'`, as
+  `doAutoMargin` minimizes it), `title.pad`, the `dy` adjustment and the
+  per-line shift of multi-line titles; axis titles now use the reserved
+  margins in `scootTitle`'s paper box. Both are recorded under the
+  existing tag `axis_range` (no new tag). Gate reasons narrowed:
+  `margin_option` keeps only `margin.autoexpand: false`;
+  `automargin_would_push` is no longer given; a title automargin with a
+  subtitle stays refused (`layout_component`). 38 new fixtures are
+  identical in `native_diff.py` and in pixels; 8 of the 14 census proxy
+  figures become native (proxy 105 to 113 of 224 at the gate) and 10 mocks
+  become native, all identical; the SVG of every figure that was native
+  before is byte-identical. The six census figures still refused wait on
+  D10's should parts (`xaxis.mirror`, minor ticks) or a numeric date range
+  (`date_feature`).
 
 ### Changed
 

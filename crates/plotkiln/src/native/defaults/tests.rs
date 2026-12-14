@@ -753,9 +753,25 @@ fn gate_rejects_what_is_not_drawn() {
         gate_reason(base(json!({"title": {"text": "<a href='x'>x</a>"}}))),
         Some(reason::RICH_TEXT)
     );
+    // margin.pad and the figure title's automargin are drawn (phase 4,
+    // D10); margin.autoexpand false and a subtitle are not
+    assert_eq!(gate_reason(base(json!({"margin": {"pad": 4}}))), None);
     assert_eq!(
-        gate_reason(base(json!({"margin": {"pad": 4}}))),
+        gate_reason(base(json!({"margin": {"autoexpand": false}}))),
         Some(reason::MARGIN_OPTION)
+    );
+    for yref in ["paper", "container"] {
+        assert_eq!(
+            gate_reason(base(
+                json!({"title": {"text": "T", "automargin": true, "yref": yref}})
+            )),
+            None
+        );
+    }
+    assert_eq!(
+        gate_reason(base(json!({"title": {"text": "T", "automargin": true,
+            "subtitle": {"text": "S"}}}))),
+        Some(reason::LAYOUT_COMPONENT)
     );
     assert_eq!(
         gate_reason(base(

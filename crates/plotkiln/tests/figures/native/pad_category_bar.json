@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "x": ["a", "b", "c", "d"], "y": [3, -1, 4, 2]}], "layout": {"width": 500, "height": 360, "plot_bgcolor": "#f4f4f4", "margin": {"pad": 4}, "xaxis": {"ticks": "inside", "showline": true}, "yaxis": {"ticks": "inside", "showline": true, "mirror": false}}}

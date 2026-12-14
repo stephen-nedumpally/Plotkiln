@@ -32,6 +32,13 @@ admitted through the shared bar style defaults (the drawn bins index the
 array after the end-bin trim; an array shorter than the drawn bins and a
 scale on `marker.line.color` stay refused under `histogram_feature`); 3
 fixtures identical in `native_diff.py` and in pixels.
+D10 must parts done (2026-12-14): `margin.pad` and figure `title.automargin`
+(paper and container, `title.pad`, multi-line) under the existing tag
+`axis_range`; `margin_option` keeps only `margin.autoexpand: false`,
+`automargin_would_push` is no longer given, a title with a subtitle stays
+`layout_component`; 38 fixtures identical in `native_diff.py` and in
+pixels; 8 of the 14 census figures native (proxy 113 of 224), SVG of every
+figure that was native before is byte-identical. Should parts not built.
 v1 was reviewed by four agents (architecture, parity, scope and
 measurement, performance); their 45 findings and what was decided about
 each are in [`docs/reviews/phase-04-plan.md`](../reviews/phase-04-plan.md).

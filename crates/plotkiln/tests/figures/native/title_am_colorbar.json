@@ -1,0 +1,1 @@
+{"data": [{"x": [1, 2, 3, 4], "y": [2, 4, 1, 3], "mode": "markers", "marker": {"color": [1, 2, 3, 4], "showscale": true}}], "layout": {"width": 520, "height": 360, "margin": {"t": 8}, "title": {"text": "With a colour bar", "automargin": true, "pad": {"t": 3, "b": 3}}}}

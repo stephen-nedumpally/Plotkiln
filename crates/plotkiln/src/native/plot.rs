@@ -16,7 +16,8 @@
 //!    than 1 px.
 //! 3. `positionAndAutorange`: autorange both axes on the current plot size.
 //! 4. `layoutStyles`: `doAutoMargin`, then `lsInner` (plot background,
-//!    axis lines, the figure title).
+//!    axis lines, the figure title, which with `title.automargin` records
+//!    its push and, under a container reference, reserves margin).
 //! 5. `drawAxes`: lay out and draw x then y; each records its automargin
 //!    push.
 //! 6. `drawData`, `finalDraw` (`_replotting` is cleared).
@@ -60,6 +61,9 @@ fn axis_margin_id(letter: char) -> &'static str {
         "y.automargin"
     }
 }
+
+/// `titleID` in subroutines.js `applyTitleAutoMargin`.
+const TITLE_MARGIN_ID: &str = "title.automargin";
 
 /// The legend as `marginPushers` last drew it.
 struct LegendDrawn {
@@ -149,6 +153,11 @@ fn margin_pushers(
         if !ax.automargin.is_empty() {
             am.allow(axis_margin_id(ax.letter));
         }
+    }
+    // `if(title.text && title.automargin) allowAutoMargin(gd,
+    // 'title.automargin')` (phase 4, D10)
+    if fig.title.automargin {
+        am.allow(TITLE_MARGIN_ID);
     }
     *size = am.solve(fig);
     Ok(PushersDrawn {
@@ -287,11 +296,21 @@ fn do_plot(
         // 4: layoutStyles
         *size = am.solve(fig);
         let title = axes::figure_title(fig, size, m);
+        // drawMainTitle's automargin (phase 4, D10): the reserved margin
+        // first, then the push, which only records while replotting
+        if let Some(tp) = axes::figure_title_push(fig, size, m) {
+            if let Some(r) = tp.reserved {
+                am.reserve(TITLE_MARGIN_ID, r);
+            }
+            am.set(fig, TITLE_MARGIN_ID, Some(Opts::from(tp.push)));
+        }
         // 5: drawAxes, x then y, each recording its push
         let from_automargin = am.redraws > 0;
+        let reserved = am.reserved();
         let redraw = |prev| Redraw {
             prev_tick_angle: prev,
             from_automargin,
+            reserved,
         };
         let xl = axes::layout_redraw(&fig.xaxis, xr, size, fig, m, redraw(prev_angles.0))?;
         let xpush = axes::push_full(&fig.xaxis, &xl);
@@ -415,12 +434,15 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, F
     // bglayer
     let mut bg = Vec::new();
     if needs_plot_bg(fig) {
+        // lsInner: `xa._offset - pad, ya._offset - pad, xa._length + 2 *
+        // pad, ya._length + 2 * pad` (`pad = gs.p`, phase 4, D10)
+        let pad = gs.p;
         bg.push(Node::Rect(Rect {
             class: "bg".into(),
-            x: gs.l,
-            y: gs.t,
-            width: gs.w,
-            height: gs.h,
+            x: gs.l - pad,
+            y: gs.t - pad,
+            width: gs.w + 2.0 * pad,
+            height: gs.h + 2.0 * pad,
             crisp: false,
             style: Style::new()
                 .fill(&fig.plot_bgcolor)

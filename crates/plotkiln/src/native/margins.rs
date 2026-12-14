@@ -8,14 +8,16 @@
 //! plotly.js keeps the pushes in `fullLayout._pushmargin`, an object whose
 //! key order is insertion order; [`AutoMargin`] keeps them in a `Vec` in the
 //! same order, because the pairwise solve in `doAutoMargin` keeps the first
-//! of two equally good pairs. Things that do not apply on the native route
-//! are left out: `margin.autoexpand` is always true, `margin.pad` is 0, and
-//! no component reserves margin (`_reservedMargin` is only used by titles
-//! with `yref: 'container'` and `automargin`, which the gate rejects).
+//! of two equally good pairs. `margin.autoexpand` is always true on the
+//! native route (the gate refuses `false`). `_size.p` is
+//! `Math.round(margin.pad)` and `_reservedMargin` holds what the figure
+//! title reserves with `yref: 'container'` and `automargin` (phase 4,
+//! D10); legends and colour bars in container units, the other components
+//! that reserve margin, are refused by the gate.
 
 use crate::native::axes::AxisPush;
-use crate::native::geom::{Push, Size};
-use crate::native::jsnum::js_round;
+use crate::native::geom::{Push, Reserved, Size};
+use crate::native::jsnum::{js_round, math_max as js_max};
 use crate::native::model::FullFigure;
 
 /// `MIN_SPECIFIED_WIDTH` / `MIN_SPECIFIED_HEIGHT` in plots.js.
@@ -84,6 +86,9 @@ pub struct AutoMargin {
     ids: Vec<String>,
     /// `_redrawFromAutoMarginCount` (0 when unset).
     pub redraws: usize,
+    /// `_reservedMargin` in key order: per component, the sides it
+    /// reserves (`None` where it reserves nothing).
+    reserved: Vec<(String, [Option<f64>; 4])>,
 }
 
 /// `Lib.constrain`.
@@ -125,7 +130,7 @@ pub fn init(fig: &FullFigure) -> Size {
         r,
         t,
         b,
-        p: 0.0,
+        p: js_round(m.pad),
         w: js_round(fig.width) - l - r,
         h: js_round(fig.height) - t - b,
     }
@@ -156,6 +161,37 @@ impl AutoMargin {
     pub fn allow(&mut self, id: &str) {
         if !self.ids.iter().any(|i| i == id) {
             self.ids.push(id.to_string());
+        }
+    }
+
+    /// `gd._fullLayout._reservedMargin[id] = r` (`r` as `[t, b, l, r]`,
+    /// `None` for a side the object does not have). plotly.js never
+    /// deletes an entry, so it lasts for the rest of the render.
+    pub fn reserve(&mut self, id: &str, r: [Option<f64>; 4]) {
+        match self.reserved.iter_mut().find(|(k, _)| k == id) {
+            Some((_, e)) => *e = r,
+            None => self.reserved.push((id.to_string(), r)),
+        }
+    }
+
+    /// The reserved margins as `scootTitle` and `doAutoMargin` first
+    /// gather them: per side, the largest value over every component,
+    /// from 0.
+    pub fn reserved(&self) -> Reserved {
+        let mut out = [0.0f64; 4];
+        for (_, e) in &self.reserved {
+            for (o, v) in out.iter_mut().zip(e) {
+                if let Some(v) = v {
+                    // `Math.max(reservedMargins[side], val)`
+                    *o = js_max(*o, *v);
+                }
+            }
+        }
+        Reserved {
+            t: out[0],
+            b: out[1],
+            l: out[2],
+            r: out[3],
         }
     }
 
@@ -254,10 +290,34 @@ impl AutoMargin {
             None => self.entries.push(("base".into(), base)),
         }
 
-        // Reserved margins are all 0 here, so the available size is the
-        // figure size.
-        let available_w = width;
-        let available_h = height;
+        // reservedMargins from `_reservedMargin`, then "make sure that the
+        // reservedMargin is the minimum needed", sides in key order t, b,
+        // l, r (each side reads only itself).
+        let mut res = self.reserved();
+        for side in ['t', 'b', 'l', 'r'] {
+            let pick = |e: &Entry| match side {
+                't' => e.t.size,
+                'b' => e.b.size,
+                'l' => e.l.size,
+                _ => e.r.size,
+            };
+            let mut auto_margin_push = 0.0;
+            for (k, e) in &self.entries {
+                if k != "base" && numeric(pick(e)) && pick(e) > auto_margin_push {
+                    auto_margin_push = pick(e);
+                }
+            }
+            let (requested, slot) = match side {
+                't' => (margin.t, &mut res.t),
+                'b' => (margin.b, &mut res.b),
+                'l' => (margin.l, &mut res.l),
+                _ => (margin.r, &mut res.r),
+            };
+            let extra_margin = js_max(0.0, requested - auto_margin_push);
+            *slot = js_max(0.0, *slot - extra_margin);
+        }
+        let available_w = width - res.r - res.l;
+        let available_h = height - res.t - res.b;
         for (_, e1) in &self.entries {
             let fl = e1.l.val;
             let pl = e1.l.size;
@@ -307,16 +367,16 @@ impl AutoMargin {
             }
         }
 
-        let l = js_round(ml);
-        let r = js_round(mr);
-        let t = js_round(mt);
-        let b = js_round(mb);
+        let l = js_round(ml) + res.l;
+        let r = js_round(mr) + res.r;
+        let t = js_round(mt) + res.t;
+        let b = js_round(mb) + res.b;
         Size {
             l,
             r,
             t,
             b,
-            p: 0.0,
+            p: js_round(margin.pad),
             w: js_round(width) - l - r,
             h: js_round(height) - t - b,
         }

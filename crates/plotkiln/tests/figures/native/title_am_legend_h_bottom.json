@@ -1,0 +1,1 @@
+{"data": [{"y": [1, 3, 2], "name": "a"}, {"y": [2, 1, 3], "name": "b"}], "layout": {"width": 500, "height": 380, "margin": {"b": 10}, "legend": {"orientation": "h"}, "title": {"text": "Title below", "automargin": true, "y": 0}}}

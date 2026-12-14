@@ -29,7 +29,10 @@ pub enum Tag {
     /// Pseudo-HTML in text: `<br>`, `<b>`, `<i>`, `<sup>`, `<sub>`,
     /// `<span style>` and entities (phase 3, D3).
     RichText,
-    /// An explicit axis `range` (phase 3, D4).
+    /// An explicit axis `range` (phase 3, D4); since phase 4 (D10) also
+    /// the axis layout beyond the base: `margin.pad` (axis lines, ticks
+    /// and labels off the plot area) and the figure title's
+    /// `automargin` (which moves the plot area).
     AxisRange,
     /// A category axis (phase 3, D5).
     CategoryAxis,

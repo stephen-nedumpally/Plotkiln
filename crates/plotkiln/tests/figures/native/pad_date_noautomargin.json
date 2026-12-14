@@ -1,0 +1,1 @@
+{"data": [{"x": ["2023-03-01 10:00", "2023-03-02 04:00", "2023-03-03 22:00"], "y": [5, 7, 6], "mode": "lines"}], "layout": {"width": 520, "height": 360, "margin": {"pad": 12}, "xaxis": {"showline": true, "ticks": "outside"}, "yaxis": {"showline": true}}}

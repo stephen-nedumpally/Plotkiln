@@ -27,7 +27,7 @@ pub struct Size {
     pub w: f64,
     /// Plot-area height (`height - t - b`).
     pub h: f64,
-    /// `margin.pad` (always 0 on the native route).
+    /// `Math.round(margin.pad)` (0 on the native route until phase 4, D10).
     pub p: f64,
 }
 
@@ -217,6 +217,22 @@ pub fn ensure_number(v: f64) -> Option<f64> {
     } else {
         Some(v)
     }
+}
+
+/// The reserved margins of `fullLayout._reservedMargin`, the largest value
+/// per side over every component (phase 4, D10: only a figure title with
+/// `yref: 'container'` and `automargin` reserves margin on the native
+/// route).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Reserved {
+    /// `t`.
+    pub t: f64,
+    /// `b`.
+    pub b: f64,
+    /// `l`.
+    pub l: f64,
+    /// `r`.
+    pub r: f64,
 }
 
 /// The options of one `Plots.autoMargin(gd, id, o)` call: a component that
