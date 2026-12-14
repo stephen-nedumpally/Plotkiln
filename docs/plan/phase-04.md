@@ -50,6 +50,13 @@ plotly.js's axis-scaling throw (R7), deadline coverage and `--timeout`
 (R1, R6, R15), `work_limit` caps and one weighted drawn-element budget
 (R2 to R5, R8, R9, R11 to R13), tag `margin_title` (B2), `native_diff.py`
 colour checks and `--timeout` (Q3, Q5, B10); see CHANGELOG.
+D12 done (2026-12-14, not committed yet): 13 tags approved and set in
+`AUTO_NATIVE_TAGS` (new: `marker_style`, `log_axis`, `histogram`,
+`colorscale` with `colorbar`, `box`; `line_shape` 9 of 10 sources,
+`margin_title` one corpus); realistic `auto` 70.0%, proxy gate 50.4% (55%
+target missed), A/B every tag faster than 9ff12b7, `rich_text` and
+`legend_position` under 10 ms, D9 limits under 1 s (two `tag_bench.py`
+limit rows fixed); numbers in `bench/results/phase4/README.md`. D13 next.
 v1 was reviewed by four agents (architecture, parity, scope and
 measurement, performance); their 45 findings and what was decided about
 each are in [`docs/reviews/phase-04-plan.md`](../reviews/phase-04-plan.md).

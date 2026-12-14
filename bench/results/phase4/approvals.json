@@ -2,250 +2,307 @@
  "approved": [
   "axis_range",
   "bar",
+  "box",
   "category_axis",
+  "colorbar",
+  "colorscale",
   "date_axis",
   "fill",
+  "histogram",
   "legend_position",
+  "log_axis",
   "marker_style",
   "rich_text"
+ ],
+ "approved_jointly": [
+  "colorbar",
+  "colorscale"
  ],
  "approved_without_evidence_set": [
   "axis_range",
   "bar",
+  "box",
   "category_axis",
   "date_axis",
   "fill",
+  "histogram",
   "legend_position",
   "rich_text"
  ],
  "evidence_set": {
   "bar_text_1_election": {
    "outcome": "refused: bar_feature (data[0].texttemplate)",
+   "problem": null,
    "tag": "bar_text"
   },
   "bar_text_2_experiment": {
    "outcome": "refused: bar_feature (data[0].texttemplate)",
+   "problem": null,
    "tag": "bar_text"
   },
   "bar_text_3_iris": {
    "outcome": "refused: bar_feature (data[0].texttemplate)",
+   "problem": null,
    "tag": "bar_text"
   },
   "bar_text_4_medals_long": {
    "outcome": "refused: bar_feature (data[0].texttemplate)",
+   "problem": null,
    "tag": "bar_text"
   },
   "bar_text_5_medals_wide": {
    "outcome": "refused: bar_feature (data[0].texttemplate)",
+   "problem": null,
    "tag": "bar_text"
   },
   "box_1_election": {
-   "outcome": "refused: trace_type (data[0].type)",
+   "outcome": "native (category_axis, box); compared, no difference",
+   "problem": null,
    "tag": "box"
   },
   "box_2_experiment": {
-   "outcome": "refused: trace_type (data[0].type)",
+   "outcome": "native (category_axis, box); compared, no difference",
+   "problem": null,
    "tag": "box"
   },
   "box_3_iris": {
-   "outcome": "refused: trace_type (data[0].type)",
+   "outcome": "native (category_axis, box); compared, no difference",
+   "problem": null,
    "tag": "box"
   },
   "box_4_medals_long": {
-   "outcome": "refused: trace_type (data[0].type)",
+   "outcome": "native (category_axis, box); compared, no difference",
+   "problem": null,
    "tag": "box"
   },
   "box_5_medals_wide": {
-   "outcome": "refused: trace_type (data[0].type)",
+   "outcome": "native (category_axis, box); compared, no difference",
+   "problem": null,
    "tag": "box"
   },
   "colorbar_1_election": {
-   "outcome": "refused: bar_feature (data[0].marker.color)",
+   "outcome": "native (category_axis, bar, colorscale, colorbar); compared, no difference",
+   "problem": null,
    "tag": "colorbar"
   },
   "colorbar_2_experiment": {
-   "outcome": "refused: bar_feature (data[0].marker.color)",
+   "outcome": "native (category_axis, bar, colorscale, colorbar); compared, no difference",
+   "problem": null,
    "tag": "colorbar"
   },
   "colorbar_3_iris": {
-   "outcome": "refused: bar_feature (data[0].marker.color)",
+   "outcome": "native (category_axis, bar, colorscale, colorbar); compared, no difference",
+   "problem": null,
    "tag": "colorbar"
   },
   "colorbar_4_medals_wide": {
-   "outcome": "refused: bar_feature (data[0].marker.color)",
+   "outcome": "native (category_axis, bar, colorscale, colorbar); compared, no difference",
+   "problem": null,
    "tag": "colorbar"
   },
   "colorbar_5_tips": {
-   "outcome": "refused: bar_feature (data[0].marker.color)",
+   "outcome": "native (category_axis, bar, colorscale, colorbar); compared, no difference",
+   "problem": null,
    "tag": "colorbar"
   },
   "colorscale_1_carshare": {
-   "outcome": "refused: trace_feature (data[0].marker.color)",
+   "outcome": "native (colorscale, colorbar); compared, no difference",
+   "problem": null,
    "tag": "colorscale"
   },
   "colorscale_2_election": {
-   "outcome": "refused: trace_feature (data[0].marker.color)",
+   "outcome": "native (colorscale, colorbar); compared, no difference",
+   "problem": null,
    "tag": "colorscale"
   },
   "colorscale_3_experiment": {
-   "outcome": "refused: trace_feature (data[0].marker.color)",
+   "outcome": "native (colorscale, colorbar); compared, no difference",
+   "problem": null,
    "tag": "colorscale"
   },
   "colorscale_4_iris": {
-   "outcome": "refused: trace_feature (data[0].marker.color)",
+   "outcome": "native (colorscale, colorbar); compared, no difference",
+   "problem": null,
    "tag": "colorscale"
   },
   "colorscale_5_medals_wide": {
-   "outcome": "refused: trace_feature (data[0].marker.color)",
+   "outcome": "native (colorscale, colorbar); compared, no difference",
+   "problem": null,
    "tag": "colorscale"
   },
   "histogram_1_carshare": {
-   "outcome": "refused: trace_type (data[0].type)",
+   "outcome": "native (bar, histogram); compared, no difference",
+   "problem": null,
    "tag": "histogram"
   },
   "histogram_2_election": {
-   "outcome": "refused: trace_type (data[0].type)",
+   "outcome": "native (bar, histogram); compared, no difference",
+   "problem": null,
    "tag": "histogram"
   },
   "histogram_3_experiment": {
-   "outcome": "refused: trace_type (data[0].type)",
+   "outcome": "native (bar, histogram); compared, no difference",
+   "problem": null,
    "tag": "histogram"
   },
   "histogram_4_iris": {
-   "outcome": "refused: trace_type (data[0].type)",
+   "outcome": "native (bar, histogram); compared, no difference",
+   "problem": null,
    "tag": "histogram"
   },
   "histogram_5_medals_long": {
-   "outcome": "refused: trace_type (data[0].type)",
+   "outcome": "native (bar, histogram); compared, no difference",
+   "problem": null,
    "tag": "histogram"
   },
   "line_shape_1_carshare": {
    "outcome": "native (line_shape); compared, no difference",
+   "problem": null,
    "tag": "line_shape"
   },
   "line_shape_2_election": {
    "outcome": "native (line_shape); compared, no difference",
+   "problem": null,
    "tag": "line_shape"
   },
   "line_shape_3_experiment": {
    "outcome": "native (line_shape); compared, no difference",
+   "problem": null,
    "tag": "line_shape"
   },
   "line_shape_4_iris": {
    "outcome": "native (line_shape); compared, no difference",
+   "problem": null,
    "tag": "line_shape"
   },
   "line_shape_5_medals_wide": {
    "outcome": "native (line_shape); compared, no difference",
+   "problem": null,
    "tag": "line_shape"
   },
   "log_axis_1_carshare": {
-   "outcome": "refused: axis_type (layout.yaxis.type=log)",
+   "outcome": "native (log_axis); compared, no difference",
+   "problem": null,
    "tag": "log_axis"
   },
   "log_axis_2_election": {
-   "outcome": "refused: axis_type (layout.yaxis.type=log)",
+   "outcome": "native (log_axis); compared, no difference",
+   "problem": null,
    "tag": "log_axis"
   },
   "log_axis_3_experiment": {
-   "outcome": "refused: axis_type (layout.yaxis.type=log)",
+   "outcome": "native (log_axis); compared, no difference",
+   "problem": null,
    "tag": "log_axis"
   },
   "log_axis_4_iris": {
-   "outcome": "refused: axis_type (layout.yaxis.type=log)",
+   "outcome": "native (log_axis); compared, no difference",
+   "problem": null,
    "tag": "log_axis"
   },
   "log_axis_5_medals_wide": {
-   "outcome": "refused: axis_type (layout.yaxis.type=log)",
+   "outcome": "native (log_axis); compared, no difference",
+   "problem": null,
    "tag": "log_axis"
   },
   "marker_style_1_election": {
    "outcome": "native (marker_style); compared, no difference",
+   "problem": null,
    "tag": "marker_style"
   },
   "marker_style_2_experiment": {
    "outcome": "native (marker_style); compared, no difference",
+   "problem": null,
    "tag": "marker_style"
   },
   "marker_style_3_iris": {
    "outcome": "native (marker_style); compared, no difference",
+   "problem": null,
    "tag": "marker_style"
   },
   "marker_style_4_medals_wide": {
    "outcome": "native (marker_style); compared, no difference",
+   "problem": null,
    "tag": "marker_style"
   },
   "marker_style_5_tips": {
    "outcome": "native (marker_style); compared, no difference",
+   "problem": null,
    "tag": "marker_style"
   },
   "violin_1_election": {
    "outcome": "refused: trace_type (data[0].type)",
+   "problem": null,
    "tag": "violin"
   },
   "violin_2_experiment": {
    "outcome": "refused: trace_type (data[0].type)",
+   "problem": null,
    "tag": "violin"
   },
   "violin_3_iris": {
    "outcome": "refused: trace_type (data[0].type)",
+   "problem": null,
    "tag": "violin"
   },
   "violin_4_medals_long": {
    "outcome": "refused: trace_type (data[0].type)",
+   "problem": null,
    "tag": "violin"
   },
   "violin_5_medals_wide": {
    "outcome": "refused: trace_type (data[0].type)",
+   "problem": null,
    "tag": "violin"
   }
  },
+ "evidence_set_unlisted": [],
  "groups": {
   "call:evidence/evidence": {
-   "approved": 5,
+   "approved": 30,
    "auto_figures": 45,
-   "auto_native": 0,
-   "eligible": 10,
+   "auto_native": 30,
+   "eligible": 35,
    "figures": 45
   },
   "call:fixtures/fixtures": {
-   "approved": 243,
-   "eligible": 249,
-   "figures": 250
+   "approved": 433,
+   "eligible": 479,
+   "figures": 480
   },
   "call:mocks/mocks": {
-   "approved": 77,
+   "approved": 106,
    "auto_figures": 1311,
-   "auto_native": 74,
-   "eligible": 79,
+   "auto_native": 106,
+   "eligible": 120,
    "figures": 1311
   },
   "call:proxy/px": {
    "approved": 36,
    "auto_figures": 36,
-   "auto_native": 33,
+   "auto_native": 36,
    "eligible": 36,
    "figures": 36
   },
   "call:proxy/tmpl": {
-   "approved": 62,
+   "approved": 67,
    "auto_figures": 188,
-   "auto_native": 59,
-   "eligible": 64,
+   "auto_native": 67,
+   "eligible": 77,
    "figures": 188
   },
   "call:realistic/go": {
-   "approved": 26,
+   "approved": 32,
    "auto_figures": 39,
-   "auto_native": 26,
-   "eligible": 26,
+   "auto_native": 32,
+   "eligible": 32,
    "figures": 39
   },
   "call:realistic/px": {
-   "approved": 84,
+   "approved": 108,
    "auto_figures": 157,
-   "auto_native": 82,
-   "eligible": 87,
+   "auto_native": 108,
+   "eligible": 111,
    "figures": 157
   },
   "call:realistic/subplots": {
@@ -256,36 +313,36 @@
    "figures": 4
   },
   "corpus:evidence": {
-   "approved": 5,
+   "approved": 30,
    "auto_figures": 45,
-   "auto_native": 0,
-   "eligible": 10,
+   "auto_native": 30,
+   "eligible": 35,
    "figures": 45
   },
   "corpus:fixtures": {
-   "approved": 243,
-   "eligible": 249,
-   "figures": 250
+   "approved": 433,
+   "eligible": 479,
+   "figures": 480
   },
   "corpus:mocks": {
-   "approved": 77,
+   "approved": 106,
    "auto_figures": 1311,
-   "auto_native": 74,
-   "eligible": 79,
+   "auto_native": 106,
+   "eligible": 120,
    "figures": 1311
   },
   "corpus:proxy": {
-   "approved": 98,
+   "approved": 103,
    "auto_figures": 224,
-   "auto_native": 92,
-   "eligible": 100,
+   "auto_native": 103,
+   "eligible": 113,
    "figures": 224
   },
   "corpus:realistic": {
-   "approved": 110,
+   "approved": 140,
    "auto_figures": 200,
-   "auto_native": 108,
-   "eligible": 113,
+   "auto_native": 140,
+   "eligible": 143,
    "figures": 200
   },
   "tag:(base)": {
@@ -296,46 +353,74 @@
    "figures": 135
   },
   "tag:axis_range": {
-   "approved": 79,
-   "auto_figures": 55,
-   "auto_native": 53,
-   "eligible": 79,
-   "figures": 79
+   "approved": 91,
+   "auto_figures": 71,
+   "auto_native": 66,
+   "eligible": 96,
+   "figures": 96
   },
   "tag:bar": {
-   "approved": 99,
-   "auto_figures": 56,
-   "auto_native": 56,
-   "eligible": 99,
-   "figures": 99
+   "approved": 221,
+   "auto_figures": 97,
+   "auto_native": 95,
+   "eligible": 228,
+   "figures": 228
+  },
+  "tag:box": {
+   "approved": 68,
+   "auto_figures": 25,
+   "auto_native": 23,
+   "eligible": 70,
+   "figures": 70
   },
   "tag:category_axis": {
-   "approved": 116,
-   "auto_figures": 65,
-   "auto_native": 65,
-   "eligible": 116,
-   "figures": 116
+   "approved": 191,
+   "auto_figures": 93,
+   "auto_native": 91,
+   "eligible": 196,
+   "figures": 196
+  },
+  "tag:colorbar": {
+   "approved": 50,
+   "auto_figures": 20,
+   "auto_native": 20,
+   "eligible": 54,
+   "figures": 54
+  },
+  "tag:colorscale": {
+   "approved": 56,
+   "auto_figures": 22,
+   "auto_native": 22,
+   "eligible": 60,
+   "figures": 60
   },
   "tag:date_axis": {
-   "approved": 73,
-   "auto_figures": 34,
-   "auto_native": 32,
-   "eligible": 75,
-   "figures": 75
+   "approved": 86,
+   "auto_figures": 36,
+   "auto_native": 33,
+   "eligible": 91,
+   "figures": 91
   },
   "tag:fill": {
-   "approved": 47,
-   "auto_figures": 19,
+   "approved": 51,
+   "auto_figures": 21,
    "auto_native": 17,
-   "eligible": 51,
-   "figures": 51
+   "eligible": 58,
+   "figures": 58
+  },
+  "tag:histogram": {
+   "approved": 102,
+   "auto_figures": 31,
+   "auto_native": 31,
+   "eligible": 103,
+   "figures": 103
   },
   "tag:legend_position": {
-   "approved": 79,
-   "auto_figures": 45,
-   "auto_native": 44,
-   "eligible": 80,
-   "figures": 80
+   "approved": 81,
+   "auto_figures": 50,
+   "auto_native": 46,
+   "eligible": 87,
+   "figures": 87
   },
   "tag:line_shape": {
    "approved": 0,
@@ -344,89 +429,153 @@
    "eligible": 18,
    "figures": 18
   },
-  "tag:marker_style": {
-   "approved": 22,
-   "auto_figures": 16,
+  "tag:log_axis": {
+   "approved": 56,
+   "auto_figures": 14,
+   "auto_native": 14,
+   "eligible": 58,
+   "figures": 58
+  },
+  "tag:margin_title": {
+   "approved": 0,
+   "auto_figures": 20,
    "auto_native": 0,
-   "eligible": 22,
-   "figures": 22
+   "eligible": 60,
+   "figures": 60
+  },
+  "tag:marker_style": {
+   "approved": 24,
+   "auto_figures": 17,
+   "auto_native": 17,
+   "eligible": 24,
+   "figures": 24
   },
   "tag:rich_text": {
-   "approved": 31,
-   "auto_figures": 20,
-   "auto_native": 20,
-   "eligible": 31,
-   "figures": 31
+   "approved": 45,
+   "auto_figures": 37,
+   "auto_native": 29,
+   "eligible": 58,
+   "figures": 58
   }
  },
+ "info_check": "`plotkiln info` auto_native_tags equals the approved set.",
  "tags": {
   "axis_range": {
    "approved": true,
-   "carriers": 79,
+   "carriers": 96,
    "carriers_by_corpus": {
-    "fixtures": 24,
-    "mocks": 21,
-    "proxy": 15,
-    "realistic": 19
+    "fixtures": 25,
+    "mocks": 33,
+    "proxy": 18,
+    "realistic": 20
    },
-   "compared": 79,
-   "counted": 40,
-   "evidence": 55,
+   "carriers_by_trace": {
+    "bar": 19,
+    "box": 6,
+    "histogram": 2,
+    "scatter": 76
+   },
+   "compared": 96,
+   "counted": 49,
+   "dup_free": 46,
+   "evidence": 66,
    "evidence_by_corpus": {
-    "mocks": 21,
-    "proxy": 15,
-    "realistic": 19
+    "mocks": 29,
+    "proxy": 17,
+    "realistic": 20
+   },
+   "evidence_by_trace": {
+    "bar": 17,
+    "box": 4,
+    "histogram": 2,
+    "scatter": 49
    },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 54,
-   "fallback_1%": 55,
+   "fallback_0.1%": 69,
+   "fallback_1%": 71,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 54,
-   "native_1%": 55,
+   "native_0.1%": 69,
+   "native_1%": 71,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 71,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 21,
-    "realistic": 19
+    "mocks": 29,
+    "realistic": 20
    },
    "tag": "axis_range",
-   "twin_free": 40,
+   "twin_free": 49,
    "why_not": [],
    "without_reference": 0
   },
   "bar": {
    "approved": true,
-   "carriers": 99,
+   "carriers": 228,
    "carriers_by_corpus": {
-    "fixtures": 43,
-    "mocks": 15,
-    "realistic": 41
+    "evidence": 10,
+    "fixtures": 131,
+    "mocks": 30,
+    "realistic": 57
    },
-   "compared": 99,
-   "counted": 56,
-   "evidence": 56,
+   "carriers_by_trace": {
+    "bar": 127,
+    "box": 3,
+    "histogram": 103,
+    "scatter": 16
+   },
+   "compared": 228,
+   "counted": 89,
+   "dup_free": 86,
+   "evidence": 95,
    "evidence_by_corpus": {
-    "mocks": 15,
-    "realistic": 41
+    "evidence": 10,
+    "mocks": 28,
+    "realistic": 57
    },
-   "evidence_set": 0,
-   "evidence_set_counted": 0,
-   "evidence_set_figures": [],
-   "fallback_0.1%": 54,
-   "fallback_1%": 56,
+   "evidence_by_trace": {
+    "bar": 64,
+    "box": 2,
+    "histogram": 31,
+    "scatter": 6
+   },
+   "evidence_set": 10,
+   "evidence_set_counted": 4,
+   "evidence_set_figures": [
+    "colorbar_1_election",
+    "colorbar_2_experiment",
+    "colorbar_3_iris",
+    "colorbar_4_medals_wide",
+    "colorbar_5_tips",
+    "histogram_1_carshare",
+    "histogram_2_election",
+    "histogram_3_experiment",
+    "histogram_4_iris",
+    "histogram_5_medals_long"
+   ],
+   "fallback_0.1%": 94,
+   "fallback_1%": 97,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 54,
-   "native_1%": 56,
+   "native_0.1%": 94,
+   "native_1%": 97,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 97,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 15,
-    "realistic": 41
+    "mocks": 28,
+    "realistic": 57
    },
    "tag": "bar",
-   "twin_free": 56,
+   "twin_free": 85,
    "why_not": [],
    "without_reference": 0
   },
@@ -434,20 +583,28 @@
    "approved": false,
    "carriers": 0,
    "carriers_by_corpus": {},
+   "carriers_by_trace": {},
    "compared": 0,
    "counted": 0,
+   "dup_free": 0,
    "evidence": 0,
    "evidence_by_corpus": {},
+   "evidence_by_trace": {},
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
    "fallback_0.1%": 0,
    "fallback_1%": 0,
+   "joint_with": [],
    "mismatches": [],
    "native_0.1%": 0,
    "native_1%": 0,
    "native_errors": [],
    "not_compared": [],
+   "passes": false,
+   "pixel_scored": 0,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {},
    "tag": "bar_text",
    "twin_free": 0,
@@ -459,189 +616,355 @@
    "without_reference": 0
   },
   "box": {
-   "approved": false,
-   "carriers": 0,
-   "carriers_by_corpus": {},
-   "compared": 0,
-   "counted": 0,
-   "evidence": 0,
-   "evidence_by_corpus": {},
-   "evidence_set": 0,
-   "evidence_set_counted": 0,
-   "evidence_set_figures": [],
-   "fallback_0.1%": 0,
-   "fallback_1%": 0,
+   "approved": true,
+   "carriers": 70,
+   "carriers_by_corpus": {
+    "evidence": 5,
+    "fixtures": 45,
+    "mocks": 14,
+    "realistic": 6
+   },
+   "carriers_by_trace": {
+    "bar": 3,
+    "box": 70,
+    "scatter": 5
+   },
+   "compared": 70,
+   "counted": 22,
+   "dup_free": 22,
+   "evidence": 23,
+   "evidence_by_corpus": {
+    "evidence": 5,
+    "mocks": 12,
+    "realistic": 6
+   },
+   "evidence_by_trace": {
+    "bar": 2,
+    "box": 23,
+    "scatter": 3
+   },
+   "evidence_set": 5,
+   "evidence_set_counted": 4,
+   "evidence_set_figures": [
+    "box_1_election",
+    "box_2_experiment",
+    "box_3_iris",
+    "box_4_medals_long",
+    "box_5_medals_wide"
+   ],
+   "fallback_0.1%": 24,
+   "fallback_1%": 25,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 0,
-   "native_1%": 0,
+   "native_0.1%": 24,
+   "native_1%": 25,
    "native_errors": [],
    "not_compared": [],
-   "sources_by_corpus": {},
+   "passes": true,
+   "pixel_scored": 25,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 12,
+    "realistic": 6
+   },
    "tag": "box",
-   "twin_free": 0,
-   "why_not": [
-    "no figure carries it natively (the gate refuses it)",
-    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
-    "0 corpus (needs 2; the evidence set is not one)"
-   ],
+   "twin_free": 18,
+   "why_not": [],
    "without_reference": 0
   },
   "category_axis": {
    "approved": true,
-   "carriers": 116,
+   "carriers": 196,
    "carriers_by_corpus": {
-    "fixtures": 51,
-    "mocks": 19,
+    "evidence": 10,
+    "fixtures": 103,
+    "mocks": 29,
     "proxy": 13,
-    "realistic": 33
+    "realistic": 41
    },
-   "compared": 116,
-   "counted": 53,
-   "evidence": 65,
+   "carriers_by_trace": {
+    "bar": 78,
+    "box": 59,
+    "histogram": 7,
+    "scatter": 58
+   },
+   "compared": 196,
+   "counted": 73,
+   "dup_free": 69,
+   "evidence": 91,
    "evidence_by_corpus": {
-    "mocks": 19,
+    "evidence": 10,
+    "mocks": 27,
     "proxy": 13,
-    "realistic": 33
+    "realistic": 41
    },
-   "evidence_set": 0,
-   "evidence_set_counted": 0,
-   "evidence_set_figures": [],
-   "fallback_0.1%": 58,
-   "fallback_1%": 65,
+   "evidence_by_trace": {
+    "bar": 44,
+    "box": 19,
+    "histogram": 2,
+    "scatter": 28
+   },
+   "evidence_set": 10,
+   "evidence_set_counted": 4,
+   "evidence_set_figures": [
+    "box_1_election",
+    "box_2_experiment",
+    "box_3_iris",
+    "box_4_medals_long",
+    "box_5_medals_wide",
+    "colorbar_1_election",
+    "colorbar_2_experiment",
+    "colorbar_3_iris",
+    "colorbar_4_medals_wide",
+    "colorbar_5_tips"
+   ],
+   "fallback_0.1%": 85,
+   "fallback_1%": 93,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 58,
-   "native_1%": 65,
+   "native_0.1%": 85,
+   "native_1%": 93,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 93,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 20,
-    "realistic": 33
+    "mocks": 28,
+    "realistic": 41
    },
    "tag": "category_axis",
-   "twin_free": 53,
+   "twin_free": 69,
    "why_not": [],
    "without_reference": 0
   },
   "colorbar": {
-   "approved": false,
-   "carriers": 0,
-   "carriers_by_corpus": {},
-   "compared": 0,
-   "counted": 0,
-   "evidence": 0,
-   "evidence_by_corpus": {},
-   "evidence_set": 0,
-   "evidence_set_counted": 0,
-   "evidence_set_figures": [],
-   "fallback_0.1%": 0,
-   "fallback_1%": 0,
+   "approved": true,
+   "carriers": 54,
+   "carriers_by_corpus": {
+    "evidence": 10,
+    "fixtures": 34,
+    "mocks": 3,
+    "proxy": 2,
+    "realistic": 5
+   },
+   "carriers_by_trace": {
+    "bar": 10,
+    "histogram": 2,
+    "scatter": 43
+   },
+   "compared": 54,
+   "counted": 12,
+   "dup_free": 12,
+   "evidence": 20,
+   "evidence_by_corpus": {
+    "evidence": 10,
+    "mocks": 3,
+    "proxy": 2,
+    "realistic": 5
+   },
+   "evidence_by_trace": {
+    "bar": 6,
+    "scatter": 14
+   },
+   "evidence_set": 10,
+   "evidence_set_counted": 4,
+   "evidence_set_figures": [
+    "colorbar_1_election",
+    "colorbar_2_experiment",
+    "colorbar_3_iris",
+    "colorbar_4_medals_wide",
+    "colorbar_5_tips",
+    "colorscale_1_carshare",
+    "colorscale_2_election",
+    "colorscale_3_experiment",
+    "colorscale_4_iris",
+    "colorscale_5_medals_wide"
+   ],
+   "fallback_0.1%": 20,
+   "fallback_1%": 20,
+   "joint_with": [
+    "colorscale"
+   ],
    "mismatches": [],
-   "native_0.1%": 0,
-   "native_1%": 0,
+   "native_0.1%": 20,
+   "native_1%": 20,
    "native_errors": [],
    "not_compared": [],
-   "sources_by_corpus": {},
+   "passes": true,
+   "pixel_scored": 20,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 3,
+    "realistic": 5
+   },
    "tag": "colorbar",
-   "twin_free": 0,
-   "why_not": [
-    "no figure carries it natively (the gate refuses it)",
-    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
-    "0 corpus (needs 2; the evidence set is not one)"
-   ],
+   "twin_free": 8,
+   "why_not": [],
    "without_reference": 0
   },
   "colorscale": {
-   "approved": false,
-   "carriers": 0,
-   "carriers_by_corpus": {},
-   "compared": 0,
-   "counted": 0,
-   "evidence": 0,
-   "evidence_by_corpus": {},
-   "evidence_set": 0,
-   "evidence_set_counted": 0,
-   "evidence_set_figures": [],
-   "fallback_0.1%": 0,
-   "fallback_1%": 0,
+   "approved": true,
+   "carriers": 60,
+   "carriers_by_corpus": {
+    "evidence": 10,
+    "fixtures": 38,
+    "mocks": 4,
+    "proxy": 3,
+    "realistic": 5
+   },
+   "carriers_by_trace": {
+    "bar": 10,
+    "histogram": 3,
+    "scatter": 48
+   },
+   "compared": 60,
+   "counted": 13,
+   "dup_free": 13,
+   "evidence": 22,
+   "evidence_by_corpus": {
+    "evidence": 10,
+    "mocks": 4,
+    "proxy": 3,
+    "realistic": 5
+   },
+   "evidence_by_trace": {
+    "bar": 6,
+    "scatter": 16
+   },
+   "evidence_set": 10,
+   "evidence_set_counted": 4,
+   "evidence_set_figures": [
+    "colorbar_1_election",
+    "colorbar_2_experiment",
+    "colorbar_3_iris",
+    "colorbar_4_medals_wide",
+    "colorbar_5_tips",
+    "colorscale_1_carshare",
+    "colorscale_2_election",
+    "colorscale_3_experiment",
+    "colorscale_4_iris",
+    "colorscale_5_medals_wide"
+   ],
+   "fallback_0.1%": 22,
+   "fallback_1%": 22,
+   "joint_with": [
+    "colorbar"
+   ],
    "mismatches": [],
-   "native_0.1%": 0,
-   "native_1%": 0,
+   "native_0.1%": 22,
+   "native_1%": 22,
    "native_errors": [],
    "not_compared": [],
-   "sources_by_corpus": {},
+   "passes": true,
+   "pixel_scored": 22,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 4,
+    "realistic": 5
+   },
    "tag": "colorscale",
-   "twin_free": 0,
-   "why_not": [
-    "no figure carries it natively (the gate refuses it)",
-    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
-    "0 corpus (needs 2; the evidence set is not one)"
-   ],
+   "twin_free": 9,
+   "why_not": [],
    "without_reference": 0
   },
   "date_axis": {
    "approved": true,
-   "carriers": 75,
+   "carriers": 91,
    "carriers_by_corpus": {
-    "fixtures": 41,
-    "mocks": 2,
+    "fixtures": 55,
+    "mocks": 4,
     "proxy": 4,
     "realistic": 28
    },
-   "compared": 75,
-   "counted": 30,
-   "evidence": 32,
+   "carriers_by_trace": {
+    "bar": 8,
+    "box": 2,
+    "histogram": 11,
+    "scatter": 70
+   },
+   "compared": 91,
+   "counted": 31,
+   "dup_free": 31,
+   "evidence": 33,
    "evidence_by_corpus": {
-    "mocks": 2,
+    "mocks": 3,
     "proxy": 4,
     "realistic": 26
+   },
+   "evidence_by_trace": {
+    "bar": 3,
+    "histogram": 1,
+    "scatter": 29
    },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 28,
-   "fallback_1%": 32,
+   "fallback_0.1%": 32,
+   "fallback_1%": 36,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 28,
-   "native_1%": 32,
+   "native_0.1%": 32,
+   "native_1%": 36,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 36,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 2,
+    "mocks": 3,
     "proxy": 2,
     "realistic": 26
    },
    "tag": "date_axis",
-   "twin_free": 30,
+   "twin_free": 31,
    "why_not": [],
    "without_reference": 0
   },
   "fill": {
    "approved": true,
-   "carriers": 51,
+   "carriers": 58,
    "carriers_by_corpus": {
-    "fixtures": 32,
-    "mocks": 6,
-    "proxy": 6,
+    "fixtures": 37,
+    "mocks": 7,
+    "proxy": 7,
     "realistic": 7
    },
-   "compared": 51,
+   "carriers_by_trace": {
+    "scatter": 58
+   },
+   "compared": 58,
    "counted": 12,
+   "dup_free": 12,
    "evidence": 17,
    "evidence_by_corpus": {
     "mocks": 5,
     "proxy": 5,
     "realistic": 7
    },
+   "evidence_by_trace": {
+    "scatter": 17
+   },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 16,
-   "fallback_1%": 17,
+   "fallback_0.1%": 20,
+   "fallback_1%": 21,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 16,
-   "native_1%": 17,
+   "native_0.1%": 20,
+   "native_1%": 21,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 21,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
     "mocks": 5,
     "realistic": 7
@@ -652,73 +975,119 @@
    "without_reference": 0
   },
   "histogram": {
-   "approved": false,
-   "carriers": 0,
-   "carriers_by_corpus": {},
-   "compared": 0,
-   "counted": 0,
-   "evidence": 0,
-   "evidence_by_corpus": {},
-   "evidence_set": 0,
-   "evidence_set_counted": 0,
-   "evidence_set_figures": [],
-   "fallback_0.1%": 0,
-   "fallback_1%": 0,
+   "approved": true,
+   "carriers": 103,
+   "carriers_by_corpus": {
+    "evidence": 5,
+    "fixtures": 72,
+    "mocks": 11,
+    "realistic": 15
+   },
+   "carriers_by_trace": {
+    "bar": 2,
+    "histogram": 103,
+    "scatter": 1
+   },
+   "compared": 103,
+   "counted": 30,
+   "dup_free": 29,
+   "evidence": 31,
+   "evidence_by_corpus": {
+    "evidence": 5,
+    "mocks": 11,
+    "realistic": 15
+   },
+   "evidence_by_trace": {
+    "histogram": 31
+   },
+   "evidence_set": 5,
+   "evidence_set_counted": 4,
+   "evidence_set_figures": [
+    "histogram_1_carshare",
+    "histogram_2_election",
+    "histogram_3_experiment",
+    "histogram_4_iris",
+    "histogram_5_medals_long"
+   ],
+   "fallback_0.1%": 30,
+   "fallback_1%": 31,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 0,
-   "native_1%": 0,
+   "native_0.1%": 30,
+   "native_1%": 31,
    "native_errors": [],
    "not_compared": [],
-   "sources_by_corpus": {},
+   "passes": true,
+   "pixel_scored": 31,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 11,
+    "realistic": 15
+   },
    "tag": "histogram",
-   "twin_free": 0,
-   "why_not": [
-    "no figure carries it natively (the gate refuses it)",
-    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
-    "0 corpus (needs 2; the evidence set is not one)"
-   ],
+   "twin_free": 26,
+   "why_not": [],
    "without_reference": 0
   },
   "legend_position": {
    "approved": true,
-   "carriers": 80,
+   "carriers": 87,
    "carriers_by_corpus": {
-    "fixtures": 35,
-    "mocks": 20,
-    "proxy": 17,
-    "realistic": 8
+    "fixtures": 37,
+    "mocks": 23,
+    "proxy": 18,
+    "realistic": 9
+   },
+   "carriers_by_trace": {
+    "bar": 7,
+    "box": 1,
+    "histogram": 1,
+    "scatter": 83
    },
    "chrome_text": {
-    "anchors": 1228,
-    "figures": 25,
+    "anchors": 1663,
+    "figures": 27,
     "largest_px": 1.02,
     "over_0.5px": 29,
     "over_2px": 0
    },
-   "compared": 80,
-   "counted": 27,
-   "evidence": 44,
+   "compared": 87,
+   "counted": 29,
+   "dup_free": 25,
+   "evidence": 46,
    "evidence_by_corpus": {
-    "mocks": 20,
+    "mocks": 21,
     "proxy": 17,
-    "realistic": 7
+    "realistic": 8
+   },
+   "evidence_by_trace": {
+    "bar": 5,
+    "box": 1,
+    "histogram": 1,
+    "scatter": 44
    },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 44,
-   "fallback_1%": 44,
+   "fallback_0.1%": 50,
+   "fallback_1%": 50,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 44,
-   "native_1%": 44,
+   "native_0.1%": 50,
+   "native_1%": 50,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 50,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 20,
-    "realistic": 7
+    "mocks": 21,
+    "realistic": 8
    },
    "tag": "legend_position",
-   "twin_free": 27,
+   "twin_free": 29,
    "why_not": [],
    "without_reference": 0
   },
@@ -732,14 +1101,21 @@
     "proxy": 2,
     "realistic": 3
    },
+   "carriers_by_trace": {
+    "scatter": 18
+   },
    "compared": 18,
    "counted": 9,
+   "dup_free": 9,
    "evidence": 12,
    "evidence_by_corpus": {
     "evidence": 5,
     "mocks": 2,
     "proxy": 2,
     "realistic": 3
+   },
+   "evidence_by_trace": {
+    "scatter": 12
    },
    "evidence_set": 5,
    "evidence_set_counted": 4,
@@ -752,11 +1128,16 @@
    ],
    "fallback_0.1%": 12,
    "fallback_1%": 12,
+   "joint_with": [],
    "mismatches": [],
    "native_0.1%": 12,
    "native_1%": 12,
    "native_errors": [],
    "not_compared": [],
+   "passes": false,
+   "pixel_scored": 12,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
     "mocks": 2,
     "realistic": 3
@@ -769,51 +1150,143 @@
    "without_reference": 0
   },
   "log_axis": {
+   "approved": true,
+   "carriers": 58,
+   "carriers_by_corpus": {
+    "evidence": 5,
+    "fixtures": 44,
+    "mocks": 3,
+    "proxy": 2,
+    "realistic": 4
+   },
+   "carriers_by_trace": {
+    "bar": 5,
+    "box": 3,
+    "histogram": 2,
+    "scatter": 49
+   },
+   "compared": 58,
+   "counted": 11,
+   "dup_free": 11,
+   "evidence": 14,
+   "evidence_by_corpus": {
+    "evidence": 5,
+    "mocks": 3,
+    "proxy": 2,
+    "realistic": 4
+   },
+   "evidence_by_trace": {
+    "box": 1,
+    "scatter": 13
+   },
+   "evidence_set": 5,
+   "evidence_set_counted": 4,
+   "evidence_set_figures": [
+    "log_axis_1_carshare",
+    "log_axis_2_election",
+    "log_axis_3_experiment",
+    "log_axis_4_iris",
+    "log_axis_5_medals_wide"
+   ],
+   "fallback_0.1%": 13,
+   "fallback_1%": 14,
+   "joint_with": [],
+   "mismatches": [],
+   "native_0.1%": 13,
+   "native_1%": 14,
+   "native_errors": [],
+   "not_compared": [],
+   "passes": true,
+   "pixel_scored": 14,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 3,
+    "realistic": 4
+   },
+   "tag": "log_axis",
+   "twin_free": 7,
+   "why_not": [],
+   "without_reference": 0
+  },
+  "margin_title": {
    "approved": false,
-   "carriers": 0,
-   "carriers_by_corpus": {},
-   "compared": 0,
-   "counted": 0,
-   "evidence": 0,
-   "evidence_by_corpus": {},
+   "carriers": 60,
+   "carriers_by_corpus": {
+    "fixtures": 40,
+    "mocks": 12,
+    "proxy": 8
+   },
+   "carriers_by_trace": {
+    "bar": 6,
+    "box": 2,
+    "histogram": 1,
+    "scatter": 53
+   },
+   "compared": 60,
+   "counted": 12,
+   "dup_free": 7,
+   "evidence": 20,
+   "evidence_by_corpus": {
+    "mocks": 12,
+    "proxy": 8
+   },
+   "evidence_by_trace": {
+    "bar": 2,
+    "box": 2,
+    "scatter": 17
+   },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 0,
-   "fallback_1%": 0,
+   "fallback_0.1%": 19,
+   "fallback_1%": 20,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 0,
-   "native_1%": 0,
+   "native_0.1%": 19,
+   "native_1%": 20,
    "native_errors": [],
    "not_compared": [],
-   "sources_by_corpus": {},
-   "tag": "log_axis",
-   "twin_free": 0,
+   "passes": false,
+   "pixel_scored": 20,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 12
+   },
+   "tag": "margin_title",
+   "twin_free": 12,
    "why_not": [
-    "no figure carries it natively (the gate refuses it)",
-    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
-    "0 corpus (needs 2; the evidence set is not one)"
+    "1 corpus (needs 2; the evidence set is not one)"
    ],
    "without_reference": 0
   },
   "marker_style": {
    "approved": true,
-   "carriers": 22,
+   "carriers": 24,
    "carriers_by_corpus": {
     "evidence": 5,
-    "fixtures": 6,
-    "mocks": 3,
+    "fixtures": 7,
+    "mocks": 4,
     "proxy": 6,
     "realistic": 2
    },
-   "compared": 22,
-   "counted": 12,
-   "evidence": 16,
+   "carriers_by_trace": {
+    "box": 1,
+    "scatter": 23
+   },
+   "compared": 24,
+   "counted": 13,
+   "dup_free": 13,
+   "evidence": 17,
    "evidence_by_corpus": {
     "evidence": 5,
-    "mocks": 3,
+    "mocks": 4,
     "proxy": 6,
     "realistic": 2
+   },
+   "evidence_by_trace": {
+    "scatter": 17
    },
    "evidence_set": 5,
    "evidence_set_counted": 4,
@@ -824,63 +1297,86 @@
     "marker_style_4_medals_wide",
     "marker_style_5_tips"
    ],
-   "fallback_0.1%": 14,
-   "fallback_1%": 16,
+   "fallback_0.1%": 15,
+   "fallback_1%": 17,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 14,
-   "native_1%": 16,
+   "native_0.1%": 15,
+   "native_1%": 17,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 17,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 3,
+    "mocks": 4,
     "proxy": 3,
     "realistic": 2
    },
    "tag": "marker_style",
-   "twin_free": 8,
+   "twin_free": 9,
    "why_not": [],
    "without_reference": 0
   },
   "rich_text": {
    "approved": true,
-   "carriers": 31,
+   "carriers": 58,
    "carriers_by_corpus": {
-    "fixtures": 11,
-    "mocks": 5,
-    "proxy": 5,
-    "realistic": 10
+    "fixtures": 21,
+    "mocks": 11,
+    "proxy": 9,
+    "realistic": 17
+   },
+   "carriers_by_trace": {
+    "bar": 6,
+    "box": 3,
+    "histogram": 6,
+    "scatter": 45
    },
    "chrome_text": {
-    "anchors": 690,
-    "figures": 15,
+    "anchors": 1523,
+    "figures": 26,
     "largest_px": 1.0,
     "over_0.5px": 27,
     "over_2px": 0
    },
-   "compared": 31,
-   "counted": 15,
-   "evidence": 20,
+   "compared": 58,
+   "counted": 23,
+   "dup_free": 23,
+   "evidence": 29,
    "evidence_by_corpus": {
-    "mocks": 5,
-    "proxy": 5,
-    "realistic": 10
+    "mocks": 6,
+    "proxy": 6,
+    "realistic": 17
+   },
+   "evidence_by_trace": {
+    "bar": 5,
+    "box": 1,
+    "histogram": 4,
+    "scatter": 20
    },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 15,
-   "fallback_1%": 20,
+   "fallback_0.1%": 31,
+   "fallback_1%": 37,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 15,
-   "native_1%": 20,
+   "native_0.1%": 31,
+   "native_1%": 37,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 37,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 5,
-    "realistic": 10
+    "mocks": 6,
+    "realistic": 17
    },
    "tag": "rich_text",
-   "twin_free": 15,
+   "twin_free": 23,
    "why_not": [],
    "without_reference": 0
   },
@@ -888,20 +1384,28 @@
    "approved": false,
    "carriers": 0,
    "carriers_by_corpus": {},
+   "carriers_by_trace": {},
    "compared": 0,
    "counted": 0,
+   "dup_free": 0,
    "evidence": 0,
    "evidence_by_corpus": {},
+   "evidence_by_trace": {},
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
    "fallback_0.1%": 0,
    "fallback_1%": 0,
+   "joint_with": [],
    "mismatches": [],
    "native_0.1%": 0,
    "native_1%": 0,
    "native_errors": [],
    "not_compared": [],
+   "passes": false,
+   "pixel_scored": 0,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {},
    "tag": "violin",
    "twin_free": 0,
@@ -916,71 +1420,108 @@
  "tags_without_evidence_set": {
   "axis_range": {
    "approved": true,
-   "carriers": 79,
+   "carriers": 96,
    "carriers_by_corpus": {
-    "fixtures": 24,
-    "mocks": 21,
-    "proxy": 15,
-    "realistic": 19
+    "fixtures": 25,
+    "mocks": 33,
+    "proxy": 18,
+    "realistic": 20
    },
-   "compared": 79,
-   "counted": 39,
-   "evidence": 53,
+   "carriers_by_trace": {
+    "bar": 19,
+    "box": 6,
+    "histogram": 2,
+    "scatter": 76
+   },
+   "compared": 96,
+   "counted": 45,
+   "dup_free": 42,
+   "evidence": 59,
    "evidence_by_corpus": {
-    "mocks": 20,
+    "mocks": 26,
     "proxy": 14,
     "realistic": 19
+   },
+   "evidence_by_trace": {
+    "bar": 17,
+    "box": 4,
+    "histogram": 2,
+    "scatter": 42
    },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 52,
-   "fallback_1%": 53,
+   "fallback_0.1%": 69,
+   "fallback_1%": 71,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 52,
-   "native_1%": 53,
+   "native_0.1%": 69,
+   "native_1%": 71,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 71,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 20,
+    "mocks": 26,
     "realistic": 19
    },
    "tag": "axis_range",
-   "twin_free": 39,
+   "twin_free": 45,
    "why_not": [],
    "without_reference": 0
   },
   "bar": {
    "approved": true,
-   "carriers": 99,
+   "carriers": 228,
    "carriers_by_corpus": {
-    "fixtures": 43,
-    "mocks": 15,
-    "realistic": 41
+    "evidence": 10,
+    "fixtures": 131,
+    "mocks": 30,
+    "realistic": 57
    },
-   "compared": 99,
-   "counted": 56,
-   "evidence": 56,
+   "carriers_by_trace": {
+    "bar": 127,
+    "box": 3,
+    "histogram": 103,
+    "scatter": 16
+   },
+   "compared": 228,
+   "counted": 84,
+   "dup_free": 81,
+   "evidence": 84,
    "evidence_by_corpus": {
-    "mocks": 15,
-    "realistic": 41
+    "mocks": 28,
+    "realistic": 56
+   },
+   "evidence_by_trace": {
+    "bar": 58,
+    "box": 2,
+    "histogram": 26,
+    "scatter": 6
    },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 54,
-   "fallback_1%": 56,
+   "fallback_0.1%": 94,
+   "fallback_1%": 97,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 54,
-   "native_1%": 56,
+   "native_0.1%": 94,
+   "native_1%": 97,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 97,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 15,
-    "realistic": 41
+    "mocks": 28,
+    "realistic": 56
    },
    "tag": "bar",
-   "twin_free": 56,
+   "twin_free": 84,
    "why_not": [],
    "without_reference": 0
   },
@@ -988,20 +1529,28 @@
    "approved": false,
    "carriers": 0,
    "carriers_by_corpus": {},
+   "carriers_by_trace": {},
    "compared": 0,
    "counted": 0,
+   "dup_free": 0,
    "evidence": 0,
    "evidence_by_corpus": {},
+   "evidence_by_trace": {},
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
    "fallback_0.1%": 0,
    "fallback_1%": 0,
+   "joint_with": [],
    "mismatches": [],
    "native_0.1%": 0,
    "native_1%": 0,
    "native_errors": [],
    "not_compared": [],
+   "passes": false,
+   "pixel_scored": 0,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {},
    "tag": "bar_text",
    "twin_free": 0,
@@ -1013,92 +1562,151 @@
    "without_reference": 0
   },
   "box": {
-   "approved": false,
-   "carriers": 0,
-   "carriers_by_corpus": {},
-   "compared": 0,
-   "counted": 0,
-   "evidence": 0,
-   "evidence_by_corpus": {},
+   "approved": true,
+   "carriers": 70,
+   "carriers_by_corpus": {
+    "evidence": 5,
+    "fixtures": 45,
+    "mocks": 14,
+    "realistic": 6
+   },
+   "carriers_by_trace": {
+    "bar": 3,
+    "box": 70,
+    "scatter": 5
+   },
+   "compared": 70,
+   "counted": 17,
+   "dup_free": 17,
+   "evidence": 17,
+   "evidence_by_corpus": {
+    "mocks": 11,
+    "realistic": 6
+   },
+   "evidence_by_trace": {
+    "bar": 2,
+    "box": 17,
+    "scatter": 3
+   },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 0,
-   "fallback_1%": 0,
+   "fallback_0.1%": 24,
+   "fallback_1%": 25,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 0,
-   "native_1%": 0,
+   "native_0.1%": 24,
+   "native_1%": 25,
    "native_errors": [],
    "not_compared": [],
-   "sources_by_corpus": {},
+   "passes": true,
+   "pixel_scored": 25,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 11,
+    "realistic": 6
+   },
    "tag": "box",
-   "twin_free": 0,
-   "why_not": [
-    "no figure carries it natively (the gate refuses it)",
-    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
-    "0 corpus (needs 2; the evidence set is not one)"
-   ],
+   "twin_free": 17,
+   "why_not": [],
    "without_reference": 0
   },
   "category_axis": {
    "approved": true,
-   "carriers": 116,
+   "carriers": 196,
    "carriers_by_corpus": {
-    "fixtures": 51,
-    "mocks": 19,
+    "evidence": 10,
+    "fixtures": 103,
+    "mocks": 29,
     "proxy": 13,
-    "realistic": 33
+    "realistic": 41
    },
-   "compared": 116,
-   "counted": 53,
-   "evidence": 65,
+   "carriers_by_trace": {
+    "bar": 78,
+    "box": 59,
+    "histogram": 7,
+    "scatter": 58
+   },
+   "compared": 196,
+   "counted": 69,
+   "dup_free": 65,
+   "evidence": 81,
    "evidence_by_corpus": {
-    "mocks": 19,
+    "mocks": 27,
     "proxy": 13,
-    "realistic": 33
+    "realistic": 41
+   },
+   "evidence_by_trace": {
+    "bar": 39,
+    "box": 14,
+    "histogram": 2,
+    "scatter": 28
    },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 58,
-   "fallback_1%": 65,
+   "fallback_0.1%": 85,
+   "fallback_1%": 93,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 58,
-   "native_1%": 65,
+   "native_0.1%": 85,
+   "native_1%": 93,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 93,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 20,
-    "realistic": 33
+    "mocks": 28,
+    "realistic": 41
    },
    "tag": "category_axis",
-   "twin_free": 53,
+   "twin_free": 69,
    "why_not": [],
    "without_reference": 0
   },
   "colorbar": {
    "approved": false,
-   "carriers": 0,
-   "carriers_by_corpus": {},
-   "compared": 0,
+   "carriers": 54,
+   "carriers_by_corpus": {
+    "evidence": 10,
+    "fixtures": 34,
+    "mocks": 3,
+    "proxy": 2,
+    "realistic": 5
+   },
+   "carriers_by_trace": {
+    "bar": 10,
+    "histogram": 2,
+    "scatter": 43
+   },
+   "compared": 54,
    "counted": 0,
+   "dup_free": 0,
    "evidence": 0,
    "evidence_by_corpus": {},
+   "evidence_by_trace": {},
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 0,
-   "fallback_1%": 0,
+   "fallback_0.1%": 20,
+   "fallback_1%": 20,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 0,
-   "native_1%": 0,
+   "native_0.1%": 20,
+   "native_1%": 20,
    "native_errors": [],
    "not_compared": [],
+   "passes": false,
+   "pixel_scored": 20,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {},
    "tag": "colorbar",
    "twin_free": 0,
    "why_not": [
-    "no figure carries it natively (the gate refuses it)",
     "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
     "0 corpus (needs 2; the evidence set is not one)"
    ],
@@ -1106,96 +1714,149 @@
   },
   "colorscale": {
    "approved": false,
-   "carriers": 0,
-   "carriers_by_corpus": {},
-   "compared": 0,
-   "counted": 0,
-   "evidence": 0,
-   "evidence_by_corpus": {},
+   "carriers": 60,
+   "carriers_by_corpus": {
+    "evidence": 10,
+    "fixtures": 38,
+    "mocks": 4,
+    "proxy": 3,
+    "realistic": 5
+   },
+   "carriers_by_trace": {
+    "bar": 10,
+    "histogram": 3,
+    "scatter": 48
+   },
+   "compared": 60,
+   "counted": 1,
+   "dup_free": 1,
+   "evidence": 2,
+   "evidence_by_corpus": {
+    "mocks": 1,
+    "proxy": 1
+   },
+   "evidence_by_trace": {
+    "scatter": 2
+   },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 0,
-   "fallback_1%": 0,
+   "fallback_0.1%": 22,
+   "fallback_1%": 22,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 0,
-   "native_1%": 0,
+   "native_0.1%": 22,
+   "native_1%": 22,
    "native_errors": [],
    "not_compared": [],
-   "sources_by_corpus": {},
+   "passes": false,
+   "pixel_scored": 22,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 1
+   },
    "tag": "colorscale",
-   "twin_free": 0,
+   "twin_free": 1,
    "why_not": [
-    "no figure carries it natively (the gate refuses it)",
-    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
-    "0 corpus (needs 2; the evidence set is not one)"
+    "1 evidence sources (1 twin-free, 0 from the evidence set; needs 10)",
+    "1 corpus (needs 2; the evidence set is not one)"
    ],
    "without_reference": 0
   },
   "date_axis": {
    "approved": true,
-   "carriers": 75,
+   "carriers": 91,
    "carriers_by_corpus": {
-    "fixtures": 41,
-    "mocks": 2,
+    "fixtures": 55,
+    "mocks": 4,
     "proxy": 4,
     "realistic": 28
    },
-   "compared": 75,
-   "counted": 30,
-   "evidence": 32,
+   "carriers_by_trace": {
+    "bar": 8,
+    "box": 2,
+    "histogram": 11,
+    "scatter": 70
+   },
+   "compared": 91,
+   "counted": 31,
+   "dup_free": 31,
+   "evidence": 33,
    "evidence_by_corpus": {
-    "mocks": 2,
+    "mocks": 3,
     "proxy": 4,
     "realistic": 26
+   },
+   "evidence_by_trace": {
+    "bar": 3,
+    "histogram": 1,
+    "scatter": 29
    },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 28,
-   "fallback_1%": 32,
+   "fallback_0.1%": 32,
+   "fallback_1%": 36,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 28,
-   "native_1%": 32,
+   "native_0.1%": 32,
+   "native_1%": 36,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 36,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 2,
+    "mocks": 3,
     "proxy": 2,
     "realistic": 26
    },
    "tag": "date_axis",
-   "twin_free": 30,
+   "twin_free": 31,
    "why_not": [],
    "without_reference": 0
   },
   "fill": {
    "approved": true,
-   "carriers": 51,
+   "carriers": 58,
    "carriers_by_corpus": {
-    "fixtures": 32,
-    "mocks": 6,
-    "proxy": 6,
+    "fixtures": 37,
+    "mocks": 7,
+    "proxy": 7,
     "realistic": 7
    },
-   "compared": 51,
+   "carriers_by_trace": {
+    "scatter": 58
+   },
+   "compared": 58,
    "counted": 12,
+   "dup_free": 12,
    "evidence": 17,
    "evidence_by_corpus": {
     "mocks": 5,
     "proxy": 5,
     "realistic": 7
    },
+   "evidence_by_trace": {
+    "scatter": 17
+   },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 16,
-   "fallback_1%": 17,
+   "fallback_0.1%": 20,
+   "fallback_1%": 21,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 16,
-   "native_1%": 17,
+   "native_0.1%": 20,
+   "native_1%": 21,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 21,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
     "mocks": 5,
     "realistic": 7
@@ -1206,73 +1867,112 @@
    "without_reference": 0
   },
   "histogram": {
-   "approved": false,
-   "carriers": 0,
-   "carriers_by_corpus": {},
-   "compared": 0,
-   "counted": 0,
-   "evidence": 0,
-   "evidence_by_corpus": {},
+   "approved": true,
+   "carriers": 103,
+   "carriers_by_corpus": {
+    "evidence": 5,
+    "fixtures": 72,
+    "mocks": 11,
+    "realistic": 15
+   },
+   "carriers_by_trace": {
+    "bar": 2,
+    "histogram": 103,
+    "scatter": 1
+   },
+   "compared": 103,
+   "counted": 26,
+   "dup_free": 26,
+   "evidence": 26,
+   "evidence_by_corpus": {
+    "mocks": 11,
+    "realistic": 15
+   },
+   "evidence_by_trace": {
+    "histogram": 26
+   },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 0,
-   "fallback_1%": 0,
+   "fallback_0.1%": 30,
+   "fallback_1%": 31,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 0,
-   "native_1%": 0,
+   "native_0.1%": 30,
+   "native_1%": 31,
    "native_errors": [],
    "not_compared": [],
-   "sources_by_corpus": {},
+   "passes": true,
+   "pixel_scored": 31,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 11,
+    "realistic": 15
+   },
    "tag": "histogram",
-   "twin_free": 0,
-   "why_not": [
-    "no figure carries it natively (the gate refuses it)",
-    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
-    "0 corpus (needs 2; the evidence set is not one)"
-   ],
+   "twin_free": 26,
+   "why_not": [],
    "without_reference": 0
   },
   "legend_position": {
    "approved": true,
-   "carriers": 80,
+   "carriers": 87,
    "carriers_by_corpus": {
-    "fixtures": 35,
-    "mocks": 20,
-    "proxy": 17,
-    "realistic": 8
+    "fixtures": 37,
+    "mocks": 23,
+    "proxy": 18,
+    "realistic": 9
+   },
+   "carriers_by_trace": {
+    "bar": 7,
+    "box": 1,
+    "histogram": 1,
+    "scatter": 83
    },
    "chrome_text": {
-    "anchors": 1228,
-    "figures": 25,
+    "anchors": 1663,
+    "figures": 27,
     "largest_px": 1.02,
     "over_0.5px": 29,
     "over_2px": 0
    },
-   "compared": 80,
-   "counted": 27,
-   "evidence": 44,
+   "compared": 87,
+   "counted": 29,
+   "dup_free": 25,
+   "evidence": 46,
    "evidence_by_corpus": {
-    "mocks": 20,
+    "mocks": 21,
     "proxy": 17,
-    "realistic": 7
+    "realistic": 8
+   },
+   "evidence_by_trace": {
+    "bar": 5,
+    "box": 1,
+    "histogram": 1,
+    "scatter": 44
    },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 44,
-   "fallback_1%": 44,
+   "fallback_0.1%": 50,
+   "fallback_1%": 50,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 44,
-   "native_1%": 44,
+   "native_0.1%": 50,
+   "native_1%": 50,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 50,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
-    "mocks": 20,
-    "realistic": 7
+    "mocks": 21,
+    "realistic": 8
    },
    "tag": "legend_position",
-   "twin_free": 27,
+   "twin_free": 29,
    "why_not": [],
    "without_reference": 0
   },
@@ -1286,24 +1986,36 @@
     "proxy": 2,
     "realistic": 3
    },
+   "carriers_by_trace": {
+    "scatter": 18
+   },
    "compared": 18,
    "counted": 5,
+   "dup_free": 5,
    "evidence": 7,
    "evidence_by_corpus": {
     "mocks": 2,
     "proxy": 2,
     "realistic": 3
    },
+   "evidence_by_trace": {
+    "scatter": 7
+   },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 7,
-   "fallback_1%": 7,
+   "fallback_0.1%": 12,
+   "fallback_1%": 12,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 7,
-   "native_1%": 7,
+   "native_0.1%": 12,
+   "native_1%": 12,
    "native_errors": [],
    "not_compared": [],
+   "passes": false,
+   "pixel_scored": 12,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
     "mocks": 2,
     "realistic": 3
@@ -1317,60 +2029,152 @@
   },
   "log_axis": {
    "approved": false,
-   "carriers": 0,
-   "carriers_by_corpus": {},
-   "compared": 0,
-   "counted": 0,
-   "evidence": 0,
-   "evidence_by_corpus": {},
+   "carriers": 58,
+   "carriers_by_corpus": {
+    "evidence": 5,
+    "fixtures": 44,
+    "mocks": 3,
+    "proxy": 2,
+    "realistic": 4
+   },
+   "carriers_by_trace": {
+    "bar": 5,
+    "box": 3,
+    "histogram": 2,
+    "scatter": 49
+   },
+   "compared": 58,
+   "counted": 7,
+   "dup_free": 7,
+   "evidence": 9,
+   "evidence_by_corpus": {
+    "mocks": 3,
+    "proxy": 2,
+    "realistic": 4
+   },
+   "evidence_by_trace": {
+    "box": 1,
+    "scatter": 8
+   },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 0,
-   "fallback_1%": 0,
+   "fallback_0.1%": 13,
+   "fallback_1%": 14,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 0,
-   "native_1%": 0,
+   "native_0.1%": 13,
+   "native_1%": 14,
    "native_errors": [],
    "not_compared": [],
-   "sources_by_corpus": {},
+   "passes": false,
+   "pixel_scored": 14,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 3,
+    "realistic": 4
+   },
    "tag": "log_axis",
-   "twin_free": 0,
+   "twin_free": 7,
    "why_not": [
-    "no figure carries it natively (the gate refuses it)",
-    "0 evidence sources (0 twin-free, 0 from the evidence set; needs 10)",
-    "0 corpus (needs 2; the evidence set is not one)"
+    "7 evidence sources (7 twin-free, 0 from the evidence set; needs 10)"
+   ],
+   "without_reference": 0
+  },
+  "margin_title": {
+   "approved": false,
+   "carriers": 60,
+   "carriers_by_corpus": {
+    "fixtures": 40,
+    "mocks": 12,
+    "proxy": 8
+   },
+   "carriers_by_trace": {
+    "bar": 6,
+    "box": 2,
+    "histogram": 1,
+    "scatter": 53
+   },
+   "compared": 60,
+   "counted": 12,
+   "dup_free": 7,
+   "evidence": 20,
+   "evidence_by_corpus": {
+    "mocks": 12,
+    "proxy": 8
+   },
+   "evidence_by_trace": {
+    "bar": 2,
+    "box": 2,
+    "scatter": 17
+   },
+   "evidence_set": 0,
+   "evidence_set_counted": 0,
+   "evidence_set_figures": [],
+   "fallback_0.1%": 19,
+   "fallback_1%": 20,
+   "joint_with": [],
+   "mismatches": [],
+   "native_0.1%": 19,
+   "native_1%": 20,
+   "native_errors": [],
+   "not_compared": [],
+   "passes": false,
+   "pixel_scored": 20,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
+   "sources_by_corpus": {
+    "mocks": 12
+   },
+   "tag": "margin_title",
+   "twin_free": 12,
+   "why_not": [
+    "1 corpus (needs 2; the evidence set is not one)"
    ],
    "without_reference": 0
   },
   "marker_style": {
    "approved": false,
-   "carriers": 22,
+   "carriers": 24,
    "carriers_by_corpus": {
     "evidence": 5,
-    "fixtures": 6,
-    "mocks": 3,
+    "fixtures": 7,
+    "mocks": 4,
     "proxy": 6,
     "realistic": 2
    },
-   "compared": 22,
+   "carriers_by_trace": {
+    "box": 1,
+    "scatter": 23
+   },
+   "compared": 24,
    "counted": 8,
+   "dup_free": 8,
    "evidence": 11,
    "evidence_by_corpus": {
     "mocks": 3,
     "proxy": 6,
     "realistic": 2
    },
+   "evidence_by_trace": {
+    "scatter": 11
+   },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 9,
-   "fallback_1%": 11,
+   "fallback_0.1%": 15,
+   "fallback_1%": 17,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 9,
-   "native_1%": 11,
+   "native_0.1%": 15,
+   "native_1%": 17,
    "native_errors": [],
    "not_compared": [],
+   "passes": false,
+   "pixel_scored": 17,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
     "mocks": 3,
     "proxy": 3,
@@ -1385,44 +2189,62 @@
   },
   "rich_text": {
    "approved": true,
-   "carriers": 31,
+   "carriers": 58,
    "carriers_by_corpus": {
-    "fixtures": 11,
-    "mocks": 5,
-    "proxy": 5,
-    "realistic": 10
+    "fixtures": 21,
+    "mocks": 11,
+    "proxy": 9,
+    "realistic": 17
+   },
+   "carriers_by_trace": {
+    "bar": 6,
+    "box": 3,
+    "histogram": 6,
+    "scatter": 45
    },
    "chrome_text": {
-    "anchors": 690,
-    "figures": 15,
+    "anchors": 1523,
+    "figures": 26,
     "largest_px": 1.0,
     "over_0.5px": 27,
     "over_2px": 0
    },
-   "compared": 31,
-   "counted": 15,
-   "evidence": 20,
+   "compared": 58,
+   "counted": 20,
+   "dup_free": 20,
+   "evidence": 25,
    "evidence_by_corpus": {
     "mocks": 5,
     "proxy": 5,
-    "realistic": 10
+    "realistic": 15
+   },
+   "evidence_by_trace": {
+    "bar": 5,
+    "box": 1,
+    "histogram": 4,
+    "scatter": 16
    },
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
-   "fallback_0.1%": 15,
-   "fallback_1%": 20,
+   "fallback_0.1%": 31,
+   "fallback_1%": 37,
+   "joint_with": [],
    "mismatches": [],
-   "native_0.1%": 15,
-   "native_1%": 20,
+   "native_0.1%": 31,
+   "native_1%": 37,
    "native_errors": [],
    "not_compared": [],
+   "passes": true,
+   "pixel_scored": 37,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {
     "mocks": 5,
-    "realistic": 10
+    "realistic": 15
    },
    "tag": "rich_text",
-   "twin_free": 15,
+   "twin_free": 20,
    "why_not": [],
    "without_reference": 0
   },
@@ -1430,20 +2252,28 @@
    "approved": false,
    "carriers": 0,
    "carriers_by_corpus": {},
+   "carriers_by_trace": {},
    "compared": 0,
    "counted": 0,
+   "dup_free": 0,
    "evidence": 0,
    "evidence_by_corpus": {},
+   "evidence_by_trace": {},
    "evidence_set": 0,
    "evidence_set_counted": 0,
    "evidence_set_figures": [],
    "fallback_0.1%": 0,
    "fallback_1%": 0,
+   "joint_with": [],
    "mismatches": [],
    "native_0.1%": 0,
    "native_1%": 0,
    "native_errors": [],
    "not_compared": [],
+   "passes": false,
+   "pixel_scored": 0,
+   "pixel_worse": [],
+   "reference_not_comparable": 0,
    "sources_by_corpus": {},
    "tag": "violin",
    "twin_free": 0,

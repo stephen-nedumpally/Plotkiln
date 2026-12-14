@@ -1,0 +1,3090 @@
+{
+ "args": {
+  "batch_repeats": 3,
+  "binary": "/home/user/plotkiln/target/release/plotkiln",
+  "limit": null,
+  "repeat": 6,
+  "runs": 5,
+  "synthetic_processes": 5,
+  "synthetic_repeat": 11
+ },
+ "auto": [
+  {
+   "engine_loads": 1,
+   "figures": 200,
+   "figures_per_s": 28.63,
+   "figures_per_s_range": [
+    28.27,
+    29.16
+   ],
+   "jobs": 1,
+   "load_1min": 0.9033203125,
+   "native": 140,
+   "ok": 196,
+   "peak_pss_mb": 38.0,
+   "repeats": 3,
+   "route": "auto",
+   "runs": [
+    {
+     "figures_per_s": 28.27,
+     "load_1min": 0.88525390625,
+     "peak_pss_mb": 37.9,
+     "wall_s": 7.075
+    },
+    {
+     "figures_per_s": 28.63,
+     "load_1min": 0.9033203125,
+     "peak_pss_mb": 38.0,
+     "wall_s": 6.985
+    },
+    {
+     "figures_per_s": 29.16,
+     "load_1min": 0.9111328125,
+     "peak_pss_mb": 37.8,
+     "wall_s": 6.859
+    }
+   ],
+   "wall_s": 6.985
+  },
+  {
+   "engine_loads": 4,
+   "figures": 200,
+   "figures_per_s": 95.42,
+   "figures_per_s_range": [
+    88.8,
+    101.05
+   ],
+   "jobs": 4,
+   "load_1min": 0.9990234375,
+   "native": 140,
+   "ok": 196,
+   "peak_pss_mb": 120.7,
+   "repeats": 3,
+   "route": "auto",
+   "runs": [
+    {
+     "figures_per_s": 95.42,
+     "load_1min": 0.9990234375,
+     "peak_pss_mb": 120.0,
+     "wall_s": 2.096
+    },
+    {
+     "figures_per_s": 88.8,
+     "load_1min": 0.9990234375,
+     "peak_pss_mb": 120.7,
+     "wall_s": 2.252
+    },
+    {
+     "figures_per_s": 101.05,
+     "load_1min": 1.31982421875,
+     "peak_pss_mb": 120.2,
+     "wall_s": 1.979
+    }
+   ],
+   "wall_s": 2.096
+  },
+  {
+   "engine_loads": 1,
+   "figures": 200,
+   "figures_per_s": 12.26,
+   "figures_per_s_range": [
+    12.2,
+    12.34
+   ],
+   "jobs": 1,
+   "load_1min": 1.31982421875,
+   "native": 0,
+   "ok": 196,
+   "peak_pss_mb": 44.6,
+   "repeats": 3,
+   "route": "fallback",
+   "runs": [
+    {
+     "figures_per_s": 12.26,
+     "load_1min": 1.31982421875,
+     "peak_pss_mb": 43.9,
+     "wall_s": 16.312
+    },
+    {
+     "figures_per_s": 12.34,
+     "load_1min": 1.248046875,
+     "peak_pss_mb": 44.6,
+     "wall_s": 16.201
+    },
+    {
+     "figures_per_s": 12.2,
+     "load_1min": 1.1923828125,
+     "peak_pss_mb": 43.7,
+     "wall_s": 16.388
+    }
+   ],
+   "wall_s": 16.312
+  },
+  {
+   "engine_loads": 4,
+   "figures": 200,
+   "figures_per_s": 43.4,
+   "figures_per_s_range": [
+    41.61,
+    43.94
+   ],
+   "jobs": 4,
+   "load_1min": 1.65771484375,
+   "native": 0,
+   "ok": 196,
+   "peak_pss_mb": 119.7,
+   "repeats": 3,
+   "route": "fallback",
+   "runs": [
+    {
+     "figures_per_s": 41.61,
+     "load_1min": 1.13720703125,
+     "peak_pss_mb": 119.7,
+     "wall_s": 4.807
+    },
+    {
+     "figures_per_s": 43.94,
+     "load_1min": 1.36669921875,
+     "peak_pss_mb": 119.5,
+     "wall_s": 4.552
+    },
+    {
+     "figures_per_s": 43.4,
+     "load_1min": 1.65771484375,
+     "peak_pss_mb": 119.5,
+     "wall_s": 4.608
+    }
+   ],
+   "wall_s": 4.608
+  }
+ ],
+ "by_tag": {
+  "(base)": {
+   "figures": 27,
+   "floor_ms": 6.002,
+   "judged": true,
+   "max_ms": 21.378,
+   "median_ms": 7.578,
+   "median_range_ms": [
+    7.369,
+    7.958
+   ],
+   "overhead_ms": 1.531,
+   "p90_ms": 11.562,
+   "png_bytes_median": 19343,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.493,
+    "native_layout": 0.526,
+    "png": 2.533,
+    "prepare": 0.062,
+    "raster": 2.812,
+    "svg_parse": 0.715,
+    "svg_write": 0.196
+   },
+   "target_met": true,
+   "total_over_floor": 1.227,
+   "under_10ms": 20
+  },
+  "all": {
+   "figures": 143,
+   "floor_ms": 6.109,
+   "judged": true,
+   "max_ms": 32.866,
+   "median_ms": 7.392,
+   "median_range_ms": [
+    7.392,
+    7.722
+   ],
+   "overhead_ms": 1.122,
+   "p90_ms": 10.856,
+   "png_bytes_median": 17360,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.46,
+    "native_layout": 0.308,
+    "png": 2.484,
+    "prepare": 0.061,
+    "raster": 2.968,
+    "svg_parse": 0.64,
+    "svg_write": 0.09
+   },
+   "target_met": true,
+   "total_over_floor": 1.186,
+   "under_10ms": 118
+  },
+  "axis_range": {
+   "figures": 20,
+   "floor_ms": 6.587,
+   "judged": true,
+   "max_ms": 11.328,
+   "median_ms": 8.2,
+   "median_range_ms": [
+    7.704,
+    8.473
+   ],
+   "overhead_ms": 1.312,
+   "p90_ms": 10.025,
+   "png_bytes_median": 18175.5,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.456,
+    "native_layout": 0.575,
+    "png": 2.583,
+    "prepare": 0.066,
+    "raster": 3.064,
+    "svg_parse": 0.821,
+    "svg_write": 0.101
+   },
+   "target_met": true,
+   "total_over_floor": 1.198,
+   "under_10ms": 17
+  },
+  "bar": {
+   "figures": 57,
+   "floor_ms": 5.789,
+   "judged": true,
+   "max_ms": 12.869,
+   "median_ms": 6.587,
+   "median_range_ms": [
+    6.516,
+    7.272
+   ],
+   "overhead_ms": 0.882,
+   "p90_ms": 10.077,
+   "png_bytes_median": 9167,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.399,
+    "native_layout": 0.209,
+    "png": 2.155,
+    "prepare": 0.057,
+    "raster": 2.968,
+    "svg_parse": 0.586,
+    "svg_write": 0.07
+   },
+   "target_met": true,
+   "total_over_floor": 1.155,
+   "under_10ms": 50
+  },
+  "box": {
+   "figures": 6,
+   "floor_ms": 5.462,
+   "judged": true,
+   "max_ms": 8.398,
+   "median_ms": 6.632,
+   "median_range_ms": [
+    6.601,
+    6.981
+   ],
+   "overhead_ms": 1.131,
+   "p90_ms": 8.398,
+   "png_bytes_median": 13646.0,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.523,
+    "native_layout": 0.182,
+    "png": 2.356,
+    "prepare": 0.061,
+    "raster": 2.464,
+    "svg_parse": 0.642,
+    "svg_write": 0.194
+   },
+   "target_met": true,
+   "total_over_floor": 1.204,
+   "under_10ms": 6
+  },
+  "category_axis": {
+   "figures": 41,
+   "floor_ms": 5.844,
+   "judged": true,
+   "max_ms": 12.869,
+   "median_ms": 6.739,
+   "median_range_ms": [
+    6.557,
+    8.787
+   ],
+   "overhead_ms": 0.928,
+   "p90_ms": 10.116,
+   "png_bytes_median": 10462,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.399,
+    "native_layout": 0.209,
+    "png": 2.226,
+    "prepare": 0.059,
+    "raster": 2.979,
+    "svg_parse": 0.629,
+    "svg_write": 0.087
+   },
+   "target_met": true,
+   "total_over_floor": 1.167,
+   "under_10ms": 34
+  },
+  "colorbar": {
+   "figures": 5,
+   "floor_ms": 7.121,
+   "judged": true,
+   "max_ms": 11.499,
+   "median_ms": 8.547,
+   "median_range_ms": [
+    8.544,
+    11.339
+   ],
+   "overhead_ms": 1.96,
+   "p90_ms": 11.499,
+   "png_bytes_median": 26539,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.677,
+    "native_layout": 0.837,
+    "png": 2.743,
+    "prepare": 0.068,
+    "raster": 3.51,
+    "svg_parse": 0.937,
+    "svg_write": 0.31
+   },
+   "target_met": true,
+   "total_over_floor": 1.301,
+   "under_10ms": 3
+  },
+  "colorscale": {
+   "figures": 5,
+   "floor_ms": 7.121,
+   "judged": true,
+   "max_ms": 11.499,
+   "median_ms": 8.547,
+   "median_range_ms": [
+    8.544,
+    11.339
+   ],
+   "overhead_ms": 1.96,
+   "p90_ms": 11.499,
+   "png_bytes_median": 26539,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.677,
+    "native_layout": 0.837,
+    "png": 2.743,
+    "prepare": 0.068,
+    "raster": 3.51,
+    "svg_parse": 0.937,
+    "svg_write": 0.31
+   },
+   "target_met": true,
+   "total_over_floor": 1.301,
+   "under_10ms": 3
+  },
+  "date_axis": {
+   "figures": 28,
+   "floor_ms": 6.401,
+   "judged": true,
+   "max_ms": 12.215,
+   "median_ms": 7.574,
+   "median_range_ms": [
+    7.455,
+    8.134
+   ],
+   "overhead_ms": 1.031,
+   "p90_ms": 11.634,
+   "png_bytes_median": 20828.0,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.459,
+    "native_layout": 0.343,
+    "png": 2.658,
+    "prepare": 0.059,
+    "raster": 3.064,
+    "svg_parse": 0.544,
+    "svg_write": 0.068
+   },
+   "target_met": true,
+   "total_over_floor": 1.174,
+   "under_10ms": 24
+  },
+  "figure_tags": {
+   "bench/corpus/realistic/area_gap_continent_pop.json": [
+    "fill"
+   ],
+   "bench/corpus/realistic/area_gap_oceania.json": [
+    "fill"
+   ],
+   "bench/corpus/realistic/area_go_stackgroup.json": [
+    "rich_text",
+    "fill"
+   ],
+   "bench/corpus/realistic/area_go_tonexty.json": [
+    "date_axis",
+    "fill"
+   ],
+   "bench/corpus/realistic/area_monthly.json": [
+    "date_axis",
+    "fill"
+   ],
+   "bench/corpus/realistic/area_stocks_wide.json": [
+    "axis_range",
+    "date_axis",
+    "fill"
+   ],
+   "bench/corpus/realistic/bar_election_total.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_election_wide.json": [
+    "rich_text",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_election_winner.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_experiment_means.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_continent_pop_years.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_europe_2007_h.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_europe_2007_sorted.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_lifeexp_japan_color.json": [
+    "bar",
+    "colorscale",
+    "colorbar"
+   ],
+   "bench/corpus/realistic/bar_gap_oceania_2007.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_pop_brazil.json": [
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_pop_canada.json": [
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_pop_germany.json": [
+    "axis_range",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_pop_india.json": [
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_bar_and_line.json": [
+    "rich_text",
+    "category_axis",
+    "bar",
+    "legend_position"
+   ],
+   "bench/corpus/realistic/bar_go_categories_colors.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_medals_group.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_medals_stack.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_narrow.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_negative.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_numeric_x.json": [
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_quarters_group.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_stocks_dates.json": [
+    "axis_range",
+    "date_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_tips_colored.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_tips_h.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_tips_sum.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_iris_species_mean.json": [
+    "rich_text",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_medals_long.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_medals_long_group.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_medals_wide.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_medals_wide_h.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_monthly_revenue_bars.json": [
+    "rich_text",
+    "date_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_stocks_dates_goog.json": [
+    "date_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_day_sex.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_day_sex_group.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_day_sum.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_day_total.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_h.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_h_color.json": [
+    "rich_text",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_mean_group.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_mean_h_group.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_size_count.json": [
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_wind_direction.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/box_go_box_two.json": [
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/box_iris_box.json": [
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/box_tips_box_day.json": [
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/box_tips_box_points.json": [
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/box_tips_strip.json": [
+    "rich_text",
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/box_tips_strip_color.json": [
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/histogram_experiment_1.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_gap_lifeexp_2007.json": [
+    "rich_text",
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_go_iris_overlay.json": [
+    "bar",
+    "legend_position",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_go_stocks_probability.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_go_tips_bins.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_go_tips_tip.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_iris_sepal.json": [
+    "rich_text",
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_cumulative.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_day.json": [
+    "category_axis",
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_day_sum.json": [
+    "rich_text",
+    "category_axis",
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_overlay.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_percent.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_total_bill.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_total_bill_20.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_total_bill_sex.json": [
+    "rich_text",
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/line_daily_visits.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_daily_visits_one.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_experiment_index.json": [],
+   "bench/corpus/realistic/line_gap_china_us_gdp.json": [
+    "log_axis"
+   ],
+   "bench/corpus/realistic/line_gap_continent_means.json": [
+    "axis_range",
+    "legend_position"
+   ],
+   "bench/corpus/realistic/line_gap_gdp_canada_markers.json": [],
+   "bench/corpus/realistic/line_gap_gdp_india_markers.json": [],
+   "bench/corpus/realistic/line_gap_gdp_japan_markers.json": [],
+   "bench/corpus/realistic/line_gap_lifeexp_oceania.json": [],
+   "bench/corpus/realistic/line_gap_pop_canada.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/line_gap_pop_india.json": [],
+   "bench/corpus/realistic/line_gap_pop_japan.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/line_go_canada_dash.json": [],
+   "bench/corpus/realistic/line_go_daily_fill.json": [
+    "date_axis",
+    "fill"
+   ],
+   "bench/corpus/realistic/line_go_hourly.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_go_monthly.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_go_sin_cos.json": [],
+   "bench/corpus/realistic/line_go_stocks_aapl.json": [
+    "axis_range",
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_go_stocks_two.json": [
+    "axis_range",
+    "date_axis",
+    "legend_position"
+   ],
+   "bench/corpus/realistic/line_hourly_load.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_hourly_load_markers.json": [
+    "rich_text",
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_monthly_revenue.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_monthly_revenue_last2y.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_all_wide.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_goog_10.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_goog_105.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_goog_20.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_goog_52.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_hv.json": [
+    "date_axis",
+    "line_shape"
+   ],
+   "bench/corpus/realistic/line_stocks_long_color.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_long_dash.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_markers.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_spline.json": [
+    "date_axis",
+    "line_shape"
+   ],
+   "bench/corpus/realistic/line_stocks_wide.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_wind_by_strength.json": [],
+   "bench/corpus/realistic/other_tips_ecdf.json": [
+    "line_shape",
+    "legend_position"
+   ],
+   "bench/corpus/realistic/scatter_carshare_centroids.json": [
+    "colorscale",
+    "colorbar"
+   ],
+   "bench/corpus/realistic/scatter_carshare_peak.json": [
+    "rich_text",
+    "colorscale",
+    "colorbar"
+   ],
+   "bench/corpus/realistic/scatter_election_coderre_bergeron.json": [],
+   "bench/corpus/realistic/scatter_election_winner.json": [],
+   "bench/corpus/realistic/scatter_experiment_1_2.json": [],
+   "bench/corpus/realistic/scatter_experiment_group_symbol.json": [
+    "marker_style"
+   ],
+   "bench/corpus/realistic/scatter_experiment_trendless_3.json": [
+    "rich_text"
+   ],
+   "bench/corpus/realistic/scatter_gap_1952.json": [
+    "legend_position"
+   ],
+   "bench/corpus/realistic/scatter_gap_1952_log.json": [
+    "log_axis"
+   ],
+   "bench/corpus/realistic/scatter_gap_1977.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/scatter_gap_1977_log.json": [
+    "log_axis"
+   ],
+   "bench/corpus/realistic/scatter_gap_2007.json": [
+    "legend_position"
+   ],
+   "bench/corpus/realistic/scatter_gap_2007_log.json": [
+    "rich_text",
+    "log_axis"
+   ],
+   "bench/corpus/realistic/scatter_go_carshare.json": [],
+   "bench/corpus/realistic/scatter_go_election.json": [],
+   "bench/corpus/realistic/scatter_go_experiment_colorscale.json": [
+    "colorscale",
+    "colorbar"
+   ],
+   "bench/corpus/realistic/scatter_go_iris_by_species.json": [
+    "rich_text",
+    "legend_position"
+   ],
+   "bench/corpus/realistic/scatter_go_iris_markers.json": [],
+   "bench/corpus/realistic/scatter_go_tips_styled.json": [],
+   "bench/corpus/realistic/scatter_iris_continuous.json": [
+    "axis_range",
+    "colorscale",
+    "colorbar"
+   ],
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length.json": [],
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length_species.json": [],
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length.json": [],
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length_species.json": [],
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width.json": [],
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width_species.json": [
+    "legend_position"
+   ],
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length_species.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/scatter_iris_size.json": [],
+   "bench/corpus/realistic/scatter_iris_symbol.json": [
+    "marker_style"
+   ],
+   "bench/corpus/realistic/scatter_tips_color_day.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/scatter_tips_color_sex.json": [],
+   "bench/corpus/realistic/scatter_tips_color_smoker.json": [],
+   "bench/corpus/realistic/scatter_tips_color_time.json": [
+    "rich_text"
+   ],
+   "bench/corpus/realistic/scatter_tips_size_by_size.json": [],
+   "bench/corpus/realistic/scatter_tips_size_tip.json": [],
+   "bench/corpus/realistic/scatter_tips_total_bill_tip.json": [],
+   "bench/corpus/realistic/scatter_wind_strength_frequency.json": [
+    "category_axis"
+   ]
+  },
+  "figures": {
+   "bench/corpus/realistic/area_gap_continent_pop.json": 32.866,
+   "bench/corpus/realistic/area_gap_oceania.json": 7.265,
+   "bench/corpus/realistic/area_go_stackgroup.json": 6.879,
+   "bench/corpus/realistic/area_go_tonexty.json": 8.176,
+   "bench/corpus/realistic/area_monthly.json": 7.708,
+   "bench/corpus/realistic/area_stocks_wide.json": 8.945,
+   "bench/corpus/realistic/bar_election_total.json": 10.492,
+   "bench/corpus/realistic/bar_election_wide.json": 10.077,
+   "bench/corpus/realistic/bar_election_winner.json": 11.328,
+   "bench/corpus/realistic/bar_experiment_means.json": 6.671,
+   "bench/corpus/realistic/bar_gap_continent_pop_years.json": 6.739,
+   "bench/corpus/realistic/bar_gap_europe_2007_h.json": 7.829,
+   "bench/corpus/realistic/bar_gap_europe_2007_sorted.json": 9.89,
+   "bench/corpus/realistic/bar_gap_lifeexp_japan_color.json": 8.281,
+   "bench/corpus/realistic/bar_gap_oceania_2007.json": 6.227,
+   "bench/corpus/realistic/bar_gap_pop_brazil.json": 7.978,
+   "bench/corpus/realistic/bar_gap_pop_canada.json": 6.552,
+   "bench/corpus/realistic/bar_gap_pop_germany.json": 6.451,
+   "bench/corpus/realistic/bar_gap_pop_india.json": 6.587,
+   "bench/corpus/realistic/bar_go_bar_and_line.json": 6.064,
+   "bench/corpus/realistic/bar_go_categories_colors.json": 5.167,
+   "bench/corpus/realistic/bar_go_medals_group.json": 6.273,
+   "bench/corpus/realistic/bar_go_medals_stack.json": 5.844,
+   "bench/corpus/realistic/bar_go_narrow.json": 5.071,
+   "bench/corpus/realistic/bar_go_negative.json": 5.165,
+   "bench/corpus/realistic/bar_go_numeric_x.json": 6.253,
+   "bench/corpus/realistic/bar_go_quarters_group.json": 5.745,
+   "bench/corpus/realistic/bar_go_stocks_dates.json": 7.392,
+   "bench/corpus/realistic/bar_go_tips_colored.json": 5.235,
+   "bench/corpus/realistic/bar_go_tips_h.json": 5.103,
+   "bench/corpus/realistic/bar_go_tips_sum.json": 5.277,
+   "bench/corpus/realistic/bar_iris_species_mean.json": 6.28,
+   "bench/corpus/realistic/bar_medals_long.json": 6.818,
+   "bench/corpus/realistic/bar_medals_long_group.json": 8.989,
+   "bench/corpus/realistic/bar_medals_wide.json": 8.163,
+   "bench/corpus/realistic/bar_medals_wide_h.json": 6.647,
+   "bench/corpus/realistic/bar_monthly_revenue_bars.json": 7.585,
+   "bench/corpus/realistic/bar_stocks_dates_goog.json": 7.692,
+   "bench/corpus/realistic/bar_tips_day_sex.json": 10.001,
+   "bench/corpus/realistic/bar_tips_day_sex_group.json": 9.057,
+   "bench/corpus/realistic/bar_tips_day_sum.json": 6.418,
+   "bench/corpus/realistic/bar_tips_day_total.json": 9.592,
+   "bench/corpus/realistic/bar_tips_h.json": 12.116,
+   "bench/corpus/realistic/bar_tips_h_color.json": 12.869,
+   "bench/corpus/realistic/bar_tips_mean_group.json": 6.847,
+   "bench/corpus/realistic/bar_tips_mean_h_group.json": 6.349,
+   "bench/corpus/realistic/bar_tips_size_count.json": 5.759,
+   "bench/corpus/realistic/bar_wind_direction.json": 10.116,
+   "bench/corpus/realistic/box_go_box_two.json": 5.186,
+   "bench/corpus/realistic/box_iris_box.json": 5.627,
+   "bench/corpus/realistic/box_tips_box_day.json": 6.084,
+   "bench/corpus/realistic/box_tips_box_points.json": 7.18,
+   "bench/corpus/realistic/box_tips_strip.json": 8.398,
+   "bench/corpus/realistic/box_tips_strip_color.json": 7.823,
+   "bench/corpus/realistic/histogram_experiment_1.json": 6.091,
+   "bench/corpus/realistic/histogram_gap_lifeexp_2007.json": 6.598,
+   "bench/corpus/realistic/histogram_go_iris_overlay.json": 7.497,
+   "bench/corpus/realistic/histogram_go_stocks_probability.json": 5.276,
+   "bench/corpus/realistic/histogram_go_tips_bins.json": 5.495,
+   "bench/corpus/realistic/histogram_go_tips_tip.json": 5.65,
+   "bench/corpus/realistic/histogram_iris_sepal.json": 6.135,
+   "bench/corpus/realistic/histogram_tips_cumulative.json": 6.319,
+   "bench/corpus/realistic/histogram_tips_day.json": 5.972,
+   "bench/corpus/realistic/histogram_tips_day_sum.json": 7.026,
+   "bench/corpus/realistic/histogram_tips_overlay.json": 7.629,
+   "bench/corpus/realistic/histogram_tips_percent.json": 5.968,
+   "bench/corpus/realistic/histogram_tips_total_bill.json": 6.274,
+   "bench/corpus/realistic/histogram_tips_total_bill_20.json": 6.499,
+   "bench/corpus/realistic/histogram_tips_total_bill_sex.json": 7.064,
+   "bench/corpus/realistic/line_daily_visits.json": 8.575,
+   "bench/corpus/realistic/line_daily_visits_one.json": 6.992,
+   "bench/corpus/realistic/line_experiment_index.json": 10.59,
+   "bench/corpus/realistic/line_gap_china_us_gdp.json": 7.006,
+   "bench/corpus/realistic/line_gap_continent_means.json": 8.339,
+   "bench/corpus/realistic/line_gap_gdp_canada_markers.json": 6.448,
+   "bench/corpus/realistic/line_gap_gdp_india_markers.json": 6.545,
+   "bench/corpus/realistic/line_gap_gdp_japan_markers.json": 6.408,
+   "bench/corpus/realistic/line_gap_lifeexp_oceania.json": 6.51,
+   "bench/corpus/realistic/line_gap_pop_canada.json": 5.743,
+   "bench/corpus/realistic/line_gap_pop_india.json": 6.21,
+   "bench/corpus/realistic/line_gap_pop_japan.json": 6.289,
+   "bench/corpus/realistic/line_go_canada_dash.json": 5.95,
+   "bench/corpus/realistic/line_go_daily_fill.json": 6.633,
+   "bench/corpus/realistic/line_go_hourly.json": 6.391,
+   "bench/corpus/realistic/line_go_monthly.json": 8.045,
+   "bench/corpus/realistic/line_go_sin_cos.json": 7.764,
+   "bench/corpus/realistic/line_go_stocks_aapl.json": 6.262,
+   "bench/corpus/realistic/line_go_stocks_two.json": 7.756,
+   "bench/corpus/realistic/line_hourly_load.json": 7.153,
+   "bench/corpus/realistic/line_hourly_load_markers.json": 8.261,
+   "bench/corpus/realistic/line_monthly_revenue.json": 7.563,
+   "bench/corpus/realistic/line_monthly_revenue_last2y.json": 6.982,
+   "bench/corpus/realistic/line_stocks_all_wide.json": 12.215,
+   "bench/corpus/realistic/line_stocks_goog_10.json": 6.617,
+   "bench/corpus/realistic/line_stocks_goog_105.json": 7.18,
+   "bench/corpus/realistic/line_stocks_goog_20.json": 6.834,
+   "bench/corpus/realistic/line_stocks_goog_52.json": 7.114,
+   "bench/corpus/realistic/line_stocks_hv.json": 6.508,
+   "bench/corpus/realistic/line_stocks_long_color.json": 11.815,
+   "bench/corpus/realistic/line_stocks_long_dash.json": 11.634,
+   "bench/corpus/realistic/line_stocks_markers.json": 6.782,
+   "bench/corpus/realistic/line_stocks_spline.json": 8.044,
+   "bench/corpus/realistic/line_stocks_wide.json": 10.018,
+   "bench/corpus/realistic/line_wind_by_strength.json": 5.89,
+   "bench/corpus/realistic/other_tips_ecdf.json": 7.712,
+   "bench/corpus/realistic/scatter_carshare_centroids.json": 11.339,
+   "bench/corpus/realistic/scatter_carshare_peak.json": 11.499,
+   "bench/corpus/realistic/scatter_election_coderre_bergeron.json": 7.0,
+   "bench/corpus/realistic/scatter_election_winner.json": 7.138,
+   "bench/corpus/realistic/scatter_experiment_1_2.json": 7.389,
+   "bench/corpus/realistic/scatter_experiment_group_symbol.json": 8.187,
+   "bench/corpus/realistic/scatter_experiment_trendless_3.json": 8.14,
+   "bench/corpus/realistic/scatter_gap_1952.json": 8.484,
+   "bench/corpus/realistic/scatter_gap_1952_log.json": 10.778,
+   "bench/corpus/realistic/scatter_gap_1977.json": 8.207,
+   "bench/corpus/realistic/scatter_gap_1977_log.json": 10.856,
+   "bench/corpus/realistic/scatter_gap_2007.json": 8.444,
+   "bench/corpus/realistic/scatter_gap_2007_log.json": 11.367,
+   "bench/corpus/realistic/scatter_go_carshare.json": 9.985,
+   "bench/corpus/realistic/scatter_go_election.json": 6.43,
+   "bench/corpus/realistic/scatter_go_experiment_colorscale.json": 7.684,
+   "bench/corpus/realistic/scatter_go_iris_by_species.json": 8.029,
+   "bench/corpus/realistic/scatter_go_iris_markers.json": 7.074,
+   "bench/corpus/realistic/scatter_go_tips_styled.json": 11.383,
+   "bench/corpus/realistic/scatter_iris_continuous.json": 8.547,
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length.json": 7.578,
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length_species.json": 11.562,
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length.json": 10.126,
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length_species.json": 10.202,
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width.json": 7.285,
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width_species.json": 7.789,
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length.json": 10.025,
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length_species.json": 8.193,
+   "bench/corpus/realistic/scatter_iris_size.json": 12.963,
+   "bench/corpus/realistic/scatter_iris_symbol.json": 7.867,
+   "bench/corpus/realistic/scatter_tips_color_day.json": 8.64,
+   "bench/corpus/realistic/scatter_tips_color_sex.json": 8.554,
+   "bench/corpus/realistic/scatter_tips_color_smoker.json": 8.706,
+   "bench/corpus/realistic/scatter_tips_color_time.json": 8.928,
+   "bench/corpus/realistic/scatter_tips_size_by_size.json": 21.378,
+   "bench/corpus/realistic/scatter_tips_size_tip.json": 7.84,
+   "bench/corpus/realistic/scatter_tips_total_bill_tip.json": 8.381,
+   "bench/corpus/realistic/scatter_wind_strength_frequency.json": 9.395
+  },
+  "fill": {
+   "figures": 7,
+   "floor_ms": 6.705,
+   "judged": true,
+   "max_ms": 32.866,
+   "median_ms": 7.708,
+   "median_range_ms": [
+    7.386,
+    9.066
+   ],
+   "overhead_ms": 0.988,
+   "p90_ms": 32.866,
+   "png_bytes_median": 17770,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.467,
+    "native_layout": 0.379,
+    "png": 2.474,
+    "prepare": 0.067,
+    "raster": 3.466,
+    "svg_parse": 0.627,
+    "svg_write": 0.077
+   },
+   "target_met": true,
+   "total_over_floor": 1.166,
+   "under_10ms": 6
+  },
+  "histogram": {
+   "figures": 15,
+   "floor_ms": 5.267,
+   "judged": true,
+   "max_ms": 7.629,
+   "median_ms": 6.274,
+   "median_range_ms": [
+    6.179,
+    6.549
+   ],
+   "overhead_ms": 0.928,
+   "p90_ms": 7.497,
+   "png_bytes_median": 7924,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.492,
+    "native_layout": 0.203,
+    "png": 2.083,
+    "prepare": 0.057,
+    "raster": 2.648,
+    "svg_parse": 0.512,
+    "svg_write": 0.063
+   },
+   "target_met": true,
+   "total_over_floor": 1.174,
+   "under_10ms": 15
+  },
+  "legend_position": {
+   "figures": 9,
+   "floor_ms": 6.57,
+   "judged": true,
+   "max_ms": 8.484,
+   "median_ms": 7.789,
+   "median_range_ms": [
+    7.815,
+    8.125
+   ],
+   "overhead_ms": 1.437,
+   "p90_ms": 8.484,
+   "png_bytes_median": 22690,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.447,
+    "native_layout": 0.551,
+    "png": 2.615,
+    "prepare": 0.066,
+    "raster": 3.12,
+    "svg_parse": 0.867,
+    "svg_write": 0.172
+   },
+   "target_met": true,
+   "total_over_floor": 1.222,
+   "under_10ms": 9
+  },
+  "line_shape": {
+   "figures": 3,
+   "floor_ms": 6.115,
+   "judged": false,
+   "max_ms": 8.044,
+   "median_ms": 7.712,
+   "median_range_ms": [
+    7.291,
+    8.0
+   ],
+   "overhead_ms": 1.595,
+   "p90_ms": 8.044,
+   "png_bytes_median": 16529,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.532,
+    "native_layout": 0.699,
+    "png": 2.403,
+    "prepare": 0.062,
+    "raster": 3.12,
+    "svg_parse": 0.51,
+    "svg_write": 0.058
+   },
+   "target_met": null,
+   "total_over_floor": 1.247,
+   "under_10ms": 3
+  },
+  "log_axis": {
+   "figures": 4,
+   "floor_ms": 8.828,
+   "judged": false,
+   "max_ms": 11.367,
+   "median_ms": 10.817,
+   "median_range_ms": [
+    10.547,
+    11.541
+   ],
+   "overhead_ms": 1.989,
+   "p90_ms": 11.367,
+   "png_bytes_median": 38834.5,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.42,
+    "native_layout": 1.067,
+    "png": 3.175,
+    "prepare": 0.078,
+    "raster": 4.616,
+    "svg_parse": 1.038,
+    "svg_write": 0.271
+   },
+   "target_met": null,
+   "total_over_floor": 1.225,
+   "under_10ms": 1
+  },
+  "marker_style": {
+   "figures": 2,
+   "floor_ms": 6.495,
+   "judged": false,
+   "max_ms": 8.187,
+   "median_ms": 8.027,
+   "median_range_ms": [
+    7.833,
+    8.106
+   ],
+   "overhead_ms": 1.532,
+   "p90_ms": 8.187,
+   "png_bytes_median": 23504.0,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.455,
+    "native_layout": 0.565,
+    "png": 2.666,
+    "prepare": 0.066,
+    "raster": 2.961,
+    "svg_parse": 0.868,
+    "svg_write": 0.225
+   },
+   "target_met": null,
+   "total_over_floor": 1.236,
+   "under_10ms": 2
+  },
+  "rich_text": {
+   "figures": 17,
+   "floor_ms": 6.777,
+   "judged": true,
+   "max_ms": 12.869,
+   "median_ms": 8.029,
+   "median_range_ms": [
+    7.636,
+    8.33
+   ],
+   "overhead_ms": 1.322,
+   "p90_ms": 11.499,
+   "png_bytes_median": 17662,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.487,
+    "native_layout": 0.387,
+    "png": 2.6,
+    "prepare": 0.061,
+    "raster": 3.077,
+    "svg_parse": 0.945,
+    "svg_write": 0.108
+   },
+   "target_met": true,
+   "total_over_floor": 1.194,
+   "under_10ms": 13
+  }
+ },
+ "by_tag_fast": {
+  "(base)": {
+   "figures": 27,
+   "floor_ms": 4.316,
+   "judged": true,
+   "max_ms": 12.927,
+   "median_ms": 5.755,
+   "median_range_ms": [
+    5.557,
+    6.657
+   ],
+   "overhead_ms": 1.439,
+   "p90_ms": 8.13,
+   "png_bytes_median": 29719,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.449,
+    "native_layout": 0.521,
+    "png": 0.777,
+    "prepare": 0.061,
+    "raster": 2.81,
+    "svg_parse": 0.71,
+    "svg_write": 0.195
+   },
+   "target_met": true,
+   "total_over_floor": 1.302,
+   "under_10ms": 25
+  },
+  "all": {
+   "figures": 143,
+   "floor_ms": 4.351,
+   "judged": true,
+   "max_ms": 29.417,
+   "median_ms": 5.599,
+   "median_range_ms": [
+    5.461,
+    6.502
+   ],
+   "overhead_ms": 1.099,
+   "p90_ms": 8.368,
+   "png_bytes_median": 28707,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.449,
+    "native_layout": 0.328,
+    "png": 0.766,
+    "prepare": 0.061,
+    "raster": 2.977,
+    "svg_parse": 0.624,
+    "svg_write": 0.087
+   },
+   "target_met": true,
+   "total_over_floor": 1.266,
+   "under_10ms": 138
+  },
+  "axis_range": {
+   "figures": 20,
+   "floor_ms": 4.668,
+   "judged": true,
+   "max_ms": 8.841,
+   "median_ms": 6.118,
+   "median_range_ms": [
+    5.958,
+    6.815
+   ],
+   "overhead_ms": 1.316,
+   "p90_ms": 7.982,
+   "png_bytes_median": 29718.0,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.468,
+    "native_layout": 0.548,
+    "png": 0.79,
+    "prepare": 0.062,
+    "raster": 3.02,
+    "svg_parse": 0.734,
+    "svg_write": 0.102
+   },
+   "target_met": true,
+   "total_over_floor": 1.279,
+   "under_10ms": 20
+  },
+  "bar": {
+   "figures": 57,
+   "floor_ms": 4.187,
+   "judged": true,
+   "max_ms": 17.784,
+   "median_ms": 4.949,
+   "median_range_ms": [
+    4.893,
+    5.633
+   ],
+   "overhead_ms": 0.863,
+   "p90_ms": 7.984,
+   "png_bytes_median": 17969,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.392,
+    "native_layout": 0.205,
+    "png": 0.58,
+    "prepare": 0.057,
+    "raster": 2.977,
+    "svg_parse": 0.571,
+    "svg_write": 0.069
+   },
+   "target_met": true,
+   "total_over_floor": 1.217,
+   "under_10ms": 55
+  },
+  "box": {
+   "figures": 6,
+   "floor_ms": 3.781,
+   "judged": true,
+   "max_ms": 6.648,
+   "median_ms": 5.036,
+   "median_range_ms": [
+    4.95,
+    5.337
+   ],
+   "overhead_ms": 1.209,
+   "p90_ms": 6.648,
+   "png_bytes_median": 20782.5,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.542,
+    "native_layout": 0.178,
+    "png": 0.661,
+    "prepare": 0.061,
+    "raster": 2.484,
+    "svg_parse": 0.636,
+    "svg_write": 0.197
+   },
+   "target_met": true,
+   "total_over_floor": 1.305,
+   "under_10ms": 6
+  },
+  "category_axis": {
+   "figures": 41,
+   "floor_ms": 4.193,
+   "judged": true,
+   "max_ms": 17.784,
+   "median_ms": 5.053,
+   "median_range_ms": [
+    5.019,
+    5.627
+   ],
+   "overhead_ms": 0.879,
+   "p90_ms": 8.284,
+   "png_bytes_median": 18555,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.398,
+    "native_layout": 0.205,
+    "png": 0.598,
+    "prepare": 0.06,
+    "raster": 2.977,
+    "svg_parse": 0.611,
+    "svg_write": 0.082
+   },
+   "target_met": true,
+   "total_over_floor": 1.228,
+   "under_10ms": 39
+  },
+  "colorbar": {
+   "figures": 5,
+   "floor_ms": 5.082,
+   "judged": true,
+   "max_ms": 9.072,
+   "median_ms": 6.822,
+   "median_range_ms": [
+    6.678,
+    8.803
+   ],
+   "overhead_ms": 2.052,
+   "p90_ms": 9.072,
+   "png_bytes_median": 38413,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.651,
+    "native_layout": 0.861,
+    "png": 0.9,
+    "prepare": 0.069,
+    "raster": 3.558,
+    "svg_parse": 0.947,
+    "svg_write": 0.312
+   },
+   "target_met": true,
+   "total_over_floor": 1.432,
+   "under_10ms": 5
+  },
+  "colorscale": {
+   "figures": 5,
+   "floor_ms": 5.082,
+   "judged": true,
+   "max_ms": 9.072,
+   "median_ms": 6.822,
+   "median_range_ms": [
+    6.678,
+    8.803
+   ],
+   "overhead_ms": 2.052,
+   "p90_ms": 9.072,
+   "png_bytes_median": 38413,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.651,
+    "native_layout": 0.861,
+    "png": 0.9,
+    "prepare": 0.069,
+    "raster": 3.558,
+    "svg_parse": 0.947,
+    "svg_write": 0.312
+   },
+   "target_met": true,
+   "total_over_floor": 1.432,
+   "under_10ms": 5
+  },
+  "date_axis": {
+   "figures": 28,
+   "floor_ms": 4.522,
+   "judged": true,
+   "max_ms": 8.816,
+   "median_ms": 5.768,
+   "median_range_ms": [
+    5.664,
+    7.56
+   ],
+   "overhead_ms": 1.073,
+   "p90_ms": 8.692,
+   "png_bytes_median": 33838.5,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.464,
+    "native_layout": 0.36,
+    "png": 0.835,
+    "prepare": 0.06,
+    "raster": 3.094,
+    "svg_parse": 0.567,
+    "svg_write": 0.068
+   },
+   "target_met": true,
+   "total_over_floor": 1.262,
+   "under_10ms": 28
+  },
+  "figure_tags": {
+   "bench/corpus/realistic/area_gap_continent_pop.json": [
+    "fill"
+   ],
+   "bench/corpus/realistic/area_gap_oceania.json": [
+    "fill"
+   ],
+   "bench/corpus/realistic/area_go_stackgroup.json": [
+    "rich_text",
+    "fill"
+   ],
+   "bench/corpus/realistic/area_go_tonexty.json": [
+    "date_axis",
+    "fill"
+   ],
+   "bench/corpus/realistic/area_monthly.json": [
+    "date_axis",
+    "fill"
+   ],
+   "bench/corpus/realistic/area_stocks_wide.json": [
+    "axis_range",
+    "date_axis",
+    "fill"
+   ],
+   "bench/corpus/realistic/bar_election_total.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_election_wide.json": [
+    "rich_text",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_election_winner.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_experiment_means.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_continent_pop_years.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_europe_2007_h.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_europe_2007_sorted.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_lifeexp_japan_color.json": [
+    "bar",
+    "colorscale",
+    "colorbar"
+   ],
+   "bench/corpus/realistic/bar_gap_oceania_2007.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_pop_brazil.json": [
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_pop_canada.json": [
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_pop_germany.json": [
+    "axis_range",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_gap_pop_india.json": [
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_bar_and_line.json": [
+    "rich_text",
+    "category_axis",
+    "bar",
+    "legend_position"
+   ],
+   "bench/corpus/realistic/bar_go_categories_colors.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_medals_group.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_medals_stack.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_narrow.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_negative.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_numeric_x.json": [
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_quarters_group.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_stocks_dates.json": [
+    "axis_range",
+    "date_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_tips_colored.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_tips_h.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_go_tips_sum.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_iris_species_mean.json": [
+    "rich_text",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_medals_long.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_medals_long_group.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_medals_wide.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_medals_wide_h.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_monthly_revenue_bars.json": [
+    "rich_text",
+    "date_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_stocks_dates_goog.json": [
+    "date_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_day_sex.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_day_sex_group.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_day_sum.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_day_total.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_h.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_h_color.json": [
+    "rich_text",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_mean_group.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_mean_h_group.json": [
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_tips_size_count.json": [
+    "bar"
+   ],
+   "bench/corpus/realistic/bar_wind_direction.json": [
+    "axis_range",
+    "category_axis",
+    "bar"
+   ],
+   "bench/corpus/realistic/box_go_box_two.json": [
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/box_iris_box.json": [
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/box_tips_box_day.json": [
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/box_tips_box_points.json": [
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/box_tips_strip.json": [
+    "rich_text",
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/box_tips_strip_color.json": [
+    "category_axis",
+    "box"
+   ],
+   "bench/corpus/realistic/histogram_experiment_1.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_gap_lifeexp_2007.json": [
+    "rich_text",
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_go_iris_overlay.json": [
+    "bar",
+    "legend_position",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_go_stocks_probability.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_go_tips_bins.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_go_tips_tip.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_iris_sepal.json": [
+    "rich_text",
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_cumulative.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_day.json": [
+    "category_axis",
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_day_sum.json": [
+    "rich_text",
+    "category_axis",
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_overlay.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_percent.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_total_bill.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_total_bill_20.json": [
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/histogram_tips_total_bill_sex.json": [
+    "rich_text",
+    "bar",
+    "histogram"
+   ],
+   "bench/corpus/realistic/line_daily_visits.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_daily_visits_one.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_experiment_index.json": [],
+   "bench/corpus/realistic/line_gap_china_us_gdp.json": [
+    "log_axis"
+   ],
+   "bench/corpus/realistic/line_gap_continent_means.json": [
+    "axis_range",
+    "legend_position"
+   ],
+   "bench/corpus/realistic/line_gap_gdp_canada_markers.json": [],
+   "bench/corpus/realistic/line_gap_gdp_india_markers.json": [],
+   "bench/corpus/realistic/line_gap_gdp_japan_markers.json": [],
+   "bench/corpus/realistic/line_gap_lifeexp_oceania.json": [],
+   "bench/corpus/realistic/line_gap_pop_canada.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/line_gap_pop_india.json": [],
+   "bench/corpus/realistic/line_gap_pop_japan.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/line_go_canada_dash.json": [],
+   "bench/corpus/realistic/line_go_daily_fill.json": [
+    "date_axis",
+    "fill"
+   ],
+   "bench/corpus/realistic/line_go_hourly.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_go_monthly.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_go_sin_cos.json": [],
+   "bench/corpus/realistic/line_go_stocks_aapl.json": [
+    "axis_range",
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_go_stocks_two.json": [
+    "axis_range",
+    "date_axis",
+    "legend_position"
+   ],
+   "bench/corpus/realistic/line_hourly_load.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_hourly_load_markers.json": [
+    "rich_text",
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_monthly_revenue.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_monthly_revenue_last2y.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_all_wide.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_goog_10.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_goog_105.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_goog_20.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_goog_52.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_hv.json": [
+    "date_axis",
+    "line_shape"
+   ],
+   "bench/corpus/realistic/line_stocks_long_color.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_long_dash.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_markers.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_stocks_spline.json": [
+    "date_axis",
+    "line_shape"
+   ],
+   "bench/corpus/realistic/line_stocks_wide.json": [
+    "date_axis"
+   ],
+   "bench/corpus/realistic/line_wind_by_strength.json": [],
+   "bench/corpus/realistic/other_tips_ecdf.json": [
+    "line_shape",
+    "legend_position"
+   ],
+   "bench/corpus/realistic/scatter_carshare_centroids.json": [
+    "colorscale",
+    "colorbar"
+   ],
+   "bench/corpus/realistic/scatter_carshare_peak.json": [
+    "rich_text",
+    "colorscale",
+    "colorbar"
+   ],
+   "bench/corpus/realistic/scatter_election_coderre_bergeron.json": [],
+   "bench/corpus/realistic/scatter_election_winner.json": [],
+   "bench/corpus/realistic/scatter_experiment_1_2.json": [],
+   "bench/corpus/realistic/scatter_experiment_group_symbol.json": [
+    "marker_style"
+   ],
+   "bench/corpus/realistic/scatter_experiment_trendless_3.json": [
+    "rich_text"
+   ],
+   "bench/corpus/realistic/scatter_gap_1952.json": [
+    "legend_position"
+   ],
+   "bench/corpus/realistic/scatter_gap_1952_log.json": [
+    "log_axis"
+   ],
+   "bench/corpus/realistic/scatter_gap_1977.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/scatter_gap_1977_log.json": [
+    "log_axis"
+   ],
+   "bench/corpus/realistic/scatter_gap_2007.json": [
+    "legend_position"
+   ],
+   "bench/corpus/realistic/scatter_gap_2007_log.json": [
+    "rich_text",
+    "log_axis"
+   ],
+   "bench/corpus/realistic/scatter_go_carshare.json": [],
+   "bench/corpus/realistic/scatter_go_election.json": [],
+   "bench/corpus/realistic/scatter_go_experiment_colorscale.json": [
+    "colorscale",
+    "colorbar"
+   ],
+   "bench/corpus/realistic/scatter_go_iris_by_species.json": [
+    "rich_text",
+    "legend_position"
+   ],
+   "bench/corpus/realistic/scatter_go_iris_markers.json": [],
+   "bench/corpus/realistic/scatter_go_tips_styled.json": [],
+   "bench/corpus/realistic/scatter_iris_continuous.json": [
+    "axis_range",
+    "colorscale",
+    "colorbar"
+   ],
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length.json": [],
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length_species.json": [],
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length.json": [],
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length_species.json": [],
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width.json": [],
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width_species.json": [
+    "legend_position"
+   ],
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length_species.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/scatter_iris_size.json": [],
+   "bench/corpus/realistic/scatter_iris_symbol.json": [
+    "marker_style"
+   ],
+   "bench/corpus/realistic/scatter_tips_color_day.json": [
+    "axis_range"
+   ],
+   "bench/corpus/realistic/scatter_tips_color_sex.json": [],
+   "bench/corpus/realistic/scatter_tips_color_smoker.json": [],
+   "bench/corpus/realistic/scatter_tips_color_time.json": [
+    "rich_text"
+   ],
+   "bench/corpus/realistic/scatter_tips_size_by_size.json": [],
+   "bench/corpus/realistic/scatter_tips_size_tip.json": [],
+   "bench/corpus/realistic/scatter_tips_total_bill_tip.json": [],
+   "bench/corpus/realistic/scatter_wind_strength_frequency.json": [
+    "category_axis"
+   ]
+  },
+  "figures": {
+   "bench/corpus/realistic/area_gap_continent_pop.json": 29.417,
+   "bench/corpus/realistic/area_gap_oceania.json": 5.629,
+   "bench/corpus/realistic/area_go_stackgroup.json": 5.338,
+   "bench/corpus/realistic/area_go_tonexty.json": 6.359,
+   "bench/corpus/realistic/area_monthly.json": 5.866,
+   "bench/corpus/realistic/area_stocks_wide.json": 7.291,
+   "bench/corpus/realistic/bar_election_total.json": 7.775,
+   "bench/corpus/realistic/bar_election_wide.json": 7.885,
+   "bench/corpus/realistic/bar_election_winner.json": 8.841,
+   "bench/corpus/realistic/bar_experiment_means.json": 5.138,
+   "bench/corpus/realistic/bar_gap_continent_pop_years.json": 5.053,
+   "bench/corpus/realistic/bar_gap_europe_2007_h.json": 6.06,
+   "bench/corpus/realistic/bar_gap_europe_2007_sorted.json": 7.322,
+   "bench/corpus/realistic/bar_gap_lifeexp_japan_color.json": 6.166,
+   "bench/corpus/realistic/bar_gap_oceania_2007.json": 4.233,
+   "bench/corpus/realistic/bar_gap_pop_brazil.json": 4.951,
+   "bench/corpus/realistic/bar_gap_pop_canada.json": 4.993,
+   "bench/corpus/realistic/bar_gap_pop_germany.json": 4.781,
+   "bench/corpus/realistic/bar_gap_pop_india.json": 4.978,
+   "bench/corpus/realistic/bar_go_bar_and_line.json": 4.512,
+   "bench/corpus/realistic/bar_go_categories_colors.json": 3.711,
+   "bench/corpus/realistic/bar_go_medals_group.json": 4.598,
+   "bench/corpus/realistic/bar_go_medals_stack.json": 4.316,
+   "bench/corpus/realistic/bar_go_narrow.json": 3.519,
+   "bench/corpus/realistic/bar_go_negative.json": 3.693,
+   "bench/corpus/realistic/bar_go_numeric_x.json": 4.701,
+   "bench/corpus/realistic/bar_go_quarters_group.json": 4.317,
+   "bench/corpus/realistic/bar_go_stocks_dates.json": 5.854,
+   "bench/corpus/realistic/bar_go_tips_colored.json": 3.767,
+   "bench/corpus/realistic/bar_go_tips_h.json": 3.733,
+   "bench/corpus/realistic/bar_go_tips_sum.json": 3.748,
+   "bench/corpus/realistic/bar_iris_species_mean.json": 4.662,
+   "bench/corpus/realistic/bar_medals_long.json": 4.9,
+   "bench/corpus/realistic/bar_medals_long_group.json": 5.118,
+   "bench/corpus/realistic/bar_medals_wide.json": 5.061,
+   "bench/corpus/realistic/bar_medals_wide_h.json": 4.893,
+   "bench/corpus/realistic/bar_monthly_revenue_bars.json": 5.788,
+   "bench/corpus/realistic/bar_stocks_dates_goog.json": 6.17,
+   "bench/corpus/realistic/bar_tips_day_sex.json": 8.284,
+   "bench/corpus/realistic/bar_tips_day_sex_group.json": 7.982,
+   "bench/corpus/realistic/bar_tips_day_sum.json": 4.949,
+   "bench/corpus/realistic/bar_tips_day_total.json": 7.984,
+   "bench/corpus/realistic/bar_tips_h.json": 10.742,
+   "bench/corpus/realistic/bar_tips_h_color.json": 17.784,
+   "bench/corpus/realistic/bar_tips_mean_group.json": 5.236,
+   "bench/corpus/realistic/bar_tips_mean_h_group.json": 4.883,
+   "bench/corpus/realistic/bar_tips_size_count.json": 4.221,
+   "bench/corpus/realistic/bar_wind_direction.json": 8.368,
+   "bench/corpus/realistic/box_go_box_two.json": 3.743,
+   "bench/corpus/realistic/box_iris_box.json": 4.085,
+   "bench/corpus/realistic/box_tips_box_day.json": 4.679,
+   "bench/corpus/realistic/box_tips_box_points.json": 5.392,
+   "bench/corpus/realistic/box_tips_strip.json": 6.648,
+   "bench/corpus/realistic/box_tips_strip_color.json": 5.995,
+   "bench/corpus/realistic/histogram_experiment_1.json": 4.537,
+   "bench/corpus/realistic/histogram_gap_lifeexp_2007.json": 5.035,
+   "bench/corpus/realistic/histogram_go_iris_overlay.json": 5.84,
+   "bench/corpus/realistic/histogram_go_stocks_probability.json": 3.83,
+   "bench/corpus/realistic/histogram_go_tips_bins.json": 4.039,
+   "bench/corpus/realistic/histogram_go_tips_tip.json": 4.076,
+   "bench/corpus/realistic/histogram_iris_sepal.json": 4.637,
+   "bench/corpus/realistic/histogram_tips_cumulative.json": 4.838,
+   "bench/corpus/realistic/histogram_tips_day.json": 4.474,
+   "bench/corpus/realistic/histogram_tips_day_sum.json": 5.448,
+   "bench/corpus/realistic/histogram_tips_overlay.json": 6.167,
+   "bench/corpus/realistic/histogram_tips_percent.json": 4.497,
+   "bench/corpus/realistic/histogram_tips_total_bill.json": 4.775,
+   "bench/corpus/realistic/histogram_tips_total_bill_20.json": 4.8,
+   "bench/corpus/realistic/histogram_tips_total_bill_sex.json": 5.599,
+   "bench/corpus/realistic/line_daily_visits.json": 6.416,
+   "bench/corpus/realistic/line_daily_visits_one.json": 5.293,
+   "bench/corpus/realistic/line_experiment_index.json": 7.458,
+   "bench/corpus/realistic/line_gap_china_us_gdp.json": 5.286,
+   "bench/corpus/realistic/line_gap_continent_means.json": 6.307,
+   "bench/corpus/realistic/line_gap_gdp_canada_markers.json": 4.907,
+   "bench/corpus/realistic/line_gap_gdp_india_markers.json": 5.208,
+   "bench/corpus/realistic/line_gap_gdp_japan_markers.json": 4.862,
+   "bench/corpus/realistic/line_gap_lifeexp_oceania.json": 4.967,
+   "bench/corpus/realistic/line_gap_pop_canada.json": 4.366,
+   "bench/corpus/realistic/line_gap_pop_india.json": 4.768,
+   "bench/corpus/realistic/line_gap_pop_japan.json": 4.881,
+   "bench/corpus/realistic/line_go_canada_dash.json": 4.386,
+   "bench/corpus/realistic/line_go_daily_fill.json": 5.113,
+   "bench/corpus/realistic/line_go_hourly.json": 4.654,
+   "bench/corpus/realistic/line_go_monthly.json": 6.479,
+   "bench/corpus/realistic/line_go_sin_cos.json": 5.955,
+   "bench/corpus/realistic/line_go_stocks_aapl.json": 4.692,
+   "bench/corpus/realistic/line_go_stocks_two.json": 5.749,
+   "bench/corpus/realistic/line_hourly_load.json": 5.194,
+   "bench/corpus/realistic/line_hourly_load_markers.json": 6.344,
+   "bench/corpus/realistic/line_monthly_revenue.json": 5.692,
+   "bench/corpus/realistic/line_monthly_revenue_last2y.json": 5.18,
+   "bench/corpus/realistic/line_stocks_all_wide.json": 8.816,
+   "bench/corpus/realistic/line_stocks_goog_10.json": 5.063,
+   "bench/corpus/realistic/line_stocks_goog_105.json": 5.407,
+   "bench/corpus/realistic/line_stocks_goog_20.json": 4.972,
+   "bench/corpus/realistic/line_stocks_goog_52.json": 5.324,
+   "bench/corpus/realistic/line_stocks_hv.json": 4.832,
+   "bench/corpus/realistic/line_stocks_long_color.json": 8.786,
+   "bench/corpus/realistic/line_stocks_long_dash.json": 8.692,
+   "bench/corpus/realistic/line_stocks_markers.json": 5.051,
+   "bench/corpus/realistic/line_stocks_spline.json": 6.118,
+   "bench/corpus/realistic/line_stocks_wide.json": 7.258,
+   "bench/corpus/realistic/line_wind_by_strength.json": 4.405,
+   "bench/corpus/realistic/other_tips_ecdf.json": 6.218,
+   "bench/corpus/realistic/scatter_carshare_centroids.json": 8.968,
+   "bench/corpus/realistic/scatter_carshare_peak.json": 9.072,
+   "bench/corpus/realistic/scatter_election_coderre_bergeron.json": 5.418,
+   "bench/corpus/realistic/scatter_election_winner.json": 5.453,
+   "bench/corpus/realistic/scatter_experiment_1_2.json": 5.646,
+   "bench/corpus/realistic/scatter_experiment_group_symbol.json": 6.428,
+   "bench/corpus/realistic/scatter_experiment_trendless_3.json": 6.281,
+   "bench/corpus/realistic/scatter_gap_1952.json": 6.787,
+   "bench/corpus/realistic/scatter_gap_1952_log.json": 8.919,
+   "bench/corpus/realistic/scatter_gap_1977.json": 6.513,
+   "bench/corpus/realistic/scatter_gap_1977_log.json": 8.643,
+   "bench/corpus/realistic/scatter_gap_2007.json": 6.7,
+   "bench/corpus/realistic/scatter_gap_2007_log.json": 9.587,
+   "bench/corpus/realistic/scatter_go_carshare.json": 7.335,
+   "bench/corpus/realistic/scatter_go_election.json": 4.655,
+   "bench/corpus/realistic/scatter_go_experiment_colorscale.json": 5.852,
+   "bench/corpus/realistic/scatter_go_iris_by_species.json": 6.273,
+   "bench/corpus/realistic/scatter_go_iris_markers.json": 5.28,
+   "bench/corpus/realistic/scatter_go_tips_styled.json": 8.13,
+   "bench/corpus/realistic/scatter_iris_continuous.json": 6.822,
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length.json": 5.755,
+   "bench/corpus/realistic/scatter_iris_petal_width_petal_length_species.json": 6.059,
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length.json": 6.28,
+   "bench/corpus/realistic/scatter_iris_sepal_length_petal_length_species.json": 6.208,
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width.json": 5.251,
+   "bench/corpus/realistic/scatter_iris_sepal_width_petal_width_species.json": 6.117,
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length.json": 6.171,
+   "bench/corpus/realistic/scatter_iris_sepal_width_sepal_length_species.json": 6.065,
+   "bench/corpus/realistic/scatter_iris_size.json": 10.028,
+   "bench/corpus/realistic/scatter_iris_symbol.json": 6.1,
+   "bench/corpus/realistic/scatter_tips_color_day.json": 6.903,
+   "bench/corpus/realistic/scatter_tips_color_sex.json": 6.708,
+   "bench/corpus/realistic/scatter_tips_color_smoker.json": 6.994,
+   "bench/corpus/realistic/scatter_tips_color_time.json": 7.248,
+   "bench/corpus/realistic/scatter_tips_size_by_size.json": 12.927,
+   "bench/corpus/realistic/scatter_tips_size_tip.json": 6.265,
+   "bench/corpus/realistic/scatter_tips_total_bill_tip.json": 6.587,
+   "bench/corpus/realistic/scatter_wind_strength_frequency.json": 7.535
+  },
+  "fill": {
+   "figures": 7,
+   "floor_ms": 4.834,
+   "judged": true,
+   "max_ms": 29.417,
+   "median_ms": 5.866,
+   "median_range_ms": [
+    5.831,
+    6.373
+   ],
+   "overhead_ms": 1.063,
+   "p90_ms": 29.417,
+   "png_bytes_median": 30020,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.439,
+    "native_layout": 0.398,
+    "png": 0.755,
+    "prepare": 0.067,
+    "raster": 3.515,
+    "svg_parse": 0.64,
+    "svg_write": 0.078
+   },
+   "target_met": true,
+   "total_over_floor": 1.262,
+   "under_10ms": 6
+  },
+  "histogram": {
+   "figures": 15,
+   "floor_ms": 3.739,
+   "judged": true,
+   "max_ms": 6.167,
+   "median_ms": 4.775,
+   "median_range_ms": [
+    4.672,
+    5.882
+   ],
+   "overhead_ms": 0.97,
+   "p90_ms": 5.84,
+   "png_bytes_median": 15115,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.494,
+    "native_layout": 0.197,
+    "png": 0.559,
+    "prepare": 0.058,
+    "raster": 2.627,
+    "svg_parse": 0.501,
+    "svg_write": 0.064
+   },
+   "target_met": true,
+   "total_over_floor": 1.28,
+   "under_10ms": 15
+  },
+  "legend_position": {
+   "figures": 9,
+   "floor_ms": 4.758,
+   "judged": true,
+   "max_ms": 6.787,
+   "median_ms": 6.218,
+   "median_range_ms": [
+    6.018,
+    6.362
+   ],
+   "overhead_ms": 1.493,
+   "p90_ms": 6.787,
+   "png_bytes_median": 33108,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.462,
+    "native_layout": 0.564,
+    "png": 0.836,
+    "prepare": 0.068,
+    "raster": 3.102,
+    "svg_parse": 0.828,
+    "svg_write": 0.169
+   },
+   "target_met": true,
+   "total_over_floor": 1.318,
+   "under_10ms": 9
+  },
+  "line_shape": {
+   "figures": 3,
+   "floor_ms": 4.558,
+   "judged": false,
+   "max_ms": 6.218,
+   "median_ms": 6.118,
+   "median_range_ms": [
+    5.894,
+    8.823
+   ],
+   "overhead_ms": 1.532,
+   "p90_ms": 6.218,
+   "png_bytes_median": 23331,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.542,
+    "native_layout": 0.722,
+    "png": 0.836,
+    "prepare": 0.063,
+    "raster": 3.102,
+    "svg_parse": 0.521,
+    "svg_write": 0.057
+   },
+   "target_met": null,
+   "total_over_floor": 1.334,
+   "under_10ms": 3
+  },
+  "log_axis": {
+   "figures": 4,
+   "floor_ms": 6.681,
+   "judged": false,
+   "max_ms": 9.587,
+   "median_ms": 8.781,
+   "median_range_ms": [
+    8.721,
+    9.061
+   ],
+   "overhead_ms": 2.101,
+   "p90_ms": 9.587,
+   "png_bytes_median": 47066.0,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.452,
+    "native_layout": 1.112,
+    "png": 0.927,
+    "prepare": 0.081,
+    "raster": 4.704,
+    "svg_parse": 1.05,
+    "svg_write": 0.279
+   },
+   "target_met": null,
+   "total_over_floor": 1.314,
+   "under_10ms": 4
+  },
+  "marker_style": {
+   "figures": 2,
+   "floor_ms": 4.689,
+   "judged": false,
+   "max_ms": 6.428,
+   "median_ms": 6.264,
+   "median_range_ms": [
+    6.101,
+    7.981
+   ],
+   "overhead_ms": 1.575,
+   "p90_ms": 6.428,
+   "png_bytes_median": 37780.5,
+   "runs": 5,
+   "small": true,
+   "stages_ms": {
+    "defaults": 0.472,
+    "native_layout": 0.593,
+    "png": 0.821,
+    "prepare": 0.067,
+    "raster": 2.977,
+    "svg_parse": 0.891,
+    "svg_write": 0.232
+   },
+   "target_met": null,
+   "total_over_floor": 1.336,
+   "under_10ms": 2
+  },
+  "rich_text": {
+   "figures": 17,
+   "floor_ms": 4.878,
+   "judged": true,
+   "max_ms": 17.784,
+   "median_ms": 6.273,
+   "median_range_ms": [
+    5.909,
+    7.248
+   ],
+   "overhead_ms": 1.378,
+   "p90_ms": 9.587,
+   "png_bytes_median": 28707,
+   "runs": 5,
+   "small": false,
+   "stages_ms": {
+    "defaults": 0.468,
+    "native_layout": 0.418,
+    "png": 0.799,
+    "prepare": 0.062,
+    "raster": 3.076,
+    "svg_parse": 0.913,
+    "svg_write": 0.116
+   },
+   "target_met": true,
+   "total_over_floor": 1.277,
+   "under_10ms": 16
+  }
+ },
+ "commit": "470aed0 with uncommitted changes",
+ "date": "2026-12-14T11:17:21+00:00",
+ "eligible": "143/200",
+ "load_1min_start": 0.126953125,
+ "machine": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs",
+ "regressions": {
+  "bars_100": {
+   "baseline_ms": 9.212,
+   "change": 0.098,
+   "regression": false,
+   "status": "compared"
+  },
+  "bars_100_outline": {
+   "baseline_ms": 11.483,
+   "change": -0.054,
+   "regression": false,
+   "status": "compared"
+  },
+  "bars_20": {
+   "baseline_ms": 6.69,
+   "change": -0.024,
+   "regression": false,
+   "status": "compared"
+  },
+  "bars_20_outline": {
+   "baseline_ms": 7.149,
+   "change": -0.069,
+   "regression": false,
+   "status": "compared"
+  },
+  "box_1k_all_points": {
+   "regression": false,
+   "status": "not in baseline"
+  },
+  "colorscale_1k": {
+   "regression": false,
+   "status": "not in baseline"
+  },
+  "colorscale_1k_colorbar": {
+   "regression": false,
+   "status": "not in baseline"
+  },
+  "control": {
+   "baseline_ms": 7.447,
+   "change": -0.257,
+   "regression": false,
+   "status": "compared"
+  },
+  "dates_1000": {
+   "baseline_ms": 16.889,
+   "change": -0.048,
+   "regression": false,
+   "status": "compared"
+  },
+  "fill_1000": {
+   "baseline_ms": 20.039,
+   "change": -0.054,
+   "regression": false,
+   "status": "compared"
+  },
+  "histogram_100k": {
+   "regression": false,
+   "status": "not in baseline"
+  },
+  "histogram_1k": {
+   "regression": false,
+   "status": "not in baseline"
+  },
+  "histogram_dates_100k_M1": {
+   "regression": false,
+   "status": "not in baseline"
+  },
+  "limit_box_budget": {
+   "regression": false,
+   "status": "not in baseline"
+  },
+  "limit_histogram_5000_bins": {
+   "regression": false,
+   "status": "not in baseline"
+  },
+  "limit_histograms_50000_bins": {
+   "regression": false,
+   "status": "not in baseline"
+  },
+  "log_scatter_20_decades": {
+   "regression": false,
+   "status": "not in baseline"
+  },
+  "markers_1000": {
+   "baseline_ms": 23.227,
+   "change": -0.186,
+   "regression": false,
+   "status": "compared"
+  },
+  "markers_1000_color_per_point": {
+   "baseline_ms": 28.525,
+   "change": -0.198,
+   "regression": false,
+   "status": "compared"
+  },
+  "markers_1000_opacity_per_point": {
+   "baseline_ms": 28.441,
+   "change": -0.11,
+   "regression": false,
+   "status": "compared"
+  },
+  "markers_1000_outlined": {
+   "baseline_ms": 33.093,
+   "change": -0.187,
+   "regression": false,
+   "status": "compared"
+  },
+  "markers_1000_size_per_point": {
+   "baseline_ms": 39.775,
+   "change": -0.168,
+   "regression": false,
+   "status": "compared"
+  },
+  "markers_1000_symbol_per_point": {
+   "baseline_ms": 24.938,
+   "change": -0.197,
+   "regression": false,
+   "status": "compared"
+  },
+  "markers_1000_symbol_square": {
+   "baseline_ms": 18.081,
+   "change": -0.134,
+   "regression": false,
+   "status": "compared"
+  },
+  "markers_1000_symbol_star_open": {
+   "baseline_ms": 35.315,
+   "change": -0.123,
+   "regression": false,
+   "status": "compared"
+  },
+  "markers_200": {
+   "baseline_ms": 9.753,
+   "change": -0.168,
+   "regression": false,
+   "status": "compared"
+  },
+  "spline_1000": {
+   "baseline_ms": 28.884,
+   "change": -0.039,
+   "regression": false,
+   "status": "compared"
+  },
+  "violin_10k": {
+   "regression": false,
+   "status": "not in baseline"
+  }
+ },
+ "synthetic": {
+  "bars_100": {
+   "floor_ms": 8.728,
+   "median_ms": 10.111,
+   "overhead_ms": 1.383,
+   "png_bytes": 7540,
+   "processes": 5,
+   "range_ms": [
+    8.654,
+    12.233
+   ],
+   "stages_ms": {
+    "defaults": 0.483,
+    "native_layout": 0.574,
+    "png": 2.731,
+    "prepare": 0.014,
+    "raster": 5.352,
+    "svg_parse": 0.645,
+    "svg_write": 0.072
+   },
+   "tags": [
+    "bar"
+   ]
+  },
+  "bars_100_outline": {
+   "floor_ms": 9.493,
+   "median_ms": 10.863,
+   "overhead_ms": 1.37,
+   "png_bytes": 11622,
+   "processes": 5,
+   "range_ms": [
+    10.625,
+    11.76
+   ],
+   "stages_ms": {
+    "defaults": 0.457,
+    "native_layout": 0.611,
+    "png": 2.229,
+    "prepare": 0.015,
+    "raster": 6.694,
+    "svg_parse": 0.57,
+    "svg_write": 0.056
+   },
+   "tags": [
+    "bar"
+   ]
+  },
+  "bars_20": {
+   "floor_ms": 5.92,
+   "median_ms": 6.532,
+   "overhead_ms": 0.612,
+   "png_bytes": 5153,
+   "processes": 5,
+   "range_ms": [
+    6.235,
+    8.636
+   ],
+   "stages_ms": {
+    "defaults": 0.262,
+    "native_layout": 0.16,
+    "png": 2.083,
+    "prepare": 0.009,
+    "raster": 3.417,
+    "svg_parse": 0.42,
+    "svg_write": 0.045
+   },
+   "tags": [
+    "bar"
+   ]
+  },
+  "bars_20_outline": {
+   "floor_ms": 6.017,
+   "median_ms": 6.654,
+   "overhead_ms": 0.637,
+   "png_bytes": 6044,
+   "processes": 5,
+   "range_ms": [
+    6.63,
+    7.952
+   ],
+   "stages_ms": {
+    "defaults": 0.24,
+    "native_layout": 0.18,
+    "png": 2.006,
+    "prepare": 0.009,
+    "raster": 3.612,
+    "svg_parse": 0.399,
+    "svg_write": 0.045
+   },
+   "tags": [
+    "bar"
+   ]
+  },
+  "box_1k_all_points": {
+   "floor_ms": 9.127,
+   "median_ms": 12.514,
+   "overhead_ms": 3.386,
+   "png_bytes": 21537,
+   "processes": 5,
+   "range_ms": [
+    12.14,
+    14.452
+   ],
+   "stages_ms": {
+    "defaults": 1.53,
+    "native_layout": 0.275,
+    "png": 2.652,
+    "prepare": 0.036,
+    "raster": 4.226,
+    "svg_parse": 2.249,
+    "svg_write": 1.171
+   },
+   "tags": [
+    "category_axis",
+    "box"
+   ]
+  },
+  "colorscale_1k": {
+   "floor_ms": 11.703,
+   "median_ms": 20.746,
+   "overhead_ms": 9.043,
+   "png_bytes": 71081,
+   "processes": 5,
+   "range_ms": [
+    20.142,
+    22.5
+   ],
+   "stages_ms": {
+    "defaults": 2.776,
+    "native_layout": 3.843,
+    "png": 4.497,
+    "prepare": 0.098,
+    "raster": 4.701,
+    "svg_parse": 2.505,
+    "svg_write": 1.644
+   },
+   "tags": [
+    "colorscale"
+   ]
+  },
+  "colorscale_1k_colorbar": {
+   "floor_ms": 11.836,
+   "median_ms": 20.922,
+   "overhead_ms": 9.087,
+   "png_bytes": 70055,
+   "processes": 5,
+   "range_ms": [
+    20.578,
+    24.316
+   ],
+   "stages_ms": {
+    "defaults": 2.766,
+    "native_layout": 4.02,
+    "png": 4.446,
+    "prepare": 0.097,
+    "raster": 4.821,
+    "svg_parse": 2.569,
+    "svg_write": 1.629
+   },
+   "tags": [
+    "colorscale",
+    "colorbar"
+   ]
+  },
+  "control": {
+   "floor_ms": 5.131,
+   "median_ms": 5.536,
+   "overhead_ms": 0.405,
+   "png_bytes": 10638,
+   "processes": 5,
+   "range_ms": [
+    5.174,
+    5.707
+   ],
+   "stages_ms": {
+    "defaults": 0.172,
+    "native_layout": 0.098,
+    "png": 2.228,
+    "prepare": 0.005,
+    "raster": 2.515,
+    "svg_parse": 0.388,
+    "svg_write": 0.046
+   },
+   "tags": []
+  },
+  "dates_1000": {
+   "floor_ms": 11.866,
+   "median_ms": 16.083,
+   "overhead_ms": 4.217,
+   "png_bytes": 20624,
+   "processes": 5,
+   "range_ms": [
+    15.499,
+    22.82
+   ],
+   "stages_ms": {
+    "defaults": 1.669,
+    "native_layout": 1.966,
+    "png": 2.817,
+    "prepare": 0.084,
+    "raster": 8.428,
+    "svg_parse": 0.621,
+    "svg_write": 0.073
+   },
+   "tags": [
+    "date_axis"
+   ]
+  },
+  "fill_1000": {
+   "floor_ms": 15.118,
+   "median_ms": 18.962,
+   "overhead_ms": 3.844,
+   "png_bytes": 19772,
+   "processes": 5,
+   "range_ms": [
+    18.238,
+    23.718
+   ],
+   "stages_ms": {
+    "defaults": 1.412,
+    "native_layout": 1.956,
+    "png": 2.797,
+    "prepare": 0.041,
+    "raster": 11.72,
+    "svg_parse": 0.601,
+    "svg_write": 0.082
+   },
+   "tags": [
+    "fill"
+   ]
+  },
+  "histogram_100k": {
+   "floor_ms": 6.254,
+   "median_ms": 32.272,
+   "overhead_ms": 26.018,
+   "png_bytes": 5682,
+   "processes": 5,
+   "range_ms": [
+    30.168,
+    35.326
+   ],
+   "stages_ms": {
+    "defaults": 6.547,
+    "native_layout": 13.07,
+    "png": 2.171,
+    "prepare": 4.333,
+    "raster": 2.94,
+    "svg_parse": 1.143,
+    "svg_write": 0.081
+   },
+   "tags": [
+    "bar",
+    "histogram"
+   ]
+  },
+  "histogram_1k": {
+   "floor_ms": 5.473,
+   "median_ms": 7.854,
+   "overhead_ms": 2.381,
+   "png_bytes": 4459,
+   "processes": 5,
+   "range_ms": [
+    7.136,
+    10.682
+   ],
+   "stages_ms": {
+    "defaults": 1.821,
+    "native_layout": 0.388,
+    "png": 1.989,
+    "prepare": 0.04,
+    "raster": 2.976,
+    "svg_parse": 0.508,
+    "svg_write": 0.054
+   },
+   "tags": [
+    "bar",
+    "histogram"
+   ]
+  },
+  "histogram_dates_100k_M1": {
+   "floor_ms": 6.29,
+   "median_ms": 50.392,
+   "overhead_ms": 44.102,
+   "png_bytes": 6651,
+   "processes": 5,
+   "range_ms": [
+    49.204,
+    55.445
+   ],
+   "stages_ms": {
+    "defaults": 18.532,
+    "native_layout": 16.312,
+    "png": 2.224,
+    "prepare": 5.069,
+    "raster": 3.231,
+    "svg_parse": 0.835,
+    "svg_write": 0.066
+   },
+   "tags": [
+    "date_axis",
+    "bar",
+    "histogram"
+   ]
+  },
+  "limit_box_budget": {
+   "floor_ms": 64.764,
+   "median_ms": 165.125,
+   "overhead_ms": 100.361,
+   "png_bytes": 16091,
+   "processes": 5,
+   "range_ms": [
+    162.588,
+    168.231
+   ],
+   "stages_ms": {
+    "defaults": 3.107,
+    "native_layout": 87.697,
+    "png": 2.627,
+    "prepare": 0.689,
+    "raster": 25.535,
+    "svg_parse": 36.602,
+    "svg_write": 4.652
+   },
+   "tags": [
+    "box"
+   ]
+  },
+  "limit_histogram_5000_bins": {
+   "floor_ms": 15.303,
+   "median_ms": 45.93,
+   "overhead_ms": 30.627,
+   "png_bytes": 5695,
+   "processes": 5,
+   "range_ms": [
+    43.602,
+    47.478
+   ],
+   "stages_ms": {
+    "defaults": 1.938,
+    "native_layout": 24.742,
+    "png": 2.197,
+    "prepare": 0.445,
+    "raster": 5.624,
+    "svg_parse": 7.482,
+    "svg_write": 0.787
+   },
+   "tags": [
+    "bar",
+    "histogram"
+   ]
+  },
+  "limit_histograms_50000_bins": {
+   "floor_ms": 121.87,
+   "median_ms": 318.918,
+   "overhead_ms": 197.048,
+   "png_bytes": 7805,
+   "processes": 5,
+   "range_ms": [
+    310.996,
+    321.264
+   ],
+   "stages_ms": {
+    "defaults": 2.158,
+    "native_layout": 157.437,
+    "png": 2.356,
+    "prepare": 0.473,
+    "raster": 42.376,
+    "svg_parse": 77.138,
+    "svg_write": 8.188
+   },
+   "tags": [
+    "bar",
+    "histogram"
+   ]
+  },
+  "log_scatter_20_decades": {
+   "floor_ms": 12.044,
+   "median_ms": 18.361,
+   "overhead_ms": 6.317,
+   "png_bytes": 62293,
+   "processes": 5,
+   "range_ms": [
+    17.636,
+    20.483
+   ],
+   "stages_ms": {
+    "defaults": 1.659,
+    "native_layout": 2.768,
+    "png": 4.935,
+    "prepare": 0.105,
+    "raster": 4.752,
+    "svg_parse": 2.357,
+    "svg_write": 1.167
+   },
+   "tags": [
+    "log_axis"
+   ]
+  },
+  "markers_1000": {
+   "floor_ms": 11.697,
+   "median_ms": 18.913,
+   "overhead_ms": 7.216,
+   "png_bytes": 61605,
+   "processes": 5,
+   "range_ms": [
+    18.864,
+    22.254
+   ],
+   "stages_ms": {
+    "defaults": 2.972,
+    "native_layout": 2.644,
+    "png": 4.775,
+    "prepare": 0.09,
+    "raster": 4.614,
+    "svg_parse": 2.308,
+    "svg_write": 1.153
+   },
+   "tags": []
+  },
+  "markers_1000_color_per_point": {
+   "floor_ms": 13.059,
+   "median_ms": 22.867,
+   "overhead_ms": 9.808,
+   "png_bytes": 96897,
+   "processes": 5,
+   "range_ms": [
+    21.8,
+    23.716
+   ],
+   "stages_ms": {
+    "defaults": 3.562,
+    "native_layout": 3.609,
+    "png": 5.58,
+    "prepare": 0.133,
+    "raster": 4.892,
+    "svg_parse": 2.587,
+    "svg_write": 1.644
+   },
+   "tags": [
+    "marker_style"
+   ]
+  },
+  "markers_1000_opacity_per_point": {
+   "floor_ms": 15.967,
+   "median_ms": 25.313,
+   "overhead_ms": 9.346,
+   "png_bytes": 87644,
+   "processes": 5,
+   "range_ms": [
+    23.071,
+    36.824
+   ],
+   "stages_ms": {
+    "defaults": 3.348,
+    "native_layout": 3.283,
+    "png": 5.69,
+    "prepare": 0.143,
+    "raster": 7.458,
+    "svg_parse": 2.819,
+    "svg_write": 1.838
+   },
+   "tags": [
+    "marker_style"
+   ]
+  },
+  "markers_1000_outlined": {
+   "floor_ms": 17.929,
+   "median_ms": 26.91,
+   "overhead_ms": 8.98,
+   "png_bytes": 134737,
+   "processes": 5,
+   "range_ms": [
+    25.803,
+    27.649
+   ],
+   "stages_ms": {
+    "defaults": 2.991,
+    "native_layout": 3.704,
+    "png": 6.545,
+    "prepare": 0.09,
+    "raster": 8.768,
+    "svg_parse": 2.616,
+    "svg_write": 1.139
+   },
+   "tags": []
+  },
+  "markers_1000_size_per_point": {
+   "floor_ms": 24.482,
+   "median_ms": 33.073,
+   "overhead_ms": 8.591,
+   "png_bytes": 133609,
+   "processes": 5,
+   "range_ms": [
+    32.382,
+    37.234
+   ],
+   "stages_ms": {
+    "defaults": 3.072,
+    "native_layout": 3.742,
+    "png": 7.124,
+    "prepare": 0.126,
+    "raster": 14.438,
+    "svg_parse": 2.92,
+    "svg_write": 1.221
+   },
+   "tags": []
+  },
+  "markers_1000_symbol_per_point": {
+   "floor_ms": 11.66,
+   "median_ms": 20.026,
+   "overhead_ms": 8.366,
+   "png_bytes": 60286,
+   "processes": 5,
+   "range_ms": [
+    19.669,
+    20.481
+   ],
+   "stages_ms": {
+    "defaults": 3.035,
+    "native_layout": 3.564,
+    "png": 4.788,
+    "prepare": 0.134,
+    "raster": 4.753,
+    "svg_parse": 2.119,
+    "svg_write": 1.139
+   },
+   "tags": [
+    "marker_style"
+   ]
+  },
+  "markers_1000_symbol_square": {
+   "floor_ms": 8.714,
+   "median_ms": 15.663,
+   "overhead_ms": 6.949,
+   "png_bytes": 28069,
+   "processes": 5,
+   "range_ms": [
+    15.314,
+    22.067
+   ],
+   "stages_ms": {
+    "defaults": 2.962,
+    "native_layout": 2.245,
+    "png": 3.11,
+    "prepare": 0.087,
+    "raster": 3.864,
+    "svg_parse": 1.74,
+    "svg_write": 1.107
+   },
+   "tags": [
+    "marker_style"
+   ]
+  },
+  "markers_1000_symbol_star_open": {
+   "floor_ms": 16.393,
+   "median_ms": 30.966,
+   "overhead_ms": 14.573,
+   "png_bytes": 147267,
+   "processes": 5,
+   "range_ms": [
+    30.522,
+    43.302
+   ],
+   "stages_ms": {
+    "defaults": 3.024,
+    "native_layout": 9.633,
+    "png": 7.28,
+    "prepare": 0.092,
+    "raster": 6.683,
+    "svg_parse": 2.43,
+    "svg_write": 1.262
+   },
+   "tags": [
+    "marker_style"
+   ]
+  },
+  "markers_200": {
+   "floor_ms": 6.187,
+   "median_ms": 8.115,
+   "overhead_ms": 1.928,
+   "png_bytes": 22489,
+   "processes": 5,
+   "range_ms": [
+    7.723,
+    12.351
+   ],
+   "stages_ms": {
+    "defaults": 0.753,
+    "native_layout": 0.638,
+    "png": 2.728,
+    "prepare": 0.024,
+    "raster": 2.672,
+    "svg_parse": 0.787,
+    "svg_write": 0.296
+   },
+   "tags": []
+  },
+  "spline_1000": {
+   "floor_ms": 19.606,
+   "median_ms": 27.745,
+   "overhead_ms": 8.139,
+   "png_bytes": 25656,
+   "processes": 5,
+   "range_ms": [
+    27.577,
+    39.696
+   ],
+   "stages_ms": {
+    "defaults": 1.405,
+    "native_layout": 6.562,
+    "png": 3.484,
+    "prepare": 0.042,
+    "raster": 15.45,
+    "svg_parse": 0.672,
+    "svg_write": 0.098
+   },
+   "tags": [
+    "line_shape"
+   ]
+  },
+  "violin_10k": {
+   "error": "not native",
+   "expected": true,
+   "reason": "trace_type"
+  }
+ }
+}

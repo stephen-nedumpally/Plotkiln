@@ -1,0 +1,273 @@
+{
+  "run": "phase4/d12-quick-new",
+  "machine": "platform: Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39\npython: 3.13.18\ncpus: 4\ncpu: Intel(R) Xeon(R) Processor @ 2.30GHz\nmem: 16473224 kB\n",
+  "provenance": {
+    "argv": [
+      "bench/run.py",
+      "--mocks",
+      "/home/claude/plotly/plotly.js/test/image/mocks",
+      "--plotkiln",
+      "/tmp/d12/bin/plotkiln-new",
+      "--limit",
+      "30",
+      "--sample",
+      "5",
+      "--skip-kaleido",
+      "--run",
+      "phase4/d12-quick-new"
+    ],
+    "started": "2026-12-14T11:21:43+00:00",
+    "finished": "2026-12-14T11:21:56+00:00",
+    "plotkiln_binary": "/tmp/d12/bin/plotkiln-new",
+    "plotkiln_sha256": "6dcb0fbc0d72e4ba64a94c00b905b17a7c22162c22dd22619424fc33ed8ce507",
+    "plotkiln_info": {
+      "auto_native_feature_sets": [
+        "scatter_linear"
+      ],
+      "auto_native_tags": [
+        "rich_text",
+        "axis_range",
+        "category_axis",
+        "date_axis",
+        "bar",
+        "marker_style",
+        "fill",
+        "legend_position",
+        "log_axis",
+        "histogram",
+        "colorscale",
+        "colorbar",
+        "box"
+      ],
+      "engine_load_ms": 231.186,
+      "fallback_traces": [
+        "bar",
+        "barpolar",
+        "box",
+        "candlestick",
+        "carpet",
+        "contour",
+        "contourcarpet",
+        "funnel",
+        "funnelarea",
+        "heatmap",
+        "histogram",
+        "histogram2d",
+        "histogram2dcontour",
+        "icicle",
+        "image",
+        "indicator",
+        "ohlc",
+        "parcats",
+        "pie",
+        "quiver",
+        "sankey",
+        "scatter",
+        "scattercarpet",
+        "scatterpolar",
+        "scattersmith",
+        "scatterternary",
+        "sunburst",
+        "table",
+        "treemap",
+        "violin",
+        "waterfall"
+      ],
+      "font_faces": 130,
+      "gate_reasons": [
+        "trace_type",
+        "subplot",
+        "axis_type",
+        "unsupported_key",
+        "unsupported_value",
+        "axis_range_explicit",
+        "axis_autorange_mode",
+        "axis_constraint",
+        "axis_domain",
+        "axis_position",
+        "axis_extra",
+        "tick_label_style",
+        "tickformat",
+        "margin_option",
+        "automargin_would_push",
+        "legend_layout",
+        "rich_text",
+        "font_feature",
+        "trace_feature",
+        "scattermode",
+        "autotypenumbers",
+        "separators",
+        "no_visible_data",
+        "layout_component",
+        "category_feature",
+        "date_feature",
+        "bar_feature",
+        "tag_denied",
+        "histogram_feature",
+        "colorbar",
+        "box_feature",
+        "work_limit"
+      ],
+      "native_feature_sets": [
+        "scatter_linear",
+        "tagged"
+      ],
+      "native_tags": [
+        "rich_text",
+        "axis_range",
+        "category_axis",
+        "date_axis",
+        "bar",
+        "marker_style",
+        "fill",
+        "line_shape",
+        "legend_position",
+        "log_axis",
+        "histogram",
+        "colorscale",
+        "colorbar",
+        "box",
+        "margin_title"
+      ],
+      "native_traces": [
+        "bar",
+        "box",
+        "histogram",
+        "scatter"
+      ],
+      "plotkiln": "0.1.0",
+      "plotly_js": "4.3.1"
+    },
+    "plotly_js": "4.3.1",
+    "kaleido_plotlyjs": null,
+    "kaleido_plotlyjs_sha256": null,
+    "versions": {
+      "node": "v22.23.5",
+      "pixelmatch": "7.2.0"
+    }
+  },
+  "memory_metric": "pss",
+  "corpus": {
+    "total_mocks": 1311,
+    "size": 30,
+    "skipped": {
+      "disallowed": 8,
+      "unsupported_traces": 340,
+      "no_baseline": 0,
+      "unreadable": 0
+    },
+    "cold_sample": 5
+  },
+  "plotkiln": {
+    "version": "0.1.0",
+    "plotly_js": "4.3.1",
+    "success_pct": 100.0,
+    "failures": [],
+    "warm_ms": {
+      "median": 79.7,
+      "p90": 401.3,
+      "mean": 145.5,
+      "n": 30
+    },
+    "warm_layout_ms": {
+      "median": 72.2,
+      "p90": 391.1,
+      "mean": 135.3,
+      "n": 30
+    },
+    "warm_encode_ms": {
+      "median": 7.4,
+      "p90": 14.3,
+      "mean": 9.0,
+      "n": 30
+    },
+    "warm_wall_s": 4.430436396000005,
+    "jobs": 4,
+    "parallel_wall_s": 1.6220408419994783,
+    "parallel_fps": 18.5,
+    "parallel_failures": 0,
+    "parallel_peak_pss": 178433024,
+    "warm_sample_peak_pss": 35609600,
+    "cold_ms": {
+      "median": 265.0,
+      "p90": 516.2,
+      "mean": 325.2,
+      "n": 5
+    },
+    "cold_failures": 0,
+    "cold_pss_mb": 34.4,
+    "install_mb": 12.8,
+    "accuracy": {
+      "compared": 30,
+      "exact": 3.3,
+      "within_0_1pct": 80.0,
+      "within_1pct": 96.7,
+      "size_mismatch": 0,
+      "missing": 0,
+      "median_diff_pct": 0.0272
+    },
+    "worst": [
+      [
+        "heatmap-text-color-on-missing-data",
+        1.02
+      ],
+      [
+        "round-worldcup",
+        0.69
+      ],
+      [
+        "axes_custom-ticks_log-date",
+        0.59
+      ],
+      [
+        "bar-marker-line-colorscales",
+        0.16
+      ],
+      [
+        "axes_breaks-candlestick2",
+        0.13
+      ],
+      [
+        "sankey_messy",
+        0.13
+      ],
+      [
+        "pie_pattern",
+        0.09
+      ],
+      [
+        "0",
+        0.08
+      ],
+      [
+        "polar_sector",
+        0.08
+      ],
+      [
+        "sunburst_first",
+        0.06
+      ],
+      [
+        "treemap_values",
+        0.05
+      ],
+      [
+        "animation",
+        0.03
+      ],
+      [
+        "contour_constraints_edge_cases",
+        0.03
+      ],
+      [
+        "image_cat",
+        0.03
+      ],
+      [
+        "mult-yaxes-manual-shift",
+        0.03
+      ]
+    ]
+  },
+  "kaleido": null
+}

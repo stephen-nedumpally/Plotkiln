@@ -41,8 +41,9 @@ All on this machine, PNG output at 700x500, scale 1, as `native_bench.py`.
   with `M1` bins, a box of 1,000 values with every point, a violin of 10,000
   values (expected "not native" until D5), 1,000 markers on a colour scale
   without and with a colour bar, a log scatter across 20 decades, and one
-  row at each D9 limit (5,000 bins in one histogram, 100,000 bins in all,
-  the box drawn-element budget). `--write-baseline` stores the rows with
+  row at each D9 limit (5,000 bins in one histogram; 50,000 bins in all,
+  where the drawn-element budget of 100,000 binds before the 100,000-bin
+  cap, since a bin weighs 2; 10,000 boxes, the box drawn-element budget). `--write-baseline` stores the rows with
   the run's arguments, commit, date and load average; `--baseline` compares
   with a stored run: a row more than 15% slower, or a row the baseline has
   that is no longer native, is a failure; rows the baseline lacks are
@@ -293,10 +294,14 @@ def phase4_figures():
     uniform = lambda n: [rnd.random() for _ in range(n)]
     one = {"start": 0, "end": 1, "size": 0.0002}  # 5,000 bins
     figs["limit_histogram_5000_bins"] = {"data": [{"type": "histogram", "x": uniform(10_000), "xbins": one}]}
-    figs["limit_histograms_100000_bins"] = {"data": [
-        {"type": "histogram", "x": uniform(1000), "xbins": one} for _ in range(20)],
-        "layout": {"showlegend": False}}  # 20 legend rows are taller than the plot
-    figs["limit_box_budget"] = {"data": [{"type": "box", "x": list(range(50_000)), "y": uniform(50_000)}]}
+    # the drawn-element budget (100,000; a bin weighs 2, a box 10) binds
+    # before MAX_HIST_BINS_TOTAL, so the most bins drawn natively in all
+    # histograms is 50,000 (D12 fixed these two rows: the first draft had 20
+    # histograms and 50,000 boxes, both over the budget and so not native)
+    figs["limit_histograms_50000_bins"] = {"data": [
+        {"type": "histogram", "x": uniform(1000), "xbins": one} for _ in range(10)],
+        "layout": {"showlegend": False}}
+    figs["limit_box_budget"] = {"data": [{"type": "box", "x": list(range(10_000)), "y": uniform(10_000)}]}
     return figs
 
 

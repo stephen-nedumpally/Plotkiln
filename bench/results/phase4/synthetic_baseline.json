@@ -1,0 +1,641 @@
+{
+ "args": {
+  "batch_repeats": 3,
+  "binary": "/home/user/plotkiln/target/release/plotkiln",
+  "limit": null,
+  "repeat": 6,
+  "runs": 5,
+  "synthetic_processes": 5,
+  "synthetic_repeat": 11
+ },
+ "commit": "470aed0 with uncommitted changes",
+ "date": "2026-12-14T11:17:21+00:00",
+ "load_1min_start": 0.126953125,
+ "machine": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs",
+ "synthetic": {
+  "bars_100": {
+   "floor_ms": 8.728,
+   "median_ms": 10.111,
+   "overhead_ms": 1.383,
+   "png_bytes": 7540,
+   "processes": 5,
+   "range_ms": [
+    8.654,
+    12.233
+   ],
+   "stages_ms": {
+    "defaults": 0.483,
+    "native_layout": 0.574,
+    "png": 2.731,
+    "prepare": 0.014,
+    "raster": 5.352,
+    "svg_parse": 0.645,
+    "svg_write": 0.072
+   },
+   "tags": [
+    "bar"
+   ]
+  },
+  "bars_100_outline": {
+   "floor_ms": 9.493,
+   "median_ms": 10.863,
+   "overhead_ms": 1.37,
+   "png_bytes": 11622,
+   "processes": 5,
+   "range_ms": [
+    10.625,
+    11.76
+   ],
+   "stages_ms": {
+    "defaults": 0.457,
+    "native_layout": 0.611,
+    "png": 2.229,
+    "prepare": 0.015,
+    "raster": 6.694,
+    "svg_parse": 0.57,
+    "svg_write": 0.056
+   },
+   "tags": [
+    "bar"
+   ]
+  },
+  "bars_20": {
+   "floor_ms": 5.92,
+   "median_ms": 6.532,
+   "overhead_ms": 0.612,
+   "png_bytes": 5153,
+   "processes": 5,
+   "range_ms": [
+    6.235,
+    8.636
+   ],
+   "stages_ms": {
+    "defaults": 0.262,
+    "native_layout": 0.16,
+    "png": 2.083,
+    "prepare": 0.009,
+    "raster": 3.417,
+    "svg_parse": 0.42,
+    "svg_write": 0.045
+   },
+   "tags": [
+    "bar"
+   ]
+  },
+  "bars_20_outline": {
+   "floor_ms": 6.017,
+   "median_ms": 6.654,
+   "overhead_ms": 0.637,
+   "png_bytes": 6044,
+   "processes": 5,
+   "range_ms": [
+    6.63,
+    7.952
+   ],
+   "stages_ms": {
+    "defaults": 0.24,
+    "native_layout": 0.18,
+    "png": 2.006,
+    "prepare": 0.009,
+    "raster": 3.612,
+    "svg_parse": 0.399,
+    "svg_write": 0.045
+   },
+   "tags": [
+    "bar"
+   ]
+  },
+  "box_1k_all_points": {
+   "floor_ms": 9.127,
+   "median_ms": 12.514,
+   "overhead_ms": 3.386,
+   "png_bytes": 21537,
+   "processes": 5,
+   "range_ms": [
+    12.14,
+    14.452
+   ],
+   "stages_ms": {
+    "defaults": 1.53,
+    "native_layout": 0.275,
+    "png": 2.652,
+    "prepare": 0.036,
+    "raster": 4.226,
+    "svg_parse": 2.249,
+    "svg_write": 1.171
+   },
+   "tags": [
+    "category_axis",
+    "box"
+   ]
+  },
+  "colorscale_1k": {
+   "floor_ms": 11.703,
+   "median_ms": 20.746,
+   "overhead_ms": 9.043,
+   "png_bytes": 71081,
+   "processes": 5,
+   "range_ms": [
+    20.142,
+    22.5
+   ],
+   "stages_ms": {
+    "defaults": 2.776,
+    "native_layout": 3.843,
+    "png": 4.497,
+    "prepare": 0.098,
+    "raster": 4.701,
+    "svg_parse": 2.505,
+    "svg_write": 1.644
+   },
+   "tags": [
+    "colorscale"
+   ]
+  },
+  "colorscale_1k_colorbar": {
+   "floor_ms": 11.836,
+   "median_ms": 20.922,
+   "overhead_ms": 9.087,
+   "png_bytes": 70055,
+   "processes": 5,
+   "range_ms": [
+    20.578,
+    24.316
+   ],
+   "stages_ms": {
+    "defaults": 2.766,
+    "native_layout": 4.02,
+    "png": 4.446,
+    "prepare": 0.097,
+    "raster": 4.821,
+    "svg_parse": 2.569,
+    "svg_write": 1.629
+   },
+   "tags": [
+    "colorscale",
+    "colorbar"
+   ]
+  },
+  "control": {
+   "floor_ms": 5.131,
+   "median_ms": 5.536,
+   "overhead_ms": 0.405,
+   "png_bytes": 10638,
+   "processes": 5,
+   "range_ms": [
+    5.174,
+    5.707
+   ],
+   "stages_ms": {
+    "defaults": 0.172,
+    "native_layout": 0.098,
+    "png": 2.228,
+    "prepare": 0.005,
+    "raster": 2.515,
+    "svg_parse": 0.388,
+    "svg_write": 0.046
+   },
+   "tags": []
+  },
+  "dates_1000": {
+   "floor_ms": 11.866,
+   "median_ms": 16.083,
+   "overhead_ms": 4.217,
+   "png_bytes": 20624,
+   "processes": 5,
+   "range_ms": [
+    15.499,
+    22.82
+   ],
+   "stages_ms": {
+    "defaults": 1.669,
+    "native_layout": 1.966,
+    "png": 2.817,
+    "prepare": 0.084,
+    "raster": 8.428,
+    "svg_parse": 0.621,
+    "svg_write": 0.073
+   },
+   "tags": [
+    "date_axis"
+   ]
+  },
+  "fill_1000": {
+   "floor_ms": 15.118,
+   "median_ms": 18.962,
+   "overhead_ms": 3.844,
+   "png_bytes": 19772,
+   "processes": 5,
+   "range_ms": [
+    18.238,
+    23.718
+   ],
+   "stages_ms": {
+    "defaults": 1.412,
+    "native_layout": 1.956,
+    "png": 2.797,
+    "prepare": 0.041,
+    "raster": 11.72,
+    "svg_parse": 0.601,
+    "svg_write": 0.082
+   },
+   "tags": [
+    "fill"
+   ]
+  },
+  "histogram_100k": {
+   "floor_ms": 6.254,
+   "median_ms": 32.272,
+   "overhead_ms": 26.018,
+   "png_bytes": 5682,
+   "processes": 5,
+   "range_ms": [
+    30.168,
+    35.326
+   ],
+   "stages_ms": {
+    "defaults": 6.547,
+    "native_layout": 13.07,
+    "png": 2.171,
+    "prepare": 4.333,
+    "raster": 2.94,
+    "svg_parse": 1.143,
+    "svg_write": 0.081
+   },
+   "tags": [
+    "bar",
+    "histogram"
+   ]
+  },
+  "histogram_1k": {
+   "floor_ms": 5.473,
+   "median_ms": 7.854,
+   "overhead_ms": 2.381,
+   "png_bytes": 4459,
+   "processes": 5,
+   "range_ms": [
+    7.136,
+    10.682
+   ],
+   "stages_ms": {
+    "defaults": 1.821,
+    "native_layout": 0.388,
+    "png": 1.989,
+    "prepare": 0.04,
+    "raster": 2.976,
+    "svg_parse": 0.508,
+    "svg_write": 0.054
+   },
+   "tags": [
+    "bar",
+    "histogram"
+   ]
+  },
+  "histogram_dates_100k_M1": {
+   "floor_ms": 6.29,
+   "median_ms": 50.392,
+   "overhead_ms": 44.102,
+   "png_bytes": 6651,
+   "processes": 5,
+   "range_ms": [
+    49.204,
+    55.445
+   ],
+   "stages_ms": {
+    "defaults": 18.532,
+    "native_layout": 16.312,
+    "png": 2.224,
+    "prepare": 5.069,
+    "raster": 3.231,
+    "svg_parse": 0.835,
+    "svg_write": 0.066
+   },
+   "tags": [
+    "date_axis",
+    "bar",
+    "histogram"
+   ]
+  },
+  "limit_box_budget": {
+   "floor_ms": 64.764,
+   "median_ms": 165.125,
+   "overhead_ms": 100.361,
+   "png_bytes": 16091,
+   "processes": 5,
+   "range_ms": [
+    162.588,
+    168.231
+   ],
+   "stages_ms": {
+    "defaults": 3.107,
+    "native_layout": 87.697,
+    "png": 2.627,
+    "prepare": 0.689,
+    "raster": 25.535,
+    "svg_parse": 36.602,
+    "svg_write": 4.652
+   },
+   "tags": [
+    "box"
+   ]
+  },
+  "limit_histogram_5000_bins": {
+   "floor_ms": 15.303,
+   "median_ms": 45.93,
+   "overhead_ms": 30.627,
+   "png_bytes": 5695,
+   "processes": 5,
+   "range_ms": [
+    43.602,
+    47.478
+   ],
+   "stages_ms": {
+    "defaults": 1.938,
+    "native_layout": 24.742,
+    "png": 2.197,
+    "prepare": 0.445,
+    "raster": 5.624,
+    "svg_parse": 7.482,
+    "svg_write": 0.787
+   },
+   "tags": [
+    "bar",
+    "histogram"
+   ]
+  },
+  "limit_histograms_50000_bins": {
+   "floor_ms": 121.87,
+   "median_ms": 318.918,
+   "overhead_ms": 197.048,
+   "png_bytes": 7805,
+   "processes": 5,
+   "range_ms": [
+    310.996,
+    321.264
+   ],
+   "stages_ms": {
+    "defaults": 2.158,
+    "native_layout": 157.437,
+    "png": 2.356,
+    "prepare": 0.473,
+    "raster": 42.376,
+    "svg_parse": 77.138,
+    "svg_write": 8.188
+   },
+   "tags": [
+    "bar",
+    "histogram"
+   ]
+  },
+  "log_scatter_20_decades": {
+   "floor_ms": 12.044,
+   "median_ms": 18.361,
+   "overhead_ms": 6.317,
+   "png_bytes": 62293,
+   "processes": 5,
+   "range_ms": [
+    17.636,
+    20.483
+   ],
+   "stages_ms": {
+    "defaults": 1.659,
+    "native_layout": 2.768,
+    "png": 4.935,
+    "prepare": 0.105,
+    "raster": 4.752,
+    "svg_parse": 2.357,
+    "svg_write": 1.167
+   },
+   "tags": [
+    "log_axis"
+   ]
+  },
+  "markers_1000": {
+   "floor_ms": 11.697,
+   "median_ms": 18.913,
+   "overhead_ms": 7.216,
+   "png_bytes": 61605,
+   "processes": 5,
+   "range_ms": [
+    18.864,
+    22.254
+   ],
+   "stages_ms": {
+    "defaults": 2.972,
+    "native_layout": 2.644,
+    "png": 4.775,
+    "prepare": 0.09,
+    "raster": 4.614,
+    "svg_parse": 2.308,
+    "svg_write": 1.153
+   },
+   "tags": []
+  },
+  "markers_1000_color_per_point": {
+   "floor_ms": 13.059,
+   "median_ms": 22.867,
+   "overhead_ms": 9.808,
+   "png_bytes": 96897,
+   "processes": 5,
+   "range_ms": [
+    21.8,
+    23.716
+   ],
+   "stages_ms": {
+    "defaults": 3.562,
+    "native_layout": 3.609,
+    "png": 5.58,
+    "prepare": 0.133,
+    "raster": 4.892,
+    "svg_parse": 2.587,
+    "svg_write": 1.644
+   },
+   "tags": [
+    "marker_style"
+   ]
+  },
+  "markers_1000_opacity_per_point": {
+   "floor_ms": 15.967,
+   "median_ms": 25.313,
+   "overhead_ms": 9.346,
+   "png_bytes": 87644,
+   "processes": 5,
+   "range_ms": [
+    23.071,
+    36.824
+   ],
+   "stages_ms": {
+    "defaults": 3.348,
+    "native_layout": 3.283,
+    "png": 5.69,
+    "prepare": 0.143,
+    "raster": 7.458,
+    "svg_parse": 2.819,
+    "svg_write": 1.838
+   },
+   "tags": [
+    "marker_style"
+   ]
+  },
+  "markers_1000_outlined": {
+   "floor_ms": 17.929,
+   "median_ms": 26.91,
+   "overhead_ms": 8.98,
+   "png_bytes": 134737,
+   "processes": 5,
+   "range_ms": [
+    25.803,
+    27.649
+   ],
+   "stages_ms": {
+    "defaults": 2.991,
+    "native_layout": 3.704,
+    "png": 6.545,
+    "prepare": 0.09,
+    "raster": 8.768,
+    "svg_parse": 2.616,
+    "svg_write": 1.139
+   },
+   "tags": []
+  },
+  "markers_1000_size_per_point": {
+   "floor_ms": 24.482,
+   "median_ms": 33.073,
+   "overhead_ms": 8.591,
+   "png_bytes": 133609,
+   "processes": 5,
+   "range_ms": [
+    32.382,
+    37.234
+   ],
+   "stages_ms": {
+    "defaults": 3.072,
+    "native_layout": 3.742,
+    "png": 7.124,
+    "prepare": 0.126,
+    "raster": 14.438,
+    "svg_parse": 2.92,
+    "svg_write": 1.221
+   },
+   "tags": []
+  },
+  "markers_1000_symbol_per_point": {
+   "floor_ms": 11.66,
+   "median_ms": 20.026,
+   "overhead_ms": 8.366,
+   "png_bytes": 60286,
+   "processes": 5,
+   "range_ms": [
+    19.669,
+    20.481
+   ],
+   "stages_ms": {
+    "defaults": 3.035,
+    "native_layout": 3.564,
+    "png": 4.788,
+    "prepare": 0.134,
+    "raster": 4.753,
+    "svg_parse": 2.119,
+    "svg_write": 1.139
+   },
+   "tags": [
+    "marker_style"
+   ]
+  },
+  "markers_1000_symbol_square": {
+   "floor_ms": 8.714,
+   "median_ms": 15.663,
+   "overhead_ms": 6.949,
+   "png_bytes": 28069,
+   "processes": 5,
+   "range_ms": [
+    15.314,
+    22.067
+   ],
+   "stages_ms": {
+    "defaults": 2.962,
+    "native_layout": 2.245,
+    "png": 3.11,
+    "prepare": 0.087,
+    "raster": 3.864,
+    "svg_parse": 1.74,
+    "svg_write": 1.107
+   },
+   "tags": [
+    "marker_style"
+   ]
+  },
+  "markers_1000_symbol_star_open": {
+   "floor_ms": 16.393,
+   "median_ms": 30.966,
+   "overhead_ms": 14.573,
+   "png_bytes": 147267,
+   "processes": 5,
+   "range_ms": [
+    30.522,
+    43.302
+   ],
+   "stages_ms": {
+    "defaults": 3.024,
+    "native_layout": 9.633,
+    "png": 7.28,
+    "prepare": 0.092,
+    "raster": 6.683,
+    "svg_parse": 2.43,
+    "svg_write": 1.262
+   },
+   "tags": [
+    "marker_style"
+   ]
+  },
+  "markers_200": {
+   "floor_ms": 6.187,
+   "median_ms": 8.115,
+   "overhead_ms": 1.928,
+   "png_bytes": 22489,
+   "processes": 5,
+   "range_ms": [
+    7.723,
+    12.351
+   ],
+   "stages_ms": {
+    "defaults": 0.753,
+    "native_layout": 0.638,
+    "png": 2.728,
+    "prepare": 0.024,
+    "raster": 2.672,
+    "svg_parse": 0.787,
+    "svg_write": 0.296
+   },
+   "tags": []
+  },
+  "spline_1000": {
+   "floor_ms": 19.606,
+   "median_ms": 27.745,
+   "overhead_ms": 8.139,
+   "png_bytes": 25656,
+   "processes": 5,
+   "range_ms": [
+    27.577,
+    39.696
+   ],
+   "stages_ms": {
+    "defaults": 1.405,
+    "native_layout": 6.562,
+    "png": 3.484,
+    "prepare": 0.042,
+    "raster": 15.45,
+    "svg_parse": 0.672,
+    "svg_write": 0.098
+   },
+   "tags": [
+    "line_shape"
+   ]
+  },
+  "violin_10k": {
+   "error": "not native",
+   "expected": true,
+   "reason": "trace_type"
+  }
+ }
+}

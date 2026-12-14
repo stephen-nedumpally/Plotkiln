@@ -1,10 +1,92 @@
 # Benchmarks
 
-Three sets of numbers live here. Phase 3 measures `auto` and the native
-route on the realistic corpus, per feature tag; phase 2 measured the native
-route on the figures its gate accepted; phase 1 the fallback route on the
-whole corpus. Raw files: `bench/results/phase3/`, `bench/results/phase2/`
-and `bench/results/phase1-rerun/`.
+Four sets of numbers live here. Phases 4 and 3 measure `auto` and the
+native route on the realistic corpus, per feature tag; phase 2 measured the
+native route on the figures its gate accepted; phase 1 the fallback route
+on the whole corpus. Raw files: `bench/results/phase4/`,
+`bench/results/phase3/`, `bench/results/phase2/` and
+`bench/results/phase1-rerun/`.
+
+## Native route and `auto` (phase 4)
+
+Run 2026-12-14 (D12), same 4-core machine, nothing else running, release
+build, PNG at `balanced`. Source: `bench/results/phase4/tag_bench.md`,
+`ab_9ff12b7.md` and `approvals.md`; commands, load averages and every
+table in `bench/results/phase4/README.md`.
+
+Approved for `auto`: 13 tags, the phase-3 seven plus `marker_style`,
+`log_axis`, `histogram`, `colorscale` and `colorbar` (approved together)
+and `box`. `line_shape` is one evidence source short (9 of 10);
+`margin_title` has evidence from the mocks only. `log_axis`,
+`marker_style`, `colorscale` and `colorbar` pass only with the capped
+evidence set.
+
+### Shares (phase 3 in brackets)
+
+| | Realistic (200) | Proxy (224) |
+|---|---|---|
+| Gate-eligible (`--route native`) | 143, 71.5% (113, 56.5%) | 113, 50.4% (100, 44.6%) |
+| `auto` drew natively | 140, 70.0% (108, 54.0%) | 103, 46.0% (92, 41.1%) |
+
+Targets: realistic `auto` at least 65%, met; proxy gate at least 50%,
+met by one figure; proxy gate 55%, missed by 10 figures.
+
+### `auto` on the realistic corpus (200 figures, one batch process)
+
+Each row run three times; median with the range.
+
+| Route | Workers | Figures/s | Peak PSS |
+|---|---|---|---|
+| `auto` (140 drawn natively) | 1 | 28.6 (28.3 to 29.2) | 38.0 MB |
+| fallback only | 1 | 12.3 (12.2 to 12.3) | 44.6 MB |
+| `auto` | 4 | 95.4 (88.8 to 101.1) | 120.7 MB |
+| fallback only | 4 | 43.4 (41.6 to 43.9) | 119.7 MB |
+
+### Warm native render, realistic corpus (700x500, scale 1)
+
+143 figures, 5 runs; floor is SVG parse, raster and PNG encoding. A tag is
+judged against the 10 ms median only with at least 5 figures.
+
+| Tag | Figures | Median ms | p90 ms | Floor ms | Median under 10 ms |
+|---|---|---|---|---|---|
+| all native figures | 143 | 7.39 | 10.86 | 6.11 | yes (118/143 figures under 10 ms) |
+| no tags | 27 | 7.58 | 11.56 | 6.00 | yes |
+| `bar` | 57 | 6.59 | 10.08 | 5.79 | yes |
+| `category_axis` | 41 | 6.74 | 10.12 | 5.84 | yes |
+| `date_axis` | 28 | 7.57 | 11.63 | 6.40 | yes |
+| `axis_range` | 20 | 8.20 | 10.03 | 6.59 | yes |
+| `rich_text` | 17 | 8.03 | 11.50 | 6.78 | yes |
+| `histogram` | 15 | 6.27 | 7.50 | 5.27 | yes |
+| `legend_position` | 9 | 7.79 | 8.48 (max) | 6.57 | yes |
+| `fill` | 7 | 7.71 | 32.87 (max) | 6.71 | yes |
+| `box` | 6 | 6.63 | 8.40 (max) | 5.46 | yes |
+| `colorscale`, `colorbar` | 5 | 8.55 | 11.50 (max) | 7.12 | yes |
+| `log_axis` | 4 | 10.82 | 11.37 (max) | 8.83 | not judged (n < 5) |
+
+Against phase 3 (9ff12b7, interleaved in the same session on its 113
+native figures, 6 rounds): every tag 17% to 26% faster, all figures 9.99
+to 7.88 ms. The gain is the PNG encoder (D8); native work above the floor
+is about 1.2 to 1.3 ms in both.
+
+### Synthetic rows and limits
+
+Phase 3's 17 rows: none more than 15% slower than the stored baseline
+(-26% to +10%). New rows (median of 5 processes): histogram of 1,000
+values 7.9 ms, of 100,000 values 32.3 ms, a date histogram of 100,000
+values in month bins 50.4 ms, a box of 1,000 values with every point 12.5
+ms, 1,000 markers on a colour scale 20.7 ms (20.9 with a colour bar), a log
+scatter across 20 decades 18.4 ms. Each D9 limit under 1 s: one histogram
+of 5,000 bins 46 ms, 50,000 bins in all (the drawn-element budget) 319 ms,
+10,000 boxes (the budget) 165 ms. Violin is not built.
+
+### Accuracy
+
+Every figure the native route draws in the fixtures, mocks, proxy,
+realistic and evidence sets matches plotly.js's internal numbers at every
+anchor, and its PNG is identical to the fallback's (mocks 120/120, proxy
+113/113, realistic 143/143, evidence 35/35). Against Chrome (Kaleido SVG)
+text differs by at most 1.02 px. The quick benchmark's within-0.1% and
+within-1% shares are unchanged (80.0% and 96.7%).
 
 ## Native route and `auto` (phase 3)
 
@@ -280,6 +362,22 @@ unless the network blocks it.
 
 ## Rerun it
 
+Phase 4 (D12), after `cargo build --release`; `/tmp/old/plotkiln` is
+9ff12b7 built in a scratch worktree:
+
+```sh
+for c in proxy realistic evidence; do
+    python3 bench/check_inputs.py refs bench/corpus/${c}_refs.json bench/corpus/${c}_refs
+done
+PLOTLY_JS=/path/to/plotly.js bench/collect_approvals.sh /tmp/approvals
+python3 bench/tag_bench.py --ab /tmp/old/plotkiln target/release/plotkiln --ab-rounds 6 \
+    --md bench/results/phase4/ab_9ff12b7.md --json bench/results/phase4/ab_9ff12b7.json
+python3 bench/tag_bench.py --runs 5 --synthetic-processes 5 \
+    --baseline bench/results/phase3/synthetic_baseline.json \
+    --write-baseline bench/results/phase4/synthetic_baseline.json \
+    --md bench/results/phase4/tag_bench.md --json bench/results/phase4/tag_bench.json
+```
+
 Phase 3, after `cargo build --release`:
 
 ```sh
@@ -322,6 +420,7 @@ machine above.
 
 | Run | Date | Notes |
 |---|---|---|
+| `phase4` (D12) | 2026-12-14 | `auto` approvals (13 tags), shares, A/B against 9ff12b7, native per tag on the realistic corpus, synthetic rows and D9 limits. Two limit rows of `tag_bench.py` fixed before the run that is kept (they were over the drawn-element budget and not native). |
 | `phase4/d8_png.md` | 2026-12-14 | PNG encoding (D8): opaque images as RGB; settings per compression level chosen by measurement on the realistic corpus; pixels unchanged. |
 | `phase3` | 2026-12-13 | `auto` and native per tag on the realistic corpus; approvals. Measured again after the phase-3 review (B1 to B11 in `docs/reviews/phase-03.md`): three runs per batch row, stricter approval tool, axis-line anchors. |
 | `phase2` | 2026-12-13 | Native route: speed, accuracy, compression, memory; fallback memory budget. Reworked after the phase-2 review (B1 to B12 in `docs/reviews/phase-02.md`): targets judged on the proxy corpus, not on the test figures. |

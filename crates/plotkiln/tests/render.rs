@@ -248,7 +248,8 @@ fn auto_draws_the_untagged_base_natively_without_the_engine() {
 fn auto_routes_by_approved_tags() {
     // Phase 3, D11: tags approved in router::AUTO_NATIVE_TAGS go native
     // under auto; a figure with an unapproved tag goes to the fallback and
-    // the report names the tag.
+    // the report names the tag. Phase 4, D12 approved `marker_style`, so
+    // the unapproved example is now `line_shape`.
     let mut r = Renderer::new(RendererConfig::default());
     let o = opts(Format::Svg);
     let bars = r#"{"data": [{"type": "bar", "x": ["a", "b"], "y": [1, 2]}]}"#;
@@ -258,9 +259,13 @@ fn auto_routes_by_approved_tags() {
     assert!(!r.engine_created());
     let stars = r#"{"data": [{"y": [1, 3, 2], "mode": "markers", "marker": {"symbol": "star"}}]}"#;
     let out = r.render(stars, &o).unwrap();
+    assert_eq!(out.decision.route, Route::Native);
+    assert_eq!(out.decision.reason, "auto_native");
+    let spline = r#"{"data": [{"y": [1, 3, 2], "line": {"shape": "spline"}}]}"#;
+    let out = r.render(spline, &o).unwrap();
     assert_eq!(out.decision.route, Route::Fallback);
     assert_eq!(out.decision.reason, "auto_native_off");
-    assert_eq!(out.decision.detail.as_deref(), Some("marker_style"));
+    assert_eq!(out.decision.detail.as_deref(), Some("line_shape"));
 }
 
 #[test]

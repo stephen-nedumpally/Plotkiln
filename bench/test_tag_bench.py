@@ -45,10 +45,11 @@ class Synthetic(unittest.TestCase):
         rows = tag_bench.phase4_figures()
         for name in ("histogram_1k", "histogram_100k", "histogram_dates_100k_M1", "box_1k_all_points",
                      "violin_10k", "colorscale_1k", "colorscale_1k_colorbar", "log_scatter_20_decades",
-                     "limit_histogram_5000_bins", "limit_histograms_100000_bins", "limit_box_budget"):
+                     "limit_histogram_5000_bins", "limit_histograms_50000_bins", "limit_box_budget"):
             self.assertIn(name, rows)
         self.assertEqual(len(rows["histogram_100k"]["data"][0]["x"]), 100_000)
-        self.assertEqual(sum(1 for _ in rows["limit_histograms_100000_bins"]["data"]), 20)
+        self.assertEqual(sum(1 for _ in rows["limit_histograms_50000_bins"]["data"]), 10)
+        self.assertEqual(len(rows["limit_box_budget"]["data"][0]["x"]), 10_000)
         # seeded: the same data every time
         self.assertEqual(tag_bench.phase4_figures()["histogram_1k"], rows["histogram_1k"])
 

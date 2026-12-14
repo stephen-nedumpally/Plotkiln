@@ -196,16 +196,29 @@ pub mod reason {
 /// item 1), measured in `bench/results/`.
 ///
 /// Approved in phase 3 (D11, `bench/results/phase3/approvals.md`): every
-/// tag but `marker_style` and `line_shape`, which have too few figures
-/// with a reference picture yet (5 each; the rule asks for 10).
+/// tag but `marker_style` and `line_shape`, which had too few figures
+/// with a reference picture (5 each; the rule asks for 10).
+///
+/// Phase 4 (D12, 2026-12-14, `bench/results/phase4/approvals.md` and
+/// `approvals.json`, with the rule as `docs/plan/phase-04.md` D6 and its
+/// build review left it) adds `marker_style`, `log_axis`, `histogram`,
+/// `colorscale`, `colorbar` (these two approved only together) and `box`.
+/// Not approved: `line_shape` (9 evidence sources of 10) and
+/// `margin_title` (evidence from one corpus only). In [`Tag::ALL`] order.
 pub const AUTO_NATIVE_TAGS: &[Tag] = &[
     Tag::RichText,
     Tag::AxisRange,
     Tag::CategoryAxis,
     Tag::DateAxis,
     Tag::Bar,
+    Tag::MarkerStyle,
     Tag::Fill,
     Tag::LegendPosition,
+    Tag::LogAxis,
+    Tag::Histogram,
+    Tag::Colorscale,
+    Tag::Colorbar,
+    Tag::Box,
 ];
 
 /// Deprecated since phase 3: feature-set names `auto` sends native. Only the

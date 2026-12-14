@@ -1,0 +1,191 @@
+{
+ "a": "/tmp/d12/bin/plotkiln-9ff12b7",
+ "b": "/tmp/d12/bin/plotkiln-new",
+ "commit": "470aed0 with uncommitted changes",
+ "date": "2026-12-14T11:08:23+00:00",
+ "failures": [],
+ "figures": 113,
+ "load_1min": [
+  0.599609375,
+  0.66162109375,
+  0.7373046875,
+  0.79638671875,
+  0.84228515625,
+  0.87744140625
+ ],
+ "machine": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs",
+ "native_a": 113,
+ "native_b": 113,
+ "no_longer_native": [],
+ "not_native_on_a": [],
+ "ok": true,
+ "repeat": 6,
+ "rounds": 6,
+ "tags": {
+  "(base)": {
+   "a_floor_ms": 8.494,
+   "a_median_ms": 10.197,
+   "b_floor_ms": 6.559,
+   "b_median_ms": 8.076,
+   "figures": 27,
+   "judged": true,
+   "median_figure_ratio": 0.791,
+   "ratio": 0.792,
+   "ratio_range": [
+    0.751,
+    0.87
+   ],
+   "slower": false
+  },
+  "all": {
+   "a_floor_ms": 8.654,
+   "a_median_ms": 9.985,
+   "b_floor_ms": 6.638,
+   "b_median_ms": 7.884,
+   "figures": 113,
+   "judged": true,
+   "median_figure_ratio": 0.79,
+   "ratio": 0.79,
+   "ratio_range": [
+    0.706,
+    0.832
+   ],
+   "slower": false
+  },
+  "axis_range": {
+   "a_floor_ms": 8.869,
+   "a_median_ms": 10.468,
+   "b_floor_ms": 6.46,
+   "b_median_ms": 7.745,
+   "figures": 19,
+   "judged": true,
+   "median_figure_ratio": 0.779,
+   "ratio": 0.74,
+   "ratio_range": [
+    0.683,
+    0.814
+   ],
+   "slower": false
+  },
+  "bar": {
+   "a_floor_ms": 7.889,
+   "a_median_ms": 8.82,
+   "b_floor_ms": 6.46,
+   "b_median_ms": 7.255,
+   "figures": 41,
+   "judged": true,
+   "median_figure_ratio": 0.806,
+   "ratio": 0.823,
+   "ratio_range": [
+    0.642,
+    0.873
+   ],
+   "slower": false
+  },
+  "category_axis": {
+   "a_floor_ms": 7.916,
+   "a_median_ms": 8.854,
+   "b_floor_ms": 6.334,
+   "b_median_ms": 7.139,
+   "figures": 33,
+   "judged": true,
+   "median_figure_ratio": 0.801,
+   "ratio": 0.806,
+   "ratio_range": [
+    0.62,
+    0.916
+   ],
+   "slower": false
+  },
+  "date_axis": {
+   "a_floor_ms": 8.877,
+   "a_median_ms": 10.185,
+   "b_floor_ms": 6.892,
+   "b_median_ms": 8.151,
+   "figures": 28,
+   "judged": true,
+   "median_figure_ratio": 0.789,
+   "ratio": 0.8,
+   "ratio_range": [
+    0.692,
+    0.851
+   ],
+   "slower": false
+  },
+  "fill": {
+   "a_floor_ms": 8.934,
+   "a_median_ms": 9.985,
+   "b_floor_ms": 7.21,
+   "b_median_ms": 8.311,
+   "figures": 7,
+   "judged": true,
+   "median_figure_ratio": 0.825,
+   "ratio": 0.832,
+   "ratio_range": [
+    0.697,
+    0.894
+   ],
+   "slower": false
+  },
+  "legend_position": {
+   "a_floor_ms": 8.856,
+   "a_median_ms": 10.501,
+   "b_floor_ms": 6.858,
+   "b_median_ms": 8.32,
+   "figures": 8,
+   "judged": true,
+   "median_figure_ratio": 0.787,
+   "ratio": 0.792,
+   "ratio_range": [
+    0.727,
+    0.833
+   ],
+   "slower": false
+  },
+  "line_shape": {
+   "a_floor_ms": 8.665,
+   "a_median_ms": 10.526,
+   "b_floor_ms": 6.723,
+   "b_median_ms": 8.331,
+   "figures": 3,
+   "judged": false,
+   "median_figure_ratio": 0.817,
+   "ratio": 0.792,
+   "ratio_range": [
+    0.747,
+    0.856
+   ],
+   "slower": false
+  },
+  "marker_style": {
+   "a_floor_ms": 8.659,
+   "a_median_ms": 10.294,
+   "b_floor_ms": 6.566,
+   "b_median_ms": 8.118,
+   "figures": 2,
+   "judged": false,
+   "median_figure_ratio": 0.789,
+   "ratio": 0.789,
+   "ratio_range": [
+    0.635,
+    0.845
+   ],
+   "slower": false
+  },
+  "rich_text": {
+   "a_floor_ms": 9.267,
+   "a_median_ms": 10.441,
+   "b_floor_ms": 6.928,
+   "b_median_ms": 8.34,
+   "figures": 10,
+   "judged": true,
+   "median_figure_ratio": 0.799,
+   "ratio": 0.799,
+   "ratio_range": [
+    0.727,
+    0.846
+   ],
+   "slower": false
+  }
+ }
+}
