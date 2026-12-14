@@ -249,6 +249,21 @@ impl Rich {
         runs_box(&self.layout(m, font, x, y, root_dy_em, anchor))
     }
 
+    /// Moves every `tspan.line` by `delta` em, as `drawMainTitle` does
+    /// after a title automargin push (phase 4, D10):
+    /// `+(dy).slice(0, -2) - delta + 'em'`.
+    pub fn shift_line_dy(&mut self, delta: f64) {
+        for el in self.els.iter_mut().filter(|e| e.line) {
+            if let Some(dy) = &el.dy {
+                let n: f64 = dy
+                    .strip_suffix("em")
+                    .and_then(|v| v.parse().ok())
+                    .unwrap_or(f64::NAN);
+                el.dy = Some(format!("{}em", js_string(n - delta)));
+            }
+        }
+    }
+
     /// The children of the `<text>` element as SVG (`<tspan>`s and escaped
     /// text), with `tspan.line` at `x`, `y`.
     pub fn write_svg(&self, out: &mut String, x: &str, y: &str, escape: fn(&str) -> String) {

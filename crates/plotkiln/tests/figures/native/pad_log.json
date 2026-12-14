@@ -1,0 +1,1 @@
+{"data": [{"x": [1, 2, 3, 4], "y": [0.01, 1, 100, 10000]}], "layout": {"width": 500, "height": 380, "margin": {"pad": 12, "l": 30}, "yaxis": {"type": "log", "automargin": true, "showline": true, "ticks": "outside"}}}

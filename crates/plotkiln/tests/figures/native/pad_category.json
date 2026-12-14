@@ -1,0 +1,1 @@
+{"data": [{"x": ["alpha long label", "beta long label", "gamma long label", "delta long label", "epsilon long label"], "y": [2, 5, 3, 6, 4], "mode": "markers"}], "layout": {"width": 420, "height": 380, "margin": {"pad": 5, "b": 30}, "xaxis": {"automargin": true, "showline": true, "ticks": "outside"}}}

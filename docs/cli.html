@@ -140,8 +140,8 @@ plotkiln info --no-system-fonts --font-dir ./fonts</code></pre></div>
 <tr><td><code>axis_extra</code></td><td>Range sliders, rangebreaks, minor ticks, tickson, griddash, labelalias, layer.</td></tr>
 <tr><td><code>tick_label_style</code></td><td>ticklabelposition, ticklabeloverflow, ticklabelstep, ticklabelindex, ticklabelshift, ticklabelstandoff.</td></tr>
 <tr><td><code>tickformat</code></td><td>tickformat (the d3-format subset arrives in phase 3).</td></tr>
-<tr><td><code>margin_option</code></td><td>margin.pad or margin.autoexpand: false.</td></tr>
-<tr><td><code>automargin_would_push</code></td><td>Axis automargin would move a margin (only while that is unported).</td></tr>
+<tr><td><code>margin_option</code></td><td>margin.autoexpand: false. Narrowed in phase 4 (D10): margin.pad is drawn (tag axis_range).</td></tr>
+<tr><td><code>automargin_would_push</code></td><td>An automargin push the native route does not port. Since phase 4 (D10) the figure title&#x27;s automargin is drawn (paper and container references, title.pad, multi-line titles; tag axis_range), so no figure gets this code; it keeps its meaning for older reports. A title with a subtitle stays refused under layout_component.</td></tr>
 <tr><td><code>legend_layout</code></td><td>Legend placement or styling the native legend does not draw.</td></tr>
 <tr><td><code>rich_text</code></td><td>Shown text containing markup, entities, LaTeX or a template.</td></tr>
 <tr><td><code>font_feature</code></td><td>A font feature (variant, shadow, textcase, unusual weight).</td></tr>

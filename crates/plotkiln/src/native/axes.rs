@@ -43,7 +43,7 @@ use std::f64::consts::PI;
 
 use crate::native::convert::l2p;
 use crate::native::draw::{num, Group, Node, Path, Style, Text};
-use crate::native::geom::{AxisGeom, Push, Size};
+use crate::native::geom::{AxisGeom, Push, Reserved, Size};
 use crate::native::jsnum::{js_round, math_max as js_max, math_min as js_min};
 use crate::native::model::{Axis, AxisType, Font, FullFigure, TickSide};
 use crate::native::reason;
@@ -762,6 +762,9 @@ pub struct Redraw {
     /// `fullLayout._redrawFromAutoMarginCount` is set (truthy): this pass
     /// is a redraw because the margins changed.
     pub from_automargin: bool,
+    /// `fullLayout._reservedMargin` gathered per side, which `scootTitle`
+    /// keeps the axis title inside (phase 4, D10).
+    pub reserved: Reserved,
 }
 
 /// The settings of the label being positioned.
@@ -1144,7 +1147,16 @@ pub fn layout_redraw(
         .map(|_| signs[4] * (label_level_bbox.side(side(axis)) - shift));
 
     let pos = px_position(axis, size);
-    let title = draw_title(axis, &geom, &labels, standoff_depth, pos, fig, m);
+    let title = draw_title(
+        axis,
+        &geom,
+        &labels,
+        standoff_depth,
+        pos,
+        fig,
+        m,
+        &redraw.reserved,
+    );
 
     Ok(AxisLayout {
         geom,
@@ -1163,6 +1175,7 @@ pub fn layout_redraw(
 /// Port of axes.js `drawTitle` and the parts of
 /// src/components/titles/index.js `draw` an axis title uses (`drawTitle`,
 /// `scootTitle` with `avoid`).
+#[allow(clippy::too_many_arguments)]
 fn draw_title(
     ax: &Axis,
     geom: &AxisGeom,
@@ -1171,6 +1184,7 @@ fn draw_title(
     pos: f64,
     fig: &FullFigure,
     m: &Measurer,
+    reserved: &Reserved,
 ) -> Option<AxisTitle> {
     let font_size = ax.title_font.size;
     let side = side(ax);
@@ -1259,11 +1273,13 @@ fn draw_title(
     } else {
         2.0
     };
+    // paperbb inside the reserved margins (`width` and `height` are not
+    // read)
     let paperbb = LabelBox {
-        left: 0.0,
-        top: 0.0,
-        right: fig.width,
-        bottom: fig.height,
+        left: reserved.l,
+        top: reserved.t,
+        right: fig.width - reserved.r,
+        bottom: fig.height - reserved.b,
         width: fig.width,
         height: fig.height,
     };
@@ -1804,10 +1820,17 @@ pub struct FigureTitle {
     pub y: f64,
     /// `text-anchor`.
     pub anchor: &'static str,
-    /// `dy` attribute (`0em`, `0.35em` or `0.7em`).
+    /// `dy` attribute (`0em`, `0.35em` or `0.7em`; after a title
+    /// automargin push, `getMainTitleDyAdj`: `1em`, `-0.3em` or
+    /// `0.35em`).
     pub dy: &'static str,
-    /// `dy` in em (0, `MID_SHIFT` or `CAP_SHIFT`).
+    /// `dy` in em (0, `MID_SHIFT` or `CAP_SHIFT`) as `getMainTitleDy`
+    /// gives it, before any automargin change.
     pub dy_em: f64,
+    /// After a title automargin push (phase 4, D10): the em subtracted
+    /// from the `dy` of each `tspan.line` (`delta` in `drawMainTitle`),
+    /// `None` when the lines keep theirs.
+    pub line_shift: Option<f64>,
 }
 
 /// Port of src/lib/anchor_utils.js `isTopAnchor` (`y: 'auto'` is `None`
@@ -1821,15 +1844,16 @@ fn is_middle_anchor(yanchor: &str, y: Option<f64>) -> bool {
     yanchor == "middle" || (yanchor == "auto" && y.is_some_and(|y| y > 1.0 / 3.0 && y < 2.0 / 3.0))
 }
 
-/// Port of src/plot_api/subroutines.js `drawMainTitle` (without
-/// `title.automargin`, which the gate rejects): where `Titles.draw` puts
-/// the `gtitle` text, or `None` without a title.
-pub fn figure_title_layout(fig: &FullFigure, size: &Size) -> Option<FigureTitle> {
+/// Port of `isBottomAnchor`.
+fn is_bottom_anchor(yanchor: &str, y: Option<f64>) -> bool {
+    yanchor == "bottom" || (yanchor == "auto" && y.is_some_and(|y| y <= 1.0 / 3.0))
+}
+
+/// Where `drawMainTitle` puts the title (`getMainTitleTextAnchor`,
+/// `getMainTitleDy`, `getMainTitleY`, `getMainTitleX`), computed whether
+/// or not there is a text: `(x, y, text-anchor, dy, dy in em)`.
+fn main_title_place(fig: &FullFigure, size: &Size) -> (f64, f64, &'static str, &'static str, f64) {
     let title = &fig.title;
-    let txt = js_trim(&title.text);
-    if txt.is_empty() {
-        return None;
-    }
     let [pad_t, pad_r, pad_b, pad_l] = title.pad;
     // getMainTitleTextAnchor
     let anchor = if title.xanchor == "right" || (title.xanchor == "auto" && title.x >= 2.0 / 3.0) {
@@ -1874,6 +1898,185 @@ pub fn figure_title_layout(fig: &FullFigure, size: &Size) -> Option<FigureTitle>
     } else {
         fig.width * title.x + h_pad_shift
     };
+    (x, y, anchor, dy, dy_em)
+}
+
+/// `Drawing.bBox(g.g-gtitle).height`: the title text measured at (0, 0)
+/// (`g-gtitle` holds only `text.gtitle`; with no text it is empty, 0).
+fn main_title_height(t: Option<&FigureTitle>, m: &Measurer) -> f64 {
+    match t {
+        Some(t) => {
+            let text = rich::admitted(&t.text);
+            group_bbox(&text, &t.font, m, t.x, t.y, t.anchor, &[]).height
+        }
+        None => 0.0,
+    }
+}
+
+/// Port of subroutines.js `containerPushVal`.
+fn container_push_val(position: char, title_y: f64, yanchor: &str, height: f64, depth: f64) -> f64 {
+    let mut push = 0.0;
+    if yanchor == "middle" {
+        push += depth / 2.0;
+    }
+    if position == 't' {
+        if yanchor == "top" {
+            push += depth;
+        }
+        push += height - title_y * height;
+    } else {
+        if yanchor == "bottom" {
+            push += depth;
+        }
+        push += title_y * height;
+    }
+    push
+}
+
+/// `title.y > 0.5 ? 't' : 'b'` (the defaults settle `y` to a number when
+/// `automargin` is on).
+fn title_position(fig: &FullFigure) -> char {
+    if fig.title.y.unwrap_or(f64::NAN) > 0.5 {
+        't'
+    } else {
+        'b'
+    }
+}
+
+/// Port of subroutines.js `needsMarginPush`: the margin the title needs
+/// on its side, or 0 when the requested margin is enough.
+fn needs_margin_push(fig: &FullFigure, title_height: f64) -> f64 {
+    let title = &fig.title;
+    let [pad_t, _, pad_b, _] = title.pad;
+    let position = title_position(fig);
+    let cur_margin = if position == 't' {
+        fig.margin.t
+    } else {
+        fig.margin.b
+    };
+    let push_margin = if title.yref == "paper" {
+        title_height + pad_t + pad_b
+    } else if title.yref == "container" {
+        container_push_val(
+            position,
+            title.y.unwrap_or(f64::NAN),
+            &title.yanchor,
+            fig.height,
+            title_height,
+        ) + pad_t
+            + pad_b
+    } else {
+        0.0
+    };
+    if push_margin > cur_margin {
+        push_margin
+    } else {
+        0.0
+    }
+}
+
+/// Port of subroutines.js `isOutsideContainer`.
+fn is_outside_container(
+    fig: &FullFigure,
+    size: &Size,
+    position: char,
+    y: f64,
+    title_height: f64,
+) -> bool {
+    let title = &fig.title;
+    let plot_height = if title.yref == "paper" {
+        size.h
+    } else {
+        fig.height
+    };
+    let top = is_top_anchor(&title.yanchor, title.y);
+    let y_pos_top = if top { y } else { y - title_height };
+    let y_pos_rel = if position == 'b' {
+        plot_height - y_pos_top
+    } else {
+        y_pos_top
+    };
+    if (top && position == 't') || (is_bottom_anchor(&title.yanchor, title.y) && position == 'b') {
+        false
+    } else {
+        y_pos_rel < title_height
+    }
+}
+
+/// What `applyTitleAutoMargin` hands `Plots.autoMargin` and
+/// `fullLayout._reservedMargin` (phase 4, D10).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TitlePush {
+    /// The push of id `title.automargin`: `{x, y, t: 0, b: 0}` with the
+    /// title's side set under a paper reference when the title is outside
+    /// the container; it has no `l` and `r` (NaN, as `undefined + pad`).
+    pub push: Push,
+    /// `_reservedMargin['title.automargin']` as `[t, b, l, r]`, set under
+    /// a container reference.
+    pub reserved: Option<[Option<f64>; 4]>,
+}
+
+/// The automargin part of `drawMainTitle` (`title.text &&
+/// title.automargin`): `needsMarginPush`, then `applyTitleAutoMargin`
+/// when it is positive. `None` when the title pushes nothing (no
+/// automargin, or the requested margin is enough).
+pub fn figure_title_push(fig: &FullFigure, size: &Size, m: &Measurer) -> Option<TitlePush> {
+    if !fig.title.automargin {
+        return None;
+    }
+    let t = title_text_layout(fig, size);
+    let height = main_title_height(t.as_ref(), m);
+    let push_margin = needs_margin_push(fig, height);
+    if push_margin <= 0.0 {
+        return None;
+    }
+    let (_, y, ..) = main_title_place(fig, size);
+    let title = &fig.title;
+    let position = title_position(fig);
+    let mut push = Push {
+        x: title.x,
+        y: title.y.unwrap_or(f64::NAN),
+        l: f64::NAN,
+        r: f64::NAN,
+        t: 0.0,
+        b: 0.0,
+    };
+    let mut reserved = None;
+    if title.yref == "paper" && is_outside_container(fig, size, position, y, height) {
+        if position == 't' {
+            push.t = push_margin;
+        } else {
+            push.b = push_margin;
+        }
+    } else if title.yref == "container" {
+        reserved = Some(if position == 't' {
+            [Some(push_margin), None, None, None]
+        } else {
+            [None, Some(push_margin), None, None]
+        });
+    }
+    Some(TitlePush { push, reserved })
+}
+
+/// `getMainTitleDyAdj`.
+fn main_title_dy_adj(yanchor: &str) -> &'static str {
+    match yanchor {
+        // CAP_SHIFT + 0.3 + 'em': 0.7 + 0.3 is exactly 1 in doubles
+        "top" => "1em",
+        "bottom" => "-0.3em",
+        _ => "0.35em",
+    }
+}
+
+/// The title text placed as `Titles.draw` first draws it, before any
+/// automargin change; `None` without a text.
+fn title_text_layout(fig: &FullFigure, size: &Size) -> Option<FigureTitle> {
+    let title = &fig.title;
+    let txt = js_trim(&title.text);
+    if txt.is_empty() {
+        return None;
+    }
+    let (x, y, anchor, dy, dy_em) = main_title_place(fig, size);
     let mut font = title.font.clone();
     font.size = d3_round(font.size, 2);
     Some(FigureTitle {
@@ -1884,7 +2087,31 @@ pub fn figure_title_layout(fig: &FullFigure, size: &Size) -> Option<FigureTitle>
         anchor,
         dy,
         dy_em,
+        line_shift: None,
     })
+}
+
+/// Port of src/plot_api/subroutines.js `drawMainTitle`: where `Titles.draw`
+/// puts the `gtitle` text, or `None` without a title. With
+/// `title.automargin` and a positive `needsMarginPush` (phase 4, D10) the
+/// title keeps its `x` and `y`, takes `getMainTitleDyAdj`'s `dy`, and each
+/// `tspan.line` of a title with `<br>` moves by `LINE_SPACING` times the
+/// extra lines plus `MID_SHIFT` (up, or down when `title.y` is 0).
+pub fn figure_title_layout(fig: &FullFigure, size: &Size, m: &Measurer) -> Option<FigureTitle> {
+    let mut t = title_text_layout(fig, size)?;
+    let title = &fig.title;
+    if title.automargin && needs_margin_push(fig, main_title_height(Some(&t), m)) > 0.0 {
+        t.dy = main_title_dy_adj(&title.yanchor);
+        let extra_lines = rich::br_tag_count(&title.text);
+        if extra_lines > 0 {
+            let mut delta = LINE_SPACING * extra_lines as f64 + MID_SHIFT;
+            if title.y == Some(0.0) {
+                delta = -delta;
+            }
+            t.line_shift = Some(delta);
+        }
+    }
+    Some(t)
 }
 
 /// The figure title (`Titles.draw` for `gtitle`), or `None` without one:
@@ -1893,9 +2120,11 @@ pub fn figure_title_layout(fig: &FullFigure, size: &Size) -> Option<FigureTitle>
 /// The text carries the `dy` plotly.js writes (`0em` for `y: 'auto'`), as
 /// plotly.js writes it (phase-3 review: it used to be folded into `y`).
 pub fn figure_title(fig: &FullFigure, size: &Size, m: &Measurer) -> Option<Node> {
-    let _ = m;
-    let t = figure_title_layout(fig, size)?;
-    let text = rich::admitted(&t.text);
+    let t = figure_title_layout(fig, size, m)?;
+    let mut text = rich::admitted(&t.text);
+    if let Some(delta) = t.line_shift {
+        text.shift_line_dy(delta);
+    }
     Some(Node::Group(Group::new(
         "g-gtitle",
         vec![Node::Text(Text {
@@ -2250,7 +2479,7 @@ mod tests {
             r,
             t,
             b,
-            p: 0.0,
+            p: js_round(fig.margin.pad),
             w: js_round(fig.width) - l - r,
             h: js_round(fig.height) - t - b,
         }
@@ -2269,6 +2498,16 @@ mod tests {
         ]
         .iter()
         .any(|(m0, m1)| (m1 - m0).abs() > 1.0)
+    }
+
+    /// `_reservedMargin` as the figure title leaves it on a plot of
+    /// `size` (phase 4, D10).
+    fn title_reserved(fig: &FullFigure, size: &Size, m: &Measurer) -> Reserved {
+        let mut am = crate::native::margins::AutoMargin::new();
+        if let Some(r) = figure_title_push(fig, size, m).and_then(|tp| tp.reserved) {
+            am.reserve("title.automargin", r);
+        }
+        am.reserved()
     }
 
     /// The axes as the last draw of `_doPlot` left them.
@@ -2309,6 +2548,7 @@ mod tests {
             let redraw = |i: usize| Redraw {
                 prev_tick_angle: prev[i],
                 from_automargin: count > 0,
+                reserved: title_reserved(fig, &size, m),
             };
             let xr = autorange(&fig.xaxis, &ex, size.w);
             let yr = autorange(&fig.yaxis, &ey, size.h);
@@ -2573,7 +2813,7 @@ mod tests {
 
     fn compare_figure_title(r: &mut Report, ctx: &str, fig: &FullFigure, size: &Size, g: &Value) {
         let gt = g["figure"].get("title_drawn").filter(|v| !v.is_null());
-        let ours = figure_title_layout(fig, size);
+        let ours = figure_title_layout(fig, size, &measurer());
         let fields = match (&ours, gt) {
             (Some(t), Some(gt)) => vec![
                 (
@@ -2830,7 +3070,11 @@ mod tests {
                 .get("legend")
                 .and_then(|l| l.get("drawn"))
                 .is_some_and(|d| !d.is_null());
-            let automargin = !fig.xaxis.automargin.is_empty() || !fig.yaxis.automargin.is_empty();
+            // A figure title with automargin (phase 4, D10) moves the
+            // margins outside this loop: those are drawn on the golden
+            // _size, like figures with a legend.
+            let automargin = (!fig.xaxis.automargin.is_empty() || !fig.yaxis.automargin.is_empty())
+                && !fig.title.automargin;
 
             // autorange on the golden length
             for (letter, ax) in [('x', &fig.xaxis), ('y', &fig.yaxis)] {

@@ -1,0 +1,1 @@
+{"data": [{"x": [1, 2, 3, 4, 5, 6], "y": [12345678, 2345678, 3456789, 456789, 5678901, 6789012]}], "layout": {"width": 500, "height": 380, "margin": {"l": 20, "r": 20, "t": 20, "b": 20, "pad": 15}, "xaxis": {"automargin": true, "title": {"text": "x title"}, "ticks": "outside"}, "yaxis": {"automargin": true, "title": {"text": "y title"}, "showline": true}}}

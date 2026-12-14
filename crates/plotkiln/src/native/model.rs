@@ -57,6 +57,11 @@ pub struct Title {
     pub yref: String,
     /// `title.pad`: `[t, r, b, l]`.
     pub pad: [f64; 4],
+    /// `title.text && title.automargin` as `_doPlot` and `drawMainTitle`
+    /// test it (phase 4, D10): `title.automargin` with a title text that
+    /// is not empty, plotly.js's placeholder included (so it can hold
+    /// with nothing drawn).
+    pub automargin: bool,
 }
 
 /// `layout.margin` after `sanitizeMargins`.
@@ -70,6 +75,9 @@ pub struct Margin {
     pub t: f64,
     /// `b`.
     pub b: f64,
+    /// `pad` (phase 4, D10): the gap between the plot area and the axis
+    /// lines, ticks and tick labels.
+    pub pad: f64,
 }
 
 /// `ax.ticks`.

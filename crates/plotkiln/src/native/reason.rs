@@ -39,9 +39,16 @@ pub const AXIS_EXTRA: &str = "axis_extra";
 pub const TICK_LABEL_STYLE: &str = "tick_label_style";
 /// `tickformat` (the d3-format subset arrives in phase 3).
 pub const TICKFORMAT: &str = "tickformat";
-/// `margin.pad` or `margin.autoexpand: false`.
+/// `margin.autoexpand: false`. Narrowed in phase 4 (D10): `margin.pad`
+/// is drawn (tag `axis_range`).
 pub const MARGIN_OPTION: &str = "margin_option";
-/// Axis automargin would move a margin (only while that is unported).
+/// An automargin push the native route does not port. Phase 2 gave it for
+/// axis automargin (ported in phase 2, D5) and the figure title's
+/// `title.automargin`; since phase 4 (D10) the title's push is drawn too
+/// (paper and container references, `title.pad`, multi-line titles; tag
+/// `axis_range`), so no figure gets this code. It keeps its meaning for
+/// older reports. A title with a subtitle stays refused under
+/// [`LAYOUT_COMPONENT`].
 pub const AUTOMARGIN_WOULD_PUSH: &str = "automargin_would_push";
 /// Legend placement or styling the native legend does not draw.
 pub const LEGEND_LAYOUT: &str = "legend_layout";

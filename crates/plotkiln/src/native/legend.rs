@@ -1334,7 +1334,7 @@ mod tests {
             b,
             w: js_round(width) - l - r,
             h: js_round(height) - t - b,
-            p: 0.0,
+            p: js_round(fig.margin.pad),
         }
     }
 
@@ -1635,11 +1635,11 @@ mod tests {
             );
 
             // push: plotly.js's final _size from the base margins and the
-            // legend push (a figure whose colour bars push too is checked
-            // by native_diff and the hashes instead)
+            // legend push (a figure whose colour bars or figure title push
+            // too is checked by native_diff and the hashes instead)
             let p = push(legend, &ll, &fig, &size);
             let solved = do_auto_margin(&fig, p);
-            let only_pusher = golden.get("colorbars").is_none();
+            let only_pusher = golden.get("colorbars").is_none() && !fig.title.automargin;
             for (k, v) in [
                 ("l", solved.l),
                 ("r", solved.r),

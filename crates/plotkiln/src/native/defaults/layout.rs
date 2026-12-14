@@ -11,6 +11,7 @@ use crate::native::jsnum::js_round;
 use crate::native::model::{Font, Margin, Title};
 use crate::native::reason;
 use crate::native::schema::Lit;
+use crate::native::tags::Tag;
 
 /// `layout._dfltTitle.plot`: plotly.js's placeholder for an empty title,
 /// drawn only in edit mode.
@@ -74,11 +75,11 @@ pub(crate) fn globals(gate: &mut Gate, co: &Co, width: f64, height: f64) -> Gate
         num(&co.coerce(gate, "title.pad.b", None)),
         num(&co.coerce(gate, "title.pad.l", None)),
     ];
-    let automargin = co.coerce(gate, "title.automargin", None);
+    let automargin = truthy(&co.coerce(gate, "title.automargin", None));
     let x = num(&co.coerce(gate, "title.x", None));
     let xanchor = js_str(&co.coerce(gate, "title.xanchor", None));
-    let y = co.coerce(gate, "title.y", None);
-    let yanchor = js_str(&co.coerce(gate, "title.yanchor", None));
+    let mut y = co.coerce(gate, "title.y", None).as_f64();
+    let mut yanchor = js_str(&co.coerce(gate, "title.yanchor", None));
 
     let subtitle = js_str(&co.coerce(
         gate,
@@ -91,12 +92,36 @@ pub(crate) fn globals(gate: &mut Gate, co: &Co, width: f64, height: f64) -> Gate
     // The subtitle font is coerced but never drawn without a subtitle.
     co.skip(gate, "title.subtitle.font");
 
+    // `if(titleAutomargin)`: y is 1 or 0 under a paper reference, 1 for
+    // 'auto' under a container reference, and a yanchor of 'auto' is
+    // settled from y (phase 4, D10).
+    if automargin {
+        if yref == "paper" {
+            if y != Some(0.0) {
+                y = Some(1.0);
+            }
+            if yanchor == "auto" {
+                yanchor = if y == Some(0.0) { "top" } else { "bottom" }.to_string();
+            }
+        }
+        if yref == "container" {
+            let yv = *y.get_or_insert(1.0);
+            if yanchor == "auto" {
+                yanchor = if yv < 0.5 { "bottom" } else { "top" }.to_string();
+            }
+        }
+    }
+
+    // `title.text && title.automargin`: the placeholder counts. The push
+    // moves the plot area, so it is recorded under the axis layout tag
+    // (phase 4, D10; no tag of its own).
+    let title_automargin = automargin && !title_text.is_empty();
+    if title_automargin {
+        gate.feature(Tag::AxisRange, &co.path("title.automargin"))?;
+    }
     let title_shown = !title_text.is_empty() && title_text != PLACEHOLDER_PLOT;
     if title_shown {
         check_text(gate, &title_text, || co.path("title.text"))?;
-        if truthy(&automargin) {
-            return fail(reason::AUTOMARGIN_WOULD_PUSH, co.path("title.automargin"));
-        }
     }
 
     // `coerce('autosize', !(layoutIn.width && layoutIn.height))`, then
@@ -112,10 +137,14 @@ pub(crate) fn globals(gate: &mut Gate, co: &Co, width: f64, height: f64) -> Gate
         r: num(&co.coerce(gate, "margin.r", None)),
         t: num(&co.coerce(gate, "margin.t", None)),
         b: num(&co.coerce(gate, "margin.b", None)),
+        pad: 0.0,
     };
-    let pad_m = num(&co.coerce(gate, "margin.pad", None));
-    if pad_m != 0.0 {
-        return fail(reason::MARGIN_OPTION, co.path("margin.pad"));
+    // `margin.pad` is drawn since phase 4, D10 (`_size.p`); it moves the
+    // axis lines, ticks and labels off the plot area, so it is recorded
+    // under the axis layout tag (as axis `side` and `mirror` will be).
+    margin.pad = num(&co.coerce(gate, "margin.pad", None));
+    if margin.pad != 0.0 {
+        gate.feature(Tag::AxisRange, &co.path("margin.pad"))?;
     }
     let autoexpand = co.coerce(gate, "margin.autoexpand", None);
     if autoexpand == Value::Bool(false) {
@@ -154,9 +183,10 @@ pub(crate) fn globals(gate: &mut Gate, co: &Co, width: f64, height: f64) -> Gate
             },
             font: title_font,
             x,
-            y: y.as_f64(),
+            y,
             xanchor,
             yanchor,
+            automargin: title_automargin,
             xref,
             yref,
             pad,

@@ -1,0 +1,1 @@
+{"data": [{"x": [1, 10, 100, 1000, 10000], "y": [2, 4, 3, 5, 1], "mode": "markers"}], "layout": {"width": 540, "height": 380, "margin": {"pad": 9}, "xaxis": {"type": "log", "ticks": "outside", "showline": true}, "plot_bgcolor": "#fafafa"}}
