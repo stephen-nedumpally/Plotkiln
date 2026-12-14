@@ -1,0 +1,1 @@
+{"data": [{"type": "scatter", "mode": "markers", "x": [1, 2, 3, 4, 5, 6], "y": [2, 5, 3, 6, 4, 7], "marker": {"color": [1000000, 2000000, 3500000, 4000000, 5200000, 6000000], "showscale": true, "colorbar": {"orientation": "h", "y": -0.2, "yanchor": "top", "len": 0.3, "nticks": 12, "separatethousands": true, "exponentformat": "none"}}}], "layout": {"width": 600, "height": 420}}

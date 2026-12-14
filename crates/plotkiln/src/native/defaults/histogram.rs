@@ -13,10 +13,12 @@ use serde_json::Value;
 
 use super::bar::{square_corners, style_defaults, text_defaults};
 use super::grouping::AlignmentGroups;
+use super::layout::Globals;
 use super::scatter::{category_value_ok, error_bar_defaults, zorder_defaults, XyIn};
 use super::trace::{Common, TraceModule, TraceOut};
 use super::{fail, js_str, num, truthy, Co, Gate, Gated};
 use crate::native::color;
+use crate::native::components::colorscale::Scaled;
 use crate::native::dates::{date_time_2ms, DateMs};
 use crate::native::model::{
     AxisType, Bar, BarMode, BinGroup, BinSize, Column, Cumulative, CurrentBin, HistFunc, HistNorm,
@@ -43,6 +45,7 @@ pub(super) struct HistDefaults {
     marker_line_width: f64,
     alignmentgroup: String,
     offsetgroup: String,
+    marker_scale: Option<Scaled>,
 }
 
 impl HistDefaults {
@@ -73,6 +76,8 @@ impl HistDefaults {
                 offsetgroup: self.offsetgroup,
                 offset_index: 0,
                 n_offset_groups: 0,
+                marker_scale: self.marker_scale.map(Box::new),
+                legend_color: None,
             },
             histfunc: self.histfunc,
             has_counter: self.has_counter,
@@ -114,6 +119,7 @@ pub(super) fn histogram_defaults<'a>(
     co: &Co<'a>,
     default_color: &str,
     visible: Visible,
+    globals: &Globals,
 ) -> Gated<(XyIn<'a>, Orientation, Option<HistDefaults>)> {
     let x = data_array(gate, co, "x")?;
     let y = data_array(gate, co, "y")?;
@@ -206,8 +212,19 @@ pub(super) fn histogram_defaults<'a>(
         }
     }
 
-    let st = style_defaults(gate, co, default_color, CODE)?;
+    // A colour scale (phase 4, D4) is checked against the drawn bins in
+    // calc, as colour strings are, so `trace_scale` gets no length.
+    let st = style_defaults(gate, co, default_color, 0, CODE, globals)?;
+    let marker_scale = st.marker_scale;
     let marker_color = match &st.mcolor {
+        // calc.js colours the drawn bins by calcdata index (`mergeArray` on
+        // the trimmed calcdata, then `tryColorscale` in style); the
+        // placeholder has one entry per value, as the colour strings do,
+        // and `colorscale::resolve` fills it in (a legend-only trace is
+        // refused by the colour-scale layout defaults).
+        Value::Array(a) if marker_scale.is_some() => {
+            PerPoint::Array(vec![color::DEFAULT_LINE.to_string(); a.len()])
+        }
         Value::Array(a) => {
             // Calc gives the drawn bins their colours by calcdata index
             // (`mergeArray` on the trimmed calcdata) and checks the length
@@ -255,6 +272,7 @@ pub(super) fn histogram_defaults<'a>(
             marker_line_width: num(&st.lwidth),
             alignmentgroup,
             offsetgroup,
+            marker_scale,
         }),
     ))
 }

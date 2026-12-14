@@ -691,9 +691,12 @@ pub fn legend_swatch(trace: &Bar, legend: &Legend, center: f64, cst_line_width: 
     // `fillColor = mcc || d0.mc || marker.color`: the first bar's colour
     // (a legend-only trace has no calcdata, and the gate keeps colour
     // arrays off it).
-    let fill = match &trace.marker_color {
-        PerPoint::Scalar(c) => c.as_str(),
-        PerPoint::Array(a) => a.first().map_or("", String::as_str),
+    // A bar coloured by a scale: `styleBarLike` fills the swatch with the
+    // colour in the middle of the scale (phase 4, D4).
+    let fill = match (&trace.legend_color, &trace.marker_color) {
+        (Some(c), _) => c.as_str(),
+        (None, PerPoint::Scalar(c)) => c.as_str(),
+        (None, PerPoint::Array(a)) => a.first().map_or("", String::as_str),
     };
     let mut style = Style::new().stroke_width(w).fill(fill);
     if truthy(w) {
@@ -826,7 +829,8 @@ mod tests {
     fn supplied(name: &str, fig: &Value, golden: &Value) -> FullFigure {
         let w = golden["figure"]["width"].as_f64().unwrap();
         let h = golden["figure"]["height"].as_f64().unwrap();
-        supply(fig, w, h).unwrap_or_else(|e| panic!("{name}: not eligible: {e:?}"))
+        let full = supply(fig, w, h).unwrap_or_else(|e| panic!("{name}: not eligible: {e:?}"));
+        crate::native::components::colorscale::with_colors(full)
     }
 
     /// A number of the golden (`null` or absent for BADNUM).

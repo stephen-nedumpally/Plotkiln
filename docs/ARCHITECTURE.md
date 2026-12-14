@@ -204,7 +204,7 @@ with titles, tick labels, the legend and automargin. Phase 3 added `bar`
 traces, date and category axes, explicit ranges, rich text (`<br>`, `<b>`,
 `<i>`, `<sup>`, `<sub>`, `<span style>`, entities), legend placement, line
 shapes, marker styles, fills and stack groups. Phase 4 adds log axes
-(D3) for scatter and bar. Everything is ported from
+(D3) for scatter and bar, and colour scales and colour bars (D4). Everything is ported from
 plotly.js 4.3.1 at commit `86000aab`, function by function, and each ported
 function names its source file and function in a comment.
 
@@ -213,7 +213,8 @@ function names its source file and function in a comment.
 What a figure uses beyond the phase-2 base is recorded as feature tags
 (`native/tags.rs`): `rich_text`, `axis_range`, `category_axis`,
 `date_axis`, `bar`, `fill`, `legend_position`, `line_shape`,
-`marker_style`, and in phase 4 `log_axis` (not approved for auto yet). `Tag` is `#[non_exhaustive]`, `Tag::ALL` is a slice, and a
+`marker_style`, and in phase 4 `log_axis`, `colorscale` and `colorbar`
+(not approved for auto yet). `Tag` is `#[non_exhaustive]`, `Tag::ALL` is a slice, and a
 `TagSet` holds up to 64 tags. The gate sets a tag when it admits an attribute that needs
 it; report lines list them (`features`), and `PLOTKILN_NATIVE_DENY` refuses
 figures that carry the named tags on every route. `auto` draws a figure
@@ -227,7 +228,7 @@ the tags `bench/approve.py` approved (see Routing).
 | Defaults and gate | `native/defaults/` (`mod.rs`, `layout.rs`, `axis.rs`, `legend.rs`, `trace.rs`, `scatter.rs`, `bar.rs`, `grouping.rs`), `schema.rs`, `coerce.rs`, `color.rs`, `tags.rs` | plotly.js's `supplyDefaults`: every attribute is coerced against the plotly.js schema with template rules (`coerce.rs`). The same pass is the gate: an attribute the user set that is not coerced, or a value the native route does not draw, refuses the figure with a stable reason (`reason.rs`) and the attribute path. `trace.rs` is the dispatcher (`supplyDataDefaults`, `supplyTraceDefaults`) that hands each trace to its module's file, and the crossTraceDefaults stage, which runs each visible module in `_modules` order after the layout module defaults; `grouping.rs` is the one alignment-group registry (`grouping_defaults.js`) every grouping module uses. Axis autotype and category collection read each trace through `TraceOut::autotype_sample` and `TraceOut::coords`, where a module with other position sources (box names, `x0`/`y0`) adds its case. Output: `model::FullFigure`. |
 | Calc | `calc.rs`, `scatter.rs`, `bar.rs`, `histogram.rs`, `convert.rs`, `dates.rs`, `autorange.rs` | plotly.js's `doCalcdata`: each trace's calc in data order (data to numbers through the axis's `d2c`, so dates and categories convert as plotly.js does), then each module's cross-trace calc in `_modules` order (bar groups and stacks, scatter stack groups), then axis extremes. `calc::CalcState` is what the modules share: each axis's `_minDtick` (accumulated in module order, `Axes.minDtick`), the colour axes, and box and violin counts. `autorange.rs` holds the full `findExtremes` (one-sided and array pads, `vpadLinearized`, the log filter, `tozero` on linear axes only), and every module's extremes go through it. |
 | Layout loop | `plot.rs`, `margins.rs`, `axes.rs`, `ticks.rs`, `numfmt.rs`, `legend.rs`, `text.rs` | The `_doPlot` loop: autorange, ticks and tick labels, legend size, then the margin solver (`autoMargin` / `doAutoMargin`) pushes margins until they settle, as plotly.js does. Margin pushers, the legend and the trace layers get a `plot::PlotCtx` (figure, calc data, `CalcState`, text measurer) and the axis layouts `drawAxes` left. Text is measured with the same fonts as the PNG (`fonts.rs`). |
-| Draw tree | `draw.rs`, `plot.rs`, `axes.rs`, `scatter.rs`, `bar.rs`, `symbols.rs`, `legend.rs`, `rich.rs`, `components/` | A small tree of groups, paths and text in plotly.js's SVG structure and class names; `Document.defs` holds clip paths and linear gradients. `rich.rs` is the port of `svg_text_utils.js` used by the gate and by every text the native route draws. `components/` is where plotly.js's shared components go (colour scale and colour bar, empty for now). |
+| Draw tree | `draw.rs`, `plot.rs`, `axes.rs`, `scatter.rs`, `bar.rs`, `symbols.rs`, `legend.rs`, `rich.rs`, `components/` | A small tree of groups, paths and text in plotly.js's SVG structure and class names; `Document.defs` holds clip paths and linear gradients. `rich.rs` is the port of `svg_text_utils.js` used by the gate and by every text the native route draws. `components/` holds plotly.js's shared components: `colorscale.rs` (colour scale calc and the point colours) and `colorbar.rs` (the colour bar draw). |
 | SVG writer | `svg.rs` | The only place that writes SVG text. Escapes text and font names. `write` moves the fill and stroke that every point of a trace repeats onto its `g.points` group (same pixels, about a third less text); `write_plotly_text` writes every style in full, as plotly.js does, for the tests (phase 3, D12). |
 | Numbers | `jsnum.rs`, `geom.rs`, `ticks.rs` | JavaScript number behaviour reproduced: `Number.prototype.toString`, V8's `Math.log`, `Math.exp` and `Math.pow` (fdlibm ports as V8 runs them, checked bit for bit against a Node 22 table from `tools/fdlibm_values.mjs`), `toFixed`, `toPrecision`, so ticks and labels match to the digit. `geom::AxisGeom` is the axis scale (`setScale`, `c2l`/`l2c`/`c2p` with the log clip), built from a domain and an optional free position; `ticks::Dtick` is the dtick in all its forms (number, months, log `L<f>`/`D1`/`D2`), and each `Tick` carries its text, font size and offset. |
 
@@ -275,6 +276,31 @@ drawing are the bar module's; histograms differ in drawing only in leaving
 zero-height bars blank (`shouldDisplayZeros`). Auto bin sizes go through
 V8's `Math.pow` (`jsnum`), so a figure like `hist_tiny` has bin sizes one
 ulp from the QuickJS goldens (listed in the axes test's `KNOWN`).
+
+**Colour scales and colour bars (phase 4, D4).** `defaults/colorscale.rs`
+ports colorscale/defaults.js (`cauto`, `cmin`/`cmax`/`cmid`,
+`autocolorscale`, named scales, `reversescale`, `showscale`, `coloraxis`)
+and colorbar/defaults.js, and gates what is not ported (reason `colorbar`).
+A scatter `marker.color` or `marker.line.color` and a bar `marker.color`
+that is an array of numbers (and nulls) on a scale is kept as numbers
+(`model::Scaled`, under the `colorscale` tag); the layout part coerces
+`layout.colorscale` and each `layout.coloraxis*` a trace names, shared in
+the order the traces first name them. In `plot::layout_figure`,
+`components/colorscale.rs` runs colorscale/calc.js (`calc_figure`) and
+turns each scaled array into the colours plotly.js draws (`resolve`:
+`makeColorScaleFunc`, d3 linear interpolation in RGB with clamping,
+`Color.defaultLine` for nulls and short arrays); the legend draws a bar on
+a scale in the colour at the middle of the scale and a scatter marker on a
+colour axis in black, as plotly.js does. `components/colorbar.rs` ports
+colorbar/draw.js (`drawColorBar` with its mock axis, title placement, fill
+gradient and outline, `positionCB` with the margin push); colour bars are
+margin pushers drawn after the legend, under the `colorbar` tag. As
+`Plotly.toImage` does, `plot::run` draws the colour bars once more after
+the margins settle (the snapshot's redraw function), and a margin change
+there replots. Histograms (D1) take a scale on `marker.color` through the
+same bar style defaults; `resolve` colours the whole array, the drawn bins
+take it by calcdata index after the end-bin trim (`mergeArray`), and an
+array shorter than the drawn bins is refused, as colour strings are.
 
 The two public entry points, `native::supply_defaults` and `native::render`,
 catch panics. Under `auto`, a native failure makes the fallback draw the

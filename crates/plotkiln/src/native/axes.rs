@@ -80,7 +80,7 @@ fn d3_round(x: f64, n: i32) -> f64 {
 }
 
 /// `String.prototype.trim` (WhiteSpace and LineTerminator).
-fn js_trim(s: &str) -> &str {
+pub(crate) fn js_trim(s: &str) -> &str {
     let ws = |c: char| {
         matches!(
             c,
@@ -106,7 +106,7 @@ fn js_trim(s: &str) -> &str {
 }
 
 /// `Lib.strTranslate(x, y)`: `''` when both are 0.
-fn str_translate(x: f64, y: f64) -> String {
+pub(crate) fn str_translate(x: f64, y: f64) -> String {
     if truthy(x) || truthy(y) {
         format!("translate({},{})", num(x), num(y))
     } else {
@@ -116,14 +116,14 @@ fn str_translate(x: f64, y: f64) -> String {
 
 /// `strTranslate` for a node attribute: `None` where plotly.js writes no
 /// transform.
-fn translate_attr(x: f64, y: f64) -> Option<(f64, f64)> {
+pub(crate) fn translate_attr(x: f64, y: f64) -> Option<(f64, f64)> {
     (truthy(x) || truthy(y)).then_some((x, y))
 }
 
 /// Port of src/components/drawing/index.js `crispRound` for a static plot
 /// (`toImage` sets `staticPlot`): the width itself, or `dflt` when it is
 /// missing or 0.
-fn crisp_round(w: Option<f64>, dflt: f64) -> f64 {
+pub(crate) fn crisp_round(w: Option<f64>, dflt: f64) -> f64 {
     match w {
         Some(v) if truthy(v) => v,
         _ => {
@@ -190,9 +190,9 @@ fn lw(ax: &Axis) -> f64 {
 // ---------------------------------------------------------------------------
 
 /// A 2D affine matrix `[a, b, c, d, e, f]` as `js/src/dom.js` keeps it.
-type Matrix = [f64; 6];
+pub(crate) type Matrix = [f64; 6];
 
-const IDENTITY: Matrix = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+pub(crate) const IDENTITY: Matrix = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
 
 /// `mul` in js/src/dom.js.
 fn mul(m: &Matrix, n: &Matrix) -> Matrix {
@@ -208,14 +208,14 @@ fn mul(m: &Matrix, n: &Matrix) -> Matrix {
 
 /// One function of an SVG `transform` list.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Op {
+pub(crate) enum Op {
     Translate(f64, f64),
     Rotate(f64, f64, f64),
 }
 
 /// `parseTransform` in js/src/dom.js for a transform built from `ops`
 /// (numbers survive `String(x)` and `Number(s)` unchanged).
-fn transform_matrix(ops: &[Op]) -> Matrix {
+pub(crate) fn transform_matrix(ops: &[Op]) -> Matrix {
     if ops.is_empty() {
         return IDENTITY;
     }
@@ -243,15 +243,15 @@ fn transform_matrix(ops: &[Op]) -> Matrix {
 
 /// A box as `emptyBox` / `addPoint` in js/src/dom.js build it.
 #[derive(Clone, Copy, Debug)]
-struct RawBox {
-    x1: f64,
-    y1: f64,
-    x2: f64,
-    y2: f64,
+pub(crate) struct RawBox {
+    pub x1: f64,
+    pub y1: f64,
+    pub x2: f64,
+    pub y2: f64,
 }
 
 impl RawBox {
-    fn empty() -> RawBox {
+    pub(crate) fn empty() -> RawBox {
         RawBox {
             x1: f64::INFINITY,
             y1: f64::INFINITY,
@@ -264,7 +264,7 @@ impl RawBox {
         !(self.x1 <= self.x2 && self.y1 <= self.y2)
     }
 
-    fn add_point(&mut self, x: f64, y: f64) {
+    pub(crate) fn add_point(&mut self, x: f64, y: f64) {
         if x < self.x1 {
             self.x1 = x;
         }
@@ -280,7 +280,7 @@ impl RawBox {
     }
 
     /// `addBox(b, o, m)`.
-    fn add_box(&mut self, o: &RawBox, m: &Matrix) {
+    pub(crate) fn add_box(&mut self, o: &RawBox, m: &Matrix) {
         if o.is_empty() {
             return;
         }
@@ -295,7 +295,7 @@ impl RawBox {
 
     /// `toRect`, then `Drawing.bBox`'s offsets from the reference point at
     /// (0, 0).
-    fn to_box(self) -> LabelBox {
+    pub(crate) fn to_box(self) -> LabelBox {
         if self.is_empty() {
             return LabelBox::ZERO;
         }
@@ -312,7 +312,14 @@ impl RawBox {
 
 /// `layoutText` + `textBox` in js/src/dom.js for a `<text>` with `x`, `y`
 /// and `text-anchor` attributes (`tspan.line` children at `x`, `y`).
-fn text_box(text: &Rich, font: &Font, m: &Measurer, x: f64, y: f64, anchor: &str) -> RawBox {
+pub(crate) fn text_box(
+    text: &Rich,
+    font: &Font,
+    m: &Measurer,
+    x: f64,
+    y: f64,
+    anchor: &str,
+) -> RawBox {
     let TBox { x1, y1, x2, y2 } = text.text_box(m, font, x, y, 0.0, anchor);
     RawBox { x1, y1, x2, y2 }
 }
@@ -345,7 +352,7 @@ impl LabelBox {
         height: 0.0,
     };
 
-    fn side(&self, side: &str) -> f64 {
+    pub(crate) fn side(&self, side: &str) -> f64 {
         match side {
             "left" => self.left,
             "right" => self.right,
@@ -356,7 +363,7 @@ impl LabelBox {
 }
 
 /// Port of src/lib/index.js `bBoxIntersect`.
-fn bbox_intersect(a: &LabelBox, b: &LabelBox, pad: f64) -> bool {
+pub(crate) fn bbox_intersect(a: &LabelBox, b: &LabelBox, pad: f64) -> bool {
     a.left <= b.right + pad
         && b.left <= a.right + pad
         && a.top <= b.bottom + pad
@@ -368,7 +375,7 @@ fn bbox_intersect(a: &LabelBox, b: &LabelBox, pad: f64) -> bool {
 /// drawing/index.js `bBox`, the single-child path; through the shim's
 /// `getBoundingClientRect` when there is a transform).
 #[allow(clippy::too_many_arguments)]
-fn group_bbox(
+pub(crate) fn group_bbox(
     text: &Rich,
     font: &Font,
     m: &Measurer,
@@ -406,7 +413,7 @@ fn group_bbox(
 
 /// Port of axes.js `clipEnds`: whether `l` lies more than 1 px inside both
 /// ends of the axis.
-fn clip_end(geom: &AxisGeom, l: f64) -> bool {
+pub(crate) fn clip_end(geom: &AxisGeom, l: f64) -> bool {
     let p = l2p(geom, l);
     p > 1.0 && p < geom.length - 1.0
 }
@@ -481,10 +488,34 @@ fn tick_path(ax: &Axis, shift: f64, sgn: f64) -> String {
 // Tick labels
 // ---------------------------------------------------------------------------
 
+/// The axis settings `makeLabelFns` reads (with plotly.js's deleted
+/// attributes as `None`), so the colour bar's mock axis can use it too.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct LabelAxis {
+    /// `'x'` or `'y'`.
+    pub letter: char,
+    /// `ax.side`.
+    pub side: &'static str,
+    /// `ax.ticks`.
+    pub ticks: TickSide,
+    /// `ax.ticklen`.
+    pub ticklen: Option<f64>,
+    /// `ax.showticklabels`.
+    pub showticklabels: bool,
+    /// `ax.showline`.
+    pub showline: bool,
+    /// `ax.tickfont.size`.
+    pub tickfont_size: f64,
+    /// `ax.linewidth`.
+    pub linewidth: Option<f64>,
+    /// `ax.tickangle` (`None` for `'auto'`).
+    pub tickangle: Option<f64>,
+}
+
 /// Port of axes.js `makeLabelFns` for `ticklabelposition: 'outside'`
 /// (no `angle` argument, as `drawOne` calls it).
 #[derive(Clone, Copy, Debug)]
-struct LabelFns {
+pub(crate) struct LabelFns {
     letter: char,
     shift: f64,
     x0: f64,
@@ -497,9 +528,27 @@ struct LabelFns {
 
 impl LabelFns {
     fn new(ax: &Axis, shift: f64) -> LabelFns {
+        LabelFns::from_parts(
+            &LabelAxis {
+                letter: ax.letter,
+                side: side(ax),
+                ticks: ax.ticks,
+                ticklen: ticklen(ax),
+                showticklabels: ax.showticklabels,
+                showline: ax.showline,
+                tickfont_size: ax.tickfont.size,
+                linewidth: linewidth(ax),
+                tickangle: ax.tickangle,
+            },
+            shift,
+        )
+    }
+
+    /// `makeLabelFns` for the axis settings `ax`.
+    pub(crate) fn from_parts(ax: &LabelAxis, shift: f64) -> LabelFns {
         let labels_over_ticks = ax.ticks == TickSide::Outside;
         let tick_len = if labels_over_ticks {
-            ticklen(ax).unwrap_or(f64::NAN)
+            ax.ticklen.unwrap_or(f64::NAN)
         } else {
             0.0
         };
@@ -509,11 +558,11 @@ impl LabelFns {
             label_standoff += tick_len;
         }
         if ax.showticklabels && (labels_over_ticks || ax.showline) {
-            label_standoff += 0.2 * ax.tickfont.size;
+            label_standoff += 0.2 * ax.tickfont_size;
         }
-        label_standoff += or(linewidth(ax), 1.0) / 2.0 * 1.0;
+        label_standoff += or(ax.linewidth, 1.0) / 2.0 * 1.0;
 
-        let side = side(ax);
+        let side = ax.side;
         let tickangle = ax.tickangle.unwrap_or(f64::NAN);
         let mut x_q = 0.0;
         if ax.letter == 'x' {
@@ -570,7 +619,7 @@ impl LabelFns {
     }
 
     /// `xFn(d)` for a label of `d.fontSize` `font_size` and `d.dx` `dx`.
-    fn x(&self, font_size: f64, dx: f64) -> f64 {
+    pub(crate) fn x(&self, font_size: f64, dx: f64) -> f64 {
         if self.letter == 'x' {
             dx + self.x0 + self.x_q * font_size
         } else {
@@ -579,7 +628,7 @@ impl LabelFns {
     }
 
     /// `yFn(d)` for a label of `d.fontSize` `font_size` and `d.dy` `dy`.
-    fn y(&self, font_size: f64, dy: f64) -> f64 {
+    pub(crate) fn y(&self, font_size: f64, dy: f64) -> f64 {
         if self.letter == 'x' {
             dy + self.y0 + font_size * self.ff
         } else {
@@ -588,7 +637,7 @@ impl LabelFns {
     }
 
     /// `anchorFn(d, a)`; `None` is a non-numeric angle (`'auto'`).
-    fn anchor(&self, a: Option<f64>) -> &'static str {
+    pub(crate) fn anchor(&self, a: Option<f64>) -> &'static str {
         if self.letter == 'x' {
             match a {
                 Some(a) if !(a == 0.0 || a == 180.0 || a.is_nan()) => {

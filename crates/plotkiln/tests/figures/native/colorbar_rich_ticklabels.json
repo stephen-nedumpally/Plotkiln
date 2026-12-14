@@ -1,0 +1,1 @@
+{"data": [{"type": "scatter", "mode": "markers", "x": [1, 2, 3, 4], "y": [2, 5, 3, 6], "marker": {"color": [1, 2, 3, 4], "showscale": true, "colorbar": {"tickmode": "array", "tickvals": [1, 2.5, 4], "ticktext": ["<b>low</b>", "x<sup>2</sup>", "<i>high</i>"], "title": {"text": "plain"}}}}], "layout": {"width": 600, "height": 420}}

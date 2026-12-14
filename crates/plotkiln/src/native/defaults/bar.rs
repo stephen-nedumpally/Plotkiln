@@ -10,7 +10,9 @@
 
 use serde_json::Value;
 
+use super::colorscale;
 use super::grouping::AlignmentGroups;
+use super::layout::Globals;
 use super::scatter::{
     error_bar_defaults, has_colorscale, period_defaults, xy_defaults, zorder_defaults, XyIn,
 };
@@ -18,6 +20,7 @@ use super::trace::{Common, TraceOut};
 use super::{fail, js_str, num, truthy, Co, Gate, Gated};
 use crate::native::coerce::{is_numeric, js_to_number};
 use crate::native::color;
+use crate::native::components::colorscale::Scaled;
 use crate::native::jsnum::js_string;
 use crate::native::model::{
     AxisType, Bar, BarLayout, BarMode, Column, Orientation, PerPoint, Trace, Visible,
@@ -40,6 +43,7 @@ pub(super) struct BarDefaults {
     offset: Option<f64>,
     alignmentgroup: String,
     offsetgroup: String,
+    marker_scale: Option<Scaled>,
 }
 
 impl BarDefaults {
@@ -69,6 +73,8 @@ impl BarDefaults {
             offsetgroup: self.offsetgroup,
             offset_index: 0,
             n_offset_groups: 0,
+            marker_scale: self.marker_scale.map(Box::new),
+            legend_color: None,
         }
     }
 }
@@ -163,20 +169,32 @@ pub(super) struct StyleIn {
     pub(super) lwidth: Value,
     /// `marker.opacity`.
     pub(super) mopacity: Value,
+    /// The colour scale on `marker.color` (phase 4, D4), when
+    /// `hasColorscale(traceIn, 'marker')`.
+    pub(super) marker_scale: Option<Scaled>,
 }
 
 /// Port of src/traces/bar/style_defaults.js (bar and histogram) and
-/// `Lib.coercePattern`, refusing what is not drawn with `code`.
+/// `Lib.coercePattern`, refusing what is not drawn with `code`. A colour
+/// scale on `marker.color` goes through [`colorscale::trace_scale`] with
+/// `len` (phase 4, D4; the histogram passes 0, as its bins are known only
+/// after calc).
 pub(super) fn style_defaults(
     gate: &mut Gate,
     co: &Co,
     default_color: &str,
+    len: usize,
     code: &'static str,
+    globals: &Globals,
 ) -> Gated<StyleIn> {
     let mcolor = co.coerce(gate, "marker.color", Some(Value::from(default_color)));
-    if has_colorscale(co, "marker") {
-        return fail(code, co.path("marker.color"));
-    }
+    let marker_scale = if has_colorscale(co, "marker") {
+        Some(colorscale::trace_scale(
+            gate, co, "marker.", &mcolor, len, code, globals,
+        )?)
+    } else {
+        None
+    };
     let lcolor = co.coerce(
         gate,
         "marker.line.color",
@@ -210,6 +228,7 @@ pub(super) fn style_defaults(
         lcolor,
         lwidth,
         mopacity,
+        marker_scale,
     })
 }
 
@@ -220,6 +239,7 @@ pub(super) fn bar_defaults<'a>(
     co: &Co<'a>,
     default_color: &str,
     visible: Visible,
+    globals: &Globals,
 ) -> Gated<(XyIn<'a>, Option<BarDefaults>)> {
     let (xy_in, xy) = xy_defaults(gate, co)?;
     let len = xy.len;
@@ -257,8 +277,11 @@ pub(super) fn bar_defaults<'a>(
     let width = scalar("width")?;
 
     text_defaults(gate, co, reason::BAR_FEATURE)?;
-    let st = style_defaults(gate, co, default_color, reason::BAR_FEATURE)?;
+    let st = style_defaults(gate, co, default_color, len, reason::BAR_FEATURE, globals)?;
+    let marker_scale = st.marker_scale;
     let marker_color = match &st.mcolor {
+        // calc fills in the colours (`colorscale::resolve`)
+        _ if marker_scale.is_some() => PerPoint::Array(vec![color::DEFAULT_LINE.to_string(); len]),
         Value::Array(a) => {
             // A legend-only trace has no calcdata: its swatch would read
             // the array as one colour. Short arrays leave bars with the
@@ -302,6 +325,7 @@ pub(super) fn bar_defaults<'a>(
             offset,
             alignmentgroup,
             offsetgroup,
+            marker_scale,
         }),
     ))
 }

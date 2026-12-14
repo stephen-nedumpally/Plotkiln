@@ -23,6 +23,8 @@ Tables written (attribute paths are dotted, e.g. `marker.line.width`):
 - Bar:            traces.bar.attributes (phase 3, D7)
 - BarLayout:      traces.bar.layoutAttributes (barmode, bargap, ...)
 - Histogram:      traces.histogram.attributes (phase 4, D1)
+- ColorAxis:      layout.layoutAttributes.coloraxis, with its colorbar
+                  (phase 4, D4)
 
 Component arrays inside a table (rangebreaks, tickformatstops, ...) are
 skipped. Output is deterministic: tables sorted by path, numbers and strings
@@ -256,6 +258,7 @@ def build_tables(schema):
     bar = flatten(schema["traces"]["bar"]["attributes"], "", {})
     bar_layout = flatten(schema["traces"]["bar"]["layoutAttributes"], "", {})
     histogram = flatten(schema["traces"]["histogram"]["attributes"], "", {})
+    coloraxis = flatten(la["coloraxis"], "", {})
     return [
         ("LAYOUT", "Layout", layout),
         ("CARTESIAN_AXIS", "CartesianAxis", axis),
@@ -264,6 +267,7 @@ def build_tables(schema):
         ("BAR", "Bar", bar),
         ("BAR_LAYOUT", "BarLayout", bar_layout),
         ("HISTOGRAM", "Histogram", histogram),
+        ("COLOR_AXIS", "ColorAxis", coloraxis),
     ]
 
 
@@ -284,7 +288,8 @@ PRELUDE = r'''//! Static attribute metadata for the native renderer: `valType`, 
 //! ({n_layout}), the cartesian axis (x plus the y-only leaves, {n_axis}),
 //! `layout.legend` ({n_legend}), `traces.scatter.attributes` ({n_scatter}),
 //! `traces.bar.attributes` ({n_bar}), `traces.bar.layoutAttributes`
-//! ({n_bar_layout}) and `traces.histogram.attributes` ({n_histogram}).
+//! ({n_bar_layout}), `traces.histogram.attributes` ({n_histogram}) and
+//! `layout.coloraxis` ({n_color_axis}).
 //! Nested objects are flattened to dotted paths (`marker.line.width`).
 #![cfg_attr(rustfmt, rustfmt::skip)]
 
@@ -312,6 +317,9 @@ pub enum Table {{
     BarLayout,
     /// A histogram trace.
     Histogram,
+    /// A colour axis (`layout.coloraxis`, `layout.coloraxis2`, ...), with
+    /// its `colorbar`.
+    ColorAxis,
 }}
 
 /// The `valType` of an attribute (plotly.js `lib/coerce.js` `valObjectMeta`).
@@ -456,6 +464,7 @@ pub fn table(table: Table) -> &'static [Attr] {{
         Table::Bar => BAR,
         Table::BarLayout => BAR_LAYOUT,
         Table::Histogram => HISTOGRAM,
+        Table::ColorAxis => COLOR_AXIS,
     }}
 }}
 
@@ -486,6 +495,7 @@ def render(schema_bytes, source):
             n_bar=sizes["Bar"],
             n_bar_layout=sizes["BarLayout"],
             n_histogram=sizes["Histogram"],
+            n_color_axis=sizes["ColorAxis"],
         )
     ]
     for const, name, t in tables:

@@ -54,6 +54,12 @@ pub enum Tag {
     /// Histogram traces (phase 4, D1); a histogram also records [`Tag::Bar`],
     /// whose drawing it uses.
     Histogram,
+    /// A trace coloured by a colour scale: `marker.color` or
+    /// `marker.line.color` given as numbers, with its own scale or a
+    /// colour axis (phase 4, D4).
+    Colorscale,
+    /// A colour bar is drawn (`showscale`, phase 4, D4).
+    Colorbar,
 }
 
 impl Tag {
@@ -71,6 +77,8 @@ impl Tag {
         Tag::LegendPosition,
         Tag::LogAxis,
         Tag::Histogram,
+        Tag::Colorscale,
+        Tag::Colorbar,
     ];
 
     /// The stable name.
@@ -87,6 +95,8 @@ impl Tag {
             Tag::LegendPosition => "legend_position",
             Tag::LogAxis => "log_axis",
             Tag::Histogram => "histogram",
+            Tag::Colorscale => "colorscale",
+            Tag::Colorbar => "colorbar",
         }
     }
 
@@ -125,6 +135,8 @@ pub const TAGS: &[Tag] = &[
     Tag::LegendPosition,
     Tag::LogAxis,
     Tag::Histogram,
+    Tag::Colorscale,
+    Tag::Colorbar,
 ];
 
 // `TagSet` has one bit per tag.

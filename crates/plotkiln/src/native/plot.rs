@@ -10,8 +10,8 @@
 //! (every `autoMargin` call only records its push):
 //!
 //! 1. `marginPushers`: clear the allowed ids, draw the legend (which
-//!    measures it and records its push), allow the axis pushes, and
-//!    `doAutoMargin`.
+//!    measures it and records its push) and the colour bars (each records
+//!    its push), allow the axis pushes, and `doAutoMargin`.
 //! 2. `marginPushersAgain`: the same again if the margins moved by more
 //!    than 1 px.
 //! 3. `positionAndAutorange`: autorange both axes on the current plot size.
@@ -25,6 +25,10 @@
 //!    `3 * (1 + pushes)` times; at the cap plotly.js keeps the old margins.
 //!
 //! What a pass drew stays drawn, so the output is the last pass's drawing.
+//!
+//! `Plotly.toImage` then runs the snapshot's redraw function, which draws
+//! the colour bars again at the final size; each colour bar's push now runs
+//! `doAutoMargin`, and a margin change replots (see [`run`]).
 
 use std::sync::Arc;
 
@@ -34,7 +38,8 @@ use crate::native::axes::{self, AxisLayout, AxisNodes, Redraw};
 use crate::native::bar;
 use crate::native::calc::{self, Calc, CalcState};
 use crate::native::color;
-use crate::native::draw::{Clip, Defs, Document, Group, Node, Rect, Style};
+use crate::native::components::{colorbar, colorscale};
+use crate::native::draw::{Clip, Defs, Document, Group, LinearGradient, Node, Rect, Style};
 use crate::native::geom::Size;
 use crate::native::legend;
 use crate::native::margins::{self, AutoMargin, Opts};
@@ -60,6 +65,13 @@ fn axis_margin_id(letter: char) -> &'static str {
 struct LegendDrawn {
     node: Node,
     clips: Vec<Clip>,
+}
+
+/// What `marginPushers` drew: the legend and the colour bars (phase 4,
+/// D4), each bar's group and gradient.
+struct PushersDrawn {
+    legend: Option<LegendDrawn>,
+    color_bars: Vec<(Node, LinearGradient)>,
 }
 
 /// What the steps after calc read (plotly.js keeps it all on `gd`): the
@@ -93,12 +105,13 @@ pub struct AxesDrawn<'a> {
 /// pass), which margin pushers that size themselves on an axis read.
 fn margin_pushers(
     ctx: PlotCtx,
+    bars: &[colorbar::BarSpec],
     axes: Option<AxesDrawn>,
     am: &mut AutoMargin,
     size: &mut Size,
-) -> Result<Option<LegendDrawn>, NotEligible> {
+) -> Result<PushersDrawn, NotEligible> {
     let fig = ctx.fig;
-    // No margin pusher reads the axes yet (colour bars will).
+    // No margin pusher reads the axes yet (a colour bar draws its own).
     let _ = axes;
     am.clear_ids();
     // subroutines.drawMarginPushers -> Legend.draw
@@ -123,6 +136,14 @@ fn margin_pushers(
             None
         }
     };
+    // subroutines.drawMarginPushers -> Colorbar.draw (after the legend;
+    // rangeselector, sliders and updatemenus are refused by the gate)
+    let mut color_bars = Vec::with_capacity(bars.len());
+    for b in bars {
+        let d = colorbar::draw(b, fig, size, ctx.m)?;
+        am.set(fig, &b.id, Some(d.push));
+        color_bars.push((d.node, d.gradient));
+    }
     // Axes.allowAutoMargin
     for ax in [&fig.xaxis, &fig.yaxis] {
         if !ax.automargin.is_empty() {
@@ -130,13 +151,17 @@ fn margin_pushers(
         }
     }
     *size = am.solve(fig);
-    Ok(drawn)
+    Ok(PushersDrawn {
+        legend: drawn,
+        color_bars,
+    })
 }
 
 /// Everything one pass drew.
 struct Pass {
     size: Size,
     legend: Option<LegendDrawn>,
+    color_bars: Vec<(Node, LinearGradient)>,
     /// The axes as `drawAxes` laid them out.
     xl: AxisLayout,
     /// See `xl`.
@@ -219,53 +244,70 @@ fn draw_layers(ctx: PlotCtx, axes: AxesDrawn) -> Vec<Node> {
     layers
 }
 
-/// Runs `_doPlot` until the margins settle and returns the last pass.
-fn run(ctx: PlotCtx) -> Result<Pass, NotEligible> {
+/// What `_doPlot` passes leave in `gd._fullLayout` for the next one.
+struct PlotState {
+    am: AutoMargin,
+    /// `fullLayout._size`.
+    size: Size,
+    prev_angles: (Option<f64>, Option<f64>),
+    /// `ax.range` as each pass leaves it (doAutoRange writes it back).
+    ranges: ([f64; 2], [f64; 2]),
+}
+
+/// Runs `_doPlot` from `st.size` until the margins settle and returns the
+/// last pass; `st.size` is left as the last `doAutoMargin` set it.
+fn do_plot(
+    ctx: PlotCtx,
+    bars: &[colorbar::BarSpec],
+    st: &mut PlotState,
+    mut last: Option<Pass>,
+) -> Result<Pass, NotEligible> {
     let (fig, calcs, m) = (ctx.fig, ctx.calcs, ctx.m);
     let xext = calc::shown_extremes(fig, calcs, 'x');
     let yext = calc::shown_extremes(fig, calcs, 'y');
-
-    let mut am = AutoMargin::new();
-    let mut size = margins::init(fig);
-    let mut prev_angles: (Option<f64>, Option<f64>) = (None, None);
-    // `ax.range` as each pass leaves it (doAutoRange writes it back).
-    let mut ranges = (fig.xaxis.range, fig.yaxis.range);
-    let mut last: Option<Pass> = None;
+    let PlotState {
+        am,
+        size,
+        prev_angles,
+        ranges,
+    } = st;
     loop {
-        let old = size;
+        let old = *size;
         let prev = last.as_ref().map(|p| AxesDrawn { x: &p.xl, y: &p.yl });
         // 1, 2: marginPushers, marginPushersAgain
-        let mut legend = margin_pushers(ctx, prev, &mut am, &mut size)?;
-        if margins::did_margin_change(&old, &size) {
-            legend = margin_pushers(ctx, prev, &mut am, &mut size)?;
+        let mut pushers = margin_pushers(ctx, bars, prev, am, size)?;
+        if margins::did_margin_change(&old, size) {
+            pushers = margin_pushers(ctx, bars, prev, am, size)?;
         }
+        let PushersDrawn { legend, color_bars } = pushers;
         // 3: positionAndAutorange
         let xr = autorange::autorange_from(&fig.xaxis, &xext, size.w, ranges.0);
         let yr = autorange::autorange_from(&fig.yaxis, &yext, size.h, ranges.1);
-        ranges = (xr, yr);
+        *ranges = (xr, yr);
         // 4: layoutStyles
-        size = am.solve(fig);
-        let title = axes::figure_title(fig, &size, m);
+        *size = am.solve(fig);
+        let title = axes::figure_title(fig, size, m);
         // 5: drawAxes, x then y, each recording its push
         let from_automargin = am.redraws > 0;
         let redraw = |prev| Redraw {
             prev_tick_angle: prev,
             from_automargin,
         };
-        let xl = axes::layout_redraw(&fig.xaxis, xr, &size, fig, m, redraw(prev_angles.0))?;
+        let xl = axes::layout_redraw(&fig.xaxis, xr, size, fig, m, redraw(prev_angles.0))?;
         let xpush = axes::push_full(&fig.xaxis, &xl);
         am.set(fig, axis_margin_id('x'), xpush.map(Opts::from));
-        let yl = axes::layout_redraw(&fig.yaxis, yr, &size, fig, m, redraw(prev_angles.1))?;
+        let yl = axes::layout_redraw(&fig.yaxis, yr, size, fig, m, redraw(prev_angles.1))?;
         let ypush = axes::push_full(&fig.yaxis, &yl);
         am.set(fig, axis_margin_id('y'), ypush.map(Opts::from));
-        prev_angles = (Some(xl.tick_angle), Some(yl.tick_angle));
-        let xn = axes::draw(&fig.xaxis, &xl, fig, &size, m);
-        let yn = axes::draw(&fig.yaxis, &yl, fig, &size, m);
+        *prev_angles = (Some(xl.tick_angle), Some(yl.tick_angle));
+        let xn = axes::draw(&fig.xaxis, &xl, fig, size, m);
+        let yn = axes::draw(&fig.yaxis, &yl, fig, size, m);
         // 6: drawData
         let layers = draw_layers(ctx, AxesDrawn { x: &xl, y: &yl });
         let pass = Pass {
-            size,
+            size: *size,
             legend,
+            color_bars,
             xl,
             yl,
             xn,
@@ -275,17 +317,58 @@ fn run(ctx: PlotCtx) -> Result<Pass, NotEligible> {
         };
         // 7: doAutoMargin, no longer replotting
         let new = am.solve(fig);
-        if margins::did_margin_change(&size, &new) {
+        if margins::did_margin_change(size, &new) {
             am.redraws += 1;
             if am.redraws < am.max_redraws() {
-                size = new;
+                *size = new;
                 last = Some(pass);
                 continue;
             }
             // 'Too many auto-margin redraws': _size goes back to `size`.
+            return Ok(pass);
         }
+        *size = new;
         return Ok(pass);
     }
+}
+
+/// Renders the figure as `Plotly.toImage` does (src/plot_api/to_image.js):
+/// `newPlot`, which runs `_doPlot` until the margins settle, then the
+/// snapshot's redraw function (`helpers.getRedrawFunc`), which draws the
+/// colour bars once more at the final plot size. No longer replotting,
+/// each colour bar's `autoMargin` runs `doAutoMargin`, which replots if
+/// the margins moved.
+fn run(ctx: PlotCtx, bars: &[colorbar::BarSpec]) -> Result<Pass, NotEligible> {
+    let fig = ctx.fig;
+    let mut st = PlotState {
+        am: AutoMargin::new(),
+        size: margins::init(fig),
+        prev_angles: (None, None),
+        ranges: (fig.xaxis.range, fig.yaxis.range),
+    };
+    let mut pass = do_plot(ctx, bars, &mut st, None)?;
+    // Every redraw's afterplot took one off `_redrawFromAutoMarginCount`.
+    st.am.redraws = 0;
+    for (i, b) in bars.iter().enumerate() {
+        let d = colorbar::draw(b, fig, &st.size, ctx.m)?;
+        st.am.set(fig, &b.id, Some(d.push));
+        pass.color_bars[i] = (d.node, d.gradient);
+        let new = st.am.solve(fig);
+        if margins::did_margin_change(&st.size, &new) {
+            st.am.redraws += 1;
+            if st.am.redraws < st.am.max_redraws() {
+                st.size = new;
+                // The replot draws every colour bar again; the redraw goes
+                // on with the bars after this one.
+                pass = do_plot(ctx, bars, &mut st, Some(pass))?;
+                st.am.redraws = 0;
+            }
+            // Otherwise 'Too many auto-margin redraws': `_size` stays.
+        } else {
+            st.size = new;
+        }
+    }
+    Ok(pass)
 }
 
 /// `noNeedForBg` in subroutines.js `lsInner`.
@@ -299,6 +382,12 @@ fn needs_plot_bg(fig: &FullFigure) -> bool {
 /// tree in plotly.js's layer order.
 pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, Failure> {
     let m = Measurer::new(fonts.clone());
+    // The colour scales' calc (colorscale/calc.js from each trace's calc)
+    // and the colours it gives the points (phase 4, D4).
+    let scales = colorscale::calc_figure(fig);
+    let with_colors = colorscale::resolve(fig, &scales);
+    let fig = with_colors.as_ref().unwrap_or(fig);
+    let bars = colorbar::bars(fig, &scales);
     let out = calc::try_calc_figure(fig)?;
     // `ax._minDtick` / `ax._forceTick0` from bar cross-trace calc, read by
     // prepTicks.
@@ -310,7 +399,7 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, F
         state: &out.state,
         m: &m,
     };
-    let p = run(ctx).map_err(Failure::NotEligible)?;
+    let p = run(ctx, &bars).map_err(Failure::NotEligible)?;
     let gs = p.size;
 
     let plot_clip = format!("clip{LAYOUT_UID}xyplot");
@@ -387,6 +476,11 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, F
         clips.extend(l.clips);
         info.push(l.node);
     }
+    let mut gradients = Vec::with_capacity(p.color_bars.len());
+    for (node, gradient) in p.color_bars {
+        info.push(node);
+        gradients.push(gradient);
+    }
     // `figure_title` gives the whole `g.g-gtitle`; plotly.js keeps an
     // empty one when there is no title.
     info.push(
@@ -401,10 +495,7 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, F
         width: fig.width,
         height: fig.height,
         paper_bgcolor: fig.paper_bgcolor.clone(),
-        defs: Defs {
-            clips,
-            gradients: Vec::new(),
-        },
+        defs: Defs { clips, gradients },
         children,
     })
 }

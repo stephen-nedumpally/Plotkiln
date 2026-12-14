@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "orientation": "h", "y": ["p", "q", "r"], "x": [3, 6, 2], "marker": {"color": [3, 6, 2], "colorscale": "Greens", "showscale": true, "colorbar": {"orientation": "h", "y": -0.3, "yanchor": "top"}}}], "layout": {"width": 600, "height": 420}}

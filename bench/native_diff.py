@@ -36,6 +36,16 @@ and compares the anchors (phase-2 plan, decision 3):
            Not compared with --candidate fallback, where the reference
            would be the candidate itself
 
+  colorbars (phase 4, D4) every colour bar in document order: the group's
+           translate, the box (rect.cbbg), the fill rect (with its
+           group's translate) and the outline, the gradient's direction
+           and stops, the tick labels (as for axis ticks) and the title
+  colors   (phase 4, D4) the colour of every point of a trace with a
+           colour scale (marker fill, and marker line stroke when that is
+           scaled), as r,g,b,a; traces are matched to the document order of
+           the trace groups by trace layer (bars, then scatter), then data
+           order, and figures where that does not line up are skipped
+
 Strings must match exactly; numbers within --tol px (default 0.5);
 geometry within --geom-tol px.
 
@@ -76,7 +86,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_FIGURES = os.path.join(ROOT, "crates", "plotkiln", "tests", "figures", "native")
 BINARY = os.path.join(ROOT, "target", "release", "plotkiln")
 SVG_NS = "{http://www.w3.org/2000/svg}"
-CATEGORIES = ["plot", "ticks", "titles", "legend", "traces", "layers", "geometry", "axes"]
+CATEGORIES = ["plot", "ticks", "titles", "legend", "traces", "layers", "geometry", "axes",
+              "colorbars", "colors"]
 # per trace, at most this many paths of each kind are compared (the inspect
 # dump keeps the same number, MAX_POINTS in js/src/entry.js)
 MAX_PATHS = 2000
@@ -399,6 +410,228 @@ def anchors_from_svg(svg):
     return out
 
 
+# ---- colours and colour bars (phase 4, D4) -------------------------------
+
+HEX_RE = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+RGB_RE = re.compile(r"^rgba?\(([^)]*)\)$")
+
+
+def norm_color(c, opacity=None):
+    """A CSS colour ('#444', 'rgb(1, 2, 3)', 'rgba(1,2,3,0.5)') as
+    "r,g,b,a", with `opacity` (a fill-opacity) taking the place of alpha
+    when given. Anything else is returned as it is."""
+    if c is None:
+        return None
+    c = c.strip()
+    rgb, a = None, 1.0
+    m = HEX_RE.match(c)
+    if m:
+        h = m.group(1)
+        if len(h) == 3:
+            h = "".join(x * 2 for x in h)
+        rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    m = RGB_RE.match(c)
+    if m:
+        parts = [x.strip() for x in m.group(1).split(",")]
+        rgb = [round(float(x)) for x in parts[:3]]
+        if len(parts) > 3:
+            a = float(parts[3])
+    if rgb is None:
+        return c
+    if opacity is not None:
+        a = opacity
+    return "%d,%d,%d,%s" % (rgb[0], rgb[1], rgb[2], round(a, 4))
+
+
+def style_of(el, key, up=()):
+    """A style property of `el`, else of the nearest element of `up` (its
+    ancestors, nearest first) that sets it: the native SVG may set a style
+    the points share on their group."""
+    for e in (el,) + tuple(up):
+        m = re.search(r"(?:^|;)\s*%s:\s*([^;]+)" % re.escape(key), e.get("style") or "")
+        if m:
+            return m.group(1).strip()
+    return None
+
+
+def walk_up(el, up=()):
+    """Like walk, with each element's ancestors, nearest first."""
+    yield el, up
+    for c in el:
+        yield from walk_up(c, (el,) + up)
+
+
+def put_rect(out, prefix, tm, r):
+    """A rect's x, y, width and height, with the translate `tm` added."""
+    if r is None:
+        return
+    out[prefix + "/x"] = tm[4] + num(r.get("x"))
+    out[prefix + "/y"] = tm[5] + num(r.get("y"))
+    out[prefix + "/w"] = num(r.get("width"))
+    out[prefix + "/h"] = num(r.get("height"))
+
+
+def put_gradient(out, prefix, g):
+    if g is None:
+        return
+    out[prefix + "/dir"] = " ".join(str(g.get(k)) for k in ("x1", "y1", "x2", "y2"))
+    put_list(out, prefix + "/stops", [
+        {"offset": s.get("offset"), "color": norm_color(s.get("color"), num(s.get("opacity"), 1.0))}
+        for s in g.get("stops") or []])
+
+
+# trace layers in drawing order, for matching traces to their groups, and
+# the class each trace type's group carries
+LAYER_RANK = {"bar": 0, "histogram": 0, "scatter": 1}
+GROUP_TYPE = {"bar": "bars", "histogram": "bars", "scatter": "scatter"}
+
+
+def drawn_order(d):
+    """fullData indices in the document order of their trace groups, or
+    None when that cannot be matched."""
+    traces = d.get("traces") or []
+    calcs = d.get("calcdata") or []
+    idx = []
+    for i, t in enumerate(traces):
+        if t.get("visible") is not True or t.get("type") not in LAYER_RANK:
+            continue
+        cd = calcs[i] if i < len(calcs) else None
+        if not cd or not (cd.get("points") or []):
+            continue
+        idx.append(i)
+    idx.sort(key=lambda i: (LAYER_RANK[traces[i]["type"]], i))
+    drawn = d.get("drawn_traces") or []
+    if len(idx) != len(drawn) or any(GROUP_TYPE[traces[i]["type"]] != t.get("type") for i, t in zip(idx, drawn)):
+        return None
+    return idx
+
+
+def colors_from_inspect(d):
+    out = {}
+    scales = d.get("colorscales") or []
+    order = drawn_order(d)
+    if order is None or not any(scales):
+        return out
+    traces = d.get("traces") or []
+    for g, i in enumerate(order):
+        sc = scales[i] if i < len(scales) else None
+        if not sc:
+            continue
+        t = traces[i]
+        # the dump's per-point colours, in calcdata order
+        n = max(len(sc.get("mcc") or []), len(sc.get("mlcc") or []))
+        keep = list(range(n))
+        if t["type"] == "scatter":
+            if "markers" not in (t.get("mode") or ""):
+                continue
+            # Drawing.translatePoints removes markers off numeric positions
+            pts = (d["calcdata"][i] or {}).get("points") or []
+
+            def numeric(v):
+                return isinstance(v, (int, float)) and not isinstance(v, bool)
+            keep = [j for j in keep if j < len(pts) and numeric(pts[j].get("x")) and numeric(pts[j].get("y"))]
+        keep = keep[:MAX_PATHS]
+        if sc.get("marker"):
+            put_list(out, "colors/%d/fill" % g, [{"c": norm_color(sc["mcc"][j])} for j in keep])
+        if sc.get("marker_line"):
+            put_list(out, "colors/%d/stroke" % g, [{"c": norm_color(sc["mlcc"][j])} for j in keep])
+    return out
+
+
+def colors_from_svg(svg, expected):
+    """Point colours of the trace groups that `expected` has colours for."""
+    root = ET.fromstring(svg)
+    out = {}
+    groups = [e for e, _ in find(root, "g", "trace")]
+    for k in expected:
+        m = re.match(r"^colors/(\d+)/(fill|stroke)/count$", k)
+        if not m:
+            continue
+        g, kind = int(m.group(1)), m.group(2)
+        if g >= len(groups):
+            continue
+        items = []
+        for x, up in walk_up(groups[g]):
+            if "point" not in classes(x):
+                continue
+            if tag(x) == "path":
+                paths = [(x, up)]
+            elif tag(x) == "g":
+                paths = [(y, yup + up) for y, yup in walk_up(x) if tag(y) == "path"]
+            else:
+                continue
+            for p, pu in paths:
+                c = style_of(p, kind, pu)
+                items.append({"c": norm_color(c, num(style_of(p, kind + "-opacity", pu), 1.0))})
+        put_list(out, "colors/%d/%s" % (g, kind), items[:MAX_PATHS])
+    return out
+
+
+def colorbars_from_inspect(d):
+    out = {}
+    bars = d.get("colorbars") or []
+    if not bars:
+        return out
+    out["colorbars/count"] = len(bars)
+    for i, cb in enumerate(bars):
+        p = "colorbars/%d" % i
+        tm = parse_transform(cb.get("transform"))
+        out[p + "/x"], out[p + "/y"] = tm[4], tm[5]
+        put_rect(out, p + "/box", IDENTITY, cb.get("bg"))
+        put_rect(out, p + "/fill", parse_transform(cb.get("fills_transform")), cb.get("fill"))
+        put_rect(out, p + "/outline", IDENTITY, cb.get("outline"))
+        put_gradient(out, p + "/gradient", cb.get("gradient"))
+        put_list(out, p + "/ticks", [text_anchor(t, t.get("group_transform"))
+                                     for t in cb.get("ticklabels") or []])
+        if cb.get("title"):
+            for k, v in text_anchor(cb["title"]).items():
+                out[p + "/title/" + k] = v
+    return out
+
+
+def colorbars_from_svg(svg):
+    root = ET.fromstring(svg)
+    out = {}
+    bars = [e for e, _ in find(root, "g", "colorbar")]
+    if not bars:
+        return out
+    grads = {e.get("id"): e for e, _ in walk(root) if tag(e) == "linearGradient"}
+    out["colorbars/count"] = len(bars)
+    for i, g in enumerate(bars):
+        p = "colorbars/%d" % i
+        tm = parse_transform(g.get("transform"))
+        out[p + "/x"], out[p + "/y"] = tm[4], tm[5]
+        kids = [x for x in g]
+        bg = next((x for x in kids if tag(x) == "rect" and "cbbg" in classes(x)), None)
+        put_rect(out, p + "/box", IDENTITY, bg)
+        fills = next((x for x in kids if tag(x) == "g" and "cbfills" in classes(x)), None)
+        fill = next((x for x, _ in walk(fills) if tag(x) == "rect" and "cbfill" in classes(x)), None) \
+            if fills is not None else None
+        put_rect(out, p + "/fill", parse_transform(fills.get("transform") if fills is not None else None), fill)
+        outline = next((x for x in kids if tag(x) == "rect" and "cboutline" in classes(x)), None)
+        put_rect(out, p + "/outline", IDENTITY, outline)
+        if fill is not None:
+            m = re.search(r"url\(['\"]?#([^'\")]+)", fill.get("style") or "")
+            ge = grads.get(m.group(1)) if m else None
+            if ge is not None:
+                put_gradient(out, p + "/gradient", {
+                    "x1": ge.get("x1"), "y1": ge.get("y1"), "x2": ge.get("x2"), "y2": ge.get("y2"),
+                    "stops": [{"offset": s.get("offset"), "color": s.get("stop-color"),
+                               "opacity": s.get("stop-opacity")} for s in ge if tag(s) == "stop"]})
+        ticks = []
+        for e, parent in walk(g):
+            if tag(e) == "text" and parent is not None and tag(parent) == "g" \
+                    and any(c.endswith("tick") for c in classes(parent)):
+                ticks.append(text_anchor(svg_pos(e), parent.get("transform")))
+        put_list(out, p + "/ticks", ticks)
+        title = next((e for e, _ in walk(g) if tag(e) == "text"
+                      and any("title" in c for c in classes(e))), None)
+        if title is not None:
+            for k, v in text_anchor(svg_pos(title)).items():
+                out[p + "/title/" + k] = v
+    return out
+
+
 AXIS_PATH_RE = re.compile(r"^[xy]\d*(grid|zl|lines-above|lines-below)$")
 
 
@@ -657,11 +890,16 @@ def main():
             else:
                 try:
                     with open(line["output"], encoding="utf-8") as f:
-                        got = anchors_from_svg(f.read())
+                        svg_text_ = f.read()
+                    got = anchors_from_svg(svg_text_)
+                    got.update(colorbars_from_svg(svg_text_))
                 except (OSError, ET.ParseError) as e:
                     rec.update(outcome="error", error_kind="svg_parse", error=str(e))
                 else:
                     expected = anchors_from_inspect(dump)
+                    expected.update(colorbars_from_inspect(dump))
+                    expected.update(colors_from_inspect(dump))
+                    got.update(colors_from_svg(svg_text_, expected))
                     ref = reference.get(path)
                     if ref is not None and ref.get("ok"):
                         with open(ref["output"], encoding="utf-8") as f:

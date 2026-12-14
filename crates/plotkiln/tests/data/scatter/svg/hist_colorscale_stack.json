@@ -1,0 +1,7 @@
+{
+"traces": [],
+"bars": [
+"<g class=\"trace bars\" shape-rendering=\"crispEdges\" style=\"opacity: 1;\"><g class=\"points\"><g class=\"point\"><path d=\"M104.75,220V80.67H157.13V220Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(204, 204, 255); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M157.13,220V150.33H209.5V220Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(68, 68, 68); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M0,0Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(255, 153, 153); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M0,0Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(51, 51, 255); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M314.25,220V11H366.63V220Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(255, 102, 102); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M366.63,220V150.33H419V220Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(255, 51, 51); fill-opacity: 1;\"/></g></g></g>",
+"<g class=\"trace bars\" shape-rendering=\"crispEdges\" style=\"opacity: 1;\"><g class=\"points\"><g class=\"point\"><path d=\"M0,220V150.33H52.38V220Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(255, 165, 0); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M52.38,220V80.67H104.75V220Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(255, 165, 0); fill-opacity: 1;\"/></g></g></g>"
+]
+}

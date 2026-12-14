@@ -21,6 +21,17 @@ approved for auto), drawn by the bar module, with D9's `MAX_HIST_BINS`
 5 evidence-set figures and 26 corpus histograms identical in
 `native_diff.py`; SVG of every figure that was native before is
 byte-identical.
+D4 done for scatter and bar (2026-12-14): colour scales and colour bars
+under tags `colorscale` and `colorbar` (not approved for auto), gate code
+`colorbar`; 31 fixtures, the 10 evidence-set figures and every
+colour-scale figure the gate admits in the proxy and realistic corpora and
+the plotly.js mocks (8 corpus, 4 mocks) identical in `native_diff.py` and
+in pixels; SVG of every figure that was native before is byte-identical.
+D1 and D4 merged (2026-12-14): histogram `marker.color` on a colour scale
+admitted through the shared bar style defaults (the drawn bins index the
+array after the end-bin trim; an array shorter than the drawn bins and a
+scale on `marker.line.color` stay refused under `histogram_feature`); 3
+fixtures identical in `native_diff.py` and in pixels.
 v1 was reviewed by four agents (architecture, parity, scope and
 measurement, performance); their 45 findings and what was decided about
 each are in [`docs/reviews/phase-04-plan.md`](../reviews/phase-04-plan.md).

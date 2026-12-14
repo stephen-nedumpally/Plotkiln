@@ -1,0 +1,6 @@
+{
+"traces": [],
+"bars": [
+"<g class=\"trace bars\" style=\"opacity: 1;\"><g class=\"points\"><g class=\"point\"><path d=\"M11,240V57.6H99V240Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(216, 130, 91); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M121,240V148.8H209V240Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(13, 8, 135); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M231,240V12H319V240Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(240, 249, 33); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M341,240V103.2H429V240Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(140, 50, 125); fill-opacity: 1;\"/></g></g></g>"
+]
+}

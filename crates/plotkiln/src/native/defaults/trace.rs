@@ -282,11 +282,11 @@ fn trace_defaults<'a>(
     // ---- the module's supplyDefaults ----
     let (xy, drawn) = match ty {
         "bar" => {
-            let (xy, b) = bar_defaults(gate, co, &default_color, visible)?;
+            let (xy, b) = bar_defaults(gate, co, &default_color, visible, globals)?;
             (xy, b.map(Filled::Bar))
         }
         "histogram" => {
-            let (xy, o, h) = histogram_defaults(gate, co, &default_color, visible)?;
+            let (xy, o, h) = histogram_defaults(gate, co, &default_color, visible, globals)?;
             // the position axis and the size axis: orientation is coerced
             // before the length check
             let (pos, size) = match o {
@@ -299,7 +299,7 @@ fn trace_defaults<'a>(
             (xy, h.map(Filled::Histogram))
         }
         _ => {
-            let (xy, sd) = scatter_defaults(gate, co, &default_color, index, stacks)?;
+            let (xy, sd) = scatter_defaults(gate, co, &default_color, index, stacks, globals)?;
             (xy, sd.map(Filled::Scatter))
         }
     };

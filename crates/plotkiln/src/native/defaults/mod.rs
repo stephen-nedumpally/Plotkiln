@@ -23,6 +23,7 @@
 
 mod axis;
 mod bar;
+mod colorscale;
 mod grouping;
 mod histogram;
 mod layout;
@@ -139,6 +140,11 @@ pub fn supply(
     )?;
     globals.showlegend = legend.is_some();
 
+    // supplyLayoutModuleDefaults: the colour scale component's layout
+    // defaults (`layout.colorscale`, the colour axes the traces name).
+    let (color_axes, layout_scales) =
+        colorscale::layout(&mut gate, &lay, &layout_in, tmpl_layout, &traces, &globals)?;
+
     gate.unconsumed(&layout_in, data)?;
 
     // Positions in `traces` to positions among the drawn traces.
@@ -220,6 +226,8 @@ pub fn supply(
         bin_groups,
         traces,
         features: gate.used,
+        color_axes,
+        layout_scales,
     })
 }
 
@@ -545,6 +553,9 @@ pub(crate) struct Co<'a> {
     template: Option<&'a Value>,
     table: Table,
     base: &'a str,
+    /// Prepended to every attribute name looked up in `table`: a nested
+    /// container read on its own ([`Co::sub`]), such as a colour bar.
+    table_prefix: &'static str,
 }
 
 impl<'a> Co<'a> {
@@ -559,6 +570,27 @@ impl<'a> Co<'a> {
             template: template.filter(|t| t.is_object()),
             table,
             base,
+            table_prefix: "",
+        }
+    }
+
+    /// The nested container `key` (an object, else nothing) with its
+    /// template part, read as a container of its own: plotly.js's
+    /// `coerce` on `containerIn.colorbar` with `Template.newContainer`.
+    /// `base` is its user path; `table_prefix` is `key` and a dot, the
+    /// prefix of its attributes in this container's table.
+    pub(crate) fn sub<'b>(&self, key: &str, base: &'b str, table_prefix: &'static str) -> Co<'b>
+    where
+        'a: 'b,
+    {
+        Co {
+            input: nested_get(self.input, key)
+                .filter(|v| v.is_object())
+                .unwrap_or(&NULL),
+            template: self.peek_template(key).filter(|t| t.is_object()),
+            table: self.table,
+            base,
+            table_prefix,
         }
     }
 
@@ -573,7 +605,8 @@ impl<'a> Co<'a> {
     }
 
     /// The raw user value at `attr`, a JSON `null` included
-    /// (`nestedProperty(container, attr).get() !== undefined`).
+    /// (`nestedProperty(container, attr).get() !== undefined`, plotly.js's
+    /// `containerIn[attr] !== undefined`).
     pub(crate) fn peek_raw(&self, attr: &str) -> Option<&'a Value> {
         let mut cur = self.input;
         for part in attr.split('.') {
@@ -621,8 +654,17 @@ impl<'a> Co<'a> {
 
     /// The schema entry for `attr`.
     pub(crate) fn attr(&self, attr: &str) -> &'static Attr {
-        schema::lookup(self.table, attr)
-            .unwrap_or_else(|| panic!("no schema entry for {:?}.{attr}", self.table))
+        let found = if self.table_prefix.is_empty() {
+            schema::lookup(self.table, attr)
+        } else {
+            schema::lookup(self.table, &format!("{}{attr}", self.table_prefix))
+        };
+        found.unwrap_or_else(|| {
+            panic!(
+                "no schema entry for {:?}.{}{attr}",
+                self.table, self.table_prefix
+            )
+        })
     }
 
     /// Port of `Lib.coerce` with the schema entry of `attr`.
@@ -657,7 +699,12 @@ impl<'a> Co<'a> {
         let out = coerce_leaf(a, &v, &dflt);
         // "in case v was provided but invalid, try the template again so
         // it still overrides the regular default"
-        if template_live && !validate(a, &v) {
+        // plotly.js retries only when `out === dflt`. Other types give the
+        // default for every value `validate` rejects; a subplot id does
+        // not: its validate tests `counterRegex(dflt)`, its coerce the
+        // attribute's own regex, so `marker.coloraxis: 'coloraxis'` stays.
+        let kept_subplot_id = a.val_type == ValType::SubplotId && !out.is_null() && out != dflt;
+        if template_live && !kept_subplot_id && !validate(a, &v) {
             let t = self.peek_template(attr).cloned().unwrap_or(Value::Null);
             return coerce_leaf(a, &t, &dflt);
         }

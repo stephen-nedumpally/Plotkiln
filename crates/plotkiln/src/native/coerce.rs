@@ -660,6 +660,15 @@ fn get_scale(v: &Value) -> Coerced {
     }
 }
 
+/// Port of `src/components/colorscale/scales.js` `isValidScale`: a
+/// named scale (`scales[scl] !== undefined`) or a valid scale array.
+pub fn is_valid_scale(scl: &Value) -> bool {
+    match scl {
+        Value::String(s) if named_scale(s).is_some() => true,
+        _ => is_valid_scale_array(scl),
+    }
+}
+
 /// Port of `src/components/colorscale/scales.js` `isValidScaleArray`.
 fn is_valid_scale_array(scl: &Value) -> bool {
     let Value::Array(a) = scl else {

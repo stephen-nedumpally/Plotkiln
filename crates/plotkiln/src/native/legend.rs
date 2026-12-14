@@ -907,8 +907,14 @@ fn swatch_marker(trace: &Scatter, legend: &Legend) -> Option<Node> {
         symbol: trace.point_symbol(0),
         opacity: mo,
         line_width,
-        line_color: trace.marker_line_color.first(),
-        fill: trace.marker_color.first(),
+        line_color: trace
+            .legend_marker_line_color
+            .as_deref()
+            .unwrap_or_else(|| trace.marker_line_color.first()),
+        fill: trace
+            .legend_marker_color
+            .as_deref()
+            .unwrap_or_else(|| trace.marker_color.first()),
     };
     // centerTransform = strTranslate((itemWidth + itemGap * 2) / 2, 0)
     let center = (legend.itemwidth + ITEM_GAP * 2.0) / 2.0;
@@ -1545,6 +1551,9 @@ mod tests {
                 }
             };
             let size = golden_size(&golden);
+            // the point and swatch colours of a colour scale (phase 4, D4),
+            // as `plot::layout_figure` resolves them before calc
+            let fig = crate::native::components::colorscale::with_colors(fig.clone());
             let out = calc_figure(&fig);
             let ctx = PlotCtx {
                 fig: &fig,
@@ -1603,9 +1612,11 @@ mod tests {
             );
 
             // push: plotly.js's final _size from the base margins and the
-            // legend push
+            // legend push (a figure whose colour bars push too is checked
+            // by native_diff and the hashes instead)
             let p = push(legend, &ll, &fig, &size);
             let solved = do_auto_margin(&fig, p);
+            let only_pusher = golden.get("colorbars").is_none();
             for (k, v) in [
                 ("l", solved.l),
                 ("r", solved.r),
@@ -1614,6 +1625,9 @@ mod tests {
                 ("w", solved.w),
                 ("h", solved.h),
             ] {
+                if !only_pusher {
+                    break;
+                }
                 tally.check(
                     "_size from push",
                     &name,

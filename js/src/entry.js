@@ -360,6 +360,136 @@
         return out;
     }
 
+    // phase 4 (D11): colour scales. Per trace, null unless the trace's
+    // marker or marker.line is coloured by a scale (Drawing.tryColorscale's
+    // test): the resolved scale settings and every point's colour as drawn
+    // (d.mcc, d.mlcc, which Drawing.singlePointStyle writes onto calcdata).
+    // Absent from the dump when no trace has a scale.
+    var SCALE_KEYS = ['colorscale', 'reversescale', 'autocolorscale', 'cauto',
+        'cmin', 'cmax', 'cmid', 'coloraxis', 'showscale', '_colorAx'];
+
+    function scaled(cont) {
+        return !!(cont && (cont.colorscale || cont._colorAx) &&
+            (Array.isArray(cont.color) || ArrayBuffer.isView(cont.color)));
+    }
+
+    function inspectScale(fl, cont) {
+        var out = pick(cont, SCALE_KEYS.filter(function (k) { return k !== '_colorAx'; }));
+        var ax = cont._colorAx;
+        if (ax) {
+            out.colorscale = plain(ax.colorscale);
+            out.reversescale = ax.reversescale;
+            out.cmin = plain(ax.cmin);
+            out.cmax = plain(ax.cmax);
+            out.cmid = plain(ax.cmid);
+            out.cauto = ax.cauto;
+            out.showscale = ax.showscale;
+        }
+        return out;
+    }
+
+    function inspectColorscales(gd) {
+        var fl = gd._fullLayout;
+        var any = false;
+        var out = (gd._fullData || []).map(function (tr, i) {
+            var m = tr.marker;
+            if (!m || !(scaled(m) || scaled(m.line))) return null;
+            any = true;
+            var cd = (gd.calcdata || [])[i] || [];
+            var pts = cd.slice(0, MAX_POINTS);
+            return {
+                marker: scaled(m) ? inspectScale(fl, m) : null,
+                marker_line: scaled(m.line) ? inspectScale(fl, m.line) : null,
+                mcc: scaled(m) ? pts.map(function (d) { return d.mcc === undefined ? null : d.mcc; }) : null,
+                mlcc: scaled(m.line) ? pts.map(function (d) { return d.mlcc === undefined ? null : d.mlcc; }) : null
+            };
+        });
+        return any ? out : undefined;
+    }
+
+    // phase 4 (D11): colour bars as drawn, in document order, absent when
+    // none is: the options (with the resolved gradient and z range), the
+    // hidden axis's ticks, the box (rect.cbbg), outline, fill rect and its
+    // gradient stops, the group's transform and bounding box, and the title.
+    function rectOf(el) {
+        return el ? {
+            height: numAttr(el, 'height'), width: numAttr(el, 'width'),
+            x: numAttr(el, 'x'), y: numAttr(el, 'y'), style: strAttr(el, 'style')
+        } : null;
+    }
+
+    function inspectColorbars(gd, svgNode) {
+        var els = findAll(svgNode, 'g', 'colorbar');
+        if (!els.length) return undefined;
+        return els.map(function (el) {
+            var opts = el.__data__ || {};
+            var ax = opts._axis;
+            var axOut = ax ? pick(ax, AXIS_KEYS) : null;
+            var fill = findAll(el, 'rect', 'cbfill')[0];
+            var gradId = null;
+            var stops = null;
+            if (fill) {
+                var st = strAttr(fill, 'style') || '';
+                var m = /url\(['"]?#([^'")]+)/.exec(st);
+                gradId = m ? m[1] : null;
+                if (gradId) {
+                    var gEl = findAll(svgNode, 'linearGradient').filter(function (x) {
+                        return strAttr(x, 'id') === gradId;
+                    })[0];
+                    if (gEl) {
+                        stops = {
+                            x1: strAttr(gEl, 'x1'), x2: strAttr(gEl, 'x2'),
+                            y1: strAttr(gEl, 'y1'), y2: strAttr(gEl, 'y2'),
+                            stops: findAll(gEl, 'stop').map(function (s) {
+                                return {
+                                    offset: strAttr(s, 'offset'),
+                                    color: strAttr(s, 'stop-color'),
+                                    opacity: strAttr(s, 'stop-opacity')
+                                };
+                            })
+                        };
+                    }
+                }
+            }
+            var fills = findAll(el, 'g', 'cbfills')[0];
+            var titleEl = findAll(el, 'text', null).filter(function (t) {
+                return /title/.test(strAttr(t, 'class') || '');
+            })[0];
+            var bb = null;
+            if (el.getBBox) {
+                try {
+                    var b = el.getBBox();
+                    bb = { height: b.height, width: b.width, x: b.x, y: b.y };
+                } catch (e) { bb = null; }
+            }
+            return {
+                axis: axOut,
+                bbox: bb,
+                bg: rectOf(findAll(el, 'rect', 'cbbg')[0]),
+                class: strAttr(el, 'class'),
+                fill: rectOf(fill),
+                fills_transform: fills ? strAttr(fills, 'transform') : null,
+                gradient: stops,
+                opts: pick(opts, ['len', 'lenmode', 'thickness', 'thicknessmode',
+                    'orientation', 'x', 'y', 'xanchor', 'yanchor', 'xref', 'yref',
+                    'xpad', 'ypad', 'outlinewidth', 'outlinecolor', 'borderwidth',
+                    'bordercolor', 'bgcolor', 'ticks', 'ticklen', 'tickwidth',
+                    'ticklabelposition', 'title', '_fillgradient', '_zrange',
+                    '_lenFrac', '_thickFrac', '_uFrac', '_vFrac']),
+                outline: rectOf(findAll(el, 'rect', 'cboutline')[0]),
+                ticklabels: findAll(el, 'text').filter(function (t) {
+                    return /tick$/.test(strAttr(t.parentNode, 'class') || '');
+                }).map(function (t) {
+                    var p = textPos(t);
+                    p.group_transform = strAttr(t.parentNode, 'transform');
+                    return p;
+                }),
+                title: titleEl ? textPos(titleEl) : null,
+                transform: strAttr(el, 'transform')
+            };
+        });
+    }
+
     function inspect(gd, svgNode) {
         var fl = gd._fullLayout;
         var fig = pick(fl, ['width', 'height', '_size', 'margin', 'paper_bgcolor',
@@ -460,6 +590,8 @@
         return sortKeys({
             axes: axes,
             calcdata: calcdata,
+            colorbars: inspectColorbars(gd, svgNode),
+            colorscales: inspectColorscales(gd),
             drawn_traces: drawnTraces,
             layers: layers,
             figure: fig,
