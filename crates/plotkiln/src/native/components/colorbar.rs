@@ -18,6 +18,7 @@ use crate::native::components::colorscale::{
     containers, stop_offset, FigureScales, Resolved, ScaleSource, Scaled,
 };
 use crate::native::convert::l2p;
+use crate::native::deadline;
 use crate::native::draw::{
     num, GradientStop, Group, LinearGradient, Node, Path, Rect, Style, Text,
 };
@@ -30,7 +31,7 @@ use crate::native::rich::{self, Rich};
 use crate::native::tags::Tag;
 use crate::native::text::{Measurer, LINE_SPACING};
 use crate::native::ticks::{calc_ticks, TickFormat, TickMode, TickSpec};
-use crate::native::NotEligible;
+use crate::native::{Failure, NotEligible};
 
 /// JavaScript truthiness of a number.
 fn truthy(x: f64) -> bool {
@@ -179,6 +180,8 @@ pub(crate) struct BarDrawn {
     pub gradient: LinearGradient,
     /// The margin push (`Plots.autoMargin(gd, opts._id, marginOpts)`).
     pub push: Opts,
+    /// How many ticks the bar's axis laid out.
+    pub ticks: usize,
 }
 
 /// `Lib.constrain`.
@@ -374,7 +377,8 @@ pub(crate) fn draw(
     fig: &FullFigure,
     gs: &Size,
     m: &Measurer,
-) -> Result<BarDrawn, NotEligible> {
+    tick_budget: usize,
+) -> Result<BarDrawn, Failure> {
     let cb = spec.cb;
     let v = cb.vertical;
     let len = cb.len;
@@ -459,6 +463,8 @@ pub(crate) fn draw(
         id: ax_id.clone(),
         geom: build(domain),
     };
+    // `ax.setScale()` throws on a bad scale (phase-4 review, R7)
+    ax.geom.check_scale()?;
 
     // ---- the title (Titles.draw) ----
     let title_font = Font {
@@ -536,6 +542,7 @@ pub(crate) fn draw(
                 }
                 title_group = (trans[0], trans[1]);
                 ax.geom = build(domain);
+                ax.geom.check_scale()?;
             }
         } else if truthy(title_width) {
             if title_side == "right" {
@@ -543,6 +550,7 @@ pub(crate) fn draw(
             }
             title_group = (trans[0], trans[1]);
             ax.geom = build(domain);
+            ax.geom.check_scale()?;
         }
     }
     let fills_translate = if v {
@@ -624,7 +632,24 @@ pub(crate) fn draw(
         date: None,
         min_dtick: None,
         log: None,
-    });
+    })?;
+    // one bar at most MAX_COLORBAR_TICKS, and the figure's bars together
+    // at most MAX_COLORBAR_TICKS_TOTAL (`tick_budget` is what is left)
+    let n_ticks = ticks.ticks.len();
+    crate::native::axes::check_tick_count(
+        n_ticks,
+        crate::native::defaults::MAX_COLORBAR_TICKS,
+        &format!("colour bar {}", spec.id),
+    )?;
+    if n_ticks > tick_budget {
+        return Err(Failure::NotEligible(NotEligible::new(
+            crate::native::reason::WORK_LIMIT,
+            format!(
+                "colour bars: more than {} ticks together",
+                crate::native::defaults::MAX_COLORBAR_TICKS_TOTAL
+            ),
+        )));
+    }
     let mut ax_children: Vec<Node> = Vec::new();
     let mut ax_box = RawBox::empty();
     if cb.ticks != TickSide::None {
@@ -681,13 +706,13 @@ pub(crate) fn draw(
             let plain =
                 matches!(Rich::parse(&t.text), Ok(r) if r.as_plain() == Some(t.text.as_str()));
             if t.text.contains('<') && !plain && !(rich_ok && Rich::parse(&t.text).is_ok()) {
-                return Err(NotEligible::new(
+                return Err(Failure::NotEligible(NotEligible::new(
                     reason::TICK_LABEL_STYLE,
                     format!(
                         "colour bar tick label {:?} has markup the gate did not admit",
                         t.text
                     ),
-                ));
+                )));
             }
             let r = rich::admitted(&t.text);
             labels.push(Label {
@@ -709,7 +734,10 @@ pub(crate) fn draw(
     }
     // fixLabelOverlaps: autotickangles only on a horizontal bar's labels
     // with tickangle 'auto'
+    // each label is measured: the deadline is checked per label (phase-4
+    // review, R1)
     for l in labels.iter_mut() {
+        deadline::check()?;
         ax.position(l, &fns, cb.tickangle, fig, m);
     }
     if !labels.is_empty() && !cb.autotickangles.is_empty() {
@@ -718,6 +746,7 @@ pub(crate) fn draw(
         let mut max_lines: f64 = 1.0;
         let mut lbb: Vec<LabelBox> = Vec::with_capacity(labels.len());
         for l in &labels {
+            deadline::check()?;
             max_font_size = math_max(max_font_size, l.font_size);
             let x = ax.c2p(l.value);
             let w = if l.hidden {
@@ -774,11 +803,13 @@ pub(crate) fn draw(
         }
         if autoangle != 0.0 && !autoangle.is_nan() {
             for l in labels.iter_mut() {
+                deadline::check()?;
                 ax.position(l, &fns, Some(autoangle), fig, m);
             }
         }
     }
     for l in &labels {
+        deadline::check()?;
         let font = ax.label_font(l.font_size);
         if !l.hidden {
             let inner = text_raw_box(&l.rich, &font, m, l.x, l.y, l.anchor);
@@ -816,10 +847,10 @@ pub(crate) fn draw(
             "bottom" => {
                 if !cb.showticklabels {
                     // `ax.tickfont` is undefined there and plotly.js throws
-                    return Err(NotEligible::new(
+                    return Err(Failure::NotEligible(NotEligible::new(
                         reason::COLORBAR,
                         "colour bar with a bottom title and no tick labels",
-                    ));
+                    )));
                 }
                 (
                     mid,
@@ -1085,6 +1116,7 @@ pub(crate) fn draw(
         node: Node::Group(g),
         gradient,
         push: o,
+        ticks: n_ticks,
     })
 }
 

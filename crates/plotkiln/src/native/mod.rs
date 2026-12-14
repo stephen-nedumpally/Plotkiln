@@ -133,7 +133,11 @@ impl NotEligible {
 pub const NATIVE_BAILED: &str = crate::router::reason::NATIVE_BAILED;
 
 /// A native render that did not produce an SVG.
+///
+/// `#[non_exhaustive]` since the phase-4 review (R10): match it with a
+/// wildcard arm, as new ways to stop may be added.
 #[derive(Debug)]
+#[non_exhaustive]
 pub enum Failure {
     /// A gate reason found after the defaults pass (for example a legend
     /// taller than the plot, which is only known once text is measured).
@@ -143,6 +147,24 @@ pub enum Failure {
     /// The native render ran past its deadline (phase 4, D9; see
     /// [`deadline`]): `auto` falls back with reason `native_deadline`.
     Deadline,
+    /// plotly.js throws at this point for this figure (phase-4 review, R7
+    /// and Q2: `setScale`'s "Something went wrong with axis scaling").
+    /// `auto` falls back with route reason `plotly_throws`, and plotly.js
+    /// then fails with the same message; `--route native` fails with error
+    /// kind `plotly` and plotly.js's message.
+    PlotlyError(String),
+}
+
+impl From<NotEligible> for Failure {
+    fn from(ne: NotEligible) -> Failure {
+        Failure::NotEligible(ne)
+    }
+}
+
+impl From<deadline::Expired> for Failure {
+    fn from(_: deadline::Expired) -> Failure {
+        Failure::Deadline
+    }
 }
 
 impl Failure {
@@ -155,6 +177,7 @@ impl Failure {
             },
             Failure::Error(e) => e,
             Failure::Deadline => Error::Native(Failure::deadline_message()),
+            Failure::PlotlyError(msg) => Error::Plotly(msg),
         }
     }
 
@@ -176,6 +199,7 @@ impl Failure {
                 crate::router::reason::NATIVE_DEADLINE,
                 Failure::deadline_message(),
             ),
+            Failure::PlotlyError(msg) => (crate::router::reason::PLOTLY_THROWS, msg.clone()),
         }
     }
 }
@@ -225,7 +249,13 @@ pub fn supply_defaults_with(
 }
 
 /// Draws a figure that passed [`supply_defaults`].
+///
+/// Runs under the current thread's native deadline ([`deadline`]); with
+/// none set it gives itself [`deadline::NATIVE_DEADLINE`] from now (phase-4
+/// review, R15), and stops with [`Failure::Deadline`] past it.
 pub fn render(full: FullFigure, fonts: &Arc<Fonts>) -> Result<NativeOutput, Failure> {
+    let _default_deadline = (!deadline::is_set())
+        .then(|| deadline::set(Instant::now().checked_add(deadline::NATIVE_DEADLINE)));
     let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let t0 = Instant::now();
         let tree = plot::layout_figure(&full, fonts)?;

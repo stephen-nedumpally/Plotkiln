@@ -14,6 +14,10 @@ gate refuses are counted by reason.
 --threshold is pixelmatch's colour threshold (0.4 like plotly.js's own
 tests; 0 counts every changed pixel).
 
+--timeout SECONDS is passed to the fallback render (`plotkiln render
+--timeout`), so a figure whose JavaScript layout runs long fails as a
+fallback error instead of holding the run (phase-4 build review, Q5).
+
 --baselines DIR also scores each rendered figure that has DIR/<name>.png
 (plotly.js's own image baselines, made with Kaleido) for both routes, at
 threshold 0.4. That is the pixel floor: the native route should be no
@@ -58,6 +62,9 @@ def shown(path):
     return rel if not rel.startswith("..") else os.path.join(*path.split(os.sep)[-2:])
 
 
+TIMEOUT = None  # --timeout: passed to the fallback render (the JavaScript layout's limit)
+
+
 def render(path, tmp, i):
     native = os.path.join(tmp, f"{i}.native.png")
     fallback = os.path.join(tmp, f"{i}.fallback.png")
@@ -68,14 +75,16 @@ def render(path, tmp, i):
             return {"path": path, "outcome": "not_eligible", "reason": "unsupported_by_both_routes"}
         return {"path": path, "outcome": "not_eligible" if m else "native_error",
                 "reason": m.group(1) if m else r.stderr.strip()[:300]}
-    r = subprocess.run([BINARY, "render", path, "-o", fallback, "--route", "fallback"], capture_output=True, text=True)
+    extra = ["--timeout", str(TIMEOUT)] if TIMEOUT else []
+    r = subprocess.run([BINARY, "render", path, "-o", fallback, "--route", "fallback"] + extra,
+                       capture_output=True, text=True)
     if r.returncode != 0:
         return {"path": path, "outcome": "fallback_error", "reason": r.stderr.strip()[:300]}
     return {"path": path, "outcome": "rendered", "test": native, "reference": fallback}
 
 
 def main():
-    global BINARY  # --binary: collect_approvals.sh pins one build for a whole run
+    global BINARY, TIMEOUT  # --binary: collect_approvals.sh pins one build for a whole run
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dirs", nargs="*", help="directories of figure JSON")
     ap.add_argument("--list", help="file with one figure path per line, relative to the repository")
@@ -85,8 +94,11 @@ def main():
     ap.add_argument("--json", help="write per-figure results here")
     ap.add_argument("--baselines", help="directory of upstream baseline PNGs named after the figures")
     ap.add_argument("--binary", default=BINARY, help="plotkiln binary (default: target/release/plotkiln)")
+    ap.add_argument("--timeout", type=float,
+                    help="seconds, passed to the fallback render's --timeout (plotkiln's default: 60)")
     args = ap.parse_args()
     BINARY = args.binary
+    TIMEOUT = args.timeout
 
     paths = figures(args)
     with tempfile.TemporaryDirectory() as tmp:

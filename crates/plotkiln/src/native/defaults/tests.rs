@@ -359,16 +359,16 @@ fn bar_trace(d: &mut Diff, t: &Bar, kind: &str, g: &Value) {
     );
     d.eq(&p("width"), json!(t.width), g.get("width"));
     d.eq(&p("offset"), json!(t.offset), g.get("offset"));
-    d.eq(
-        &p("alignmentgroup"),
-        json!(t.alignmentgroup),
-        g.get("alignmentgroup"),
-    );
-    d.eq(
-        &p("offsetgroup"),
-        json!(t.offsetgroup),
-        g.get("offsetgroup"),
-    );
+    // crossTraceDefaults coerces the groups only when the module is
+    // visible (`_modules`); a lone `legendonly` bar trace keeps none, and
+    // the native default '' is then never read
+    for (k, v) in [
+        ("alignmentgroup", &t.alignmentgroup),
+        ("offsetgroup", &t.offsetgroup),
+    ] {
+        let golden = g.get(k).cloned().unwrap_or_else(|| json!(""));
+        d.eq(&p(k), json!(v), Some(&golden));
+    }
 }
 
 fn hist_trace(d: &mut Diff, h: &Histogram, g: &Value) {

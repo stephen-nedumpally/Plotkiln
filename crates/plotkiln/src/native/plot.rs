@@ -41,6 +41,7 @@ use crate::native::boxes;
 use crate::native::calc::{self, Calc, CalcState};
 use crate::native::color;
 use crate::native::components::{colorbar, colorscale};
+use crate::native::deadline;
 use crate::native::draw::{Clip, Defs, Document, Group, LinearGradient, Node, Rect, Style};
 use crate::native::geom::Size;
 use crate::native::legend;
@@ -48,7 +49,7 @@ use crate::native::margins::{self, AutoMargin, Opts};
 use crate::native::model::{FullFigure, Trace, Visible};
 use crate::native::scatter;
 use crate::native::text::Measurer;
-use crate::native::{Failure, NotEligible};
+use crate::native::Failure;
 
 /// `fullLayout._uid` on the native route. plotly.js draws it from
 /// `Math.random`; it only names clip paths, so a fixed id draws the same.
@@ -114,7 +115,7 @@ fn margin_pushers(
     axes: Option<AxesDrawn>,
     am: &mut AutoMargin,
     size: &mut Size,
-) -> Result<PushersDrawn, NotEligible> {
+) -> Result<PushersDrawn, Failure> {
     let fig = ctx.fig;
     // No margin pusher reads the axes yet (a colour bar draws its own).
     let _ = axes;
@@ -144,8 +145,11 @@ fn margin_pushers(
     // subroutines.drawMarginPushers -> Colorbar.draw (after the legend;
     // rangeselector, sliders and updatemenus are refused by the gate)
     let mut color_bars = Vec::with_capacity(bars.len());
+    let mut tick_budget = crate::native::defaults::MAX_COLORBAR_TICKS_TOTAL;
     for b in bars {
-        let d = colorbar::draw(b, fig, size, ctx.m)?;
+        deadline::check()?;
+        let d = colorbar::draw(b, fig, size, ctx.m, tick_budget)?;
+        tick_budget -= d.ticks;
         am.set(fig, &b.id, Some(d.push));
         color_bars.push((d.node, d.gradient));
     }
@@ -278,7 +282,7 @@ fn do_plot(
     bars: &[colorbar::BarSpec],
     st: &mut PlotState,
     mut last: Option<Pass>,
-) -> Result<Pass, NotEligible> {
+) -> Result<Pass, Failure> {
     let (fig, calcs, m) = (ctx.fig, ctx.calcs, ctx.m);
     let xext = calc::shown_extremes(fig, calcs, 'x');
     let yext = calc::shown_extremes(fig, calcs, 'y');
@@ -289,6 +293,7 @@ fn do_plot(
         ranges,
     } = st;
     loop {
+        deadline::check()?;
         let old = *size;
         let prev = last.as_ref().map(|p| AxesDrawn { x: &p.xl, y: &p.yl });
         // 1, 2: marginPushers, marginPushersAgain
@@ -297,7 +302,11 @@ fn do_plot(
             pushers = margin_pushers(ctx, bars, prev, am, size)?;
         }
         let PushersDrawn { legend, color_bars } = pushers;
-        // 3: positionAndAutorange
+        // 3: positionAndAutorange; doAutoRange starts with `ax.setScale()`
+        // on the range the previous pass left, which throws on a bad
+        // scale (phase-4 review, R7)
+        check_scale(&fig.xaxis, ranges.0, size)?;
+        check_scale(&fig.yaxis, ranges.1, size)?;
         let xr = autorange::autorange_from(&fig.xaxis, &xext, size.w, ranges.0);
         let yr = autorange::autorange_from(&fig.yaxis, &yext, size.h, ranges.1);
         *ranges = (xr, yr);
@@ -365,7 +374,7 @@ fn do_plot(
 /// colour bars once more at the final plot size. No longer replotting,
 /// each colour bar's `autoMargin` runs `doAutoMargin`, which replots if
 /// the margins moved.
-fn run(ctx: PlotCtx, bars: &[colorbar::BarSpec]) -> Result<Pass, NotEligible> {
+fn run(ctx: PlotCtx, bars: &[colorbar::BarSpec]) -> Result<Pass, Failure> {
     let fig = ctx.fig;
     let mut st = PlotState {
         am: AutoMargin::new(),
@@ -376,8 +385,13 @@ fn run(ctx: PlotCtx, bars: &[colorbar::BarSpec]) -> Result<Pass, NotEligible> {
     let mut pass = do_plot(ctx, bars, &mut st, None)?;
     // Every redraw's afterplot took one off `_redrawFromAutoMarginCount`.
     st.am.redraws = 0;
+    // the colour-bar tick budget over this loop's draws (each replot's
+    // margin_pushers checks the same budget over all its bars)
+    let mut tick_budget = crate::native::defaults::MAX_COLORBAR_TICKS_TOTAL;
     for (i, b) in bars.iter().enumerate() {
-        let d = colorbar::draw(b, fig, &st.size, ctx.m)?;
+        deadline::check()?;
+        let d = colorbar::draw(b, fig, &st.size, ctx.m, tick_budget)?;
+        tick_budget -= d.ticks;
         st.am.set(fig, &b.id, Some(d.push));
         pass.color_bars[i] = (d.node, d.gradient);
         let new = st.am.solve(fig);
@@ -398,6 +412,18 @@ fn run(ctx: PlotCtx, bars: &[colorbar::BarSpec]) -> Result<Pass, NotEligible> {
     Ok(pass)
 }
 
+/// `ax.setScale()` of a main axis on `range` and the plot area `size`,
+/// for its throw only (set_convert.js; phase-4 review, R7).
+fn check_scale(
+    axis: &crate::native::model::Axis,
+    range: [f64; 2],
+    size: &Size,
+) -> Result<(), Failure> {
+    let range = crate::native::convert::set_scale_range(axis, range);
+    crate::native::geom::AxisGeom::build(axis.letter, axis.kind, range, size, [0.0, 1.0], None)
+        .check_scale()
+}
+
 /// `noNeedForBg` in subroutines.js `lsInner`.
 fn needs_plot_bg(fig: &FullFigure) -> bool {
     !(color::opacity(&fig.paper_bgcolor) == 1.0
@@ -412,7 +438,8 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, F
     // The colour scales' calc (colorscale/calc.js from each trace's calc)
     // and the colours it gives the points (phase 4, D4).
     let scales = colorscale::calc_figure(fig);
-    let with_colors = colorscale::resolve(fig, &scales);
+    colorscale::check_finite(fig, &scales)?;
+    let with_colors = colorscale::resolve(fig, &scales)?;
     let fig = with_colors.as_ref().unwrap_or(fig);
     let bars = colorbar::bars(fig, &scales);
     let out = calc::try_calc_figure(fig)?;
@@ -426,7 +453,7 @@ pub fn layout_figure(fig: &FullFigure, fonts: &Arc<Fonts>) -> Result<Document, F
         state: &out.state,
         m: &m,
     };
-    let p = run(ctx, &bars).map_err(Failure::NotEligible)?;
+    let p = run(ctx, &bars)?;
     let gs = p.size;
 
     let plot_clip = format!("clip{LAYOUT_UID}xyplot");

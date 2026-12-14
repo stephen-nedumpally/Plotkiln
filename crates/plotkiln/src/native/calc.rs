@@ -305,8 +305,7 @@ pub fn try_calc_figure(fig: &FullFigure) -> Result<CalcOut, Failure> {
                 // a `'legendonly'` box is not calc'd (no boxes, and its
                 // extremes are skipped)
                 let c = if b.visible == Visible::Yes {
-                    boxes::calc(b, &fig.xaxis, &fig.yaxis, &mut state, &mut ticker)
-                        .map_err(|_| Failure::Deadline)?
+                    boxes::calc(b, &fig.xaxis, &fig.yaxis, &mut state, &mut ticker)?
                 } else {
                     boxes::TraceCalc::default()
                 };
@@ -314,9 +313,9 @@ pub fn try_calc_figure(fig: &FullFigure) -> Result<CalcOut, Failure> {
             }
         }
     }
-    // D9: the weighted drawn-element budget, once box calc has found the
-    // boxes and the points it draws
-    boxes::check_budget(fig, &boxes)?;
+    // D9: the weighted drawn-element budget, once histogram calc has found
+    // the bins and box calc the boxes and the points it draws
+    boxes::check_budget(fig, &bars, &boxes)?;
     // 2: doCrossTraceCalc, module by module in `_modules` order.
     let mut bars = Some(bars);
     let mut bar_calcs = Vec::new();

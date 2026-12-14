@@ -1,0 +1,1 @@
+{"data": [{"type": "bar", "y": ["a", "b"], "x": [1, 2], "orientation": "h"}], "layout": {"width": 560, "height": 400, "yaxis": {"showline": true, "linecolor": "red"}, "xaxis": {"zerolinecolor": "blue", "zerolinewidth": 4}}}

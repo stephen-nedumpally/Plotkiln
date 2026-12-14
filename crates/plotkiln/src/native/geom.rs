@@ -64,6 +64,9 @@ pub const LOG_CLIP_PLUS: f64 = LOG_CLIP + 0.5;
 /// `LOG_CLIP_MINUS` of src/traces/scatter/line_points.js (`LOG_CLIP - 0.5`).
 pub const LOG_CLIP_MINUS: f64 = LOG_CLIP - 0.5;
 
+/// The error `setScale` throws on a bad scale (set_convert.js).
+pub const AXIS_SCALING_ERROR: &str = "Something went wrong with axis scaling";
+
 /// An axis after `setScale`: its type, range and pixel scale. `l2p(v) =
 /// m * v + b` gives px inside the plot area (from its left or top edge);
 /// [`c2l`](AxisGeom::c2l), [`l2c`](AxisGeom::l2c) and
@@ -139,6 +142,19 @@ impl AxisGeom {
             b,
             domain,
             position,
+        }
+    }
+
+    /// The check at the end of `setScale` (set_convert.js): plotly.js
+    /// throws [`AXIS_SCALING_ERROR`] when `!isFinite(ax._m) ||
+    /// !isFinite(ax._b) || ax._length < 0` (phase-4 review, R7).
+    pub fn check_scale(&self) -> Result<(), crate::native::Failure> {
+        if !self.m.is_finite() || !self.b.is_finite() || self.length < 0.0 {
+            Err(crate::native::Failure::PlotlyError(
+                AXIS_SCALING_ERROR.to_string(),
+            ))
+        } else {
+            Ok(())
         }
     }
 

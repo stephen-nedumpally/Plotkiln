@@ -954,6 +954,18 @@ pub(super) fn tick_values(
             if let Value::Array(a) = &tickvals {
                 tv.mode = TickMode::Array;
                 let path = || co.path(&format!("{prefix}tickvals"));
+                // phase-4 review, R5
+                if a.len() > super::MAX_TICKVALS {
+                    return fail(
+                        reason::WORK_LIMIT,
+                        format!(
+                            "{}: {} values (most {})",
+                            path(),
+                            a.len(),
+                            super::MAX_TICKVALS
+                        ),
+                    );
+                }
                 for v in a {
                     if is_cat {
                         // d2l_noadd: a category name or a number.
@@ -988,6 +1000,17 @@ pub(super) fn tick_values(
                 }
                 if prefix.is_empty() {
                     if let Value::Array(t) = co.coerce(gate, "ticktext", None) {
+                        if t.len() > super::MAX_TICKVALS {
+                            return fail(
+                                reason::WORK_LIMIT,
+                                format!(
+                                    "{}: {} values (most {})",
+                                    co.path("ticktext"),
+                                    t.len(),
+                                    super::MAX_TICKVALS
+                                ),
+                            );
+                        }
                         // `String(ax.ticktext[i])`: null is "null".
                         tv.ticktext = t
                             .iter()

@@ -219,14 +219,18 @@ impl Engine {
     }
 
     /// Renders a figure (already-normalised JSON text) to plotly.js's SVG.
-    /// `width` and `height` override the figure's own size.
+    /// `width` and `height` override the figure's own size. `limit` is the
+    /// time this render may take; `None` gives [`Limits::timeout`]. The
+    /// router passes what is left of the timeout after the native route
+    /// tried the figure (phase-4 review, R6).
     pub(crate) fn render_svg(
         &mut self,
         figure_json: &str,
         width: Option<f64>,
         height: Option<f64>,
+        limit: Option<Duration>,
     ) -> Result<String, Error> {
-        self.run(figure_json, width, height, false)
+        self.run(figure_json, width, height, false, limit)
             .map(|(svg, _)| svg)
     }
 
@@ -241,7 +245,7 @@ impl Engine {
         width: Option<f64>,
         height: Option<f64>,
     ) -> Result<serde_json::Value, Error> {
-        let (_, dump) = self.run(figure_json, width, height, true)?;
+        let (_, dump) = self.run(figure_json, width, height, true, None)?;
         let dump = dump.ok_or_else(|| {
             Error::Js("inspect: the render finished without recording plotly.js state".into())
         })?;
@@ -261,11 +265,12 @@ impl Engine {
         width: Option<f64>,
         height: Option<f64>,
         inspect: bool,
+        limit: Option<Duration>,
     ) -> Result<(String, Option<String>), Error> {
         self.renders += 1;
         // a timeout too large to represent means "no deadline"
         self.deadline
-            .set(Instant::now().checked_add(self.limits.timeout));
+            .set(Instant::now().checked_add(limit.unwrap_or(self.limits.timeout)));
         let result = self
             .render_inner(figure_json, width, height, inspect)
             .and_then(|svg| {

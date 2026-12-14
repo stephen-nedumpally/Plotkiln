@@ -2419,113 +2419,113 @@
   "fixtures/pad_category.json": {
     "hash": "8df4e730969e1c8b",
     "tags": [
-      "axis_range",
-      "category_axis"
+      "category_axis",
+      "margin_title"
     ]
   },
   "fixtures/pad_category_bar.json": {
     "hash": "a739406ea64673cd",
     "tags": [
-      "axis_range",
       "category_axis",
-      "bar"
+      "bar",
+      "margin_title"
     ]
   },
   "fixtures/pad_colorbar.json": {
     "hash": "7edd82470205f530",
     "tags": [
-      "axis_range",
       "colorscale",
-      "colorbar"
+      "colorbar",
+      "margin_title"
     ]
   },
   "fixtures/pad_colorbar_bar_legend.json": {
     "hash": "105c9afe17716c7f",
     "tags": [
-      "axis_range",
       "bar",
       "colorscale",
-      "colorbar"
+      "colorbar",
+      "margin_title"
     ]
   },
   "fixtures/pad_date.json": {
     "hash": "d552576c10e218f3",
     "tags": [
-      "axis_range",
-      "date_axis"
+      "date_axis",
+      "margin_title"
     ]
   },
   "fixtures/pad_date_noautomargin.json": {
     "hash": "c6a1d7c5a237092a",
     "tags": [
-      "axis_range",
-      "date_axis"
+      "date_axis",
+      "margin_title"
     ]
   },
   "fixtures/pad_fractional.json": {
     "hash": "690ed826e7df4ec3",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/pad_hist.json": {
     "hash": "36b1131e642b67bd",
     "tags": [
-      "axis_range",
       "bar",
-      "histogram"
+      "histogram",
+      "margin_title"
     ]
   },
   "fixtures/pad_large.json": {
     "hash": "d2bc95c702fbf177",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/pad_legend.json": {
     "hash": "d59e4457ce8abf0d",
     "tags": [
-      "axis_range",
-      "bar"
+      "bar",
+      "margin_title"
     ]
   },
   "fixtures/pad_legend_h.json": {
     "hash": "878aa9f620917c3e",
     "tags": [
-      "axis_range",
-      "legend_position"
+      "legend_position",
+      "margin_title"
     ]
   },
   "fixtures/pad_linear.json": {
     "hash": "a44c4a14fa78276b",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/pad_linear_automargin.json": {
     "hash": "5bd817c96e13e257",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/pad_linear_showline.json": {
     "hash": "0f8b0741dc795164",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/pad_log.json": {
     "hash": "b7a16e442c19c5c5",
     "tags": [
-      "axis_range",
-      "log_axis"
+      "log_axis",
+      "margin_title"
     ]
   },
   "fixtures/pad_log_noautomargin.json": {
     "hash": "300fb1fbbb267822",
     "tags": [
-      "axis_range",
-      "log_axis"
+      "log_axis",
+      "margin_title"
     ]
   },
   "fixtures/range_autorange_false_no_range.json": {
@@ -2814,143 +2814,143 @@
   "fixtures/title_am_colorbar.json": {
     "hash": "d5907db1401d5885",
     "tags": [
-      "axis_range",
       "colorscale",
-      "colorbar"
+      "colorbar",
+      "margin_title"
     ]
   },
   "fixtures/title_am_container_bottom.json": {
     "hash": "97bebe452cb39fd2",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_container_middle.json": {
     "hash": "5bbbaee3c4a08c2e",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_container_multiline_top.json": {
     "hash": "b4f5863c62d8800e",
     "tags": [
       "rich_text",
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_container_top.json": {
     "hash": "40a52cc564467276",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_container_y_low.json": {
     "hash": "7b6f9561edc33ba3",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_legend.json": {
     "hash": "aebf64218e33ed9d",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_legend_h_bottom.json": {
     "hash": "666b9e39fedd706a",
     "tags": [
-      "axis_range",
-      "legend_position"
+      "legend_position",
+      "margin_title"
     ]
   },
   "fixtures/title_am_multiline_container_bottom.json": {
     "hash": "912864e474da92ab",
     "tags": [
       "rich_text",
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_multiline_top.json": {
     "hash": "fc81cc61337e17fe",
     "tags": [
       "rich_text",
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_no_push.json": {
     "hash": "7f5431be26c29e9a",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_pad_margin.json": {
     "hash": "a4a2570ce3c9b4a6",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_paper_bigpad.json": {
     "hash": "7e4223edd44c1f1a",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_paper_bottom.json": {
     "hash": "4958e52c91839be2",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_paper_colorbar.json": {
     "hash": "d643c3b787d997f7",
     "tags": [
-      "axis_range",
       "colorscale",
-      "colorbar"
+      "colorbar",
+      "margin_title"
     ]
   },
   "fixtures/title_am_paper_legend.json": {
     "hash": "8e9984b233a189b7",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_paper_multiline_bottom.json": {
     "hash": "79d0cfca7bbb6a42",
     "tags": [
       "rich_text",
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_paper_top.json": {
     "hash": "81c72030f1139ee7",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_paper_top_pad.json": {
     "hash": "39d6d31064cb173c",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_paper_y_mid.json": {
     "hash": "a6275c79e1fa3fd8",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_placeholder_pad.json": {
     "hash": "50c0df71655ba12c",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/title_am_rich_large_font.json": {
     "hash": "84c3d9a5e2bef9c5",
     "tags": [
       "rich_text",
-      "axis_range"
+      "margin_title"
     ]
   },
   "fixtures/titles_and_legend.json": {
@@ -2982,6 +2982,67 @@
   "fixtures/visible_legendonly.json": {
     "hash": "645fc6d8a8047cf3",
     "tags": []
+  },
+  "fixtures/zeroline_bar_legendonly.json": {
+    "hash": "6a1dd6337069c89f",
+    "tags": [
+      "bar"
+    ]
+  },
+  "fixtures/zeroline_bar_pad.json": {
+    "hash": "872db3908635405c",
+    "tags": [
+      "category_axis",
+      "bar",
+      "margin_title"
+    ]
+  },
+  "fixtures/zeroline_bar_showline.json": {
+    "hash": "eb1f1d7f56eacc0f",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/zeroline_barh_showline.json": {
+    "hash": "4c32b1bf88c54027",
+    "tags": [
+      "category_axis",
+      "bar"
+    ]
+  },
+  "fixtures/zeroline_fill_pad.json": {
+    "hash": "2b1651ed416edb78",
+    "tags": [
+      "fill",
+      "margin_title"
+    ]
+  },
+  "fixtures/zeroline_fill_tozerox_showline.json": {
+    "hash": "5fb9792bbd0e0261",
+    "tags": [
+      "fill"
+    ]
+  },
+  "fixtures/zeroline_fill_tozeroy_showline.json": {
+    "hash": "72242f589ac0f208",
+    "tags": [
+      "fill"
+    ]
+  },
+  "fixtures/zeroline_hist_h_showline.json": {
+    "hash": "adf20bd0954a6d19",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
+  },
+  "fixtures/zeroline_hist_showline.json": {
+    "hash": "b3f76ecdbacff7c1",
+    "tags": [
+      "bar",
+      "histogram"
+    ]
   },
   "proxy/px_line_10.json": {
     "hash": "f4404c62dc88c457",
@@ -3149,7 +3210,8 @@
       "rich_text",
       "axis_range",
       "fill",
-      "legend_position"
+      "legend_position",
+      "margin_title"
     ]
   },
   "proxy/tmpl_animation.json": {
@@ -3183,39 +3245,39 @@
   "proxy/tmpl_automargin-title-container-bottom.json": {
     "hash": "2ed784d8c5a2df34",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "proxy/tmpl_automargin-title-container.json": {
     "hash": "a03dfea8a7061055",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "proxy/tmpl_automargin-title-paper-bottom.json": {
     "hash": "b87086142d572488",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "proxy/tmpl_automargin-title-paper-multiline-bottom.json": {
     "hash": "c1c4bdeac0a92c77",
     "tags": [
       "rich_text",
-      "axis_range"
+      "margin_title"
     ]
   },
   "proxy/tmpl_automargin-title-paper-multiline.json": {
     "hash": "65d6e8c4bb0c6b5c",
     "tags": [
       "rich_text",
-      "axis_range"
+      "margin_title"
     ]
   },
   "proxy/tmpl_automargin-title-paper.json": {
     "hash": "d18e5334540c8d5f",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "proxy/tmpl_automargin-zoom.json": {
@@ -3538,7 +3600,7 @@
   "proxy/tmpl_size_margins.json": {
     "hash": "458ce4b004806e9d",
     "tags": [
-      "axis_range"
+      "margin_title"
     ]
   },
   "proxy/tmpl_stacked_area_groups.json": {

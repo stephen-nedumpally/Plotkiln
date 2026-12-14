@@ -474,13 +474,7 @@ pub(super) fn cross_trace_defaults(
         if layout.group {
             b.alignmentgroup = js_str(&co.coerce(gate, "alignmentgroup", None));
             b.offsetgroup = js_str(&co.coerce(gate, "offsetgroup", None));
-            b.offset_index = groups.handle(
-                t.index,
-                b.orientation,
-                &b.alignmentgroup,
-                &b.offsetgroup,
-                true,
-            );
+            b.offset_index = groups.handle(b.orientation, &b.alignmentgroup, &b.offsetgroup, true);
         } else {
             co.skip(gate, "alignmentgroup");
             co.skip(gate, "offsetgroup");

@@ -113,11 +113,11 @@ pub(crate) fn globals(gate: &mut Gate, co: &Co, width: f64, height: f64) -> Gate
     }
 
     // `title.text && title.automargin`: the placeholder counts. The push
-    // moves the plot area, so it is recorded under the axis layout tag
-    // (phase 4, D10; no tag of its own).
+    // moves the plot area; recorded under `margin_title` (phase 4, D10;
+    // its own tag since the phase-4 review, B2).
     let title_automargin = automargin && !title_text.is_empty();
     if title_automargin {
-        gate.feature(Tag::AxisRange, &co.path("title.automargin"))?;
+        gate.feature(Tag::MarginTitle, &co.path("title.automargin"))?;
     }
     let title_shown = !title_text.is_empty() && title_text != PLACEHOLDER_PLOT;
     if title_shown {
@@ -140,11 +140,11 @@ pub(crate) fn globals(gate: &mut Gate, co: &Co, width: f64, height: f64) -> Gate
         pad: 0.0,
     };
     // `margin.pad` is drawn since phase 4, D10 (`_size.p`); it moves the
-    // axis lines, ticks and labels off the plot area, so it is recorded
-    // under the axis layout tag (as axis `side` and `mirror` will be).
+    // axis lines, ticks and labels off the plot area. Recorded under
+    // `margin_title` (its own tag since the phase-4 review, B2).
     margin.pad = num(&co.coerce(gate, "margin.pad", None));
     if margin.pad != 0.0 {
-        gate.feature(Tag::AxisRange, &co.path("margin.pad"))?;
+        gate.feature(Tag::MarginTitle, &co.path("margin.pad"))?;
     }
     let autoexpand = co.coerce(gate, "margin.autoexpand", None);
     if autoexpand == Value::Bool(false) {

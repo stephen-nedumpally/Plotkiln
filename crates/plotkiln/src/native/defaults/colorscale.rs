@@ -80,6 +80,23 @@ fn stops(v: &Value) -> Stops {
     }
 }
 
+/// Refuses a colour scale with more than [`super::MAX_SCALE_STOPS`] stops
+/// (phase-4 review, R4).
+fn check_stops(scl: &Stops, path: impl Fn() -> String) -> Gated<()> {
+    if scl.len() > super::MAX_SCALE_STOPS {
+        return fail(
+            reason::WORK_LIMIT,
+            format!(
+                "{}: {} stops (most {})",
+                path(),
+                scl.len(),
+                super::MAX_SCALE_STOPS
+            ),
+        );
+    }
+    Ok(())
+}
+
 /// A trace container coloured by a scale: `marker` (`prefix`
 /// `"marker."`) or `marker.line` (`"marker.line."`), whose colour `color`
 /// was just coerced. Port of the `colorScaleDefaults` call that
@@ -186,6 +203,7 @@ fn scale_opts(
     }
     let autocolorscale = truthy(&co.coerce(gate, &p("autocolorscale"), auto_dflt.map(Value::Bool)));
     let colorscale = stops(&co.coerce(gate, &p("colorscale"), None));
+    check_stops(&colorscale, || co.path(&p("colorscale")))?;
     let reversescale = truthy(&co.coerce(gate, &p("reversescale"), None));
 
     let mut showscale = false;
@@ -250,6 +268,28 @@ pub(super) fn colorbar_defaults(gate: &mut Gate, cb: &Co, globals: &Globals) -> 
         w
     };
     let len = num(&cb.coerce(gate, "len", Some(super::num_value(len_dflt))));
+    // phase-4 review, R3: a bar longer than the figure size limit (its
+    // fraction of the plot area taken of the whole figure, an upper bound)
+    let len_px = if len_fraction {
+        len * if vertical {
+            globals.height
+        } else {
+            globals.width
+        }
+    } else {
+        len
+    };
+    if len_px > super::MAX_COLORBAR_PX {
+        return fail(
+            reason::WORK_LIMIT,
+            format!(
+                "{}: a colour bar up to {} px long (most {})",
+                cb.path("len"),
+                reason::count(len_px.ceil()),
+                super::MAX_COLORBAR_PX
+            ),
+        );
+    }
 
     let yref = js_str(&cb.coerce(gate, "yref", None));
     let xref = js_str(&cb.coerce(gate, "xref", None));
@@ -545,6 +585,13 @@ pub(super) fn layout(
         sequentialminus: stops(&lay.coerce(gate, "colorscale.sequentialminus", None)),
         diverging: stops(&lay.coerce(gate, "colorscale.diverging", None)),
     };
+    for (k, scl) in [
+        ("sequential", &scales.sequential),
+        ("sequentialminus", &scales.sequentialminus),
+        ("diverging", &scales.diverging),
+    ] {
+        check_stops(scl, || format!("layout.colorscale.{k}"))?;
+    }
     let empty = Value::Object(Map::new());
     let mut axes = Vec::with_capacity(ids.len());
     for id in ids {

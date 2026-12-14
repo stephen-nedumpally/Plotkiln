@@ -160,8 +160,9 @@ summary is written when the phase closes.
   outside the container, a reserved margin for `yref: 'container'`, as
   `doAutoMargin` minimizes it), `title.pad`, the `dy` adjustment and the
   per-line shift of multi-line titles; axis titles now use the reserved
-  margins in `scootTitle`'s paper box. Both are recorded under the
-  existing tag `axis_range` (no new tag). Gate reasons narrowed:
+  margins in `scootTitle`'s paper box. Both are recorded under the new
+  tag `margin_title` (not approved for `auto`; at first they were put
+  under `axis_range`, see Changed). Gate reasons narrowed:
   `margin_option` keeps only `margin.autoexpand: false`;
   `automargin_would_push` is no longer given; a title automargin with a
   subtitle stays refused (`layout_component`). 38 new fixtures are
@@ -171,6 +172,57 @@ summary is written when the phase closes.
   before is byte-identical. The six census figures still refused wait on
   D10's should parts (`xaxis.mirror`, minor ticks) or a numeric date range
   (`date_feature`).
+
+### Fixed (phase-4 build review)
+
+- **Zero lines with bars or fills** (Q1). `shouldShowZeroLine` now ports
+  plotly.js's `|| hasBarsOrFill(gd, ax)` (a visible bar or histogram
+  whose value axis is this one, or a scatter `fill` ending in this axis's
+  letter), with the grid line at zero removed as before. 26 reviewer
+  figures that drew no zero line now draw it and match plotly.js in
+  `native_diff.py` and at threshold 0 in `native_pixels.py`; 9 new
+  `zeroline_*` fixtures (bars, horizontal bars, histograms, `tozeroy` and
+  `tozerox` fills, with `margin.pad` and a `legendonly` bar). No figure
+  that was native before changed otherwise.
+- **plotly.js's axis-scaling throw** (R7, Q2). `setScale` throws
+  "Something went wrong with axis scaling" when an axis's `_m` or `_b` is
+  not finite or its `_length` is negative; the native route now checks the
+  same thing where plotly.js calls it (autorange, each axis draw, each
+  colour bar's axis, before and after its title) and fails with
+  `native::Failure::PlotlyError`, so `auto` runs the fallback and gets
+  plotly.js's own error (kind `plotly`), and `--route native` fails with
+  the same message and kind. Before, such figures (a tall automargin
+  title on a short figure, among others) drew natively although plotly.js
+  draws nothing.
+- **Native deadline coverage** (R1, R6, R15). The deadline is now also
+  checked in each layout round, each colour-bar draw, the tick loops
+  (`calcTicks`, array ticks), tick-label measurement and colour-scale
+  resolution; expiry there is a `native_deadline` failure from layout. The
+  native deadline is the shorter of 10 s and the render's `--timeout`, and
+  the fallback gets what is left of `--timeout` instead of a fresh one.
+  `native::render` called with no deadline set now sets the 10 s default.
+- **Work caps** (R2 to R5, R8, R9, R11 to R13), with the new gate code
+  `work_limit` (32 codes): at most 20 colour bars, a colour bar at most
+  20,000 px long, at most 256 colour-scale stops (trace, colour axis and
+  `layout.colorscale`), at most 1,000 `tickvals` or `ticktext` on an axis
+  or colour bar, at most 1,001 ticks on an axis or a colour bar (plotly.js's
+  own cap on an axis up to 1,000 px) and 3,003 on all colour bars
+  together. The drawn-element budget (100,000, `trace_feature`) now covers
+  every trace with weights from measurement: a point 1, a bar or histogram
+  bin 2, a box 10, a box mean line 4, a box point 1. A colour range or
+  `cmid` that is not finite is refused (`unsupported_value`); a box mean
+  that overflows is refused (`box_feature`); histogram colour arrays are
+  resolved only up to the bin count; refusal details print huge counts
+  compactly (`1e300`, not 301 digits). The domain of a colour scale is
+  built once per scale. Worst cases at each cap take 0.4 to 1.0 s to PNG.
+  No corpus figure, fixture or plotly.js mock is refused by them.
+- **`bench/native_diff.py`** (Q3, B10, Q5). Point colours leave out the
+  markers `Drawing.translatePoints` drops on a log axis (non-positive
+  values); open symbols (symbol number % 200 >= 100) are compared on the
+  stroke, where plotly.js draws their colour; colours that cannot be
+  matched to their trace groups are reported as not compared
+  (`colors_not_compared`) instead of passing silently; `--timeout` is
+  passed on to every plotkiln run.
 
 ### Changed
 
@@ -188,6 +240,21 @@ summary is written when the phase closes.
   across routes and levels decode to identical RGBA; quick benchmark
   within 0.1% and within 1% unchanged at 80.0% and 96.7%). Numbers in
   `bench/results/phase4/d8_png.md`.
+
+- **`margin.pad` and title automargin get their own tag** (B2):
+  `margin_title`, not approved for `auto` (they had been recorded under
+  `axis_range`, which `auto` draws). Figures with a non-zero `margin.pad`
+  or a title automargin now go to the fallback under `auto` until the tag
+  is approved; `--route native` draws them as before (SVG unchanged).
+  Public API: `native::Tag::MarginTitle`.
+- **`native::Failure` is `#[non_exhaustive]`** (R10) and gains
+  `PlotlyError`; code outside the crate matches it with a wildcard arm.
+  New router reason `plotly_throws` and gate reason `work_limit`
+  (`docs/api/cli.json`, `report-line.schema.json`).
+- The alignment-group registry drops the unused `group` accessor and the
+  fields only it read (R14).
+- `docs/KNOWN_ISSUES.md`: the QuickJS/V8 `Math.pow` entry now says it can
+  change a visible label (Q4).
 
 ## [Unreleased] - phase 3 (2026-12-13)
 

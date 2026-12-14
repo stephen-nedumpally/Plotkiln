@@ -38,12 +38,18 @@ deadline checks in the box loops; 45 fixtures, the 5 evidence-set figures,
 6 realistic and 12 mock box figures identical in `native_diff.py`; SVG of
 every figure that was native before is byte-identical.
 D10 must parts done (2026-12-14): `margin.pad` and figure `title.automargin`
-(paper and container, `title.pad`, multi-line) under the existing tag
-`axis_range`; `margin_option` keeps only `margin.autoexpand: false`,
+(paper and container, `title.pad`, multi-line) under the tag
+`margin_title` (first put under `axis_range`; its own tag since the build
+review, B2, not approved for `auto`); `margin_option` keeps only `margin.autoexpand: false`,
 `automargin_would_push` is no longer given, a title with a subtitle stays
 `layout_component`; 38 fixtures identical in `native_diff.py` and in
 pixels; 8 of the 14 census figures native (proxy 113 of 224), SVG of every
 figure that was native before is byte-identical. Should parts not built.
+Build review fixes (2026-12-14): zero lines with bars and fills (Q1),
+plotly.js's axis-scaling throw (R7), deadline coverage and `--timeout`
+(R1, R6, R15), `work_limit` caps and one weighted drawn-element budget
+(R2 to R5, R8, R9, R11 to R13), tag `margin_title` (B2), `native_diff.py`
+colour checks and `--timeout` (Q3, Q5, B10); see CHANGELOG.
 v1 was reviewed by four agents (architecture, parity, scope and
 measurement, performance); their 45 findings and what was decided about
 each are in [`docs/reviews/phase-04-plan.md`](../reviews/phase-04-plan.md).
@@ -122,7 +128,7 @@ By the end of phase 4:
 | D7 | Bar text | should | Bar and histogram `text` (numeric arrays as `String(number)`), `texttemplate` with `%{x}`, `%{y}`, `%{text}`, `%{value}`, `%{label}` and the `*Label` forms through the axis hover formatter (with `hoverformat`, date and category forms, and the template minus sign `-` where ticks use U+2212); the histogram `pt` override (P4); `textposition` auto, inside, outside, none with `_outmost` per stack and outside-to-inside when not outmost; `estimateAxisPaddingForText` in autorange; `insidetextanchor`; `textangle`; inside text colour by WCAG contrast; `constraintext`; two-pass `layout.uniformtext` shared by bar and histogram (it leaves the ignore list); the fit test on bounding boxes (P7). Tag `bar_text`. Fixtures: px `text_auto` on histogram (`%{value}`, percent `histnorm`) and bar (`%{y}`) on linear, date and log value axes; outside text in a stack; a colour near the contrast threshold |
 | D8 | PNG encoding | must | When every pixel is opaque, write RGB with filter Up at a level chosen by measurement (5 expected) and skip demultiplying; keep RGBA otherwise; same for both routes and every compression setting where it is faster. Pixels unchanged (pixel tests pass); PNG byte hashes change and are re-blessed with a note (F2) |
 | D9 | Limits | must | A cooperative native deadline checked in calc loops (binning, quartiles, KDE) and before raster; on expiry the figure goes to the fallback under `auto` or fails with a stated reason under `--route native`, and the report line says so (A10, F8). Gate caps computed before work starts: `MAX_HIST_BINS` (about 5,000, from start, end and size, months counted for date sizes) (F6); `MAX_KDE_EVALS` (samples × density points summed over violins, about 1e8) (F5); a weighted drawn-element budget (marker 1, box point 1, bar 1) replacing the flat point count where it is the tighter limit (F7). Each limit's worst case measured under 1 s |
-| D10 | Small gate widenings | must for the first two, should for the rest | `margin.pad` and figure `title.automargin` (14 proxy figures; existing tags). Should: legends taller than the plot (as plotly.js clips them in a static export, tag `legend_position`), `xaxis.side` and `mirror` (tag `axis_range`), minor ticks (`minor.ticks`, `minor.showgrid`, tag `minor_ticks`), legend group titles (tag `legend_position`) |
+| D10 | Small gate widenings | must for the first two, should for the rest | `margin.pad` and figure `title.automargin` (14 proxy figures; tag `margin_title`, its own since the build review, B2, and not approved for `auto` until measured). Should: legends taller than the plot (as plotly.js clips them in a static export, tag `legend_position`), `xaxis.side` and `mirror` (tag `axis_range`), minor ticks (`minor.ticks`, `minor.showgrid`, tag `minor_ticks`), legend group titles (tag `legend_position`) |
 | D11 | Ground truth for the new parts | must | `__plotkiln_inspect` adds: histogram bins and calcdata (`size`, `p`, `b`, `ph0`, `ph1`, `pts`); box calcdata (`q1`, `med`, `q3`, `lf`, `uf`, `lo`, `uo`, `mean`, `sd`, `ln`, `un`, point positions after jitter); violin density; per-trace `_extremes` with `opts`; resolved colour scale and each point's colour; colour-bar box, group bounding box and ticks; each tick label's font size and dx/dy; bar text positions and transforms. Goldens per module, made just before that module. `native_diff.py` compares geometry within 0.01 px, colours as strings, text anchors within 0.5 px, and fields that depend on `exp`/`pow` within 4 ulp (P2) |
 | D12 | Benchmark and approvals | must | `collect_approvals.sh` over mocks, proxy with references, realistic and the evidence set. Speed (F1, F3, F4, F9, F10): a floor column (SVG parse, raster, PNG) beside each tag, new tags judged on native overhead and total against the floor; a tag's median judged only at n of at least 5, with the range over runs; regression check A/B against a scratch build of 9ff12b7 run interleaved in the same session, on the frozen phase-3 native set; synthetic rows each in at least 5 fresh processes with the median of medians and range; new rows with their own seeded generator, appended after the existing ones; "not in baseline" and "not native" rows reported, a baseline row that is no longer native counted as a failure; the new baseline under `bench/results/phase4/`. New synthetic rows: histogram 1k and 100k, date histogram 100k with `M1` bins, box 1k with all points, violin 10k, colour scale without a bar and with one at 1k points, log scatter across many decades, one row at each D9 limit |
 | D13 | Docs | must | Review log, ARCHITECTURE (structure, new modules and components), CLI spec and both schemas, KNOWN_ISSUES, BENCHMARKS, STATUS, CHANGELOG (with every narrowed gate code), THIRD_PARTY, site rebuilt |
@@ -157,7 +163,8 @@ By the end of phase 4:
 8. **scattergl stays unsupported** on both routes (F10, S6), with its
    count recorded.
 9. **New tags this phase**: `histogram`, `box`, `violin`, `log_axis`,
-   `colorscale`, `colorbar`, `bar_text`, `minor_ticks`. D10's other items
+   `colorscale`, `colorbar`, `bar_text`, `minor_ticks`, and (build review,
+   B2) `margin_title` for D10's must parts. D10's other items
    join existing tags: tall legends and group titles `legend_position`,
    axis `side` and `mirror` `axis_range`. Tag names are stable once
    published (A8).

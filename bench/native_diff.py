@@ -44,7 +44,13 @@ and compares the anchors (phase-2 plan, decision 3):
            colour scale (marker fill, and marker line stroke when that is
            scaled), as r,g,b,a; traces are matched to the document order of
            the trace groups by trace layer (bars, then scatter), then data
-           order, and figures where that does not line up are skipped
+           order. A figure where that does not line up has its colours
+           counted as not compared (colors_not_compared), never as
+           matching. Points Drawing.translatePoints removes are left out
+           (non-numeric positions, and non-positive values on a log axis);
+           an open symbol (symbol number % 200 >= 100) is drawn with no
+           fill and its colour as stroke (Drawing.singlePointStyle), so it
+           is compared there
 
 Strings must match exactly; numbers within --tol px (default 0.5);
 geometry within --geom-tol px.
@@ -515,36 +521,88 @@ def drawn_order(d):
     return idx
 
 
+def is_open_symbol(v):
+    """Drawing.symbolNumber(v) % 200 >= 100 for a value fullData holds
+    (supplyDefaults has already reduced it to a known name or number)."""
+    if isinstance(v, bool) or v is None:
+        return False
+    if isinstance(v, str):
+        try:
+            v = float(v)
+        except ValueError:
+            return "-open" in v
+    if not isinstance(v, (int, float)) or not math.isfinite(v):
+        return False
+    n = math.floor(max(v, 0))
+    return n < 400 and n % 200 >= 100
+
+
 def colors_from_inspect(d):
-    out = {}
+    """Expected point colours, and the reasons colours that the dump has
+    could not be compared (an empty list when all were)."""
+    out, skipped = {}, []
     scales = d.get("colorscales") or []
+    if not any(scales):
+        return out, skipped
     order = drawn_order(d)
-    if order is None or not any(scales):
-        return out
+    if order is None:
+        skipped.append("trace groups do not line up with the scaled traces")
+        return out, skipped
     traces = d.get("traces") or []
+    axes = d.get("axes") or {}
+
+    def numeric(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+    def axis_type(t, letter):
+        ax = axes.get(t.get(letter + "axis") or letter) or {}
+        return ax.get("type")
+
     for g, i in enumerate(order):
         sc = scales[i] if i < len(scales) else None
         if not sc:
             continue
         t = traces[i]
+        marker = t.get("marker") or {}
+        mcc = sc.get("mcc") or []
+        mlcc = sc.get("mlcc") or []
         # the dump's per-point colours, in calcdata order
-        n = max(len(sc.get("mcc") or []), len(sc.get("mlcc") or []))
+        n = max(len(mcc), len(mlcc))
         keep = list(range(n))
+        opened = [False] * n
         if t["type"] == "scatter":
             if "markers" not in (t.get("mode") or ""):
                 continue
-            # Drawing.translatePoints removes markers off numeric positions
+            # Drawing.translatePoints removes markers whose position does
+            # not map to a pixel: non-numeric, or non-positive on a log axis
             pts = (d["calcdata"][i] or {}).get("points") or []
+            logs = {c: axis_type(t, c) == "log" for c in "xy"}
 
-            def numeric(v):
-                return isinstance(v, (int, float)) and not isinstance(v, bool)
-            keep = [j for j in keep if j < len(pts) and numeric(pts[j].get("x")) and numeric(pts[j].get("y"))]
+            def drawn(p):
+                return all(numeric(p.get(c)) and (not logs[c] or p.get(c) > 0) for c in "xy")
+            keep = [j for j in keep if j < len(pts) and drawn(pts[j])]
+            sym = marker.get("symbol")
+            opened = [is_open_symbol(sym[j] if isinstance(sym, list) and j < len(sym)
+                                     else (None if isinstance(sym, list) else sym))
+                      for j in range(n)]
         keep = keep[:MAX_PATHS]
+
+        def fill_color(j):
+            if j < len(mcc) and mcc[j] is not None:
+                return norm_color(mcc[j])
+            c = marker.get("color")
+            return norm_color(c) if isinstance(c, str) else None
+
+        def item(c, j):
+            return {"c": c, "fill": "none"} if opened[j] else {"c": c}
         if sc.get("marker"):
-            put_list(out, "colors/%d/fill" % g, [{"c": norm_color(sc["mcc"][j])} for j in keep])
+            put_list(out, "colors/%d/fill" % g, [item(fill_color(j), j) for j in keep])
         if sc.get("marker_line"):
-            put_list(out, "colors/%d/stroke" % g, [{"c": norm_color(sc["mlcc"][j])} for j in keep])
-    return out
+            # an open marker's stroke is its fill colour, not marker.line
+            put_list(out, "colors/%d/stroke" % g,
+                     [item(fill_color(j) if opened[j] else norm_color(mlcc[j] if j < len(mlcc) else None), j)
+                      for j in keep])
+    return out, skipped
 
 
 def colors_from_svg(svg, expected):
@@ -570,6 +628,13 @@ def colors_from_svg(svg, expected):
             else:
                 continue
             for p, pu in paths:
+                fill = style_of(p, "fill", pu)
+                if fill == "none":
+                    # an open marker: its colour is the stroke
+                    c = style_of(p, "stroke", pu)
+                    items.append({"c": norm_color(c, num(style_of(p, "stroke-opacity", pu), 1.0)),
+                                  "fill": "none"})
+                    continue
                 c = style_of(p, kind, pu)
                 items.append({"c": norm_color(c, num(style_of(p, kind + "-opacity", pu), 1.0))})
         put_list(out, "colors/%d/%s" % (g, kind), items[:MAX_PATHS])
@@ -815,6 +880,9 @@ def markdown(summary):
         st = s["categories"][c]
         lines.append("| %s | %s | %s |" % (c, kn(st["figures_ok"], st["figures"]),
                                              kn(st["anchors_ok"], st["anchors"])))
+    if s.get("colors_not_compared"):
+        lines += ["", "Point colours not compared (the trace groups could not be matched to the "
+                  "scaled traces; never counted as matching): %d figures." % s["colors_not_compared"]]
     if s.get("kaleido"):
         k = s["kaleido"]
         lines += ["", "Text anchors against Kaleido (Chrome), report only: %d anchors on %d figures; "
@@ -853,6 +921,10 @@ def main():
                     "reports text-anchor deltas of the candidate against Chrome")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--font-dir", action="append", default=[], help="passed on to plotkiln")
+    ap.add_argument("--timeout", type=float,
+                    help="per-figure time limit in seconds, passed on to every plotkiln run "
+                    "(inspect, the candidate and the fallback reference; plotkiln's default "
+                    "is 60)")
     ap.add_argument("--json", help="write the JSON summary here (default: stdout after the table)")
     ap.add_argument("--md", help="write the markdown table here (default: stdout)")
     ap.add_argument("--strict", action="store_true",
@@ -870,6 +942,8 @@ def main():
     extra = []
     for d in args.font_dir:
         extra += ["--font-dir", d]
+    if args.timeout is not None:
+        extra += ["--timeout", "%g" % args.timeout]
 
     with tempfile.TemporaryDirectory(prefix="native_diff-") as tmp:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
@@ -907,7 +981,8 @@ def main():
                 else:
                     expected = anchors_from_inspect(dump)
                     expected.update(colorbars_from_inspect(dump))
-                    expected.update(colors_from_inspect(dump))
+                    exp_colors, not_compared = colors_from_inspect(dump)
+                    expected.update(exp_colors)
                     got.update(colors_from_svg(svg_text_, expected))
                     ref = reference.get(path)
                     if ref is not None and ref.get("ok"):
@@ -917,6 +992,8 @@ def main():
                     rec.update(outcome="compared", route=line.get("route"),
                                anchors={c: sum(1 for k in expected if category(k) == c) for c in CATEGORIES},
                                diffs=compare(expected, got, args.tol, args.geom_tol))
+                    if not_compared:
+                        rec["colors_not_compared"] = not_compared
                     if args.kaleido:
                         rec["kaleido"] = kaleido_deltas(args.kaleido, rec["name"], got)
             per_figure.append(rec)
@@ -925,7 +1002,9 @@ def main():
     gate, kinds = {}, {}
     cats = {c: {"figures": 0, "figures_ok": 0, "anchors": 0, "anchors_ok": 0} for c in CATEGORIES}
     identical = 0
+    colors_skipped = 0
     for f in per_figure:
+        colors_skipped += 1 if f.get("colors_not_compared") else 0
         outcomes[f["outcome"]] += 1
         if f["outcome"] == "not_eligible":
             gate[f.get("reason") or "?"] = gate.get(f.get("reason") or "?", 0) + 1
@@ -968,6 +1047,7 @@ def main():
         "geom_tol": args.geom_tol,
         "gate_reasons": gate,
         "error_kinds": kinds,
+        "colors_not_compared": colors_skipped,
         "per_figure": per_figure,
     }
 

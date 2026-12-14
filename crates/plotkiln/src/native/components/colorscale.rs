@@ -14,8 +14,10 @@
 
 use crate::native::color;
 use crate::native::components::colorbar::ColorBar;
+use crate::native::deadline::{Expired, Ticker};
 use crate::native::jsnum::{math_max, math_min, to_fixed};
 use crate::native::model::{Bar, FullFigure, PerPoint, Trace, Visible};
+use crate::native::{reason, NotEligible};
 
 /// A colour scale as `[[fraction, colour], ...]` (a valid scale array:
 /// fractions from 0 to 1, non-decreasing, colours valid).
@@ -133,7 +135,7 @@ impl Resolved {
             .map(|(f, _)| self.cmin + f * (self.cmax - self.cmin))
             .collect();
         let range = scl.iter().map(|(_, c)| color::rgba_array(c)).collect();
-        ScaleFn { domain, range }
+        ScaleFn::new(domain, range)
     }
 }
 
@@ -324,12 +326,46 @@ pub fn calc_figure(fig: &FullFigure) -> FigureScales {
     FigureScales { traces, axes }
 }
 
+/// Refuses a colour scale whose range after calc is not finite: `cmin`,
+/// `cmax`, `cmax - cmin` or `cmid` an infinity (values near the largest
+/// double, or a `cmid` far outside the data). The domain, the colours and
+/// the colour bar's axis then hold infinities and NaN (phase-4 review,
+/// R8). Reason `unsupported_value`.
+pub fn check_finite(fig: &FullFigure, scales: &FigureScales) -> Result<(), NotEligible> {
+    let bad = |r: &Resolved| {
+        !r.cmin.is_finite()
+            || !r.cmax.is_finite()
+            || !(r.cmax - r.cmin).is_finite()
+            || r.cmid.is_some_and(|m| !m.is_finite())
+    };
+    for (t, res) in fig.traces.iter().zip(&scales.traces) {
+        for (k, r) in res.iter().enumerate() {
+            if r.as_ref().is_some_and(bad) {
+                let what = if k == 0 { "marker" } else { "marker.line" };
+                return Err(NotEligible::new(
+                    reason::UNSUPPORTED_VALUE,
+                    format!("data[{}].{what}: colour range not finite", t.index()),
+                ));
+            }
+        }
+    }
+    for (a, r) in fig.color_axes.iter().zip(&scales.axes) {
+        if r.as_ref().is_some_and(bad) {
+            return Err(NotEligible::new(
+                reason::UNSUPPORTED_VALUE,
+                format!("layout.{}: colour range not finite", a.id),
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// The figure with its points coloured: [`calc_figure`], then
 /// [`resolve`]. For the tests that draw traces without the layout loop.
 #[cfg(test)]
 pub fn with_colors(fig: FullFigure) -> FullFigure {
     let scales = calc_figure(&fig);
-    resolve(&fig, &scales).unwrap_or(fig)
+    resolve(&fig, &scales).unwrap().unwrap_or(fig)
 }
 
 /// The figure with every scaled colour array turned into the colours
@@ -345,51 +381,66 @@ pub fn with_colors(fig: FullFigure) -> FullFigure {
 /// value of its colour array: its bars take the colours by calcdata index
 /// (`mergeArray` on the trimmed calcdata), and histogram calc refuses a
 /// colour array shorter than the drawn bins.
-pub fn resolve(fig: &FullFigure, scales: &FigureScales) -> Option<FullFigure> {
+///
+/// Checks the native deadline as it colours the points (phase-4 review,
+/// R1).
+pub fn resolve(fig: &FullFigure, scales: &FigureScales) -> Result<Option<FullFigure>, Expired> {
     if !fig
         .traces
         .iter()
         .any(|t| containers(t).iter().any(Option::is_some))
     {
-        return None;
+        return Ok(None);
     }
+    let mut ticker = Ticker::default();
     let mut f = fig.clone();
     for (t, res) in f.traces.iter_mut().zip(&scales.traces) {
         match t {
             Trace::Scatter(s) => {
                 if let (Some(c), Some(r)) = (&s.marker_scale, &res[0]) {
-                    s.marker_color = PerPoint::Array(colors(c, r, s.len));
+                    s.marker_color = PerPoint::Array(colors(c, r, s.len, &mut ticker)?);
                     if matches!(c.source, ScaleSource::Axis(_)) {
                         s.legend_marker_color = Some(LEGEND_ON_AXIS.into());
                     }
                 }
                 if let (Some(c), Some(r)) = (&s.marker_line_scale, &res[1]) {
-                    s.marker_line_color = PerPoint::Array(colors(c, r, s.len));
+                    s.marker_line_color = PerPoint::Array(colors(c, r, s.len, &mut ticker)?);
                     if matches!(c.source, ScaleSource::Axis(_)) {
                         s.legend_marker_line_color = Some(LEGEND_ON_AXIS.into());
                     }
                 }
             }
-            Trace::Bar(b) => resolve_bar(b, &res[0], b.len),
+            Trace::Bar(b) => resolve_bar(b, &res[0], b.len, &mut ticker)?,
             Trace::Histogram(h) => {
+                // only as many colours as the trace can have bins (phase-4
+                // review, R11): histogram calc refuses more than
+                // MAX_HIST_BINS bins per trace, so the colours past twice
+                // that are never drawn
                 let n = h.bar.marker_scale.as_ref().map_or(0, |c| c.values.len());
-                resolve_bar(&mut h.bar, &res[0], n);
+                let n = n.min(2 * crate::native::histogram::MAX_HIST_BINS);
+                resolve_bar(&mut h.bar, &res[0], n, &mut ticker)?;
             }
             Trace::Box(_) => {}
         }
     }
-    Some(f)
+    Ok(Some(f))
 }
 
 /// A bar-like trace's `marker` scale: the colours of `len` bars and the
 /// legend colour.
-fn resolve_bar(b: &mut Bar, res: &Option<Resolved>, len: usize) {
+fn resolve_bar(
+    b: &mut Bar,
+    res: &Option<Resolved>,
+    len: usize,
+    ticker: &mut Ticker,
+) -> Result<(), Expired> {
     if let (Some(c), Some(r)) = (&b.marker_scale, res) {
-        b.marker_color = PerPoint::Array(colors(c, r, len));
+        b.marker_color = PerPoint::Array(colors(c, r, len, ticker)?);
         // `mid = cOpts.mid`, else `(cOpts.max + cOpts.min) / 2`
         let mid = r.cmid.unwrap_or((r.cmax + r.cmin) / 2.0);
         b.legend_color = Some(r.func().color(mid));
     }
+    Ok(())
 }
 
 /// The legend marker colour of a scatter trace on a colour axis: legend
@@ -400,13 +451,21 @@ fn resolve_bar(b: &mut Bar, res: &Option<Resolved>, len: usize) {
 const LEGEND_ON_AXIS: &str = "rgb(0, 0, 0)";
 
 /// The colour of each of `len` points.
-fn colors(c: &Scaled, r: &Resolved, len: usize) -> Vec<String> {
+fn colors(
+    c: &Scaled,
+    r: &Resolved,
+    len: usize,
+    ticker: &mut Ticker,
+) -> Result<Vec<String>, Expired> {
     let f = r.func();
     (0..len)
-        .map(|i| match c.values.get(i) {
-            Some(Some(v)) => f.color(*v),
-            // `makeColorScaleFunc`: not numeric and not a colour
-            Some(None) | None => color::DEFAULT_LINE.to_string(),
+        .map(|i| {
+            ticker.tick()?;
+            Ok(match c.values.get(i) {
+                Some(Some(v)) => f.color(*v),
+                // `makeColorScaleFunc`: not numeric and not a colour
+                Some(None) | None => color::DEFAULT_LINE.to_string(),
+            })
         })
         .collect()
 }
@@ -448,21 +507,27 @@ fn interpolate(a: &[f64; 4], b: &[f64; 4], t: f64) -> [f64; 4] {
 }
 
 impl ScaleFn {
+    /// The scale of `domain` onto `range`. d3 v3 `d3_scale_polylinear`
+    /// reverses both once, when the scale is built, if the domain falls
+    /// (phase-4 review, R4: built once, not per point).
+    fn new(mut domain: Vec<f64>, mut range: Vec<[f64; 4]>) -> ScaleFn {
+        let n = domain.len().min(range.len());
+        domain.truncate(n);
+        range.truncate(n);
+        if n > 2 && domain[n - 1] < domain[0] {
+            domain.reverse();
+            range.reverse();
+        }
+        ScaleFn { domain, range }
+    }
+
     /// The scale at `x`, as an `[r, g, b, a]` array.
     pub fn array(&self, x: f64) -> [f64; 4] {
-        let n = self.domain.len().min(self.range.len());
+        let n = self.domain.len();
         if n > 2 {
             // d3_scale_polylinear
             let k = n - 1;
-            let reversed = self.domain[k] < self.domain[0];
-            let (domain, range): (Vec<f64>, Vec<[f64; 4]>) = if reversed {
-                (
-                    self.domain.iter().rev().copied().collect(),
-                    self.range.iter().rev().copied().collect(),
-                )
-            } else {
-                (self.domain.clone(), self.range.clone())
-            };
+            let (domain, range) = (&self.domain, &self.range);
             // `d3.bisect(domain, x, 1, k) - 1` (bisectRight)
             let (mut lo, mut hi) = (1, k);
             while lo < hi {

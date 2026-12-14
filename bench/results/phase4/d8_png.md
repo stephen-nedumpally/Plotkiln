@@ -1,14 +1,30 @@
 # D8: PNG encoding (measured 2026-12-14, on commit 8b18481 plus the D8 change)
 
-## Decision after review
+## Settings chosen (final, after review)
 
-The implementer's first choice for `balanced` was level 2 (the fastest
-meeting the median size rule) and for `fast` fdeflate with filter Up (the
-fastest). On review both were changed: `balanced` is **level 5 with filter
-Up**, smaller at the median, p90 within 0.4% and no figure more than 15%
-larger, for 0.3 ms more than level 2; `fast` is **fdeflate with adaptive
-filters**, faster and smaller than the old `fast`, where filter Up doubled
-the files. Rerun with the final build, `--route native`, three fresh
+| `--png-compression` | Opaque image (new) | Not opaque (unchanged) |
+|---|---|---|
+| `fast` | RGB, fdeflate, adaptive filters | RGBA, fdeflate, adaptive |
+| `balanced` (default) | RGB, zlib level 5, filter Up | RGBA, zlib level 6, adaptive |
+| `high` | RGB, zlib level 9, no filter and adaptive both written, smaller kept | RGBA, zlib level 9, adaptive |
+
+- **balanced:** level 5 with filter Up. The implementer chose level 2 (the
+  fastest setting whose median file is no larger than the old default's);
+  on review it was changed to level 5, which is smaller at the median
+  (17,770 against 18,846 B on the native set), has its p90 within 0.4% of
+  the old default's and grows no figure by more than 15%, for about 0.3 ms
+  more per figure than level 2. Level 2 grew 28 of 113 native figures, by
+  up to 24%.
+- **fast:** fdeflate with adaptive filters. The implementer chose filter
+  Up (the png crate's own fastest pairing); on review it was changed,
+  because filter Up made files about 1.8 times the old `fast` (3 times
+  `balanced`), while adaptive filters are still faster than the old `fast`
+  and slightly smaller (29,719 against 31,830 B median, native set).
+- **high:** level 9, writing both no filter and adaptive and keeping the
+  smaller (unchanged from the implementer's choice; see the decision
+  below).
+
+Rerun with the final build, `--route native`, realistic corpus, three fresh
 processes each, median of the runs:
 
 | Compression | ms_png median | ms_png p90 | Bytes median | Bytes p90 | Bytes total |
@@ -16,9 +32,19 @@ processes each, median of the runs:
 | balanced (level 5, Up) | 2.54 | 3.51 | 17,770 | 30,032 | 2,249,669 |
 | fast (fdeflate, adaptive) | 0.76 | 0.97 | 29,719 | 55,374 | 3,585,280 |
 
-The tables below are the implementer's measurements, kept as they were;
-"after" rows for `balanced` and `fast` describe the settings that were not
-kept.
+## Decision: `high` is slower for smaller files (recorded 2026-12-14)
+
+`high` now encodes every opaque image twice. On the native set its PNG step
+went from 9.40 to 15.39 ms (median; p90 14.45 to 22.59 ms) and on the
+`auto` set from 9.08 to 14.45 ms, for files 17% smaller at the median
+(19,336 to 15,966 B native; 18,032 to 14,772 B `auto`) and 20% smaller in
+total, and never larger than the old `high` on any figure (largest ratio
+0.96). This is kept: `high`'s documented purpose is the smallest file, the
+default is `balanced`, and a caller who wants speed has `balanced` and
+`fast`. Level 9 with no filter alone needs one encode (6.54 ms against
+8.78 ms for the old `high` in the encoder-only sweep below) but grows bar
+charts and heatmaps up to 1.6 times against the old `high`, so it was not
+taken.
 
 Review finding F2: every realistic PNG is opaque but was written as RGBA
 with adaptive filters, after demultiplying and copying every pixel. D8
@@ -33,7 +59,16 @@ agent's jobs ran at the same time (load average 4.7 to 6.1 on 4 cores), so
 absolute times are a little high; each before/after pair was run
 interleaved in the same session.
 
-## Settings chosen
+## History: the implementer's measurements
+
+Everything below was measured by the implementer before the review and is
+kept as it was. Where it says "chosen" or "after", it describes the
+implementer's first choices: `balanced` at level 2 with filter Up and
+`fast` at fdeflate with filter Up, which the review replaced (above). The
+`high` rows describe the setting that was kept. The "alternative: level 5"
+rows are the `balanced` setting that was kept.
+
+### Settings as first chosen (replaced)
 
 | `--png-compression` | Opaque image (new) | Not opaque (unchanged) |
 |---|---|---|
@@ -66,7 +101,7 @@ How each was chosen (encoder-only sweep below, then the batch runs):
   (largest ratio 0.96) and is 17% to 18% smaller at the median. It costs
   two encodes: about 6 ms more per figure.
 
-## Batch runs, before and after
+### Batch runs, before and after (first-choice settings)
 
 `target/release/plotkiln batch --list bench/corpus/realistic.txt --route
 {native,auto} --png-compression {fast,balanced,high} --no-write --jobs 1`,
@@ -74,7 +109,7 @@ each row three fresh processes, value per row the median of the three runs.
 Per-figure statistics over figures that rendered (`ok`); "Sum ms_total" adds
 the per-figure render times; "Wall s" is the process wall time.
 
-### `--route native` (113 figures)
+#### `--route native` (113 figures)
 
 | Compression | Build | ms_png median | ms_png p90 | Sum ms_png | Bytes median | Bytes p90 | Bytes total | Sum ms_total | Wall s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -86,7 +121,7 @@ the per-figure render times; "Wall s" is the process wall time.
 | high | before | 9.40 | 14.45 | 1,124 | 19,336 | 30,410 | 2,396,896 | 1,853 | 1.89 |
 | high | after | 15.39 | 22.59 | 1,772 | 15,966 | 23,936 | 1,916,719 | 2,425 | 2.46 |
 
-### `--route auto` (196 of 200 figures render; 108 native)
+#### `--route auto` (196 of 200 figures render; 108 native)
 
 | Compression | Build | ms_png median | ms_png p90 | Sum ms_png | Bytes median | Bytes p90 | Bytes total | Sum ms_total | Wall s |
 |---|---|---|---|---|---|---|---|---|---|
@@ -101,7 +136,7 @@ the per-figure render times; "Wall s" is the process wall time.
 Default (`balanced`): PNG step 4.37 to 2.19 ms per native figure (median),
 2.2 ms saved; the native corpus's summed render time 1,235 to 863 ms.
 
-## Encoder-only sweep (selection)
+### Encoder-only sweep (selection)
 
 The 113 native PNGs decoded and re-encoded in a scratch program with png
 0.18.1, best of 5 (first sweep) or 15 (repeats) encodes per figure, median
@@ -128,7 +163,7 @@ close candidates agreed within 0.05 ms.
 
 Level 1 is the miniz fast path and fails the size rule (34% larger).
 
-## Pixels unchanged
+### Pixels unchanged
 
 - Realistic corpus: every PNG from the old binary and from the new one at
   `fast`, `balanced` and `high`, for `--route native` (113) and `--route

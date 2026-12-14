@@ -407,7 +407,6 @@ pub(super) fn cross_trace_defaults(
             continue;
         };
         b.offset_index = groups.handle(
-            t.index,
             b.orientation,
             &b.alignmentgroup,
             &b.offsetgroup,

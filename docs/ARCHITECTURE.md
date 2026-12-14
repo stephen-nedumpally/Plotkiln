@@ -213,11 +213,11 @@ function names its source file and function in a comment.
 What a figure uses beyond the phase-2 base is recorded as feature tags
 (`native/tags.rs`): `rich_text`, `axis_range`, `category_axis`,
 `date_axis`, `bar`, `fill`, `legend_position`, `line_shape`,
-`marker_style`, and in phase 4 `log_axis`, `colorscale` and `colorbar`
-(not approved for auto yet). `Tag` is `#[non_exhaustive]`, `Tag::ALL` is a slice, and a
+`marker_style`, and in phase 4 `log_axis`, `histogram`, `colorscale`,
+`colorbar`, `box` and `margin_title` (not approved for auto yet). `Tag` is `#[non_exhaustive]`, `Tag::ALL` is a slice, and a
 `TagSet` holds up to 64 tags. The gate sets a tag when it admits an attribute that needs
 it; report lines list them (`features`), and `PLOTKILN_NATIVE_DENY` refuses
-figures that carry the named tags on every route. `axis_range` also covers `margin.pad` and the figure title's automargin (phase 4). `auto` draws a figure
+figures that carry the named tags on every route. `margin_title` covers a non-zero `margin.pad` and the figure title's automargin (phase 4, D10). `auto` draws a figure
 natively only when every one of its tags is in `router::AUTO_NATIVE_TAGS`,
 the tags `bench/approve.py` approved (see Routing).
 
@@ -351,23 +351,50 @@ limit for what cannot be counted up front. Histograms may have at most
 histograms of the figure (`MAX_HIST_BINS_TOTAL`, one drawn bar weighed as
 one point), counted from each trace's start, end and size just before its
 binning loop (for month sizes, every month the span touches); past either,
-calc refuses the figure with `histogram_feature`. Box traces count
-against a weighted drawn-element budget of 100,000 (`boxes::check_budget`:
-a box weighs 2, its mean line 1, each drawn point 1, every other trace its
-points), checked once box calc has binned the samples (the binning is
-bounded by the flat point limit); over it, calc refuses the figure with
-`trace_feature`. 100,000 samples at distinct positions draw 100,000 boxes
-and took 1.5 s to PNG; at the budget the worst cases measured are 0.8 to
-0.9 s to PNG. The native deadline
-(`native/deadline.rs`, 10 s from the gate to raster) is cooperative: the
-renderer sets it for its thread, long loops check it through a `Ticker`
-(every 4,096 steps; the histogram binning loops, the box binning, quartile
-and jitter loops, and KDE when violin lands), and `Renderer::render` checks it again once the
-native SVG is written, before raster. On expiry the native route stops
-with `Failure::Deadline`: `auto` draws the figure with the fallback
-(`route_reason` `native_deadline`) and `--route native` fails with error
-kind `native` and a message that starts with `native_deadline`, which the
-report line also gives as `route_reason`.
+calc refuses the figure with `histogram_feature`. Every trace counts
+against one weighted drawn-element budget of 100,000
+(`boxes::check_budget`, since the phase-4 review, R9: a scatter point 1,
+a bar or histogram bin 2, a box 10, a box mean line 4, each drawn box
+point 1), checked once calc has binned the samples; over it, calc
+refuses the figure with `trace_feature`. The weights follow raster cost,
+which is mostly area: at the budget, 10,000 notched boxes spanning the
+plot take 0.86 s to PNG, 50,000 full-height bars 0.85 s and 100,000
+scatter markers about 1.0 s (large markers are not weighted; see
+KNOWN_ISSUES).
+
+The phase-4 review adds caps with the gate code `work_limit` (constants
+in `native/defaults/mod.rs`): at most 20 colour bars, a colour bar at
+most 20,000 px long, 256 colour-scale stops, 1,000 `tickvals` or
+`ticktext` on an axis or colour bar, checked in the defaults pass; and,
+found once `calcTicks` has run, 1,001 ticks on an axis or a colour bar
+(plotly.js's own cap on an axis up to 1,000 px) and 3,003 on the figure's
+colour bars together. The worst cases measured at these caps take 0.4 to
+0.6 s to PNG. A colour range or `cmid` that is not finite is refused
+before layout (`unsupported_value`), and a box mean that overflows in
+calc (`box_feature`).
+
+The native deadline (`native/deadline.rs`) is 10 s from the gate to
+raster, or the render's `--timeout` when that is shorter; the fallback
+then gets what is left of `--timeout`. It is cooperative: the renderer
+sets it for its thread (`native::render` sets the 10 s default when no
+deadline is set), long loops check it through a `Ticker` (every 4,096
+steps; the histogram binning loops, the box binning, quartile and jitter
+loops, `calcTicks` and array ticks, colour-scale resolution) or directly
+(each layout round, each colour-bar draw, each tick label measured), and
+`Renderer::render` checks it again once the native SVG is written, before
+raster. On expiry the native route stops with `Failure::Deadline`: `auto`
+draws the figure with the fallback (`route_reason` `native_deadline`) and
+`--route native` fails with error kind `native` and a message that starts
+with `native_deadline`, which the report line also gives as
+`route_reason`.
+
+Where plotly.js itself throws, the native route throws too: `setScale`'s
+"Something went wrong with axis scaling" (a non-finite `_m` or `_b`, or a
+negative `_length`) is checked where plotly.js calls it (autorange, each
+axis draw, each colour bar's axis) and ends the native route with
+`Failure::PlotlyError`. Under `auto` the fallback then runs and fails with
+plotly.js's own error (kind `plotly`); under `--route native` the render
+fails with the same message and kind. `Failure` is `#[non_exhaustive]`.
 
 ### How it is tested
 

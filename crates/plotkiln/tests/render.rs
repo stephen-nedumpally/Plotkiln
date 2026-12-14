@@ -323,3 +323,103 @@ fn native_deadline_falls_back_under_auto_and_fails_under_native() {
     let out = r.render(hist, &native).unwrap();
     assert_eq!(out.decision.route, Route::Native);
 }
+
+#[test]
+fn a_figure_plotly_js_throws_on_fails_with_its_error_on_both_routes() {
+    // Phase-4 review, R7/Q2: plotly.js's setScale throws "Something went
+    // wrong with axis scaling" when the plot area has a negative length.
+    // The native route ports the throw as a failure, so `auto` falls back
+    // and gets plotly.js's own error (kind `plotly`), and `--route native`
+    // fails with the same message.
+    let fig = r#"{"data": [{"y": [1, 2]}], "layout": {"title": {"text":
+        "A<br>B<br>C<br>D<br>E<br>F", "automargin": true, "font": {"size": 40}},
+        "height": 300}}"#;
+    let mut r = Renderer::new(RendererConfig::default());
+    let native = RenderOptions {
+        route: RouteRequest::Native,
+        ..opts(Format::Svg)
+    };
+    let err = r.render(fig, &native).unwrap_err();
+    assert_eq!(err.kind(), "plotly", "{err}");
+    assert!(
+        err.to_string()
+            .contains("Something went wrong with axis scaling"),
+        "{err}"
+    );
+    let err = r.render(fig, &opts(Format::Svg)).unwrap_err();
+    assert_eq!(err.kind(), "plotly", "{err}");
+    assert!(
+        err.to_string()
+            .contains("Something went wrong with axis scaling"),
+        "{err}"
+    );
+}
+
+#[test]
+fn work_caps_refuse_before_drawing() {
+    // Phase-4 review, R2-R5 and R8: gate caps with reason `work_limit`, and
+    // a colour range that is not finite refused before layout.
+    let mut r = Renderer::new(RendererConfig::default());
+    let native = RenderOptions {
+        route: RouteRequest::Native,
+        ..opts(Format::Svg)
+    };
+    let reason_of = |r: &mut Renderer, fig: &str| match r.render(fig, &native) {
+        Err(plotkiln::Error::NotEligible { reason, detail }) => (reason, detail),
+        other => panic!("expected a refusal, got {:?}", other.map(|o| o.decision)),
+    };
+    let tickvals: Vec<usize> = (0..1001).collect();
+    let fig = format!(
+        r#"{{"data": [{{"y": [1, 2]}}], "layout": {{"xaxis": {{"tickvals": {tickvals:?}}}}}}}"#
+    );
+    let (reason, detail) = reason_of(&mut r, &fig);
+    assert_eq!(reason, "work_limit", "{detail}");
+    let stops: Vec<(f64, &str)> = (0..257).map(|i| (i as f64 / 256.0, "red")).collect();
+    let stops: Vec<String> = stops
+        .iter()
+        .map(|(o, c)| format!("[{o}, \"{c}\"]"))
+        .collect();
+    let fig = format!(
+        r#"{{"data": [{{"y": [1, 2], "mode": "markers", "marker": {{"color": [1, 2],
+            "colorscale": [{}]}}}}]}}"#,
+        stops.join(",")
+    );
+    let (reason, detail) = reason_of(&mut r, &fig);
+    assert_eq!(reason, "work_limit", "{detail}");
+    let bars: Vec<String> = (0..21)
+        .map(|_| {
+            r#"{"y": [1, 2], "mode": "markers", "marker": {"color": [1, 2], "showscale": true}}"#
+                .to_string()
+        })
+        .collect();
+    let fig = format!(
+        r#"{{"data": [{}], "layout": {{"showlegend": false}}}}"#,
+        bars.join(",")
+    );
+    let (reason, detail) = reason_of(&mut r, &fig);
+    assert_eq!(reason, "work_limit", "{detail}");
+    assert!(detail.contains("21 colour bars"), "{detail}");
+    // a colour bar longer than 1,000 px with a tiny dtick gets more ticks
+    // than plotly.js's 1,001 on a shorter one
+    let fig = r#"{"data": [{"y": [1, 2], "mode": "markers", "marker": {"color": [1, 2],
+        "showscale": true, "colorbar": {"len": 2000, "lenmode": "pixels",
+        "dtick": 0.0001}}}]}"#;
+    let (reason, detail) = reason_of(&mut r, fig);
+    assert_eq!(reason, "work_limit", "{detail}");
+    assert!(detail.contains("(most 1001)"), "{detail}");
+    // four bars at 1,001 ticks each are over the total of 3,003
+    let bar = r#"{"y": [1, 2], "mode": "markers", "marker": {"color": [0, 1],
+        "showscale": true, "colorbar": {"len": 900, "lenmode": "pixels", "dtick": 0.001}}}"#;
+    let fig = format!(
+        r#"{{"data": [{}], "layout": {{"showlegend": false, "height": 1000}}}}"#,
+        [bar; 4].join(",")
+    );
+    let (reason, detail) = reason_of(&mut r, &fig);
+    assert_eq!(reason, "work_limit", "{detail}");
+    assert!(detail.contains("3003 ticks together"), "{detail}");
+    let fig = r#"{"data": [{"y": [1, 2], "mode": "markers", "marker": {"color": [1, 2],
+        "cmin": -1e308, "cmax": 1e308}}]}"#;
+    let (reason, detail) = reason_of(&mut r, fig);
+    assert_eq!(reason, "unsupported_value", "{detail}");
+    assert!(detail.contains("colour range not finite"), "{detail}");
+}

@@ -290,7 +290,6 @@ pub(super) fn grouping_defaults(
         };
         let b = &mut h.bar;
         b.offset_index = groups.handle(
-            t.index,
             b.orientation,
             &b.alignmentgroup,
             &b.offsetgroup,

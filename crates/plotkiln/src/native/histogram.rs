@@ -819,15 +819,17 @@ impl<'a> Bins<'a> {
         };
         if estimate > MAX_HIST_BINS as f64 {
             return refuse(format!(
-                "data[{}]: {estimate} bins (most {MAX_HIST_BINS})",
-                h.bar.index
+                "data[{}]: {} bins (most {MAX_HIST_BINS})",
+                h.bar.index,
+                reason::count(estimate)
             ));
         }
         self.total_bins += estimate.max(0.0);
         if self.total_bins > MAX_HIST_BINS_TOTAL as f64 {
             return refuse(format!(
                 "data[{}]: {} bins in all histograms (most {MAX_HIST_BINS_TOTAL})",
-                h.bar.index, self.total_bins
+                h.bar.index,
+                reason::count(self.total_bins)
             ));
         }
 
@@ -1104,6 +1106,7 @@ mod tests {
             Err(Failure::NotEligible(ne)) => ne.reason,
             Err(Failure::Deadline) => "deadline",
             Err(Failure::Error(e)) => panic!("{e}"),
+            Err(Failure::PlotlyError(e)) => panic!("{e}"),
             Ok(_) => "ok",
         }
     }

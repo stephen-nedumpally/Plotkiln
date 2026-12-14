@@ -206,7 +206,7 @@ pub fn calc(
     ya: &Axis,
     state: &mut CalcState,
     ticker: &mut Ticker,
-) -> Result<TraceCalc, Expired> {
+) -> Result<TraceCalc, Failure> {
     let (pa, va) = axes(trace, xa, ya);
     let (pcol, vcol) = match trace.orientation {
         Orientation::H => (&trace.y, &trace.x),
@@ -257,6 +257,15 @@ pub fn calc(
             sum += v;
         }
         let mean = sum / n as f64;
+        // A mean that overflows draws `undefined` into plotly.js's mean
+        // path, which the port does not write (phase-4 review, R12). A
+        // finite mean with an overflowing sd draws as plotly.js does.
+        if trace.boxmean != BoxMean::No && !mean.is_finite() {
+            return Err(Failure::NotEligible(NotEligible::new(
+                reason::BOX_FEATURE,
+                format!("data[{}]: the box mean overflows", trace.index),
+            )));
+        }
         let mut sq = 0.0;
         for &v in &vals {
             ticker.tick()?;
@@ -341,36 +350,55 @@ pub fn calc(
     Ok(out)
 }
 
-/// Weight of one box in the drawn-element budget ([`check_budget`]): its
-/// path holds the box, the median and both whiskers.
-const BOX_WEIGHT: usize = 2;
+/// Weights in the drawn-element budget ([`check_budget`]). The cost of a
+/// drawn element is mostly raster area, not count: a box path holds the
+/// box, the median and both whiskers and can fill the plot's height, and a
+/// bar can too. Measured at the budget on the phase-4 review machine
+/// (render to PNG): 10,000 notched boxes spanning the plot 0.93 s; 7,140
+/// such boxes with `boxmean: 'sd'` about 1 s; 50,000 full-height bars
+/// 0.7 s; 100,000 scatter markers 1.0 s.
+const BOX_WEIGHT: usize = 10;
+/// A box's mean line (dashed, and a diamond with `boxmean: 'sd'`).
+const BOX_MEAN_WEIGHT: usize = 4;
+/// A bar or a histogram bin.
+const BAR_WEIGHT: usize = 2;
 
-/// The weighted drawn-element budget of phase 4, D9: every trace but a box
-/// counts its points (as the flat count of the defaults pass does); a box
-/// trace counts 2 per box, 1 per mean line and 1 per drawn point. A figure
-/// over [`MAX_POINTS`] is refused with `trace_feature` (100,000 samples at
-/// distinct positions draw 100,000 boxes and took 1.5 s to PNG; at the
-/// budget the worst case measured is under 1 s).
-pub fn check_budget(fig: &FullFigure, calcs: &[Option<TraceCalc>]) -> Result<(), Failure> {
+/// The weighted drawn-element budget of phase 4, D9, over every trace
+/// (one budget since the phase-4 review, R9): a scatter point counts 1, a
+/// bar and a histogram bin (after the end-bin trim) [`BAR_WEIGHT`], a box
+/// [`BOX_WEIGHT`], a box mean line [`BOX_MEAN_WEIGHT`] and a drawn box
+/// point 1. A figure over [`MAX_POINTS`] is refused with `trace_feature`
+/// before anything is drawn. `bars` holds the bar-like calcs and `calcs`
+/// the box calcs, both per trace.
+pub fn check_budget(
+    fig: &FullFigure,
+    bars: &[Option<crate::native::bar::TraceCalc>],
+    calcs: &[Option<TraceCalc>],
+) -> Result<(), Failure> {
     let mut drawn = 0;
-    let mut boxed = false;
-    for (t, c) in fig.traces.iter().zip(calcs) {
-        match (t, c) {
-            (Trace::Box(b), Some(c)) => {
-                boxed = true;
-                let per_box = BOX_WEIGHT + usize::from(b.boxmean != BoxMean::No);
+    for ((t, b), c) in fig.traces.iter().zip(bars).zip(calcs) {
+        match (t, b, c) {
+            (Trace::Box(bx), _, Some(c)) => {
+                let per_box = BOX_WEIGHT
+                    + if bx.boxmean != BoxMean::No {
+                        BOX_MEAN_WEIGHT
+                    } else {
+                        0
+                    };
                 drawn +=
                     per_box * c.boxes.len() + c.boxes.iter().map(|d| d.pts2.len()).sum::<usize>();
             }
+            (Trace::Histogram(_) | Trace::Bar(_), Some(b), _) => drawn += BAR_WEIGHT * b.bars.len(),
             _ => drawn += t.len(),
         }
     }
-    if boxed && drawn > MAX_POINTS {
+    if drawn > MAX_POINTS {
         return Err(Failure::NotEligible(NotEligible::new(
             reason::TRACE_FEATURE,
             format!(
-                "data: {drawn} drawn elements (most {MAX_POINTS}; a box counts {BOX_WEIGHT}, \
-                 a mean line 1, a point 1)"
+                "data: {drawn} drawn elements (most {MAX_POINTS}; a point counts 1, a bar or \
+                 histogram bin {BAR_WEIGHT}, a box {BOX_WEIGHT}, a box mean line \
+                 {BOX_MEAN_WEIGHT}, a box point 1)"
             ),
         )));
     }
@@ -1001,24 +1029,56 @@ mod tests {
     /// points.
     #[test]
     fn drawn_element_budget() {
-        let n = 40_000;
+        let n = 2 * 8_000;
         let fig = |mean: bool| {
             serde_json::json!({"data": [{
                 "type": "box",
-                "x": (0..n).collect::<Vec<i32>>(),
-                "y": (0..n).map(|i| i % 7).collect::<Vec<i32>>(),
+                "x": (0..n).map(|i| i / 2).collect::<Vec<i32>>(),
+                "y": (0..n).map(|i| i % 2).collect::<Vec<i32>>(),
                 "boxpoints": false,
                 "boxmean": mean,
             }]})
         };
-        // 80,000 without mean lines, 120,000 with
+        // 8,000 boxes: 80,000 without mean lines, 112,000 with
         let ok = supply(&fig(false), 700.0, 500.0).expect("eligible");
         assert!(crate::native::calc::try_calc_figure(&ok).is_ok());
         let over = supply(&fig(true), 700.0, 500.0).expect("eligible");
         match crate::native::calc::try_calc_figure(&over) {
             Err(Failure::NotEligible(ne)) => {
                 assert_eq!(ne.reason, reason::TRACE_FEATURE);
-                assert!(ne.detail.contains("120000 drawn elements"), "{}", ne.detail);
+                assert!(ne.detail.contains("112000 drawn elements"), "{}", ne.detail);
+            }
+            other => panic!("expected a refusal, got {:?}", other.map(|_| ())),
+        }
+        // one budget over every trace: 50,000 bars count 100,000 and fit;
+        // one more scatter point does not
+        let bars = |extra: usize| {
+            serde_json::json!({"data": [
+                {"type": "bar", "x": (0..50_000).collect::<Vec<i32>>(), "y": vec![1; 50_000]},
+                {"x": (0..extra).collect::<Vec<usize>>(), "y": vec![1; extra]},
+            ]})
+        };
+        let ok = supply(&bars(0), 700.0, 500.0).expect("eligible");
+        assert!(crate::native::calc::try_calc_figure(&ok).is_ok());
+        let over = supply(&bars(1), 700.0, 500.0).expect("eligible");
+        match crate::native::calc::try_calc_figure(&over) {
+            Err(Failure::NotEligible(ne)) => {
+                assert!(ne.detail.contains("100001 drawn elements"), "{}", ne.detail)
+            }
+            other => panic!("expected a refusal, got {:?}", other.map(|_| ())),
+        }
+    }
+
+    #[test]
+    fn an_overflowing_box_mean_is_refused() {
+        let fig = serde_json::json!({"data": [{
+            "type": "box", "y": [1.7e308, 1.7e308], "boxmean": true,
+        }]});
+        let f = supply(&fig, 700.0, 500.0).expect("eligible");
+        match crate::native::calc::try_calc_figure(&f) {
+            Err(Failure::NotEligible(ne)) => {
+                assert_eq!(ne.reason, reason::BOX_FEATURE);
+                assert!(ne.detail.contains("mean overflows"), "{}", ne.detail);
             }
             other => panic!("expected a refusal, got {:?}", other.map(|_| ())),
         }

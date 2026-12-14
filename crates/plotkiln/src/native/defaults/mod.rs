@@ -158,6 +158,23 @@ pub fn supply(
     // defaults (`layout.colorscale`, the colour axes the traces name).
     let (color_axes, layout_scales) =
         colorscale::layout(&mut gate, &lay, &layout_in, tmpl_layout, &traces, &globals)?;
+    // phase-4 review, R2: the colour bars a figure may draw
+    {
+        use crate::native::components::colorscale::{containers, ScaleSource};
+        let own = traces
+            .iter()
+            .filter_map(|t| t.drawn.as_ref())
+            .flat_map(|t| containers(t).into_iter().flatten())
+            .filter(|c| matches!(&c.source, ScaleSource::Own(o) if o.showscale))
+            .count();
+        let bars = own + color_axes.iter().filter(|a| a.opts.showscale).count();
+        if bars > MAX_COLORBARS {
+            return fail(
+                reason::WORK_LIMIT,
+                format!("data: {bars} colour bars (most {MAX_COLORBARS})"),
+            );
+        }
+    }
 
     gate.unconsumed(&layout_in, data)?;
 
@@ -1021,6 +1038,43 @@ pub(crate) const MAX_TEXT_CHARS: usize = 1000;
 /// parse grow with the point count (20k markers take about 150 ms warm), and
 /// usvg stops at a fixed node limit near a million.
 pub(crate) const MAX_POINTS: usize = 100_000;
+
+/// Most colour bars in one figure (phase-4 review, R2). Every `_doPlot`
+/// round draws every colour bar, and each bar is a margin pusher that can
+/// add rounds, so the cost grows with the square of the count; see
+/// [`crate::native::reason::WORK_LIMIT`].
+pub const MAX_COLORBARS: usize = 20;
+
+/// Most stops in one colour scale (phase-4 review, R4): every stop is a
+/// gradient stop in the SVG.
+pub const MAX_SCALE_STOPS: usize = 256;
+
+/// Most `tickvals` or `ticktext` entries on an axis or a colour bar
+/// (phase-4 review, R5).
+pub const MAX_TICKVALS: usize = 1000;
+
+/// Most ticks the native route lays out on one axis (phase-4 review, R3,
+/// R5): plotly.js's own cap for an axis up to 1,000 px long. calcTicks
+/// stops once it holds more than `Math.max(1000, ax._length)` values, so it
+/// never gives more than 1,001 there; only an axis longer than 1,000 px
+/// with a tiny `dtick` gets more, and every tick label is measured. Found
+/// after `calcTicks`, so it is a late refusal.
+pub const MAX_TICKS: usize = 1001;
+
+/// Most ticks on one colour bar: the same 1,001 as [`MAX_TICKS`] (a bar
+/// longer than 1,000 px could get more).
+pub const MAX_COLORBAR_TICKS: usize = 1001;
+
+/// Most ticks on all the colour bars of a figure together (phase-4 review,
+/// R2, R3): with [`MAX_COLORBARS`] bars this bounds the colour-bar labels
+/// measured and drawn. Three bars at plotly.js's own cap fit. A late
+/// refusal, as [`MAX_TICKS`] is.
+pub const MAX_COLORBAR_TICKS_TOTAL: usize = 3003;
+
+/// Longest colour bar in px (phase-4 review, R3): the figure size limit.
+/// A longer bar (`len` in pixels, or a fraction of the figure height or
+/// width) is refused before layout.
+pub const MAX_COLORBAR_PX: f64 = 20_000.0;
 
 /// Most points in stack groups and in traces with per-point marker sizes,
 /// whose autorange and stacking passes are quadratic (review, phase 3:

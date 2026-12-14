@@ -10,13 +10,11 @@ use std::collections::HashMap;
 
 use crate::native::model::Orientation;
 
-/// One `alignmentGroups[alignmentgroup]` entry.
+/// One `alignmentGroups[alignmentgroup]` entry. Only `offsetGroups` is
+/// kept: no ported module reads the group's `traces` or `alignmentIndex`
+/// (box offsets come from crossTraceCalc's own grouping).
 #[derive(Debug, Default)]
 struct AlignmentGroup {
-    /// `traces`: the `data` indices of the traces in the group.
-    traces: Vec<usize>,
-    /// `alignmentIndex`.
-    alignment_index: usize,
     /// `offsetGroups`: offsetgroup → `offsetIndex`.
     offset_groups: HashMap<String, usize>,
 }
@@ -27,39 +25,25 @@ struct AlignmentGroup {
 #[derive(Debug, Default)]
 pub(crate) struct AlignmentGroups {
     groups: HashMap<(Orientation, String), AlignmentGroup>,
-    /// The number of alignment groups per orientation
-    /// (`Object.keys(alignmentGroups).length`).
-    counts: HashMap<Orientation, usize>,
 }
 
 impl AlignmentGroups {
     /// Port of grouping_defaults.js `handleGroupingDefaults` once the
     /// trace's `alignmentgroup` and `offsetgroup` are coerced: registers
-    /// trace `index` and returns its `_offsetIndex`. In barmode `'group'`
+    /// a trace and returns its `_offsetIndex`. In barmode `'group'`
     /// (`group_mode`) a trace without `offsetgroup` gets its own slot,
     /// index 0; otherwise such traces share the `''` offset group.
     pub(crate) fn handle(
         &mut self,
-        index: usize,
         orientation: Orientation,
         alignmentgroup: &str,
         offsetgroup: &str,
         group_mode: bool,
     ) -> usize {
-        let count = self.counts.entry(orientation).or_insert(0);
         let group = self
             .groups
             .entry((orientation, alignmentgroup.to_string()))
-            .or_insert_with(|| {
-                // The object literal is built before the key is added.
-                let alignment_index = *count;
-                *count += 1;
-                AlignmentGroup {
-                    alignment_index,
-                    ..AlignmentGroup::default()
-                }
-            });
-        group.traces.push(index);
+            .or_default();
         if !group_mode || !offsetgroup.is_empty() {
             let n = group.offset_groups.len();
             *group
@@ -79,19 +63,6 @@ impl AlignmentGroups {
             .get(&(orientation, alignmentgroup.to_string()))
             .map_or(0, |g| g.offset_groups.len())
     }
-
-    /// `alignmentIndex` and the member traces of a group, for modules that
-    /// read them (box and violin offsets).
-    #[allow(dead_code)]
-    pub(crate) fn group(
-        &self,
-        orientation: Orientation,
-        alignmentgroup: &str,
-    ) -> Option<(usize, &[usize])> {
-        self.groups
-            .get(&(orientation, alignmentgroup.to_string()))
-            .map(|g| (g.alignment_index, g.traces.as_slice()))
-    }
 }
 
 #[cfg(test)]
@@ -102,18 +73,17 @@ mod tests {
     fn offset_indices_follow_grouping_defaults() {
         let mut g = AlignmentGroups::default();
         // barmode group: no offsetgroup → index 0, no slot.
-        assert_eq!(g.handle(0, Orientation::V, "", "", true), 0);
-        assert_eq!(g.handle(1, Orientation::V, "", "a", true), 0);
-        assert_eq!(g.handle(2, Orientation::V, "", "b", true), 1);
-        assert_eq!(g.handle(3, Orientation::V, "", "a", true), 0);
+        assert_eq!(g.handle(Orientation::V, "", "", true), 0);
+        assert_eq!(g.handle(Orientation::V, "", "a", true), 0);
+        assert_eq!(g.handle(Orientation::V, "", "b", true), 1);
+        assert_eq!(g.handle(Orientation::V, "", "a", true), 0);
         assert_eq!(g.n_offset_groups(Orientation::V, ""), 2);
         // other modes: traces without offsetgroup share ''.
-        assert_eq!(g.handle(4, Orientation::H, "", "", false), 0);
-        assert_eq!(g.handle(5, Orientation::H, "", "x", false), 1);
+        assert_eq!(g.handle(Orientation::H, "", "", false), 0);
+        assert_eq!(g.handle(Orientation::H, "", "x", false), 1);
         assert_eq!(g.n_offset_groups(Orientation::H, ""), 2);
-        assert_eq!(g.handle(6, Orientation::H, "k", "", false), 0);
-        assert_eq!(g.group(Orientation::H, "k"), Some((1, &[6][..])));
-        assert_eq!(g.group(Orientation::V, ""), Some((0, &[0, 1, 2, 3][..])));
+        assert_eq!(g.handle(Orientation::H, "k", "", false), 0);
+        assert_eq!(g.n_offset_groups(Orientation::H, "k"), 1);
         assert_eq!(g.n_offset_groups(Orientation::V, "zz"), 0);
     }
 }

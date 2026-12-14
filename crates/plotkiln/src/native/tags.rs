@@ -29,10 +29,7 @@ pub enum Tag {
     /// Pseudo-HTML in text: `<br>`, `<b>`, `<i>`, `<sup>`, `<sub>`,
     /// `<span style>` and entities (phase 3, D3).
     RichText,
-    /// An explicit axis `range` (phase 3, D4); since phase 4 (D10) also
-    /// the axis layout beyond the base: `margin.pad` (axis lines, ticks
-    /// and labels off the plot area) and the figure title's
-    /// `automargin` (which moves the plot area).
+    /// An explicit axis `range` (phase 3, D4).
     AxisRange,
     /// A category axis (phase 3, D5).
     CategoryAxis,
@@ -65,6 +62,12 @@ pub enum Tag {
     Colorbar,
     /// Box traces (phase 4, D2).
     Box,
+    /// Margin and title layout beyond the base (phase 4, D10): a non-zero
+    /// `margin.pad` (axis lines, ticks and labels moved off the plot
+    /// area) and the figure title's `title.automargin` (which moves the
+    /// plot area). Its own tag since the phase-4 review (B2); not yet
+    /// approved for `auto`.
+    MarginTitle,
 }
 
 impl Tag {
@@ -85,6 +88,7 @@ impl Tag {
         Tag::Colorscale,
         Tag::Colorbar,
         Tag::Box,
+        Tag::MarginTitle,
     ];
 
     /// The stable name.
@@ -104,6 +108,7 @@ impl Tag {
             Tag::Colorscale => "colorscale",
             Tag::Colorbar => "colorbar",
             Tag::Box => "box",
+            Tag::MarginTitle => "margin_title",
         }
     }
 
@@ -145,6 +150,7 @@ pub const TAGS: &[Tag] = &[
     Tag::Colorscale,
     Tag::Colorbar,
     Tag::Box,
+    Tag::MarginTitle,
 ];
 
 // `TagSet` has one bit per tag.

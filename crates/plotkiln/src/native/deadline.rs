@@ -1,10 +1,14 @@
 //! The cooperative native deadline (phase 4, D9).
 //!
 //! The native route has no process-level time limit of its own, so long
-//! loops check a wall-clock deadline as they go: the histogram binning
-//! loops now, quartiles and KDE when box and violin land. The deadline is
+//! loops check a wall-clock deadline as they go: histogram binning, box
+//! quartiles and points, colour-scale colouring, tick and tick-label
+//! loops, each `_doPlot` round and each colour bar (phase-4 review, R1). The deadline is
 //! set for the current thread by [`set`] for the duration of a native
-//! render; with none set, [`check`] never fails. On expiry the render
+//! render; with none set, [`check`] never fails. [`crate::native::render`]
+//! called with no deadline set gives itself [`NATIVE_DEADLINE`] (phase-4
+//! review, R15); [`crate::Renderer`] sets the smaller of that and its
+//! render time limit (R6). On expiry the render
 //! stops with [`super::Failure::Deadline`]: `auto` then falls back to
 //! plotly.js, and `--route native` fails with the reason
 //! [`crate::router::reason::NATIVE_DEADLINE`].
@@ -40,6 +44,11 @@ impl Drop for Guard {
 pub fn set(until: Option<Instant>) -> Guard {
     let prev = DEADLINE.with(|d| d.replace(until));
     Guard { prev }
+}
+
+/// Whether the current thread has a deadline.
+pub fn is_set() -> bool {
+    DEADLINE.with(|d| d.get().is_some())
 }
 
 /// Whether the current thread's deadline has passed.

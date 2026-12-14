@@ -1,0 +1,1 @@
+{"data": [{"type": "histogram", "x": [1, 2, 2, 3, 3, 3]}], "layout": {"width": 560, "height": 400, "xaxis": {"showline": true, "linecolor": "red", "linewidth": 3}, "yaxis": {"zerolinecolor": "#0a0", "zerolinewidth": 2}}}

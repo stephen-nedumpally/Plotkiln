@@ -180,6 +180,13 @@ pub mod reason {
     /// the figure with the fallback, and `--route native` fails with error
     /// kind `native` and a message that starts with this code.
     pub const NATIVE_DEADLINE: &str = "native_deadline";
+    /// `auto`: the native port reached a point where plotly.js throws for
+    /// this figure (phase-4 review, R7: `setScale`'s "Something went wrong
+    /// with axis scaling" on a main axis or a colour bar's axis), so the
+    /// fallback ran, and it fails with plotly.js's own error (kind
+    /// `plotly`). Seen in a report only if a later plotly.js stops
+    /// throwing there.
+    pub const PLOTLY_THROWS: &str = "plotly_throws";
 }
 
 /// Feature tags approved for `auto`: a figure that passed the native gate

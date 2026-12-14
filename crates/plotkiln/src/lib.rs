@@ -311,8 +311,17 @@ impl Renderer {
         let t1 = Instant::now();
         // the native deadline (phase 4, D9) runs from the gate to raster;
         // long native loops check it, and so does the code below once the
-        // native SVG is written
-        let _deadline = native::deadline::set(t1.checked_add(self.native_deadline));
+        // native SVG is written. It is never longer than the render's own
+        // time limit, and a figure that falls back gets what is left of
+        // that limit (phase-4 review, R6), so a figure takes at most about
+        // the limit from the gate on, whichever route draws it.
+        #[cfg(feature = "fallback")]
+        let render_limit = Some(self.limits.timeout);
+        #[cfg(not(feature = "fallback"))]
+        let render_limit: Option<Duration> = None;
+        let native_limit =
+            render_limit.map_or(self.native_deadline, |t| t.min(self.native_deadline));
+        let _deadline = native::deadline::set(t1.checked_add(native_limit));
         // the gate is the native defaults pass
         let gated = if wants == RouteRequest::Fallback {
             None
@@ -422,6 +431,9 @@ impl Renderer {
                 {
                     let figure = value.to_string();
                     drop(value);
+                    // what is left of the time limit (engine creation not
+                    // counted, as before)
+                    let left = render_limit.map(|t| t.saturating_sub(t1.elapsed()));
                     let fresh = self.engine.is_none();
                     let tl = Instant::now();
                     self.engine()?;
@@ -430,7 +442,7 @@ impl Renderer {
                     }
                     decision.route = Route::Fallback;
                     self.engine()?
-                        .render_svg(&figure, Some(width), Some(height))?
+                        .render_svg(&figure, Some(width), Some(height), left)?
                 }
                 #[cfg(not(feature = "fallback"))]
                 {

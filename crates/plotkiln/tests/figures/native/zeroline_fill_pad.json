@@ -1,0 +1,1 @@
+{"data": [{"x": [1, 2, 3], "y": [1, 3, 2], "fill": "tonexty"}], "layout": {"width": 560, "height": 400, "margin": {"pad": 1}, "xaxis": {"showline": true, "linecolor": "red", "ticks": "outside"}, "yaxis": {"zerolinecolor": "blue", "zerolinewidth": 4, "rangemode": "tozero"}}}

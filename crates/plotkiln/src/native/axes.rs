@@ -42,6 +42,7 @@
 use std::f64::consts::PI;
 
 use crate::native::convert::l2p;
+use crate::native::deadline;
 use crate::native::draw::{num, Group, Node, Path, Style, Text};
 use crate::native::geom::{AxisGeom, Push, Reserved, Size};
 use crate::native::jsnum::{js_round, math_max as js_max, math_min as js_min};
@@ -51,6 +52,7 @@ use crate::native::rich::{self, Rich, TBox};
 use crate::native::tags::Tag;
 use crate::native::text::{Measurer, CAP_SHIFT, LINE_SPACING, MID_SHIFT};
 use crate::native::ticks::{calc_ticks, DateSpec, Dtick, LogSpec, TickSpec, Ticks};
+use crate::native::Failure;
 use crate::native::NotEligible;
 
 /// `FP_SAFE` (src/constants/numerical.ts): `Number.MAX_VALUE * 1e-4`.
@@ -908,6 +910,21 @@ fn tick_spec(ax: &Axis, geom: &AxisGeom) -> TickSpec {
     }
 }
 
+/// Refuses an axis or colour bar with more than `most` ticks
+/// ([`MAX_TICKS`](crate::native::defaults::MAX_TICKS) on an axis,
+/// [`MAX_COLORBAR_TICKS`](crate::native::defaults::MAX_COLORBAR_TICKS) on
+/// a colour bar; phase-4 review, R3 and R5): a late refusal with
+/// [`reason::WORK_LIMIT`], before the labels are measured.
+pub(crate) fn check_tick_count(n: usize, most: usize, path: &str) -> Result<(), NotEligible> {
+    if n > most {
+        return Err(NotEligible::new(
+            reason::WORK_LIMIT,
+            format!("{path}: {n} ticks (most {most})"),
+        ));
+    }
+    Ok(())
+}
+
 /// Lays out an axis with `range` on a plot area of `size`: `setScale`,
 /// `calcTicks`, label text and boxes, `fixLabelOverlaps` (auto angle), the
 /// label-level box and the axis title. First draw of a render; see
@@ -918,7 +935,7 @@ pub fn layout(
     size: &Size,
     fig: &FullFigure,
     m: &Measurer,
-) -> Result<AxisLayout, NotEligible> {
+) -> Result<AxisLayout, Failure> {
     layout_redraw(axis, range, size, fig, m, Redraw::default())
 }
 
@@ -937,9 +954,16 @@ pub fn layout_redraw(
     fig: &FullFigure,
     m: &Measurer,
     redraw: Redraw,
-) -> Result<AxisLayout, NotEligible> {
+) -> Result<AxisLayout, Failure> {
     let geom = AxisGeom::build(axis.letter, axis.kind, range, size, [0.0, 1.0], None);
-    let ticks = calc_ticks(&tick_spec(axis, &geom));
+    // drawOne's `ax.setScale()` throws on a bad scale (phase-4 review, R7)
+    geom.check_scale()?;
+    let ticks = calc_ticks(&tick_spec(axis, &geom))?;
+    check_tick_count(
+        ticks.ticks.len(),
+        crate::native::defaults::MAX_TICKS,
+        &format!("layout.{}axis", axis.letter),
+    )?;
     let lw = lw(axis);
     let main_line_position = line_position(axis, size, side(axis)) + 0.0;
     let shift = main_line_position;
@@ -973,7 +997,8 @@ pub fn layout_redraw(
                     "{}axis tick label {t:?} has markup the gate did not admit",
                     axis.letter
                 ),
-            ));
+            )
+            .into());
         }
     }
 
@@ -1007,10 +1032,14 @@ pub fn layout_redraw(
         fig_w: fig.width,
         fig_h: fig.height,
     };
+    // each label is measured: the deadline is checked per label (phase-4
+    // review, R1)
     let position_all = |labels: &mut Vec<TickLabel>, angle: Option<f64>| {
         for l in labels.iter_mut() {
+            deadline::check()?;
             ctx.position(l, angle, m);
         }
+        Ok::<(), deadline::Expired>(())
     };
     let tick_angle_attr = axis.tickangle;
     // `ax.autotickangles` exists only where tick_label_defaults.js coerces
@@ -1028,10 +1057,10 @@ pub fn layout_redraw(
         // "if the axis fixed its label overlaps by rotating 90 degrees, do
         // not attempt to re-fix its label overlaps"
         autoangle = Some(90.0);
-        position_all(&mut labels, Some(90.0));
+        position_all(&mut labels, Some(90.0))?;
     } else {
         // fixLabelOverlaps
-        position_all(&mut labels, tick_angle_attr);
+        position_all(&mut labels, tick_angle_attr)?;
         // don't auto-angle at all for log axes with base and digit format
         let log_digits = axis.kind == AxisType::Log && matches!(ticks.dtick, Dtick::D1 | Dtick::D2);
         if !vals.is_empty() && !autotickangles.is_empty() && !log_digits {
@@ -1040,6 +1069,7 @@ pub fn layout_redraw(
             let mut max_lines: f64 = 1.0;
             let mut lbb: Vec<LabelBox> = Vec::with_capacity(labels.len());
             for l in &labels {
+                deadline::check()?;
                 max_font_size = js_max(max_font_size, l.font_size);
                 let x = l2p(&geom, l.value);
                 // Drawing.bBox of the <text>: hidden text measures 0
@@ -1097,7 +1127,7 @@ pub fn layout_redraw(
                 }
             }
             if let Some(a) = autoangle.filter(|a| truthy(*a)) {
-                position_all(&mut labels, Some(a));
+                position_all(&mut labels, Some(a))?;
             }
         }
     }
@@ -1535,15 +1565,47 @@ pub struct AxisNodes {
 }
 
 /// Port of axes.js `shouldShowZeroLine` (with `clipEnds`,
-/// `anyCounterAxLineAtZero` and `hasBarsOrFill`, which is false for the
-/// scatter traces the gate lets through).
-fn should_show_zero_line(ax: &Axis, geom: &AxisGeom, counter: &Axis, size: &Size) -> bool {
+/// `anyCounterAxLineAtZero` and `hasBarsOrFill`).
+fn should_show_zero_line(
+    ax: &Axis,
+    geom: &AxisGeom,
+    counter: &Axis,
+    size: &Size,
+    fig: &FullFigure,
+) -> bool {
     let rng = geom.range;
     // `ax.type === 'linear' || ax.type === '-'`
     ax.kind == AxisType::Linear
         && rng[0] * rng[1] <= 0.0
         && ax.zeroline
-        && (clip_end(geom, 0.0) || !any_counter_ax_line_at_zero(ax, geom, counter, size))
+        && (clip_end(geom, 0.0)
+            || !any_counter_ax_line_at_zero(ax, geom, counter, size)
+            || has_bars_or_fill(fig, ax.letter))
+}
+
+/// Port of axes.js `hasBarsOrFill`: a visible trace on the subplot (the
+/// native route draws one, `xy`) that is bar-like (`bar`, `histogram`)
+/// with `orientation` `{x: 'h', y: 'v'}[axLetter]`, or whose `fill` ends
+/// in the axis letter.
+fn has_bars_or_fill(fig: &FullFigure, letter: char) -> bool {
+    use crate::native::model::{Orientation, Trace, Visible};
+    let want = if letter == 'x' {
+        Orientation::H
+    } else {
+        Orientation::V
+    };
+    fig.traces.iter().any(|t| {
+        // `trace.visible === true`
+        t.visible() == Visible::Yes
+            && match t {
+                Trace::Bar(_) | Trace::Histogram(_) => {
+                    t.bar_like().is_some_and(|b| b.orientation == want)
+                }
+                // `trace.fill.charAt(trace.fill.length - 1) === axLetter`
+                Trace::Scatter(s) => s.fill.as_str().ends_with(letter),
+                Trace::Box(_) => false,
+            }
+    })
 }
 
 /// Port of axes.js `anyCounterAxLineAtZero` for a subplot without
@@ -1603,7 +1665,7 @@ pub fn draw(
     };
     let mut out = AxisNodes::default();
     let vals = &al.ticks.ticks;
-    let show_zl = should_show_zero_line(axis, geom, counter, size);
+    let show_zl = should_show_zero_line(axis, geom, counter, size, fig);
 
     // drawGrid
     let gw = crisp_round(gridwidth(axis), 1.0);
@@ -2528,7 +2590,7 @@ mod tests {
     /// `fixed` is the `_size` to draw with (plotly.js's) for figures whose
     /// margins the axes do not move, or where something else (a legend)
     /// moves them too: then there is no loop.
-    fn plot(fig: &FullFigure, m: &Measurer, fixed: Option<Size>) -> Result<Drawn, NotEligible> {
+    fn plot(fig: &FullFigure, m: &Measurer, fixed: Option<Size>) -> Result<Drawn, Failure> {
         let ex = axis_extremes(fig, 'x');
         let ey = axis_extremes(fig, 'y');
         let ex: Vec<&Extremes> = ex.iter().collect();
@@ -3127,7 +3189,11 @@ mod tests {
                     r.check(
                         "layout turns away",
                         ctx,
-                        &[("reason", e.reason.to_string(), code.to_string())],
+                        &[(
+                            "reason",
+                            e.reason_and_detail().0.to_string(),
+                            code.to_string(),
+                        )],
                     );
                     continue;
                 }

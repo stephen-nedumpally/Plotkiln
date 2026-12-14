@@ -18,6 +18,7 @@ use super::dates::{
     date_tick0, format_date, increment_month, ms_to_date_time, DateRound, ONEAVGMONTH, ONEAVGYEAR,
     ONEDAY, ONEHOUR, ONEMIN, ONESEC,
 };
+use super::deadline::{Expired, Ticker};
 use super::jsnum::{increment, is_numeric, js_round, js_string, log10_js, pow10, pow_js};
 use super::numfmt::{auto_tick_round_dtick, is_hidden, js_mod, LinearAxis, NumFmt};
 
@@ -893,7 +894,8 @@ impl Ax<'_> {
     }
 
     /// Port of src/plots/cartesian/axes.js `arrayTicks` (major ticks).
-    fn array_ticks(&mut self) -> Vec<Tick> {
+    /// Checks the native deadline as it goes (phase-4 review, R1).
+    fn array_ticks(&mut self) -> Result<Vec<Tick>, Expired> {
         let spec = self.spec;
         // array ticks on log axes always show the full number (if no
         // explicit ticktext overrides it)
@@ -915,20 +917,22 @@ impl Ax<'_> {
             in_calc: false,
             prev: String::new(),
         };
+        let mut ticker = Ticker::default();
         vals.iter()
             .enumerate()
             .filter(|(_, &v)| in_range(v))
             .map(|(i, &v)| {
+                ticker.tick()?;
                 let (nsp, first, last) = (
                     i < spec.ticktext.len(),
                     Some(i) == first_idx,
                     Some(i) == last_idx,
                 );
-                if spec.date.is_some() {
+                Ok(if spec.date.is_some() {
                     Tick::new(spec, v, self.date_text(v, nsp, first, last, &mut head))
                 } else {
                     Tick::from_obj(v, f.tick_text_obj(v, nsp, first, last))
-                }
+                })
             })
             .collect()
     }
@@ -939,7 +943,9 @@ impl Ax<'_> {
 ///
 /// `spec.range` must be the range after autorange (`ax.range`), and
 /// `spec.length` the final `ax._length`.
-pub fn calc_ticks(spec: &TickSpec) -> Ticks {
+///
+/// Checks the native deadline in its loops (phase-4 review, R1).
+pub fn calc_ticks(spec: &TickSpec) -> Result<Ticks, Expired> {
     let rng = spec.range;
     let axrev = rng[1] < rng[0];
     let max_ticks = 1000f64.max(spec.length);
@@ -970,8 +976,8 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
     ax.prep_ticks();
 
     if spec.tickmode == TickMode::Array {
-        let ticks = ax.array_ticks();
-        return Ticks {
+        let ticks = ax.array_ticks()?;
+        return Ok(Ticks {
             dtick: ax.dtick_form(),
             tick0: ax.tick0,
             ticks,
@@ -980,7 +986,7 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
             tmin: None,
             tmax: None,
             date_round: ax.date_round,
-        };
+        });
     }
 
     let ex = expand_range(rng);
@@ -1019,7 +1025,9 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
         let tick0l = ax.tick0;
         let mut prev_x: Option<f64> = None;
         let mut x = x0;
+        let mut ticker = Ticker::default();
         while if axrev { x >= end_tick } else { x <= end_tick } {
+            ticker.tick()?;
             // no more than one tick per pixel, and each value different
             if vals.len() as f64 > max_ticks || prev_x == Some(x) {
                 break;
@@ -1048,19 +1056,21 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
         in_calc: true,
         prev: String::new(),
     };
+    let mut ticker = Ticker::default();
     let ticks = vals
         .iter()
         .enumerate()
         .map(|(i, &(value, first, simple))| {
-            if is_date {
+            ticker.tick()?;
+            Ok(if is_date {
                 let text = ax.date_text(value, false, first, i + 1 == n, &mut head);
                 Tick::new(spec, value, text)
             } else {
                 Tick::from_obj(value, f.tick_text_obj(value, simple, first, i + 1 == n))
-            }
+            })
         })
-        .collect();
-    Ticks {
+        .collect::<Result<Vec<_>, Expired>>()?;
+    Ok(Ticks {
         dtick: ax.dtick_form(),
         tick0: ax.tick0,
         ticks,
@@ -1069,7 +1079,7 @@ pub fn calc_ticks(spec: &TickSpec) -> Ticks {
         tmin,
         tmax,
         date_round: ax.date_round,
-    }
+    })
 }
 
 #[cfg(test)]
@@ -1214,7 +1224,7 @@ mod tests {
         for c in cases {
             let name = c["name"].as_str().unwrap();
             let spec = spec_of(c);
-            let got = calc_ticks(&spec);
+            let got = calc_ticks(&spec).unwrap();
             let out = &c["out"];
             let want_vals: Vec<f64> = out["values"].as_array().unwrap().iter().map(num).collect();
             let want_text: Vec<&str> = out["texts"]
@@ -1304,7 +1314,7 @@ mod tests {
             min_dtick: None,
             log: None,
         };
-        let t = calc_ticks(&spec);
+        let t = calc_ticks(&spec).unwrap();
         assert_eq!(t.dtick, Dtick::Num(0.5));
         let texts: Vec<&str> = t.ticks.iter().map(|t| t.text.as_str()).collect();
         assert_eq!(texts, ["0", "0.5", "1", "1.5", "2"]);

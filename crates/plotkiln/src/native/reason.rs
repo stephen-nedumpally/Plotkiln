@@ -40,13 +40,13 @@ pub const TICK_LABEL_STYLE: &str = "tick_label_style";
 /// `tickformat` (the d3-format subset arrives in phase 3).
 pub const TICKFORMAT: &str = "tickformat";
 /// `margin.autoexpand: false`. Narrowed in phase 4 (D10): `margin.pad`
-/// is drawn (tag `axis_range`).
+/// is drawn (tag `margin_title`).
 pub const MARGIN_OPTION: &str = "margin_option";
 /// An automargin push the native route does not port. Phase 2 gave it for
 /// axis automargin (ported in phase 2, D5) and the figure title's
 /// `title.automargin`; since phase 4 (D10) the title's push is drawn too
 /// (paper and container references, `title.pad`, multi-line titles; tag
-/// `axis_range`), so no figure gets this code. It keeps its meaning for
+/// `margin_title`), so no figure gets this code. It keeps its meaning for
 /// older reports. A title with a subtitle stays refused under
 /// [`LAYOUT_COMPONENT`].
 pub const AUTOMARGIN_WOULD_PUSH: &str = "automargin_would_push";
@@ -155,6 +155,35 @@ pub const COLORBAR: &str = "colorbar";
 /// that may or may not be a date, or by the box count.
 pub const BOX_FEATURE: &str = "box_feature";
 
+/// A figure past one of the native route's work caps that has no code of
+/// its own (phase-4 review, R2 to R5): more than
+/// [`MAX_COLORBARS`](crate::native::defaults::MAX_COLORBARS) colour bars,
+/// a colour bar longer than 20,000 px (the figure size limit), a colour
+/// scale with more than
+/// [`MAX_SCALE_STOPS`](crate::native::defaults::MAX_SCALE_STOPS) stops,
+/// more than [`MAX_TICKVALS`](crate::native::defaults::MAX_TICKVALS)
+/// `tickvals` or `ticktext` on an axis or a colour bar, and (found while
+/// laying out) more than [`MAX_TICKS`](crate::native::defaults::MAX_TICKS)
+/// ticks on an axis or more than
+/// [`MAX_COLORBAR_TICKS`](crate::native::defaults::MAX_COLORBAR_TICKS) on
+/// a colour bar (plotly.js's own 1,001 on an axis up to 1,000 px), or more
+/// than
+/// [`MAX_COLORBAR_TICKS_TOTAL`](crate::native::defaults::MAX_COLORBAR_TICKS_TOTAL)
+/// on the figure's colour bars together. The point, bin and drawn-element
+/// caps keep their codes (`trace_feature`, `histogram_feature`).
+pub const WORK_LIMIT: &str = "work_limit";
+
+/// A count for a refusal detail, compact when huge (phase-4 review, R13):
+/// a whole number below 1e15 in full, anything else in exponent form
+/// (`1e300`, not 301 digits).
+pub(crate) fn count(x: f64) -> String {
+    if x.is_finite() && x.abs() < 1e15 && x.fract() == 0.0 {
+        format!("{x}")
+    } else {
+        format!("{x:e}")
+    }
+}
+
 /// Every gate reason, for docs and the benchmark.
 pub const ALL: &[&str] = &[
     TRACE_TYPE,
@@ -188,4 +217,19 @@ pub const ALL: &[&str] = &[
     HISTOGRAM_FEATURE,
     COLORBAR,
     BOX_FEATURE,
+    WORK_LIMIT,
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::count;
+
+    #[test]
+    fn counts_print_compactly() {
+        // phase-4 review, R13: a huge estimate must not print 300 digits
+        assert_eq!(count(5000.0), "5000");
+        assert_eq!(count(1e300), "1e300");
+        assert_eq!(count(2.5), "2.5e0");
+        assert_eq!(count(f64::INFINITY), "inf");
+    }
+}
