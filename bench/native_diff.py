@@ -92,6 +92,8 @@ CATEGORIES = ["plot", "ticks", "titles", "legend", "traces", "layers", "geometry
 # dump keeps the same number, MAX_POINTS in js/src/entry.js)
 MAX_PATHS = 2000
 GEOMETRY_KINDS = ("fills", "lines", "points")
+# only in box trace groups: path.box and path.mean
+BOX_KINDS = ("boxes", "means")
 
 
 # ---- transforms ---------------------------------------------------------
@@ -255,6 +257,10 @@ def anchors_from_inspect(d):
             continue
         for kind in GEOMETRY_KINDS:
             put_geometry(out, i, kind, g.get(kind) or [])
+        # box groups (phase 4, D2): the box and mean paths
+        if "boxes" in g:
+            for kind in BOX_KINDS:
+                put_geometry(out, i, kind, g.get(kind) or [])
     return out
 
 
@@ -407,6 +413,9 @@ def anchors_from_svg(svg):
         put_geometry(out, i, "fills", paths("js-fill"))
         put_geometry(out, i, "lines", paths("js-line"))
         put_geometry(out, i, "points", pts)
+        if "boxes" in classes(e):
+            put_geometry(out, i, "boxes", paths("box"))
+            put_geometry(out, i, "means", paths("mean"))
     return out
 
 
@@ -482,8 +491,8 @@ def put_gradient(out, prefix, g):
 
 # trace layers in drawing order, for matching traces to their groups, and
 # the class each trace type's group carries
-LAYER_RANK = {"bar": 0, "histogram": 0, "scatter": 1}
-GROUP_TYPE = {"bar": "bars", "histogram": "bars", "scatter": "scatter"}
+LAYER_RANK = {"bar": 0, "histogram": 0, "box": 1, "scatter": 2}
+GROUP_TYPE = {"bar": "bars", "histogram": "bars", "box": "boxes", "scatter": "scatter"}
 
 
 def drawn_order(d):

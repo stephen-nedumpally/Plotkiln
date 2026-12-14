@@ -100,7 +100,7 @@ struct T {
 }
 
 /// Port of src/lib/search.js `distinctVals` for numbers.
-fn distinct_vals(vals_in: &[f64]) -> (Vec<f64>, f64) {
+pub(crate) fn distinct_vals(vals_in: &[f64]) -> (Vec<f64>, f64) {
     let mut vals = vals_in.to_vec();
     vals.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     if vals.is_empty() {

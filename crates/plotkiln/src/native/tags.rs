@@ -60,6 +60,8 @@ pub enum Tag {
     Colorscale,
     /// A colour bar is drawn (`showscale`, phase 4, D4).
     Colorbar,
+    /// Box traces (phase 4, D2).
+    Box,
 }
 
 impl Tag {
@@ -79,6 +81,7 @@ impl Tag {
         Tag::Histogram,
         Tag::Colorscale,
         Tag::Colorbar,
+        Tag::Box,
     ];
 
     /// The stable name.
@@ -97,6 +100,7 @@ impl Tag {
             Tag::Histogram => "histogram",
             Tag::Colorscale => "colorscale",
             Tag::Colorbar => "colorbar",
+            Tag::Box => "box",
         }
     }
 
@@ -137,6 +141,7 @@ pub const TAGS: &[Tag] = &[
     Tag::Histogram,
     Tag::Colorscale,
     Tag::Colorbar,
+    Tag::Box,
 ];
 
 // `TagSet` has one bit per tag.

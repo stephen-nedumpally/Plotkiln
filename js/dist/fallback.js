@@ -2701,6 +2701,10 @@ return Plotly;
         'cumulative', 'bingroup', '_xbingroup', '_ybingroup', 'autobinx',
         'autobiny'
     ];
+    // phase 4 (D11): box traces only
+    var BOX_TRACE_KEYS = ['boxpoints', 'boxmean', 'jitter', 'pointpos', 'notched',
+        'notchwidth', 'whiskerwidth', 'quartilemethod', 'sdmultiple', 'sizemode',
+        'showwhiskers', 'x0', 'y0', '_offsetIndex'];
 
     // At most this many calcdata points and drawn paths per trace, so a
     // 100,000-point figure still gives a small dump.
@@ -2716,10 +2720,35 @@ return Plotly;
     var SCATTER_CD_KEYS = ['x', 'y', 'mrc', 'mx', 'mcc', 'mlw', 'mlcc', 'mo', 'gap'];
     var CD_T_KEYS = ['barwidth', 'poffset', 'bardelta', 'barlength', 'poffsetIsArray',
         'barwidthIsArray'];
+    // phase 4 (D11): box calcdata (statistics per box, unrounded), the box
+    // points drawn (pts2: value, input index, position after jitter as
+    // plot.js left it in x and y, and the suspected-outlier flag), the
+    // sample size (npts) and the offsets cross-trace calc and plot.js left
+    // in t
+    var BOX_CD_KEYS = ['pos', 'q1', 'med', 'q3', 'lf', 'uf', 'lo', 'uo', 'mean', 'sd',
+        'ln', 'un', 'min', 'max'];
+    var BOX_T_KEYS = ['num', 'dPos', 'bPos', 'bdPos', 'wdPos', 'wHover', 'empty'];
 
     // gd.calcdata[i]: the per-point values the drawing step reads, unrounded.
     function inspectCalcdata(cd, type) {
         if (!cd || !cd.length) return null;
+        if (type === 'box') {
+            return {
+                n: cd.length,
+                points: cd.slice(0, MAX_POINTS).map(function (d) {
+                    var o = pick(d, BOX_CD_KEYS);
+                    if (Array.isArray(d.pts)) o.npts = d.pts.length;
+                    if (Array.isArray(d.pts2)) {
+                        o.npts2 = d.pts2.length;
+                        o.pts2 = d.pts2.length <= MAX_PTS ? d.pts2.map(function (p) {
+                            return pick(p, ['v', 'i', 'x', 'y', 'so']);
+                        }) : null;
+                    }
+                    return o;
+                }),
+                t: cd[0] && cd[0].t ? pick(cd[0].t, BOX_T_KEYS) : null
+            };
+        }
         var keys = type === 'histogram' ? HIST_CD_KEYS :
             type === 'bar' ? BAR_CD_KEYS : SCATTER_CD_KEYS;
         return {
@@ -2737,11 +2766,13 @@ return Plotly;
     }
 
     function inspectTrace(tr) {
-        var out = pick(tr, TRACE_KEYS);
+        var out = pick(tr, tr.type === 'box' ? TRACE_KEYS.concat(BOX_TRACE_KEYS) : TRACE_KEYS);
         if (tr.marker) {
+            var isBox = tr.type === 'box';
             out.marker = pick(tr.marker, ['size', 'color', 'opacity', 'symbol',
-                'sizeref', 'sizemode', 'sizemin']);
-            out.marker.line = tr.marker.line ? pick(tr.marker.line, ['width', 'color']) : null;
+                'sizeref', 'sizemode', 'sizemin'].concat(isBox ? ['outliercolor', 'angle'] : []));
+            out.marker.line = tr.marker.line ? pick(tr.marker.line, ['width', 'color']
+                .concat(isBox ? ['outliercolor', 'outlierwidth'] : [])) : null;
         } else {
             out.marker = null;
         }
@@ -2883,7 +2914,9 @@ return Plotly;
         var fl = gd._fullLayout;
         var fig = pick(fl, ['width', 'height', '_size', 'margin', 'paper_bgcolor',
             'plot_bgcolor', 'font', 'colorway', 'separators', 'showlegend',
-            'barmode', 'bargap', 'bargroupgap', 'barnorm', 'hovermode']);
+            'barmode', 'bargap', 'bargroupgap', 'barnorm', 'hovermode',
+            'boxmode', 'boxgap', 'boxgroupgap']);
+        if (fl._numBoxes) fig._numBoxes = fl._numBoxes;
         fig.title = fl.title ? pick(fl.title, ['text', 'x', 'y', 'xref', 'yref',
             'xanchor', 'yanchor', 'pad', 'font', 'automargin']) : null;
         // phase 4 (D11): the histogram bin groups crossTraceDefaults and
@@ -2943,12 +2976,18 @@ return Plotly;
         }
         var drawnTraces = findAll(svgNode, 'g', 'trace').map(function (gEl) {
             var cls = (gEl.getAttribute('class') || '').split(/\s+/);
+            var geometry = {
+                fills: paths(gEl, 'js-fill'),
+                lines: paths(gEl, 'js-line'),
+                points: points(gEl)
+            };
+            // phase 4 (D11): a box trace group's box and mean paths
+            if (cls[1] === 'boxes') {
+                geometry.boxes = paths(gEl, 'box');
+                geometry.means = paths(gEl, 'mean');
+            }
             return {
-                geometry: {
-                    fills: paths(gEl, 'js-fill'),
-                    lines: paths(gEl, 'js-line'),
-                    points: points(gEl)
-                },
+                geometry: geometry,
                 lines: findAll(gEl, 'path', 'js-line').length,
                 points: findAll(gEl, 'path', 'point').length,
                 type: cls[1] || null

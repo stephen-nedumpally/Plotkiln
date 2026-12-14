@@ -1,0 +1,7 @@
+{
+"traces": [],
+"boxes": [
+"<g class=\"trace boxes\" style=\"opacity: 1;\"><path class=\"box\" d=\"M65.66,163.62H191.84M65.66,191.17H191.84V124.88H65.66ZM128.75,191.17V252.85M128.75,124.88V72.63M97.21,252.85H160.29M97.21,72.63H160.29\" style=\"vector-effect: none; stroke-width: 2px; stroke: rgb(31, 119, 180); stroke-opacity: 1; fill: rgb(31, 119, 180); fill-opacity: 0.5;\"/><g class=\"points\"><path class=\"point\" transform=\"translate(128.75,16)\" d=\"M3,0A3,3 0 1,1 0,-3A3,3 0 0,1 3,0Z\" style=\"opacity: 1; stroke-width: 0px; fill: rgb(31, 119, 180); fill-opacity: 1;\"/></g></g>",
+"<g class=\"trace boxes\" style=\"opacity: 1;\"><path class=\"box\" d=\"M323.16,178.66H449.34M323.16,216.85H449.34V123.12H323.16ZM386.25,216.85V304M386.25,123.12V70.88M354.71,304H417.79M354.71,70.88H417.79\" style=\"vector-effect: none; stroke-width: 2px; stroke: rgb(255, 127, 14); stroke-opacity: 1; fill: rgb(255, 127, 14); fill-opacity: 0.5;\"/><g class=\"points\"/></g>"
+]
+}

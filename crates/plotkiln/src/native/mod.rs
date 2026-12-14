@@ -34,6 +34,9 @@ pub mod autorange;
 pub mod axes;
 #[doc(hidden)]
 pub mod bar;
+/// Box traces (phase 4, D2).
+#[doc(hidden)]
+pub mod boxes;
 #[doc(hidden)]
 pub mod calc;
 #[doc(hidden)]
@@ -100,7 +103,7 @@ pub use model::FullFigure;
 pub use tags::{Tag, TagSet, TAGS};
 
 /// Trace types the native renderer can draw (in some configurations).
-pub const NATIVE_TRACES: &[&str] = &["bar", "histogram", "scatter"];
+pub const NATIVE_TRACES: &[&str] = &["bar", "box", "histogram", "scatter"];
 
 /// Deprecated since phase 3: feature-set names. A figure reports
 /// `scatter_linear` when it has no feature tags and `tagged` otherwise;

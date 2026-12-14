@@ -251,6 +251,8 @@ pub fn containers(t: &Trace) -> [Option<&Scaled>; 2] {
         Trace::Scatter(s) => [s.marker_scale.as_deref(), s.marker_line_scale.as_deref()],
         Trace::Bar(b) => [b.marker_scale.as_deref(), None],
         Trace::Histogram(h) => [h.bar.marker_scale.as_deref(), None],
+        // box points have no colour scale in plotly.js
+        Trace::Box(_) => [None, None],
     }
 }
 
@@ -373,6 +375,7 @@ pub fn resolve(fig: &FullFigure, scales: &FigureScales) -> Option<FullFigure> {
                 let n = h.bar.marker_scale.as_ref().map_or(0, |c| c.values.len());
                 resolve_bar(&mut h.bar, &res[0], n);
             }
+            Trace::Box(_) => {}
         }
     }
     Some(f)

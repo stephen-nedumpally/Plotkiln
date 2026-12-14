@@ -54,7 +54,11 @@ pub const FONT_FEATURE: &str = "font_feature";
 /// `marker.line.color` array of numbers coloured by a colour scale is
 /// drawn; still refused here: a colour scale on `line.color`, a scaled
 /// colour that is not an array of numbers (and nulls), and a scale on a
-/// trace that calc never runs (legend-only).
+/// trace that calc never runs (legend-only). Also the work limits: more
+/// than 100,000 points in a figure, and (phase 4, D9) a figure with box
+/// traces over the weighted drawn-element budget of 100,000 (a box counts
+/// 2, its mean line 1, each drawn point 1, every other trace its points),
+/// counted once box calc has binned the samples.
 pub const TRACE_FEATURE: &str = "trace_feature";
 /// `scattermode: group`.
 pub const SCATTERMODE: &str = "scattermode";
@@ -132,6 +136,18 @@ pub const TAG_DENIED: &str = "tag_denied";
 /// `labelalias` give [`TICK_LABEL_STYLE`].
 pub const COLORBAR: &str = "colorbar";
 
+/// A box-trace feature not drawn natively (phase 4, D2): precomputed
+/// statistics (`q1`, `median` and `q3` given), `sizemode: 'sd'`, the
+/// `selected` / `unselected` styles, 2D sample arrays and multicategory
+/// positions, a box with no value array (positions only, or values from
+/// `y0`/`dy`) or with an empty position array, calendars, a
+/// `marker.color` that is not a colour string (plotly.js takes it
+/// unvalidated as the line colour), `marker.angle` other than 0, a
+/// category value axis, a sorted category order over a box without a
+/// position array, and on a date position axis a box placed by a name
+/// that may or may not be a date, or by the box count.
+pub const BOX_FEATURE: &str = "box_feature";
+
 /// Every gate reason, for docs and the benchmark.
 pub const ALL: &[&str] = &[
     TRACE_TYPE,
@@ -164,4 +180,5 @@ pub const ALL: &[&str] = &[
     TAG_DENIED,
     HISTOGRAM_FEATURE,
     COLORBAR,
+    BOX_FEATURE,
 ];

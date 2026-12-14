@@ -2,7 +2,7 @@
 //! `supplyDataDefaults` (colour counting, the trace templater, `_modules`)
 //! and `supplyTraceDefaults`, which hands each trace to its module's
 //! `supplyDefaults` ([`super::scatter`], [`super::bar`],
-//! [`super::histogram`]), and of the
+//! [`super::histogram`], [`super::boxes`]), and of the
 //! crossTraceDefaults stage of `plots.supplyDefaults`, which runs each
 //! visible module's `crossTraceDefaults` in `_visibleModules` order.
 //!
@@ -12,12 +12,13 @@
 use serde_json::Value;
 
 use super::bar::{bar_defaults, BarDefaults};
+use super::boxes::{box_defaults, BoxDefaults};
 use super::grouping::AlignmentGroups;
 use super::histogram::{histogram_defaults, HistDefaults};
 use super::layout::Globals;
 use super::scatter::{scatter_defaults, ScatterDefaults, StackState};
 use super::{fail, js_str, num, truthy, Co, Gate, Gated};
-use crate::native::model::{AxisType, BarLayout, BinGroup, Orientation, Trace, Visible};
+use crate::native::model::{AxisType, BarLayout, BinGroup, BoxLayout, Orientation, Trace, Visible};
 use crate::native::reason;
 use crate::native::schema::Table;
 use crate::native::tags::Tag;
@@ -28,6 +29,7 @@ pub(crate) enum TraceModule {
     Scatter,
     Bar,
     Histogram,
+    Box,
 }
 
 /// What `supplyTraceDefaults` sets on every trace with points.
@@ -84,6 +86,14 @@ pub(crate) struct TraceOut<'a> {
     /// A histogram with `visible` truthy and no points (plotly.js turns it
     /// invisible after coercing `orientation`).
     pub hist_empty: bool,
+    /// The position letter of a box trace (`{v: 'x', h: 'y'}[orientation
+    /// || 'v']`), also for a hidden one; `None` for other traces.
+    pub box_pos: Option<char>,
+    /// `traceOut.name` of a box trace (type_defaults.js reads it).
+    pub box_name: String,
+    /// The input of a box trace, which box cross-trace defaults coerce
+    /// the grouping attributes from.
+    pub box_co: Option<Co<'a>>,
 }
 
 /// `traceTemplater`: the template lists per trace type, each with its own
@@ -142,6 +152,7 @@ pub(crate) fn data<'a>(
             "scatter" => Table::Scatter,
             "bar" => Table::Bar,
             "histogram" => Table::Histogram,
+            "box" => Table::Box,
             "histogram2d" | "histogram2dcontour" => {
                 return fail(reason::HISTOGRAM_FEATURE, format!("{}.type", bases[i]))
             }
@@ -152,6 +163,9 @@ pub(crate) fn data<'a>(
         co.mark_read(gate, "type");
         if ty == "bar" {
             gate.feature(Tag::Bar, &co.path("type"))?;
+        }
+        if ty == "box" {
+            gate.feature(Tag::Box, &co.path("type"))?;
         }
         if ty == "histogram" {
             // drawn by the bar module
@@ -228,11 +242,19 @@ fn trace_defaults<'a>(
         module: match ty {
             "bar" => TraceModule::Bar,
             "histogram" => TraceModule::Histogram,
+            "box" => TraceModule::Box,
             _ => TraceModule::Scatter,
         },
         co: (ty == "histogram").then_some(*co),
         hist_size_axis: None,
         hist_empty: false,
+        box_pos: (ty == "box").then_some('x'),
+        box_name: if ty == "box" {
+            name.clone()
+        } else {
+            String::new()
+        },
+        box_co: (ty == "box").then_some(*co),
     };
 
     if !truthy(&visible_v) {
@@ -241,7 +263,7 @@ fn trace_defaults<'a>(
         // would-be subplots visible"), so cartesian layout_defaults puts an
         // invisible bar's position axis on `noGrids`. `orientation` is never
         // coerced for it, so that axis is always x.
-        if ty == "bar" || ty == "histogram" {
+        if ty == "bar" || ty == "histogram" || ty == "box" {
             t.position_axis = Some('x');
         }
         co.consume_all(gate);
@@ -298,6 +320,23 @@ fn trace_defaults<'a>(
             t.hist_empty = h.is_none();
             (xy, h.map(Filled::Histogram))
         }
+        "box" => {
+            let (sample, b) = box_defaults(gate, co, &default_color)?;
+            // box is 'oriented': its position axis gets no grid by default
+            let pos = match sample.orientation {
+                Some(Orientation::H) => 'y',
+                _ => 'x',
+            };
+            t.position_axis = Some(pos);
+            t.box_pos = Some(pos);
+            let xy = super::scatter::XyIn {
+                x: sample.x,
+                y: sample.y,
+                x0: sample.x0,
+                y0: sample.y0,
+            };
+            (xy, b.map(Filled::Box))
+        }
         _ => {
             let (xy, sd) = scatter_defaults(gate, co, &default_color, index, stacks, globals)?;
             (xy, sd.map(Filled::Scatter))
@@ -346,6 +385,7 @@ fn trace_defaults<'a>(
         Filled::Bar(b) => Trace::Bar(b.finish(common)),
         Filled::Histogram(h) => Trace::Histogram(h.finish(common)),
         Filled::Scatter(sd) => Trace::Scatter(sd.finish(common)),
+        Filled::Box(b) => Trace::Box(b.finish(common)),
     });
     Ok(t)
 }
@@ -355,6 +395,7 @@ enum Filled {
     Scatter(ScatterDefaults),
     Bar(BarDefaults),
     Histogram(HistDefaults),
+    Box(BoxDefaults),
 }
 
 impl<'a> TraceOut<'a> {
@@ -368,6 +409,14 @@ impl<'a> TraceOut<'a> {
         } else {
             self.y
         }
+    }
+
+    /// type_defaults.js `isBoxWithoutPositionCoords(trace, letter)`: a box
+    /// trace whose position letter is `letter` and that has neither a
+    /// position array nor `x0`/`y0` (a hidden box included).
+    pub(crate) fn box_without_position(&self, letter: char) -> bool {
+        let start = if letter == 'x' { &self.x0 } else { &self.y0 };
+        self.box_pos == Some(letter) && self.coords(letter).is_none() && start.is_none()
     }
 
     /// What type_defaults.js `getFirstNonEmptyTrace` and `setAutoType`
@@ -417,6 +466,7 @@ pub(crate) fn cross_trace_defaults(
     gate: &mut Gate,
     traces: &mut [TraceOut],
     bar: Option<&BarLayout>,
+    boxes: Option<&BoxLayout>,
     kinds: (AxisType, AxisType),
 ) -> Gated<Vec<(BinGroup, Vec<usize>)>> {
     let mut groups = AlignmentGroups::default();
@@ -436,6 +486,12 @@ pub(crate) fn cross_trace_defaults(
                     bins = super::histogram::bin_defaults(gate, traces, b.mode, kinds)?;
                 }
             }
+            TraceModule::Box => {
+                // a box trace means a box layout
+                if let Some(l) = boxes {
+                    super::boxes::cross_trace_defaults(gate, traces, l, &mut groups);
+                }
+            }
         }
     }
     for t in traces.iter_mut() {
@@ -445,6 +501,17 @@ pub(crate) fn cross_trace_defaults(
             _ => continue,
         };
         b.n_offset_groups = groups.n_offset_groups(b.orientation, &b.alignmentgroup);
+    }
+    for t in traces.iter_mut() {
+        if let Some(Trace::Box(b)) = t.drawn.as_mut() {
+            b.n_offset_groups = groups.n_offset_groups(b.orientation, &b.alignmentgroup);
+        }
+        // Without a box trace that has `visible: true`, box cross-trace
+        // defaults never run and the grouping attributes are not read.
+        if let Some(c) = t.box_co {
+            c.skip(gate, "alignmentgroup");
+            c.skip(gate, "offsetgroup");
+        }
     }
     // Without a histogram that has `visible: true`, histogram
     // cross-trace defaults never run and the bin attributes are not read.

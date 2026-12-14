@@ -12,8 +12,9 @@ use serde_json::{json, Value};
 
 use super::{Co, Gate, MAX_POINTS, MAX_TEXT_CHARS};
 use crate::native::model::{
-    Axis, AxisType, Bar, BarMode, CurrentBin, Font, FullFigure, HistFunc, HistNorm, Histogram,
-    Legend, MarkerSize, Orientation, PerPoint, Scatter, TickSide, Trace,
+    Axis, AxisType, Bar, BarMode, BoxMean, BoxPoints, BoxTrace, CurrentBin, Font, FullFigure,
+    HistFunc, HistNorm, Histogram, Legend, MarkerSize, Orientation, PerPoint, QuartileMethod,
+    Scatter, TickSide, Trace,
 };
 use crate::native::reason;
 use crate::native::schema::Table;
@@ -157,7 +158,18 @@ fn compare(name: &str, f: &FullFigure, g: &Value, out: &mut Vec<String>) {
             Trace::Scatter(t) => trace(&mut d, t, gt),
             Trace::Bar(t) => bar_trace(&mut d, t, "bar", gt),
             Trace::Histogram(h) => hist_trace(&mut d, h, gt),
+            Trace::Box(b) => box_trace(&mut d, b, gt),
         }
+    }
+    // the box module's layout attributes exist when a box trace is drawn
+    match &f.boxes {
+        Some(b) => {
+            let mode = if b.group { "group" } else { "overlay" };
+            d.eq("boxmode", json!(mode), gf.get("boxmode"));
+            d.eq("boxgap", json!(b.gap), gf.get("boxgap"));
+            d.eq("boxgroupgap", json!(b.groupgap), gf.get("boxgroupgap"));
+        }
+        None => d.eq("boxmode", Value::Null, gf.get("boxmode")),
     }
     bin_groups(&mut d, f, gf.get("histogram_bin_opts"));
     // the bar module's layout attributes exist when a bar trace is drawn
@@ -174,6 +186,126 @@ fn compare(name: &str, f: &FullFigure, g: &Value, out: &mut Vec<String>) {
             d.eq("bargroupgap", json!(b.groupgap), gf.get("bargroupgap"));
         }
         None => d.eq("barmode", Value::Null, gf.get("barmode")),
+    }
+}
+
+fn box_trace(d: &mut Diff, t: &BoxTrace, g: &Value) {
+    let p = |k: &str| format!("data[{}].{k}", t.index);
+    d.eq(&p("type"), json!("box"), g.get("type"));
+    d.eq(&p("index"), json!(t.index), g.get("index"));
+    let vis = match t.visible {
+        crate::native::model::Visible::Yes => json!(true),
+        crate::native::model::Visible::LegendOnly => json!("legendonly"),
+    };
+    d.eq(&p("visible"), vis, g.get("visible"));
+    d.eq(&p("name"), json!(t.name), g.get("name"));
+    d.eq(&p("showlegend"), json!(t.showlegend), g.get("showlegend"));
+    d.eq(
+        &p("legendgroup"),
+        json!(t.legendgroup),
+        g.get("legendgroup"),
+    );
+    d.eq(&p("legendrank"), json!(t.legendrank), g.get("legendrank"));
+    d.eq(&p("opacity"), json!(t.opacity), g.get("opacity"));
+    d.eq(&p("_length"), json!(t.len), g.get("_length"));
+    let o = match t.orientation {
+        Orientation::V => "v",
+        Orientation::H => "h",
+    };
+    d.eq(&p("orientation"), json!(o), g.get("orientation"));
+    d.eq(
+        &p("line.color"),
+        json!(t.line_color),
+        g["line"].get("color"),
+    );
+    d.eq(
+        &p("line.width"),
+        json!(t.line_width),
+        g["line"].get("width"),
+    );
+    d.eq(&p("fillcolor"), json!(t.fillcolor), g.get("fillcolor"));
+    d.eq(
+        &p("whiskerwidth"),
+        json!(t.whiskerwidth),
+        g.get("whiskerwidth"),
+    );
+    d.eq(
+        &p("showwhiskers"),
+        json!(t.showwhiskers),
+        g.get("showwhiskers"),
+    );
+    let mean = match t.boxmean {
+        BoxMean::No => json!(false),
+        BoxMean::Yes => json!(true),
+        BoxMean::Sd => json!("sd"),
+    };
+    d.eq(&p("boxmean"), mean, g.get("boxmean"));
+    d.eq(&p("sdmultiple"), json!(t.sdmultiple), g.get("sdmultiple"));
+    d.eq(&p("width"), json!(t.width), g.get("width"));
+    let qm = match t.quartilemethod {
+        QuartileMethod::Linear => "linear",
+        QuartileMethod::Exclusive => "exclusive",
+        QuartileMethod::Inclusive => "inclusive",
+    };
+    d.eq(&p("quartilemethod"), json!(qm), g.get("quartilemethod"));
+    d.eq(&p("notched"), json!(t.notched), g.get("notched"));
+    if t.notched {
+        d.eq(&p("notchwidth"), json!(t.notchwidth), g.get("notchwidth"));
+    }
+    let points = match t.points {
+        BoxPoints::No => json!(false),
+        BoxPoints::All => json!("all"),
+        BoxPoints::Outliers => json!("outliers"),
+        BoxPoints::Suspected => json!("suspectedoutliers"),
+    };
+    d.eq(&p("boxpoints"), points, g.get("boxpoints"));
+    if t.points != BoxPoints::No {
+        d.eq(&p("jitter"), json!(t.jitter), g.get("jitter"));
+        d.eq(&p("pointpos"), json!(t.pointpos), g.get("pointpos"));
+        let gm = &g["marker"];
+        d.eq(&p("marker.size"), json!(t.marker_size), gm.get("size"));
+        d.eq(&p("marker.color"), json!(t.marker_color), gm.get("color"));
+        d.eq(
+            &p("marker.opacity"),
+            json!(t.marker_opacity),
+            gm.get("opacity"),
+        );
+        d.eq(
+            &p("marker.outliercolor"),
+            json!(t.marker_outliercolor),
+            gm.get("outliercolor"),
+        );
+        let gl = &gm["line"];
+        d.eq(
+            &p("marker.line.color"),
+            json!(t.marker_line_color),
+            gl.get("color"),
+        );
+        d.eq(
+            &p("marker.line.width"),
+            json!(t.marker_line_width),
+            gl.get("width"),
+        );
+        if t.points == BoxPoints::Suspected {
+            d.eq(
+                &p("marker.line.outliercolor"),
+                json!(t.marker_line_outliercolor),
+                gl.get("outliercolor"),
+            );
+            d.eq(
+                &p("marker.line.outlierwidth"),
+                json!(t.marker_line_outlierwidth),
+                gl.get("outlierwidth"),
+            );
+        }
+    }
+    if let Some(v) = &t.pos0 {
+        let k = if t.orientation == Orientation::H {
+            "y0"
+        } else {
+            "x0"
+        };
+        d.eq(&p(k), v.clone(), g.get(k));
     }
 }
 

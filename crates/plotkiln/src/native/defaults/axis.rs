@@ -110,6 +110,15 @@ pub(crate) struct AxisOut {
     tickvals_in: Vec<Value>,
 }
 
+impl AxisOut {
+    /// Whether `findCategories` reads every trace's array on this axis
+    /// (`categoryorder` by category name, on a category axis).
+    pub(crate) fn sorted_categories(&self) -> bool {
+        self.axis.kind == AxisType::Category
+            && matches!(self.initial, InitialCategories::Sorted { .. })
+    }
+}
+
 /// `categoryorder` as category_order_defaults.js turns it into
 /// `_initialCategories`.
 enum InitialCategories {
@@ -1131,13 +1140,32 @@ fn clean_dtick_log(v: Option<&Value>, path: impl Fn() -> String) -> Gated<Dtick>
 /// this axis decides. `None` when a sampled value might or might not be a
 /// date (see [`DateTest::Unsure`]).
 fn auto_type(traces: &[TraceOut], letter: char, convert_numeric: bool) -> Option<&'static str> {
-    match traces
-        .iter()
-        .find_map(|t| t.autotype_sample(letter).map(|v| (t, v)))
-    {
+    // getFirstNonEmptyTrace: a box without position coordinates counts
+    // as non-empty
+    match traces.iter().find_map(|t| {
+        if t.box_without_position(letter) {
+            Some((t, Vec::new()))
+        } else {
+            t.autotype_sample(letter).map(|v| (t, v))
+        }
+    }) {
         // "first check for histograms, as the count direction should
         // always default to a linear axis"
         Some((t, _)) if t.hist_size_axis == Some(letter) => Some("linear"),
+        // "check all boxes on this x axis to see if they're dates,
+        // numbers, or categories": each box trace's first position, else
+        // its name
+        Some((t, _)) if t.box_without_position(letter) => {
+            let positions: Vec<Value> = traces
+                .iter()
+                .filter(|b| b.box_pos.is_some())
+                .map(|b| match b.coords(letter) {
+                    Some(a) => a.first().cloned().unwrap_or(Value::Null),
+                    None => Value::String(b.box_name.clone()),
+                })
+                .collect();
+            auto_type_values(&positions, convert_numeric)
+        }
         Some((_, values)) => auto_type_values(&values, convert_numeric),
         None => Some("-"),
     }

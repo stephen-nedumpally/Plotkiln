@@ -24,7 +24,7 @@ use crate::native::draw::{Clip, Group, Node, Path, Rect, Style, Text};
 use crate::native::geom::{Push, Size};
 use crate::native::jsnum::js_string;
 use crate::native::model::{
-    Bar, Fill, Font, FullFigure, Legend, MarkerSize, PerPoint, Scatter, Trace, Visible,
+    Bar, BoxTrace, Fill, Font, FullFigure, Legend, MarkerSize, PerPoint, Scatter, Trace, Visible,
 };
 use crate::native::plot::PlotCtx;
 use crate::native::reason;
@@ -990,6 +990,28 @@ fn bar_swatch(trace: &Bar, legend: &Legend, item: &LegendItem) -> Node {
     Node::Group(layers)
 }
 
+/// The layers group of a box trace's legend item: empty fill and line
+/// groups, and the swatch of `styleBoxes` in `legendpoints`.
+fn box_swatch(trace: &BoxTrace, legend: &Legend, item: &LegendItem) -> Node {
+    let mut layers = layers_group(Some(trace.opacity), legend, item);
+    let center = (legend.itemwidth + ITEM_GAP * 2.0) / 2.0;
+    let points = vec![crate::native::boxes::legend_swatch(
+        trace,
+        legend,
+        center,
+        CST_MARKER_LINE_WIDTH,
+    )];
+    layers.children = vec![
+        Node::Group(Group::new("legendfill", Vec::new())),
+        Node::Group(Group::new("legendlines", Vec::new())),
+        Node::Group(Group::new(
+            "legendsymbols",
+            vec![Node::Group(Group::new("legendpoints", points))],
+        )),
+    ];
+    Node::Group(layers)
+}
+
 /// Draws the legend: the `<g class="legend">` group in figure coordinates,
 /// and the clip paths it uses.
 ///
@@ -1084,6 +1106,7 @@ pub fn draw(legend: &Legend, ll: &LegendLayout, ctx: PlotCtx, size: &Size) -> (N
                 Trace::Scatter(s) => swatch(s, legend, item),
                 Trace::Bar(b) => bar_swatch(b, legend, item),
                 Trace::Histogram(h) => bar_swatch(&h.bar, legend, item),
+                Trace::Box(b) => box_swatch(b, legend, item),
             });
             // traceToggle: setRect(0, -h / 2, w, h)
             let w = item.toggle_width;

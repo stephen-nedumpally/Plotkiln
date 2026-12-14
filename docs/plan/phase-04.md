@@ -32,6 +32,11 @@ admitted through the shared bar style defaults (the drawn bins index the
 array after the end-bin trim; an array shorter than the drawn bins and a
 scale on `marker.line.color` stay refused under `histogram_feature`); 3
 fixtures identical in `native_diff.py` and in pixels.
+D2 done (2026-12-14): box traces under tag `box` (not approved for auto),
+gate code `box_feature`, with D9's weighted drawn-element budget and
+deadline checks in the box loops; 45 fixtures, the 5 evidence-set figures,
+6 realistic and 12 mock box figures identical in `native_diff.py`; SVG of
+every figure that was native before is byte-identical.
 v1 was reviewed by four agents (architecture, parity, scope and
 measurement, performance); their 45 findings and what was decided about
 each are in [`docs/reviews/phase-04-plan.md`](../reviews/phase-04-plan.md).

@@ -1,0 +1,1 @@
+{"data": [{"type": "box", "y": [1, 1, 1, 2, 2, 2, 2, 3, 3, 9, 1, 2], "boxpoints": "all", "name": "ties"}, {"type": "box", "y": [4, 4, 4, 4, 4], "boxpoints": "all", "name": "flat"}, {"type": "box", "y": [2, 2, 2, 2, 7], "name": "flatq"}], "layout": {}}

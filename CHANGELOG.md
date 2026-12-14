@@ -118,6 +118,36 @@ summary is written when the phase closes.
   and plotly.js's legend SVG is recorded for the four D4 fixtures with a
   legend (`colorbar_bar_legend`, `colorbar_coloraxis_shared`,
   `colorbar_two_bars`, `colorscale_scatter_legend`); all match.
+- **Box traces on the native route** (D2, the box parts of D9 and D11;
+  review finding P6). `type: 'box'` with sample data under the new tag
+  `box`, not approved for `auto` yet: ports of box defaults (sample and
+  point defaults, `boxmode`/`boxgap`/`boxgroupgap`, alignment and offset
+  groups shared with bars, the autotype of boxes without position
+  coordinates), calc (positions by `x0`, name or box count, binning with
+  `findBin`, the `linear`, `exclusive` and `inclusive` quartile methods,
+  fences, outlier bounds, notches, `boxmean` true and `'sd'` with
+  `sdmultiple`), cross-trace calc (`boxmode` group and overlay, `width`,
+  offset groups, the forced minimum dtick and the position extremes with
+  point pads, including the pads plotly.js carries from one trace to the
+  next), the drawing (box, notches, whiskers and caps, the median kept 1
+  px inside the box, mean line and `sd` diamond, every `boxpoints` value
+  with the seeded jitter, suspected outliers), style and the legend swatch
+  (square, or the marker of a strip chart); vertical and horizontal, on
+  linear, category, date and log axes. New gate reason `box_feature`
+  (precomputed statistics, `sizemode: 'sd'`, selection styles,
+  multicategory and the rest listed in `docs/api/cli.json`). D9: a
+  weighted drawn-element budget of 100,000 for figures with boxes (a box
+  2, a mean line 1, a drawn point 1; `trace_feature`), checked after box
+  binning, with worst cases measured at 0.8 to 0.9 s to PNG (100,000
+  boxes at distinct positions took 1.5 s before the budget), and deadline
+  checks in the box binning, quartile and jitter loops. `plotkiln inspect`
+  dumps box calcdata with the jittered point positions; `native_diff.py`
+  compares box and mean paths. 45 new fixtures, the 5 evidence-set box
+  figures, 6 realistic and 12 mock box figures are identical in
+  `native_diff.py`; the SVG of every figure that was native before is
+  unchanged. Public API: `native::Tag::Box`, `native::reason::BOX_FEATURE`,
+  `native::NATIVE_TRACES` gains `box` (so does `info`'s `native_traces`);
+  `docs/api/report-line.schema.json` gains `box_feature`.
 
 ### Changed
 

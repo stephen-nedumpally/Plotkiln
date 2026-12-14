@@ -36,6 +36,7 @@ use crate::fonts::Fonts;
 use crate::native::autorange;
 use crate::native::axes::{self, AxisLayout, AxisNodes, Redraw};
 use crate::native::bar;
+use crate::native::boxes;
 use crate::native::calc::{self, Calc, CalcState};
 use crate::native::color;
 use crate::native::components::{colorbar, colorscale};
@@ -213,8 +214,15 @@ fn draw_layers(ctx: PlotCtx, axes: AxesDrawn) -> Vec<Node> {
             });
         let mut scatters = Vec::new();
         let mut nodes: Vec<Node> = Vec::new();
+        // a box trace with no box still makes its layer (plot.js removes
+        // only the trace group)
+        let mut any_box = false;
         for (index, (t, c)) in shown {
             match (t, c) {
+                (Trace::Box(b), Calc::Box(c)) => {
+                    any_box = true;
+                    nodes.extend(boxes::draw(b, c, xg, yg));
+                }
                 (Trace::Scatter(trace), Calc::Scatter(calc)) => {
                     scatters.push(scatter::LayerTrace { index, trace, calc })
                 }
@@ -237,7 +245,7 @@ fn draw_layers(ctx: PlotCtx, axes: AxesDrawn) -> Vec<Node> {
         if !scatters.is_empty() {
             nodes.extend(scatter::draw_layer(&scatters, xg, yg));
         }
-        if !nodes.is_empty() {
+        if !nodes.is_empty() || any_box {
             layers.push(Node::Group(Group::new(format!("{class} mlayer"), nodes)));
         }
     }

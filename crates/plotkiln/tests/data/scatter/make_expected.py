@@ -10,7 +10,8 @@ gate rejects) and in crates/plotkiln/tests/data/scatter/figures this runs
 and stores the `<g class="trace scatter ...">` groups of plotly.js's SVG, in
 paint order, as `svg/<name>.json` (`traces`), with the `<g class="trace
 bars">` groups under `bars` when the figure has any (read by bar.rs's
-tests). For the extra figures in `figures/` it also stores the part of
+tests) and the `<g class="trace boxes">` groups under `boxes` (read by
+boxes.rs's tests). For the extra figures in `figures/` it also stores the part of
 `plotkiln inspect FIGURE` the tests read (figure size, `_size`, per-axis
 `range`, `_length`, `_offset`, `_m`, `_b`) as `goldens/<name>.json`; the native figures use crates/plotkiln/tests/goldens.
 
@@ -87,6 +88,10 @@ def main():
             bars = trace_groups(svg, "bars")
             if bars:
                 expected["bars"] = bars
+            # the box layer, for the box module's tests (phase 4, D2)
+            boxes = trace_groups(svg, "boxes")
+            if boxes:
+                expected["boxes"] = boxes
             with open(os.path.join(HERE, "svg", name + ".json"), "w") as fh:
                 json.dump(expected, fh, indent=0)
                 fh.write("\n")

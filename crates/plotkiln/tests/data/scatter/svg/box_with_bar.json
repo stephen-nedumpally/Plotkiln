@@ -1,0 +1,9 @@
+{
+"traces": [],
+"bars": [
+"<g class=\"trace bars\" style=\"opacity: 1;\"><g class=\"points\"><g class=\"point\"><path d=\"M17.7,320V175.01H159.3V320Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(31, 119, 180); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M194.7,320V78.35H336.3V320Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(31, 119, 180); fill-opacity: 1;\"/></g><g class=\"point\"><path d=\"M371.7,320V126.68H513.3V320Z\" style=\"vector-effect: none; opacity: 1; stroke-width: 0px; fill: rgb(31, 119, 180); fill-opacity: 1;\"/></g></g></g>"
+],
+"boxes": [
+"<g class=\"trace boxes\" style=\"opacity: 1;\"><path class=\"box\" d=\"M45.14,129.34H131.87M45.14,167.76H131.87V97.68H45.14ZM88.5,167.76V206.91M88.5,97.68V16M66.82,206.91H110.18M66.82,16H110.18\" style=\"vector-effect: none; stroke-width: 2px; stroke: rgb(255, 127, 14); stroke-opacity: 1; fill: rgb(255, 127, 14); fill-opacity: 0.5;\"/><path class=\"box\" d=\"M222.14,117.25H308.87M222.14,158.09H308.87V46.45H222.14ZM265.5,158.09V222.37M265.5,46.45V45M243.82,222.37H287.18M243.82,45H287.18\" style=\"vector-effect: none; stroke-width: 2px; stroke: rgb(255, 127, 14); stroke-opacity: 1; fill: rgb(255, 127, 14); fill-opacity: 0.5;\"/><path class=\"box\" d=\"M399.14,131.75H485.87M399.14,160.51H485.87V103.48H399.14ZM442.5,160.51V170.17M442.5,103.48V59.5M420.82,170.17H464.18M420.82,59.5H464.18\" style=\"vector-effect: none; stroke-width: 2px; stroke: rgb(255, 127, 14); stroke-opacity: 1; fill: rgb(255, 127, 14); fill-opacity: 0.5;\"/><g class=\"points\"/><g class=\"points\"/><g class=\"points\"/></g>"
+]
+}

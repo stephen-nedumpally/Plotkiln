@@ -23,6 +23,7 @@
 
 mod axis;
 mod bar;
+mod boxes;
 mod colorscale;
 mod grouping;
 mod histogram;
@@ -110,15 +111,28 @@ pub fn supply(
         axis::axes(&mut gate, &layout_in, tmpl_layout, &globals, &traces)?;
     globals.plot_bgcolor = plot_bgcolor;
     let kinds = (xaxis.axis.kind, yaxis.axis.kind);
+    let mut traces = traces;
+    // box positions without a position array depend on the axis types
+    boxes::positions(
+        &mut traces,
+        kinds,
+        (xaxis.sorted_categories(), yaxis.sorted_categories()),
+    )?;
     scatter::check_columns(&traces, kinds.0, kinds.1)?;
     histogram::check_columns(&traces, kinds.0, kinds.1)?;
 
-    // supplyLayoutModuleDefaults: the bar module's layout defaults, then
-    // the crossTraceDefaults stage (bar's reads `barmode`; histogram's
-    // sets up the bin groups).
-    let mut traces = traces;
+    // supplyLayoutModuleDefaults: the bar and box modules' layout
+    // defaults, then the crossTraceDefaults stage (bar's reads `barmode`,
+    // box's `boxmode`; histogram's sets up the bin groups).
     let bar = bar::layout(&mut gate, &layout_in, tmpl_layout, &traces, kinds)?;
-    let bin_groups = trace::cross_trace_defaults(&mut gate, &mut traces, bar.as_ref(), kinds)?;
+    let box_layout = boxes::layout(&mut gate, &layout_in, tmpl_layout, &traces);
+    let bin_groups = trace::cross_trace_defaults(
+        &mut gate,
+        &mut traces,
+        bar.as_ref(),
+        box_layout.as_ref(),
+        kinds,
+    )?;
     let stack_bars = bar.is_some_and(|b| b.mode == super::model::BarMode::Stack);
 
     // The category lists as calc leaves them, which needs the bin groups:
@@ -223,6 +237,7 @@ pub fn supply(
         xaxis,
         yaxis,
         bar,
+        boxes: box_layout,
         bin_groups,
         traces,
         features: gate.used,

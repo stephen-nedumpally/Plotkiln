@@ -281,6 +281,320 @@
       "bar"
     ]
   },
+  "fixtures/box_date_positions.json": {
+    "hash": "42569b87f5211bfa",
+    "tags": [
+      "date_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_date_values.json": {
+    "hash": "4d19750bce1bfa99",
+    "tags": [
+      "category_axis",
+      "date_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_group_gaps.json": {
+    "hash": "c4f5303eb5ff5791",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_group_offsetgroup.json": {
+    "hash": "5d3a0e4198c0c643",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_group_three.json": {
+    "hash": "cd3a49e6f822356a",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_h_points_reversed.json": {
+    "hash": "96c5551936e552f4",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_horizontal.json": {
+    "hash": "ad0ea02948e79162",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_horizontal_group.json": {
+    "hash": "dd6d1e9d2dd572af",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_legendonly.json": {
+    "hash": "8424aad687bf3570",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_log_positions.json": {
+    "hash": "1c617db4a48b26f4",
+    "tags": [
+      "log_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_log_values.json": {
+    "hash": "561c88e9de080196",
+    "tags": [
+      "category_axis",
+      "log_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_many_traces.json": {
+    "hash": "f5d127d37041ba83",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_mean_sd.json": {
+    "hash": "b5b5455b2ef1d26e",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_mean_true.json": {
+    "hash": "e538bd3cfcda620a",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_names.json": {
+    "hash": "8101cc7fcdb9d998",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_notched_width.json": {
+    "hash": "e63c0875e21e0320",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_nulls.json": {
+    "hash": "49447bfb11f0b794",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_numeric_positions.json": {
+    "hash": "712a380ae6055fd8",
+    "tags": [
+      "box"
+    ]
+  },
+  "fixtures/box_numeric_unnamed_linear.json": {
+    "hash": "a4248719908b8f79",
+    "tags": [
+      "box"
+    ]
+  },
+  "fixtures/box_overlay_default.json": {
+    "hash": "98345f603020f262",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_overlay_offsetgroup.json": {
+    "hash": "99e09ed563d9b6ca",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_points_all_jitter.json": {
+    "hash": "c729d7487ec70dcc",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_points_false.json": {
+    "hash": "9b3607f4d65eae60",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_points_outliers_default.json": {
+    "hash": "f2f6fcd1113955af",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_points_suspected.json": {
+    "hash": "3abcdff0b09fe7f8",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_points_suspected_default.json": {
+    "hash": "d20d0fef589fcec8",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_px_color_group.json": {
+    "hash": "9021c503900d0f73",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_px_notched.json": {
+    "hash": "faf4aedf99fe8ef6",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_px_points_all.json": {
+    "hash": "869cd6664a6e41dc",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_px_strip_color_h.json": {
+    "hash": "c427305e56652faa",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_px_strip_day.json": {
+    "hash": "a041b9f182fea492",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_px_tips_day.json": {
+    "hash": "4d9392dc7a374e8a",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_quartile_exclusive.json": {
+    "hash": "49c6a7f9bf7e2868",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_quartile_inclusive.json": {
+    "hash": "b7b794c1d844e9cd",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_quartile_linear.json": {
+    "hash": "a20a2fe05b645496",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_reversed.json": {
+    "hash": "1e289a28c3ade529",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_single_unnamed.json": {
+    "hash": "ba21f4e63e2f4a76",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_style.json": {
+    "hash": "ef285e9d791cc4b8",
+    "tags": [
+      "category_axis",
+      "marker_style",
+      "box"
+    ]
+  },
+  "fixtures/box_ties.json": {
+    "hash": "cdc86c9d8616834c",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_two_unnamed.json": {
+    "hash": "c8d1b9e920dd2682",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_whisker0.json": {
+    "hash": "e91e05153a1615f1",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "fixtures/box_width.json": {
+    "hash": "09dddfbfbbb1c2e8",
+    "tags": [
+      "box"
+    ]
+  },
+  "fixtures/box_with_bar.json": {
+    "hash": "e841df9e546acdd8",
+    "tags": [
+      "category_axis",
+      "bar",
+      "box"
+    ]
+  },
+  "fixtures/box_with_scatter.json": {
+    "hash": "670ed3c6c95eef3e",
+    "tags": [
+      "box"
+    ]
+  },
+  "fixtures/box_x0_numeric.json": {
+    "hash": "05002ba9c1fe6e1f",
+    "tags": [
+      "box"
+    ]
+  },
   "fixtures/cat_entities.json": {
     "hash": "6b8eb3573ed58243",
     "tags": [
@@ -3314,6 +3628,49 @@
       "axis_range",
       "category_axis",
       "bar"
+    ]
+  },
+  "realistic/box_go_box_two.json": {
+    "hash": "f11bff35f302aecb",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "realistic/box_iris_box.json": {
+    "hash": "f836626831557314",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "realistic/box_tips_box_day.json": {
+    "hash": "66d10fcd1cf5ebe7",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "realistic/box_tips_box_points.json": {
+    "hash": "dac2f29be8c18928",
+    "tags": [
+      "category_axis",
+      "box"
+    ]
+  },
+  "realistic/box_tips_strip.json": {
+    "hash": "b3b0811f7f3676b6",
+    "tags": [
+      "rich_text",
+      "category_axis",
+      "box"
+    ]
+  },
+  "realistic/box_tips_strip_color.json": {
+    "hash": "0e485fd02ab8cc95",
+    "tags": [
+      "category_axis",
+      "box"
     ]
   },
   "realistic/histogram_experiment_1.json": {

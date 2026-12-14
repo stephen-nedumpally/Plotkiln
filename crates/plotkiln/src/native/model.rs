@@ -885,6 +885,160 @@ pub struct BarLayout {
     pub groupgap: f64,
 }
 
+/// `boxpoints` of a box trace.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BoxPoints {
+    /// `false`: no points, whiskers to the extremes.
+    No,
+    /// `'all'`: every sample point.
+    All,
+    /// `'outliers'`: the points beyond the fences.
+    Outliers,
+    /// `'suspectedoutliers'`: the outliers, those within the outlier
+    /// bounds (`lo`, `uo`) styled as suspected.
+    Suspected,
+}
+
+/// `boxmean` of a box trace.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BoxMean {
+    /// `false` (or never coerced).
+    No,
+    /// `true`: the mean line.
+    Yes,
+    /// `'sd'`: the mean line and the standard deviation diamond.
+    Sd,
+}
+
+/// `quartilemethod` of a box trace.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum QuartileMethod {
+    /// `'linear'`.
+    Linear,
+    /// `'exclusive'`.
+    Exclusive,
+    /// `'inclusive'`.
+    Inclusive,
+}
+
+/// Where the boxes of a trace sit on the position axis
+/// (src/traces/box/calc.js `getPosArrays`).
+#[derive(Clone, Debug, PartialEq)]
+pub enum BoxPos {
+    /// The position column (`x` of a vertical box) holds one position per
+    /// sample.
+    Array,
+    /// One position for every sample: `x0` / `y0`, or the trace `name`
+    /// where the axis reads it as a position.
+    Single(Value),
+    /// One position for every sample: `fullLayout._numBoxes` when calc
+    /// reaches the trace.
+    Num,
+}
+
+/// A box trace that passed the gate (`visible` true or `legendonly`,
+/// phase 4, D2).
+#[derive(Clone, Debug, PartialEq)]
+pub struct BoxTrace {
+    /// Position in `data` (`trace.index`).
+    pub index: usize,
+    /// `visible`.
+    pub visible: Visible,
+    /// `name`.
+    pub name: String,
+    /// `showlegend`.
+    pub showlegend: bool,
+    /// `legendgroup`.
+    pub legendgroup: String,
+    /// `legendrank`.
+    pub legendrank: f64,
+    /// `legendwidth` (0 when unset).
+    pub legendwidth: f64,
+    /// `opacity`.
+    pub opacity: f64,
+    /// `trace._length`.
+    pub len: usize,
+    /// `x`. On the position axis without an array, the one position
+    /// repeated `_length` times ([`BoxPos::Single`]) or empty
+    /// ([`BoxPos::Num`]).
+    pub x: Column,
+    /// `y`, as `x`.
+    pub y: Column,
+    /// `orientation`.
+    pub orientation: Orientation,
+    /// How the positions are found.
+    pub pos: BoxPos,
+    /// `x0` (vertical) or `y0` (horizontal) when coerced and not null: the
+    /// position of a box without a position array.
+    pub pos0: Option<Value>,
+    /// `line.color`.
+    pub line_color: String,
+    /// `line.width`.
+    pub line_width: f64,
+    /// `fillcolor`.
+    pub fillcolor: String,
+    /// `whiskerwidth`.
+    pub whiskerwidth: f64,
+    /// `showwhiskers`.
+    pub showwhiskers: bool,
+    /// `boxmean`.
+    pub boxmean: BoxMean,
+    /// `sdmultiple` (`None` when not coerced: `sd` is then NaN).
+    pub sdmultiple: Option<f64>,
+    /// `width` (0: automatic).
+    pub width: f64,
+    /// `quartilemethod`.
+    pub quartilemethod: QuartileMethod,
+    /// `notched`.
+    pub notched: bool,
+    /// `notchwidth`.
+    pub notchwidth: f64,
+    /// `boxpoints`.
+    pub points: BoxPoints,
+    /// `jitter`.
+    pub jitter: f64,
+    /// `pointpos`.
+    pub pointpos: f64,
+    /// `marker.symbol` as a symbol number.
+    pub marker_symbol: u32,
+    /// `marker.opacity`.
+    pub marker_opacity: f64,
+    /// `marker.size`.
+    pub marker_size: f64,
+    /// `marker.color`.
+    pub marker_color: String,
+    /// `marker.line.color`.
+    pub marker_line_color: String,
+    /// `marker.line.width`.
+    pub marker_line_width: f64,
+    /// `marker.outliercolor`.
+    pub marker_outliercolor: String,
+    /// `marker.line.outliercolor`.
+    pub marker_line_outliercolor: String,
+    /// `marker.line.outlierwidth`.
+    pub marker_line_outlierwidth: f64,
+    /// `alignmentgroup` (read in `boxmode: 'group'`).
+    pub alignmentgroup: String,
+    /// `offsetgroup` (read in `boxmode: 'group'`).
+    pub offsetgroup: String,
+    /// `_offsetIndex` (grouping_defaults.js).
+    pub offset_index: usize,
+    /// The number of offset groups in the trace's alignment group.
+    pub n_offset_groups: usize,
+}
+
+/// The box module's layout settings (box/layout_defaults.js), coerced
+/// when the figure has a box trace.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BoxLayout {
+    /// `boxmode` is `'group'` (else `'overlay'`).
+    pub group: bool,
+    /// `boxgap`.
+    pub gap: f64,
+    /// `boxgroupgap`.
+    pub groupgap: f64,
+}
+
 /// A figure that passed the gate.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FullFigure {
@@ -918,6 +1072,8 @@ pub struct FullFigure {
     pub yaxis: Axis,
     /// The bar settings, `None` without a visible bar-like trace.
     pub bar: Option<BarLayout>,
+    /// The box settings, `None` without a box trace (phase 4, D2).
+    pub boxes: Option<BoxLayout>,
     /// The histogram bin groups (`fullLayout._histogramBinOpts`).
     pub bin_groups: Vec<BinGroup>,
     /// Traces with `visible` true or `'legendonly'`, in `data` order.
@@ -942,6 +1098,8 @@ pub enum Trace {
     Bar(Bar),
     /// `type: 'histogram'` (phase 4, D1).
     Histogram(Histogram),
+    /// `type: 'box'` (phase 4, D2).
+    Box(BoxTrace),
 }
 
 impl Trace {
@@ -952,7 +1110,7 @@ impl Trace {
         match self {
             Trace::Bar(b) => Some(b),
             Trace::Histogram(h) => Some(&h.bar),
-            Trace::Scatter(_) => None,
+            Trace::Scatter(_) | Trace::Box(_) => None,
         }
     }
 
@@ -961,6 +1119,7 @@ impl Trace {
         match self {
             Trace::Scatter(_) => "scatterlayer",
             Trace::Bar(_) | Trace::Histogram(_) => "barlayer",
+            Trace::Box(_) => "boxlayer",
         }
     }
 
@@ -970,6 +1129,7 @@ impl Trace {
             Trace::Scatter(t) => t.index,
             Trace::Bar(t) => t.index,
             Trace::Histogram(t) => t.bar.index,
+            Trace::Box(t) => t.index,
         }
     }
 
@@ -979,6 +1139,7 @@ impl Trace {
             Trace::Scatter(t) => t.visible,
             Trace::Bar(t) => t.visible,
             Trace::Histogram(t) => t.bar.visible,
+            Trace::Box(t) => t.visible,
         }
     }
 
@@ -988,6 +1149,7 @@ impl Trace {
             Trace::Scatter(t) => &t.name,
             Trace::Bar(t) => &t.name,
             Trace::Histogram(t) => &t.bar.name,
+            Trace::Box(t) => &t.name,
         }
     }
 
@@ -997,6 +1159,7 @@ impl Trace {
             Trace::Scatter(t) => t.showlegend,
             Trace::Bar(t) => t.showlegend,
             Trace::Histogram(t) => t.bar.showlegend,
+            Trace::Box(t) => t.showlegend,
         }
     }
 
@@ -1006,6 +1169,7 @@ impl Trace {
             Trace::Scatter(t) => &t.legendgroup,
             Trace::Bar(t) => &t.legendgroup,
             Trace::Histogram(t) => &t.bar.legendgroup,
+            Trace::Box(t) => &t.legendgroup,
         }
     }
 
@@ -1015,6 +1179,7 @@ impl Trace {
             Trace::Scatter(t) => t.legendrank,
             Trace::Bar(t) => t.legendrank,
             Trace::Histogram(t) => t.bar.legendrank,
+            Trace::Box(t) => t.legendrank,
         }
     }
 
@@ -1024,6 +1189,7 @@ impl Trace {
             Trace::Scatter(t) => t.legendwidth,
             Trace::Bar(t) => t.legendwidth,
             Trace::Histogram(t) => t.bar.legendwidth,
+            Trace::Box(t) => t.legendwidth,
         }
     }
 
@@ -1033,6 +1199,7 @@ impl Trace {
             Trace::Scatter(t) => t.len,
             Trace::Bar(t) => t.len,
             Trace::Histogram(t) => t.bar.len,
+            Trace::Box(t) => t.len,
         }
     }
 
@@ -1047,6 +1214,7 @@ impl Trace {
             Trace::Scatter(t) => (&t.x, &t.y),
             Trace::Bar(t) => (&t.x, &t.y),
             Trace::Histogram(t) => (&t.bar.x, &t.bar.y),
+            Trace::Box(t) => (&t.x, &t.y),
         }
     }
 
@@ -1054,7 +1222,7 @@ impl Trace {
     pub fn as_scatter(&self) -> Option<&Scatter> {
         match self {
             Trace::Scatter(t) => Some(t),
-            Trace::Bar(_) | Trace::Histogram(_) => None,
+            Trace::Bar(_) | Trace::Histogram(_) | Trace::Box(_) => None,
         }
     }
 }

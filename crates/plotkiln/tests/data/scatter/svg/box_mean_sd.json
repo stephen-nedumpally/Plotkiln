@@ -1,0 +1,7 @@
+{
+"traces": [],
+"boxes": [
+"<g class=\"trace boxes\" style=\"opacity: 1;\"><path class=\"box\" d=\"M67.96,204.01H198.54M67.96,247.84H198.54V157.57H67.96ZM133.25,247.84V304M133.25,157.57V79.88M100.6,304H165.9M100.6,79.88H165.9\" style=\"vector-effect: none; stroke-width: 2px; stroke: rgb(31, 119, 180); stroke-opacity: 1; fill: rgb(31, 119, 180); fill-opacity: 0.5;\"/><g class=\"points\"/><path class=\"mean\" d=\"M67.96,203.96H198.54m0,0L133.25,257.89L67.96,203.96L133.25,150.02Z\" style=\"fill: none; vector-effect: non-scaling-stroke; stroke-width: 2; stroke-dasharray: 4px,2px; stroke: rgb(31, 119, 180); stroke-opacity: 1;\"/></g>",
+"<g class=\"trace boxes\" style=\"opacity: 1;\"><path class=\"box\" d=\"M334.46,145.85H465.04M334.46,195.85H465.04V107.23H334.46ZM399.75,195.85V249.84M399.75,107.23V16M367.1,249.84H432.4M367.1,16H432.4\" style=\"vector-effect: none; stroke-width: 2px; stroke: rgb(255, 127, 14); stroke-opacity: 1; fill: rgb(255, 127, 14); fill-opacity: 0.5;\"/><g class=\"points\"/><path class=\"mean\" d=\"M334.46,151.03H465.04m0,0L399.75,259.52L334.46,151.03L399.75,42.54Z\" style=\"fill: none; vector-effect: non-scaling-stroke; stroke-width: 2; stroke-dasharray: 4px,2px; stroke: rgb(255, 127, 14); stroke-opacity: 1;\"/></g>"
+]
+}

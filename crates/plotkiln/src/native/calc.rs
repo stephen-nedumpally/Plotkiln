@@ -12,8 +12,8 @@
 //!    trace types the native route does not draw);
 //! 2. `doCrossTraceCalc`: each module's `crossTraceCalc` once, for the
 //!    modules in the order their first trace appears (bar groups and
-//!    stacks, which also force a minimum dtick on the position axis;
-//!    scatter stack groups);
+//!    stacks, and box widths and offsets, which also force a minimum
+//!    dtick on the position axis; scatter stack groups);
 //! 3. `sortAxisCategoriesByValue`, and if it reordered categories, steps 1
 //!    and 2 again (gated out until by-value category orders are admitted).
 //!
@@ -29,6 +29,8 @@
 
 use crate::native::autorange::ExtremesAxis;
 use crate::native::bar;
+use crate::native::boxes;
+use crate::native::deadline::Ticker;
 use crate::native::geom::Extremes;
 use crate::native::histogram;
 use crate::native::model::{AxisType, FullFigure, Trace, Visible};
@@ -42,6 +44,8 @@ pub enum Calc {
     Scatter(scatter::TraceCalc),
     /// A bar-like trace ([`Trace::bar_like`]).
     Bar(bar::TraceCalc),
+    /// A box trace (phase 4, D2).
+    Box(boxes::TraceCalc),
 }
 
 impl Calc {
@@ -50,6 +54,7 @@ impl Calc {
         match self {
             Calc::Scatter(c) => &c.x,
             Calc::Bar(c) => &c.x,
+            Calc::Box(c) => &c.x,
         }
     }
 
@@ -58,6 +63,7 @@ impl Calc {
         match self {
             Calc::Scatter(c) => &c.y,
             Calc::Bar(c) => &c.y,
+            Calc::Box(c) => &c.y,
         }
     }
 }
@@ -123,8 +129,8 @@ pub struct ColorAxisCalc {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CalcState {
     /// `ax._minDtick` and `ax._forceTick0` of the x and y axes. Scatter
-    /// calc cancels them; bar-like (and, later, box) cross-trace calc sets
-    /// them through `Axes.minDtick`.
+    /// calc cancels them; bar-like and box cross-trace calc set them
+    /// through `Axes.minDtick`.
     pub min_dtick: [MinDtick; 2],
     /// Colour axes gathered across traces (D4); empty until then.
     pub color_axes: Vec<ColorAxisCalc>,
@@ -192,6 +198,8 @@ pub enum Module {
     Scatter,
     /// `bar` (bar-like traces share it in cross-trace calc).
     Bar,
+    /// `box`.
+    Box,
 }
 
 impl Module {
@@ -202,6 +210,7 @@ impl Module {
             // histograms are drawn by the bar module (`bar` and
             // `histogram` share `crossTraceCalc` through `traceIs('bar')`)
             Trace::Bar(_) | Trace::Histogram(_) => Module::Bar,
+            Trace::Box(_) => Module::Box,
         }
     }
 }
@@ -239,6 +248,8 @@ pub fn try_calc_figure(fig: &FullFigure) -> Result<CalcOut, Failure> {
     // 1: calc
     let mut scatters = Vec::with_capacity(fig.traces.len());
     let mut bars = Vec::with_capacity(fig.traces.len());
+    let mut boxes = Vec::with_capacity(fig.traces.len());
+    let mut ticker = Ticker::default();
     // `fullLayout._firstScatter`: the first trace calc runs on per
     // `firstScatterGroup` (one subplot here, so type and stack group).
     let mut first_groups: Vec<&str> = Vec::new();
@@ -275,18 +286,37 @@ pub fn try_calc_figure(fig: &FullFigure) -> Result<CalcOut, Failure> {
                 }
                 scatters.push(Some(scatter::calc(s, &fig.xaxis, &fig.yaxis, ctx)));
                 bars.push(None);
+                boxes.push(None);
             }
             Trace::Bar(b) => {
                 scatters.push(None);
                 bars.push(Some(bar::calc(b, &fig.xaxis, &fig.yaxis)));
+                boxes.push(None);
             }
             Trace::Histogram(_) => {
                 // a `'legendonly'` or empty histogram has no bins
                 scatters.push(None);
                 bars.push(Some(hists[i].take().unwrap_or_default()));
+                boxes.push(None);
+            }
+            Trace::Box(b) => {
+                scatters.push(None);
+                bars.push(None);
+                // a `'legendonly'` box is not calc'd (no boxes, and its
+                // extremes are skipped)
+                let c = if b.visible == Visible::Yes {
+                    boxes::calc(b, &fig.xaxis, &fig.yaxis, &mut state, &mut ticker)
+                        .map_err(|_| Failure::Deadline)?
+                } else {
+                    boxes::TraceCalc::default()
+                };
+                boxes.push(Some(c));
             }
         }
     }
+    // D9: the weighted drawn-element budget, once box calc has found the
+    // boxes and the points it draws
+    boxes::check_budget(fig, &boxes)?;
     // 2: doCrossTraceCalc, module by module in `_modules` order.
     let mut bars = Some(bars);
     let mut bar_calcs = Vec::new();
@@ -296,6 +326,7 @@ pub fn try_calc_figure(fig: &FullFigure) -> Result<CalcOut, Failure> {
                 let b = bars.take().unwrap_or_default();
                 bar_calcs = bar::cross_trace_calc(fig, b, &mut state);
             }
+            Module::Box => boxes::cross_trace_calc(fig, &mut boxes, &mut state),
             Module::Scatter => {
                 if !stacked.is_empty() {
                     scatter::cross_trace_calc(
@@ -315,13 +346,17 @@ pub fn try_calc_figure(fig: &FullFigure) -> Result<CalcOut, Failure> {
     if let Some(b) = bars {
         bar_calcs = b;
     }
+    // plot.js `plotPoints`: the box points' jittered positions
+    boxes::place_points(fig, &mut boxes).map_err(|_| Failure::Deadline)?;
     let calcs = scatters
         .into_iter()
         .zip(bar_calcs)
-        .map(|(s, b)| match (s, b) {
-            (Some(s), _) => Calc::Scatter(s),
-            (None, Some(b)) => Calc::Bar(b),
-            (None, None) => unreachable!("every trace has a calc"),
+        .zip(boxes)
+        .map(|((s, b), x)| match (s, b, x) {
+            (Some(s), _, _) => Calc::Scatter(s),
+            (None, Some(b), _) => Calc::Bar(b),
+            (None, None, Some(x)) => Calc::Box(x),
+            (None, None, None) => unreachable!("every trace has a calc"),
         })
         .collect();
     Ok(CalcOut { calcs, state })

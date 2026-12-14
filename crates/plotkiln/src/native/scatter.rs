@@ -1970,7 +1970,9 @@ mod tests {
             .into_iter()
             .map(|c| match c {
                 crate::native::calc::Calc::Scatter(c) => c,
-                crate::native::calc::Calc::Bar(_) => unreachable!("scatter fixtures only"),
+                crate::native::calc::Calc::Bar(_) | crate::native::calc::Calc::Box(_) => {
+                    unreachable!("scatter fixtures only")
+                }
             })
             .collect()
     }
@@ -2025,12 +2027,13 @@ mod tests {
                 continue;
             }
             let figure = load(t.join(format!("figures/native/{name}.json")));
-            // figures with bars go through the whole layout in bar.rs's
-            // tests: their autorange needs the bar extremes. So do figures
-            // with a log axis: this test's scale and autorange are linear.
+            // figures with bars (or boxes) go through the whole layout in
+            // bar.rs's (boxes.rs's) tests: their autorange needs the bar
+            // extremes. So do figures with a log axis: this test's scale
+            // and autorange are linear.
             let bars = figure["data"].as_array().is_some_and(|d| {
                 d.iter()
-                    .any(|t| t["type"] == "bar" || t["type"] == "histogram")
+                    .any(|t| t["type"] == "bar" || t["type"] == "histogram" || t["type"] == "box")
             });
             let log = ["xaxis", "yaxis"]
                 .iter()
